@@ -147,7 +147,7 @@ export class FormService {
 
   async findAllByFieldLength(maxLength = 2) {
     return this.formModel.find({
-      $where: `this.fields.length <= ${maxLength}`
+      $expr: { $lte: [{ $size: { $ifNull: ['$fields', []] } }, Number(maxLength)] }
     })
   }
 
