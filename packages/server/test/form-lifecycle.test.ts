@@ -406,7 +406,9 @@ function publishSetup(store: ReturnType<typeof createWorkspaceStore>) {
   const formService = {
     ...store.formService,
     addTranslateQueue: async (formId: string, teamId: string, userId: string, languages: any) => {
-      translated.push({ formId, teamId, userId, languages })
+      // The job reads the form when it runs, so the published fields must already be saved
+      const savedTitles = formOf(store, formId).fields.map((f: any) => f.title)
+      translated.push({ formId, teamId, userId, languages, savedTitles })
     }
   }
 
@@ -514,7 +516,13 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
   // Publishing reopens the form, and its translations follow the new content
   assert.strictEqual(form.settings.active, true)
   assert.deepStrictEqual(translated, [
-    { formId, teamId, userId: owner.id, languages: ['de', 'fr'] }
+    {
+      formId,
+      teamId,
+      userId: owner.id,
+      languages: ['de', 'fr'],
+      savedTitles: [question.title, ['Bye']]
+    }
   ])
   assert.deepStrictEqual(userUpdates, [])
 }
