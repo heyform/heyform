@@ -400,7 +400,10 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
   }
 }
 
-function publishSetup(store: ReturnType<typeof createWorkspaceStore>, { overBudget = false } = {}) {
+function publishSetup(
+  store: ReturnType<typeof createWorkspaceStore>,
+  { overBudget = false, queueDown = false } = {}
+) {
   const translated: Record<string, any>[] = []
   const userUpdates: Record<string, any>[] = []
   const reserved: Record<string, any>[] = []
@@ -417,6 +420,10 @@ function publishSetup(store: ReturnType<typeof createWorkspaceStore>, { overBudg
     queueTranslations: async (formId: string, languages: string[]) => {
       if (languages.length < 1) {
         return
+      }
+
+      if (queueDown) {
+        throw new Error('Connection is closed')
       }
 
       // The job reads the form when it runs, so the published fields must already be saved
@@ -549,6 +556,34 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
     fr: { q1: { title: ['Nom'] } }
   })
   assert.deepStrictEqual(userUpdates, [])
+}
+
+// Once the form is saved it is live, so a queue that can't take the job doesn't fail the publish
+async function testPublishingSucceedsWhenTranslationsCannotBeQueued() {
+  const { store, owner, teamId, projectId } = await setup()
+  const formId = await store.addForm({
+    teamId,
+    projectId,
+    fields: [question, ending],
+    settings: { active: false, languages: ['de'] },
+    translations: { de: { end: { title: ['Danke'] } } },
+    publishedAt: 1000,
+    version: 3
+  })
+  const { publish } = publishSetup(store, { queueDown: true })
+  const { team } = await store.inForm(owner, formId)
+
+  await publish.publishForm(team, { ...owner, hasPublishedForm: true } as any, {
+    formId,
+    drafts: [question, { ...ending, title: ['Bye'] }],
+    version: 3
+  })
+
+  const form = formOf(store, formId)
+
+  assert.deepStrictEqual(form.fields[1].title, ['Bye'])
+  assert.strictEqual(form.settings.active, true)
+  assert.deepStrictEqual(form.translations, { de: { end: null } })
 }
 
 // A form over its translation budget isn't published, as before translations were queued
@@ -701,6 +736,7 @@ async function run() {
   await testTurningTheArchiveOffDeletesTheFormsSubmissions()
   await testSavedDraftsStayUnpublishedUntilPublished()
   await testPublishingOverTheTranslationBudgetSavesNothing()
+  await testPublishingSucceedsWhenTranslationsCannotBeQueued()
   await testRepublishingKeepsTheFirstPublicationDate()
   await testStaleBuilderCannotSaveOrPublish()
   await testLogicEditsAreDraftsToo()

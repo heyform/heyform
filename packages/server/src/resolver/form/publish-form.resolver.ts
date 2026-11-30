@@ -7,6 +7,7 @@ import { TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService, UserService } from '@service'
 import {
+  Logger,
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
   assertValidFormNavigation,
@@ -18,6 +19,8 @@ import {
 @Resolver()
 @Auth()
 export class PublishFormResolver {
+  private readonly logger = new Logger(PublishFormResolver.name)
+
   constructor(
     private readonly formService: FormService,
     private readonly userService: UserService
@@ -77,9 +80,13 @@ export class PublishFormResolver {
 
     const result = await this.formService.update(input.formId, updates)
 
-    // Queued only after the new fields are saved, so the job translates what was just published
+    // Queued only after the new fields are saved, so the job translates what was just published.
+    // The form is live by now and its outdated translations are cleared, so a queue failure
+    // doesn't fail the publish.
     if (languages.length > 0) {
-      await this.formService.queueTranslations(input.formId, languages)
+      await this.formService
+        .queueTranslations(input.formId, languages)
+        .catch(err => this.logger.error(`Translations for ${input.formId} not queued: ${err}`))
     }
 
     return result

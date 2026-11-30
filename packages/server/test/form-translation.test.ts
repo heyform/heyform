@@ -83,6 +83,15 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
     ),
     { 'translations.fr.choice': null, 'translations.fr.nested': null }
   )
+  // A question whose text was all removed loses its translation too
+  assert.deepStrictEqual(
+    getOutdatedTranslationUpdates(
+      [kept],
+      [{ id: 'kept', kind: FieldKindEnum.SHORT_TEXT }],
+      translations
+    ),
+    { 'translations.fr.kept': null, 'translations.de.kept': null }
+  )
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), {})
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), {})
 }

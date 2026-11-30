@@ -86,8 +86,9 @@ export function getOutdatedTranslationUpdates(
 ): Record<string, null> {
   const previous = getFormTranslationSource(previousFields)
   const next = getFormTranslationSource(nextFields)
-  const changed = Object.keys(next).filter(
-    id => previous[id] && JSON.stringify(previous[id]) !== JSON.stringify(next[id])
+  // Includes a field whose text was all removed, which has no entry in `next`
+  const changed = Object.keys(previous).filter(
+    id => JSON.stringify(previous[id]) !== JSON.stringify(next[id])
   )
   const updates: Record<string, null> = {}
 
