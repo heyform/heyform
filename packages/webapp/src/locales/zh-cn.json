@@ -680,7 +680,8 @@
       "unused": "没有表单在使用",
       "disconnect": "断开连接",
       "disconnectHeadline": "断开 {{account}}？",
-      "disconnectDescription": "HeyForm 将停止使用此账号，并请求 {{provider}} 撤销其访问权限。使用它的集成将暂停，其提交数据将等待，直到有人选择其他账号或重新连接此账号。"
+      "disconnectDescription": "HeyForm 将停止使用此账号，并请求 {{provider}} 撤销其访问权限。使用它的集成将暂停，其提交数据将等待，直到有人选择其他账号或重新连接此账号。",
+      "forms_one": "被 {{count}} 个表单使用：{{names}}"
     },
     "exportData": {
       "title": "导出数据",
@@ -911,7 +912,8 @@
         "submission_other": "{{count}} 次提交",
         "submission2_zero": "暂无提交 · 平均 {{average}}",
         "submission2_one": "{{count}} 次提交 · 平均 {{average}}",
-        "submission2_other": "{{count}} 次提交 · 平均 {{average}}"
+        "submission2_other": "{{count}} 次提交 · 平均 {{average}}",
+        "noOtherText": "所有选择“其他”的人都留空了。"
       }
     },
     "customReport": {
@@ -1159,7 +1161,8 @@
         "retrying": "重试中",
         "attempt": "第 {{attempt}} 次尝试，共 {{maxAttempts}} 次",
         "waiting": "等待中",
-        "waitingCount_other": "{{count}} 条提交等待发送。"
+        "waitingCount_other": "{{count}} 条提交等待发送。",
+        "waitingCount_one": "{{count}} 条提交正在等待发送。"
       },
       "apps": {
         "webhook": {
@@ -1538,8 +1541,14 @@
             "letter": "字母",
             "number": "数字"
           },
-          "verticalAlignment": "垂直对齐"
-        }
+          "verticalAlignment": "垂直对齐",
+          "limit": {
+            "title": "每个选项的回复上限",
+            "description": "留空表示不限制。选项达到上限后，新提交将无法再选择该选项。",
+            "option": "选项 {{index}}"
+          }
+        },
+        "requireOtherText": "要求为“其他”填写文本"
       },
       "design": {
         "title": "设计",
@@ -1738,7 +1747,9 @@
       "members:write": "邀请和移除工作区成员",
       "submissions:read": "查看提交记录",
       "submissions:write": "编辑和归档提交记录"
-    }
+    },
+    "workspaceCount_one": "{{count}} 个工作区",
+    "scopeCount_one": "{{count}} 项权限"
   },
   "user": {
     "headline": "设置",
