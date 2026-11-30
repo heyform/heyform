@@ -42,7 +42,7 @@ import {
   passwordHash,
   sanitizeFormDrafts
 } from '@utils'
-import { Logger, assertSafeSpecialFieldAnswers } from '@utils'
+import { assertSafeSpecialFieldAnswers, getOutdatedTranslationUpdates, mapToObject } from '@utils'
 
 function requireScope(
   principal: ApiPrincipal | undefined,
@@ -73,8 +73,6 @@ function validName(value: unknown): string {
 }
 @Injectable()
 export class RestApiService {
-  private readonly logger = new Logger(RestApiService.name)
-
   constructor(
     private readonly teams: TeamService,
     private readonly teamMembers: TeamMemberService,
@@ -542,16 +540,19 @@ export class RestApiService {
       'settings.active': true
     }
     if (!form.publishedAt) updates.publishedAt = now
+    Object.assign(
+      updates,
+      getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
+    )
     const user = await this.users.findById(principal.userId)
     if (!user) throw new NotFoundException()
+    const languages = helper.isValidArray(form.settings?.languages)
+      ? await this.forms.reserveTranslations(form.teamId, user.id, form.settings!.languages!)
+      : []
     if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
     await this.forms.update(id, updates)
     // Queued only after the new fields are saved, so the job translates what was just published
-    if (helper.isValidArray(form.settings?.languages)) {
-      await this.forms
-        .addTranslateQueue(id, form.teamId, user.id, form.settings!.languages)
-        .catch(err => this.logger.warn(`Translations for ${id} not queued: ${err}`))
-    }
+    if (languages.length > 0) await this.forms.queueTranslations(id, languages)
     return {
       id,
       active: true,

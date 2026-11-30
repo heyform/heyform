@@ -75,3 +75,29 @@ export function getFormTranslationSource(
 
   return source
 }
+
+// The translations a publish makes outdated, as updates that clear them: for each language,
+// every translated field whose title, description or choices changed. A cleared field shows the
+// new primary-language text until the translation job runs again, rather than the old question.
+export function getOutdatedTranslationUpdates(
+  previousFields: FormField[] | undefined,
+  nextFields: FormField[] | undefined,
+  translations: Record<string, Record<string, unknown> | undefined> | undefined
+): Record<string, null> {
+  const previous = getFormTranslationSource(previousFields)
+  const next = getFormTranslationSource(nextFields)
+  const changed = Object.keys(next).filter(
+    id => previous[id] && JSON.stringify(previous[id]) !== JSON.stringify(next[id])
+  )
+  const updates: Record<string, null> = {}
+
+  Object.entries(translations || {}).forEach(([language, fields]) => {
+    changed.forEach(id => {
+      if (fields?.[id]) {
+        updates[`translations.${language}.${id}`] = null
+      }
+    })
+  })
+
+  return updates
+}

@@ -1,7 +1,11 @@
 import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
-import { getFormTranslationSource, normalizeTranslationLanguages } from '../src/utils/translation'
+import {
+  getFormTranslationSource,
+  getOutdatedTranslationUpdates,
+  normalizeTranslationLanguages
+} from '../src/utils/translation'
 
 function testSourceIncludesQuestionsInsideGroups() {
   const fields: FormField[] = [
@@ -52,10 +56,42 @@ function testSpanishIsATranslationLanguage() {
   assert.deepStrictEqual(normalizeTranslationLanguages(['es', 'ES']), ['es'])
 }
 
+function testOnlyTranslationsOfChangedTextAreCleared() {
+  const choice = (label: string): FormField => ({
+    id: 'choice',
+    kind: FieldKindEnum.MULTIPLE_CHOICE,
+    title: ['Fruit'],
+    properties: { choices: [{ id: 'a', label }] }
+  })
+  const nested = (title: string): FormField => ({
+    id: 'group',
+    kind: FieldKindEnum.GROUP,
+    title: ['Group'],
+    properties: { fields: [{ id: 'nested', kind: FieldKindEnum.SHORT_TEXT, title: [title] }] }
+  })
+  const kept: FormField = { id: 'kept', kind: FieldKindEnum.SHORT_TEXT, title: ['Same'] }
+  const translations = {
+    fr: { choice: { title: 'Fruit' }, nested: { title: 'Avant' }, kept: { title: 'Pareil' } },
+    de: { kept: { title: 'Gleich' } }
+  }
+
+  assert.deepStrictEqual(
+    getOutdatedTranslationUpdates(
+      [choice('Apple'), nested('Before'), kept],
+      [choice('Pear'), nested('After'), kept, { id: 'new', kind: FieldKindEnum.SHORT_TEXT }],
+      translations
+    ),
+    { 'translations.fr.choice': null, 'translations.fr.nested': null }
+  )
+  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), {})
+  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), {})
+}
+
 async function run() {
   testSourceIncludesQuestionsInsideGroups()
   testChoicesAreSentWithoutATitle()
   testSpanishIsATranslationLanguage()
+  testOnlyTranslationsOfChangedTextAreCleared()
 }
 
 if (require.main === module) {
