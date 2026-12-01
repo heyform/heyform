@@ -13,7 +13,9 @@ import {
   getSwitcherLanguages
 } from '../src/components/LanguageSwitcher'
 import { initI18n } from '../src/i18n'
+import { locales } from '../src/locales'
 import { type IState, StoreContext, StoreReducer } from '../src/store'
+import { getBrandingWords } from '../src/views/Branding'
 
 let container: HTMLDivElement
 let root: Root
@@ -150,12 +152,58 @@ test('picking a language shows the form in it and keeps the answers and the ques
   expect(latest.locale).toBe('en')
   expect(latest.fields.map(f => f.title)).toEqual(['Your name', 'Fruit'])
 
+  // Focus stays on the pill after a pick, so the keyboard carries on from it
+  expect(document.activeElement).toBe(button)
+
   // Escape closes without changing the language
   await key('ArrowDown')
   await key('End')
+  expect(button.getAttribute('aria-controls')).toBeTruthy()
   await key('Escape')
   expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(button.getAttribute('aria-controls')).toBeNull()
   expect(latest.locale).toBe('en')
+  expect(document.activeElement).toBe(button)
+
+  // Tab moves on, closing the list without picking
+  await key('ArrowDown')
+  await key('End')
+  await key('Tab')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(latest.locale).toBe('en')
+})
+
+test('two forms on one page give their lists different ids', async () => {
+  const settings = { locale: 'en', languages: ['fr'], enableLanguageSwitcher: true }
+
+  await act(async () =>
+    root.render(
+      <>
+        <Harness state={initialState(settings)} />
+        <Harness state={initialState(settings)} />
+      </>
+    )
+  )
+
+  const buttons = [...container.querySelectorAll<HTMLButtonElement>('.heyform-language-switcher')]
+
+  await act(async () => buttons.forEach(button => button.click()))
+
+  const ids = [...document.querySelectorAll('[role="listbox"]')].map(list => list.id)
+
+  expect(ids).toHaveLength(2)
+  expect(new Set(ids).size).toBe(2)
+})
+
+test('the compact badge keeps the words where each language puts them', () => {
+  const words = (code: string) => getBrandingWords(locales[code].translation['Made with HeyForm'])
+
+  expect(words('en')).toEqual({ before: 'Powered by', after: '' })
+  expect(words('fr')).toEqual({ before: 'Fabriqué avec', after: '' })
+  expect(words('ja')).toEqual({ before: '', after: 'で作成' })
+  expect(words('zh-cn')).toEqual({ before: '使用', after: '创建表单' })
+  // Turkish names HeyForm before the logo, so the badge doesn't say it twice
+  expect(words('tr')).toEqual({ before: '', after: 'ile yapılmıştır' })
 })
 
 test('the switcher shows only when it is on and the form has another language', async () => {

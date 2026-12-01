@@ -2,7 +2,7 @@ import type { Options as PopperOptions } from '@popperjs/core/lib/types'
 import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
 import type { FC, KeyboardEvent } from 'react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useId, useMemo, useState } from 'react'
 
 import { useTranslation } from '../utils'
 
@@ -108,12 +108,23 @@ export const LanguageSwitcher: FC = () => {
   const [ref, setRef] = useState<HTMLButtonElement | null>(null)
   const [isOpen, setIsOpen] = useState(false)
   const [highlighted, setHighlighted] = useState(state.locale)
+  // Unique per form, so two forms on one page don't share ids
+  const listId = `heyform-language-list-${useId().replace(/:/g, '')}`
+  const optionId = (code: string) => `${listId}-${code}`
 
   // The form's Enter shortcut stays off while the list is open, as for the country picker
   useEffect(() => {
     document.body.classList.toggle('heyform-dropdown-open', isOpen)
     return () => document.body.classList.remove('heyform-dropdown-open')
   }, [isOpen])
+
+  // The highlighted language stays in view as the keys move it through a long list
+  useEffect(() => {
+    if (isOpen) {
+      document.getElementById(optionId(highlighted))?.scrollIntoView?.({ block: 'nearest' })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen, highlighted])
 
   if (!isLanguageSwitcherShown(state.settings)) {
     return null
@@ -147,6 +158,11 @@ export const LanguageSwitcher: FC = () => {
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    // Tab moves on as usual, closing the list
+    if (event.key === 'Tab') {
+      return isOpen && setIsOpen(false)
+    }
+
     const keys = ['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Escape', 'Home', 'End']
 
     if (!keys.includes(event.key) || (event.key === 'Escape' && !isOpen)) {
@@ -176,9 +192,6 @@ export const LanguageSwitcher: FC = () => {
     }
   }
 
-  const listId = `heyform-language-list-${state.instanceId}`
-  const optionId = (code: string) => `${listId}-${code}`
-
   return (
     <>
       <button
@@ -191,10 +204,12 @@ export const LanguageSwitcher: FC = () => {
         aria-label={t('Language')}
         aria-haspopup="listbox"
         aria-expanded={isOpen}
-        aria-controls={listId}
+        aria-controls={isOpen ? listId : undefined}
         aria-activedescendant={isOpen ? optionId(highlighted) : undefined}
         onClick={() => (isOpen ? close() : open())}
         onKeyDown={handleKeyDown}
+        // Some browsers click a button when Space comes up, which would toggle the list again
+        onKeyUp={event => event.key === ' ' && event.preventDefault()}
       >
         <LanguageFlag code={state.locale} />
         <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
@@ -208,7 +223,8 @@ export const LanguageSwitcher: FC = () => {
         visible={isOpen}
         referenceRef={ref as Element}
         popperOptions={POPPER_OPTIONS}
-        onExited={() => setIsOpen(false)}
+        // Closing by clicking outside the list returns focus to the pill
+        onExited={() => isOpen && close()}
       >
         <div
           id={listId}

@@ -8,19 +8,31 @@ import { LogoIcon } from '../components'
 import { LanguageSwitcher, isLanguageSwitcherShown } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 
-// The words around "HeyForm" in a language's badge text, such as "Made with" or, in Japanese,
-// "で作成", for the compact badge that stacks them above the name
-function getBrandingWords(text: string): string {
-  const [before = '', after = ''] = text.split('<icon></icon>')
+// The words around "HeyForm" in a language's badge text, where that language puts them: before
+// it, such as "Made with", or after it, such as Japanese "で作成" or Turkish "ile yapılmıştır"
+export function getBrandingWords(text: string): { before: string; after: string } {
+  const plain = (part: string) =>
+    part
+      .replace(/<[^>]*>/g, '')
+      .replace(/\s+/g, ' ')
+      .trim()
+  let [before = '', after = ''] = text.split('<icon></icon>')
 
-  return [before, after.replace('<span>HeyForm</span>', '')]
-    .map(part => part.replace(/<[^>]*>/g, '').trim())
-    .filter(Boolean)
-    .join(' ')
+  after = after.replace('<span>HeyForm</span>', '')
+
+  // A text that names HeyForm before the logo, as the Turkish one does, puts its words after it
+  const name = before.indexOf('HeyForm')
+
+  if (name > -1) {
+    after = `${before.slice(name + 'HeyForm'.length)} ${after}`
+    before = before.slice(0, name)
+  }
+
+  return { before: plain(before), after: plain(after) }
 }
 
-// `compact` stacks the words above "HeyForm" in smaller type, so the badge fits on one row
-// beside the language menu and the footer's buttons
+// `compact` puts the words in smaller type, those before "HeyForm" above it, so the badge fits
+// on one row beside the language menu and the footer's buttons
 export const Branding: FC<{ compact?: boolean }> = ({ compact }) => {
   const { state } = useStore()
   const { t } = useTranslation()
@@ -30,7 +42,7 @@ export const Branding: FC<{ compact?: boolean }> = ({ compact }) => {
   }
 
   if (compact) {
-    const words = getBrandingWords(t('Made with HeyForm'))
+    const { before, after } = getBrandingWords(t('Made with HeyForm'))
 
     return (
       <a
@@ -40,8 +52,11 @@ export const Branding: FC<{ compact?: boolean }> = ({ compact }) => {
       >
         <LogoIcon className="heyform-branding-logo" />
         <span className="heyform-branding-text">
-          {words && <span className="heyform-branding-words">{words}</span>}
-          <span className="heyform-branding-name">HeyForm</span>
+          {before && <span className="heyform-branding-words">{before}</span>}
+          <span className="heyform-branding-name">
+            HeyForm
+            {after && <span className="heyform-branding-words"> {after}</span>}
+          </span>
         </span>
       </a>
     )
