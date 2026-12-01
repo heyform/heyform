@@ -1,5 +1,5 @@
 import { useDebounceFn } from 'ahooks'
-import { FC, RefObject, useEffect, useRef, useState } from 'react'
+import { FC, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TranslationRow } from './utils'
@@ -13,7 +13,8 @@ import { RichText } from '../RichText'
 interface TranslationInputProps {
   row: TranslationRow
   label: string
-  onSave: (row: TranslationRow, value: string) => void
+  // Resolves to whether the server saved it
+  onSave: (row: TranslationRow, value: string) => Promise<boolean>
 }
 
 // Rich text counts as empty when it has no visible text, so a stray <br> doesn't save
@@ -30,25 +31,95 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
   const { t } = useTranslation()
   const richRef = useRef<HTMLDivElement>(null)
   const [value, setValue] = useState(row.value)
+  const [isFocused, setIsFocused] = useState(false)
 
-  const { run: save, flush } = useDebounceFn(
-    (next: string) => {
-      const normalized = normalize(row, next)
+  // What the editor holds now, what the server last saved, and whether a save is running.
+  // Saves run one at a time, each sending the latest text, until the two agree.
+  const latest = useRef(row.value)
+  const saved = useRef(row.value)
+  const isSaving = useRef(false)
 
-      if (normalized !== row.value) {
-        onSave(row, normalized)
+  async function persist() {
+    if (isSaving.current) {
+      // The running save sends the latest text when it finishes
+      return
+    }
+
+    isSaving.current = true
+
+    try {
+      while (latest.current !== saved.current) {
+        const next = latest.current
+
+        if (!(await onSave(row, next))) {
+          break
+        }
+
+        saved.current = next
       }
-    },
-    { wait: 600 }
-  )
+    } finally {
+      isSaving.current = false
+    }
+  }
+
+  const { run: save, flush } = useDebounceFn(persist, { wait: 600 })
+
+  function handleChange(next: string) {
+    latest.current = normalize(row, next)
+    save()
+  }
+
+  function handleBlur() {
+    setIsFocused(false)
+
+    if (row.rich && richRef.current) {
+      latest.current = normalize(row, richRef.current.innerHTML)
+    }
+
+    flush()
+    persist()
+  }
 
   useEffect(() => {
     if (row.rich && richRef.current) {
       richRef.current.innerHTML = sanitizeRichTextHTML(row.value)
     }
-    // Only when the row is first shown: the editor keeps what is typed in it
+    // Only when the row is first shown; later values arrive through the effect below
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+
+  // A translation that arrives from elsewhere, such as Auto translate, shows here unless this
+  // row has text of its own that isn't saved yet
+  useEffect(() => {
+    const hasOwnText = isFocused || latest.current !== saved.current || isSaving.current
+
+    if (hasOwnText || row.value === saved.current) {
+      return
+    }
+
+    latest.current = row.value
+    saved.current = row.value
+    setValue(row.value)
+
+    if (row.rich && richRef.current) {
+      richRef.current.innerHTML = sanitizeRichTextHTML(row.value)
+    }
+  }, [row.value, row.rich, isFocused])
+
+  // Leaving the view saves what was typed last, before the editor goes away
+  useLayoutEffect(
+    () => () => {
+      if (row.rich && richRef.current) {
+        latest.current = normalize(row, richRef.current.innerHTML)
+      }
+
+      if (latest.current !== saved.current) {
+        persist()
+      }
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    []
+  )
 
   return (
     <div
@@ -83,19 +154,23 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
             innerRef={richRef as RefObject<HTMLDivElement>}
             placeholder={t('form.builder.translations.placeholder')}
             aria-label={label}
-            onBlur={flush}
-            onChange={save}
+            onFocus={() => setIsFocused(true)}
+            // Blur and leaving the view read the editor directly, so its own short wait
+            // before onChange never loses the last words typed
+            onBlur={handleBlur}
+            onChange={handleChange}
           />
         ) : (
           <Input
             value={value}
             placeholder={t('form.builder.translations.placeholder')}
             aria-label={label}
+            onFocus={() => setIsFocused(true)}
             onChange={(next: string) => {
               setValue(next)
-              save(next)
+              handleChange(next)
             }}
-            onBlur={flush}
+            onBlur={handleBlur}
           />
         )}
       </div>

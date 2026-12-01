@@ -142,7 +142,7 @@ export default function BuilderTranslations() {
     openModal('PreviewModal', { locale: language })
   }
 
-  async function handleSave(row: TranslationRow, value: string) {
+  async function handleSave(row: TranslationRow, value: string): Promise<boolean> {
     const saving = language!
 
     try {
@@ -159,8 +159,11 @@ export default function BuilderTranslations() {
           [saving]: setTranslationValue(latest?.[saving], row, value)
         }
       })
+
+      return true
     } catch (err) {
       showError(err)
+      return false
     }
   }
 

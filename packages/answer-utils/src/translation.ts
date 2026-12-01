@@ -60,13 +60,17 @@ const LIST_FIELD_KINDS: Record<ListTranslationKey, (field: FormField) => boolean
   tableColumns: () => true
 }
 
+// Rich text as HTML in one form, whether the field holds it parsed (as saved) or as the HTML
+// the builder's editor produced, so a translation's source matches on both sides
 function richTextToHTML(value: unknown): string | undefined {
-  if (helper.isArray(value)) {
-    const html = htmlUtils.serialize(value as any[])
+  const nodes = typeof value === 'string' ? htmlUtils.parse(value) : value
+
+  if (helper.isArray(nodes)) {
+    const html = htmlUtils.serialize(nodes as any[])
     return helper.isValid(html) ? html : undefined
   }
 
-  return typeof value === 'string' && helper.isValid(value) ? value : undefined
+  return undefined
 }
 
 function text(value: unknown): string | undefined {

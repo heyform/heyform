@@ -48,10 +48,15 @@ export const RichText: FC<RichTextProps> = ({
   const handleUpdateCallback = useMemo(
     () =>
       debounce(() => {
-        onChange?.(innerRef.current!.innerHTML)
+        if (innerRef.current) {
+          onChange?.(innerRef.current.innerHTML)
+        }
       }, 300),
     []
   )
+
+  // The editor is gone once unmounted, so a change still waiting has nothing to read
+  useEffect(() => () => handleUpdateCallback.cancel(), [handleUpdateCallback])
 
   function handleComposition(event: any) {
     switch (event.type) {
