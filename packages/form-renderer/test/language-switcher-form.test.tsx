@@ -64,6 +64,16 @@ async function pick(locale: string) {
   })
 }
 
+test('the language menu sits on the left of the footer, not in the header', async () => {
+  await mount([question(false)])
+
+  expect(container.querySelector('.heyform-footer-left .heyform-language-switcher')).not.toBeNull()
+  expect(container.querySelector('.heyform-header .heyform-language-switcher')).toBeNull()
+  expect(container.querySelector('.heyform-footer')?.classList).toContain(
+    'heyform-footer-with-language'
+  )
+})
+
 test('pressing Enter on the language menu does not submit the form', async () => {
   const onSubmit = await mount([question(false)])
   const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher select')!
@@ -76,10 +86,18 @@ test('pressing Enter on the language menu does not submit the form', async () =>
   expect(onSubmit).not.toHaveBeenCalled()
 })
 
-test('the welcome screen offers the language menu', async () => {
+test('the welcome screen offers the language menu in its footer', async () => {
   await mount([{ id: 'welcome', kind: FieldKindEnum.WELCOME, title: ['Welcome'] }, question(false)])
 
   expect(container.textContent).toContain('Welcome')
+  expect(
+    container.querySelector(
+      '.heyform-welcome-footer .heyform-footer-left .heyform-language-switcher'
+    )
+  ).not.toBeNull()
+  expect(container.querySelector('.heyform-welcome-footer')?.classList).toContain(
+    'heyform-footer-with-language'
+  )
   await pick('fr')
   expect(container.textContent).toContain('Bienvenue')
 })
@@ -98,4 +116,28 @@ test('an error on screen follows a language switch', async () => {
   expect(container.querySelector('.heyform-validation-error')?.textContent).toBe(
     'Ce champ est requis'
   )
+})
+
+test('with the switcher off, the footers have no menu and keep their layout', async () => {
+  const onSubmit = vi.fn(async () => {})
+
+  await act(async () =>
+    root.render(
+      <FormRenderer
+        locale="en"
+        form={{
+          id: 'no-switcher-form',
+          fields: [
+            { id: 'welcome', kind: FieldKindEnum.WELCOME, title: ['Welcome'] },
+            question(false)
+          ],
+          settings: { locale: 'en', languages: ['fr'] }
+        }}
+        onSubmit={onSubmit}
+      />
+    )
+  )
+
+  expect(container.querySelector('.heyform-language-switcher')).toBeNull()
+  expect(container.querySelector('.heyform-footer-with-language')).toBeNull()
 })

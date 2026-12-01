@@ -1647,13 +1647,17 @@ button.button-icon-only {
     @apply opacity-80;
   }
 
-  &:focus-within {
+  // Shown for keyboard focus, not after picking with the mouse
+  &:has(select:focus-visible) {
     outline: 2px solid var(--heyform-button-color);
     outline-offset: 2px;
   }
 
+  // The system's own colours, so the open menu is readable whatever the button colours are
   select {
     @apply absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0;
+    color: CanvasText;
+    background-color: Canvas;
   }
 }
 
@@ -1674,17 +1678,27 @@ button.button-icon-only {
   @apply h-4 w-4 shrink-0 opacity-80;
 }
 
-// On a phone the language menu, the question buttons and the badge don't fit on one line, so the
-// badge moves to a row of its own below the buttons
+// On a phone the badge keeps to one line, so when the footer's buttons and the badge don't fit
+// on one row, the badge moves to a row of its own below them. A footer that fits is unchanged.
 @media (max-width: 767px) {
+  .heyform-footer-right {
+    @apply flex-wrap justify-end gap-y-2;
+  }
+
   .heyform-footer-with-language {
     .heyform-footer-wrapper {
       @apply items-start gap-2;
     }
 
     .heyform-footer-right {
-      @apply flex-wrap justify-end gap-2;
+      @apply gap-x-2;
     }
+  }
+
+  // The welcome and thank-you screens' badge fills its row, so beside the language menu it
+  // moves below it when both don't fit
+  .heyform-welcome-footer.heyform-footer-with-language .heyform-footer-wrapper {
+    @apply flex-wrap;
   }
 }
 
