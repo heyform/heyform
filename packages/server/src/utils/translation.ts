@@ -1,4 +1,4 @@
-import { FormField } from '@heyform-inc/shared-types-enums'
+import { FormField, FormSettings } from '@heyform-inc/shared-types-enums'
 
 import {
   FORM_TRANSLATION_ID,
@@ -380,20 +380,136 @@ export function getOutdatedTranslationUpdates(
   return updates
 }
 
-// What a closed form sends so its closed message can show in another language: each language's
-// FORM_TRANSLATION_ID entry, and nothing about its questions
-export function getClosedFormTranslations(
-  translations: Record<string, unknown> | undefined
+// The translations the public form receives: for each of the form's languages, only the strings
+// that translate the published text as it is now, without the text they were made from.
+// Translations are written against the builder's drafts, so this keeps unpublished questions
+// and edits out of the public payload. A string saved before sources were recorded counts as
+// current, as it does in the renderer.
+export function getPublicTranslations(
+  translations: Record<string, unknown> | undefined,
+  fields: FormField[] | undefined,
+  settings: FormSettings | undefined
 ): Record<string, Record<string, unknown>> {
+  const source = getFormTranslationSource(fields, settings)
+  const languages = normalizeTranslationLanguages(settings?.languages)
   const result: Record<string, Record<string, unknown>> = {}
 
-  Object.entries(translations || {}).forEach(([language, entries]) => {
-    const entry = isPlainObject(entries) ? entries[FORM_TRANSLATION_ID] : undefined
+  languages.forEach(language => {
+    const entries = (translations || {})[language]
 
-    if (isPlainObject(entry)) {
-      result[language] = { [FORM_TRANSLATION_ID]: entry }
+    if (!isPlainObject(entries)) {
+      return
+    }
+
+    const published: Record<string, unknown> = {}
+
+    Object.entries(source).forEach(([id, texts]) => {
+      const entry = entries[id]
+
+      if (!isPlainObject(entry)) {
+        return
+      }
+
+      const sources = isPlainObject(entry._source) ? entry._source : {}
+      const strings: Record<string, unknown> = {}
+
+      Object.entries(texts).forEach(([key, text]) => {
+        if (isPlainObject(text)) {
+          const values = isPlainObject(entry[key]) ? entry[key] : {}
+          const items = Object.entries(text).filter(([itemId, label]) => {
+            const from = isPlainObject(sources[key]) ? sources[key][itemId] : undefined
+            return isTranslated(values[itemId]) && (from === undefined || from === label)
+          })
+
+          if (items.length > 0) {
+            strings[key] = Object.fromEntries(items.map(([itemId]) => [itemId, values[itemId]]))
+          }
+        } else if (
+          isTranslated(entry[key]) &&
+          (sources[key] === undefined || sources[key] === text)
+        ) {
+          strings[key] = entry[key]
+        }
+      })
+
+      if (Object.keys(strings).length > 0) {
+        published[id] = strings
+      }
+    })
+
+    if (Object.keys(published).length > 0) {
+      result[language] = published
     }
   })
 
   return result
+}
+
+function isTranslated(value: unknown): boolean {
+  if (typeof value === 'string') {
+    return value.trim().length > 0
+  }
+
+  return Array.isArray(value) && value.length > 0
+}
+
+// MongoDB can't write a path through a value that isn't an object, such as a translation that
+// earlier code cleared to null. These are the values on the strings' paths to turn into empty
+// objects first, each with the value read, to write only while it is still there. Two saves at
+// once then both write their own strings instead of replacing each other's.
+export function getTranslationPathResets(
+  language: string,
+  existing: Record<string, unknown> | undefined,
+  strings: TranslatedString[]
+): Array<{ path: string; value: unknown }> {
+  const resets = new Map<string, unknown>()
+
+  strings.forEach(({ id, key, itemId }) => {
+    const paths = [
+      itemId ? [id, key, itemId] : [id, key],
+      itemId ? [id, '_source', key, itemId] : [id, '_source', key]
+    ]
+
+    paths.forEach(path => {
+      let node: unknown = existing
+
+      for (let i = 0; i < path.length - 1; i++) {
+        const next = isPlainObject(node) ? node[path[i]] : undefined
+
+        if (next !== undefined && !isPlainObject(next)) {
+          resets.set([`translations.${language}`, ...path.slice(0, i + 1)].join('.'), next)
+          return
+        }
+
+        node = next
+      }
+    })
+  })
+
+  return Array.from(resets, ([path, value]) => ({ path, value }))
+}
+
+// The translations with the given resets applied, as they will be once those writes succeed
+export function applyTranslationPathResets(
+  language: string,
+  existing: Record<string, unknown> | undefined,
+  resets: Array<{ path: string }>
+): Record<string, unknown> {
+  const result: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
+  const prefix = `translations.${language}.`
+
+  resets.forEach(({ path }) => {
+    setAt(result, path.slice(prefix.length).split('.'), {})
+  })
+
+  return result
+}
+
+// What a closed form sends so its closed message can show in another language: each language's
+// current closed-message translation, and nothing about its questions
+export function getClosedFormTranslations(
+  translations: Record<string, unknown> | undefined,
+  settings: FormSettings | undefined
+): Record<string, Record<string, unknown>> {
+  return getPublicTranslations(translations, [], settings)
 }

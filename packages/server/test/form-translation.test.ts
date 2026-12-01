@@ -7,7 +7,9 @@ import {
   getConditionalTranslationWrites,
   getOutdatedTranslationUpdates,
   getPendingTranslations,
+  getPublicTranslations,
   getReturnedTranslations,
+  getTranslationPathResets,
   getTranslationWriteUpdates,
   normalizeTranslationLanguages,
   toStoredTranslation
@@ -426,15 +428,118 @@ function testJobWritesAreConditionalOnWhatItRead() {
 
 // A closed form shows only its closed message, so it sends only that message's translations
 function testClosedFormsSendOnlyTheClosedMessage() {
+  const settings = { languages: ['fr', 'de', 'es'], closedFormTitle: 'Closed' }
+
   assert.deepStrictEqual(
-    getClosedFormTranslations({
-      fr: { q1: { title: ['Question'] }, '@form': { closedFormTitle: 'Fermé' } },
-      de: { q1: { title: ['Frage'] } },
-      es: null
-    }),
+    getClosedFormTranslations(
+      {
+        fr: { q1: { title: ['Question'] }, '@form': { closedFormTitle: 'Fermé' } },
+        de: { q1: { title: ['Frage'] } },
+        es: null
+      },
+      settings
+    ),
     { fr: { '@form': { closedFormTitle: 'Fermé' } } }
   )
-  assert.deepStrictEqual(getClosedFormTranslations(undefined), {})
+  assert.deepStrictEqual(getClosedFormTranslations(undefined, settings), {})
+}
+
+// Translations are written against drafts, so the public form gets only those of the
+// published text as it is now
+function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
+  const published: FormField[] = [
+    { ...fruit, properties: { ...fruit.properties, buttonText: 'Next' } }
+  ]
+  const translations = {
+    fr: {
+      fruit: {
+        title: ['Fruit (fr)'],
+        // Translated from a draft title that isn't published yet
+        description: ['Brouillon'],
+        buttonText: 'Suivant',
+        choices: { a: 'Pomme', b: 'Banane', gone: 'Supprimé' },
+        _source: {
+          title: 'Fruit',
+          description: 'Draft only',
+          buttonText: 'Next',
+          choices: { a: 'Apple', b: 'Plantain', gone: 'Gone' }
+        }
+      },
+      // A question only in the drafts
+      draft: { title: ['Brouillon'], _source: { title: 'Draft question' } },
+      // Saved before sources were recorded
+      '@form': { closedFormTitle: 'Fermé' }
+    },
+    // Not one of the form's languages any more
+    de: { fruit: { title: ['Obst'] } }
+  }
+
+  assert.deepStrictEqual(
+    getPublicTranslations(translations, published, {
+      languages: ['fr'],
+      closedFormTitle: 'Closed'
+    }),
+    {
+      fr: {
+        fruit: { title: ['Fruit (fr)'], buttonText: 'Suivant', choices: { a: 'Pomme' } },
+        '@form': { closedFormTitle: 'Fermé' }
+      }
+    }
+  )
+  assert.deepStrictEqual(getPublicTranslations(undefined, published, { languages: ['fr'] }), {})
+}
+
+// A value cleared to null by earlier code is turned into an object first, only while it's still
+// null, so two saves at once keep each other's strings
+async function testSavesIntoAClearedEntryKeepOtherStrings() {
+  const calls: Array<{ updates: Record<string, any>; conditions?: Record<string, any> }> = []
+  const resolver = new FormTranslationsResolver({
+    update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
+      calls.push({ updates, conditions })
+      return true
+    }
+  } as any)
+  const form: any = {
+    id: 'form_1',
+    settings: { languages: ['fr'] },
+    fields: [fruit],
+    translations: { fr: { fruit: null } }
+  }
+
+  await resolver.updateFormTranslations(form, {
+    formId: 'form_1',
+    language: 'fr',
+    translations: [{ fieldId: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme' }]
+  })
+
+  assert.deepStrictEqual(calls, [
+    {
+      updates: { 'translations.fr.fruit': {} },
+      conditions: { 'translations.fr.fruit': null }
+    },
+    {
+      updates: {
+        'translations.fr.fruit.choices.a': 'Pomme',
+        'translations.fr.fruit._source.choices.a': 'Apple'
+      },
+      conditions: undefined
+    }
+  ])
+  assert.deepStrictEqual(
+    getTranslationPathResets('fr', { fruit: { choices: null, _source: 'x' } }, [
+      { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
+    ]),
+    [
+      { path: 'translations.fr.fruit.choices', value: null },
+      { path: 'translations.fr.fruit._source', value: 'x' }
+    ]
+  )
+  assert.deepStrictEqual(
+    getTranslationPathResets('fr', { fruit: { title: null } }, [
+      { id: 'fruit', key: 'title', value: 'x', source: 'Fruit' }
+    ]),
+    []
+  )
 }
 
 async function run() {
@@ -450,6 +555,8 @@ async function run() {
   await testHandTranslationsAreSavedWithTheirSource()
   testClosedFormsSendOnlyTheClosedMessage()
   testJobWritesAreConditionalOnWhatItRead()
+  testThePublicFormGetsOnlyTranslationsOfPublishedText()
+  await testSavesIntoAClearedEntryKeepOtherStrings()
 }
 
 if (require.main === module) {

@@ -10,7 +10,9 @@ import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
 import {
   TranslatedString,
+  applyTranslationPathResets,
   getLatestFormFields,
+  getTranslationPathResets,
   getTranslationSourceText,
   getTranslationWriteUpdates,
   isRichTranslationKey,
@@ -76,11 +78,20 @@ export class FormTranslationsResolver {
       return true
     }
 
+    const existing = mapToObject(form.translations)[input.language]
+    const resets = getTranslationPathResets(input.language, existing, strings)
+
+    // A value cleared to null by earlier code becomes an empty object first, only while it is
+    // still that value, so a concurrent save's strings aren't replaced
+    for (const { path, value } of resets) {
+      await this.formService.update(input.formId, { [path]: {} }, { [path]: value })
+    }
+
     return this.formService.update(
       input.formId,
       getTranslationWriteUpdates(
         input.language,
-        mapToObject(form.translations)[input.language],
+        applyTranslationPathResets(input.language, existing, resets),
         strings
       )
     )

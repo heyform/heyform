@@ -12,6 +12,7 @@ import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
 import {
   getClosedFormTranslations,
+  getPublicTranslations,
   literalSearchRegex,
   mapToObject,
   normalizeTranslationLanguages
@@ -345,7 +346,7 @@ export class FormService {
             'closedFormDescription'
           ])
         },
-        translations: getClosedFormTranslations(mapToObject(form?.translations)),
+        translations: getClosedFormTranslations(mapToObject(form?.translations), form?.settings),
         themeSettings: form?.themeSettings
       }
     }
@@ -374,7 +375,7 @@ export class FormService {
             'closedFormDescription'
           ])
         },
-        translations: getClosedFormTranslations(mapToObject(form.translations)),
+        translations: getClosedFormTranslations(mapToObject(form.translations), form.settings),
         themeSettings: form.themeSettings
       }
     }
@@ -429,7 +430,12 @@ export class FormService {
 
       return field
     })
-    masked.translations = mapToObject(form.translations)
+    // Only what translates the published text: translations are written against drafts
+    masked.translations = getPublicTranslations(
+      mapToObject(form.translations),
+      form.fields,
+      form.settings
+    )
 
     const team = await this.teamService.findById(form.teamId)
 
