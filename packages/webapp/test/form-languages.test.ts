@@ -41,6 +41,8 @@ test('the dashboard picks one of its own languages for the browser, never a form
   expect(getDashboardLanguage('id-ID')).toBe('en')
   expect(getDashboardLanguage('cs')).toBe('en')
   expect(getDashboardLanguage('tr-TR')).toBe('en')
+  // British English is a form language; the dashboard shows its English for it
+  expect(getDashboardLanguage('en-GB')).toBe('en')
 })
 
 test('English (UK) is a form language of its own, beside English (US)', () => {

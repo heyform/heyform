@@ -9,8 +9,10 @@ import {
   getPendingTranslations,
   getPublicTranslations,
   getReturnedTranslations,
+  getSubmissionLanguage,
   getTranslationPathResets,
   getTranslationWriteUpdates,
+  hasFormTranslations,
   normalizeTranslationLanguages,
   toStoredTranslation
 } from '../src/utils/translation'
@@ -71,6 +73,20 @@ function testSpanishIsATranslationLanguage() {
 function testRendererLanguagesAreTranslationLanguages() {
   assert.deepStrictEqual(normalizeTranslationLanguages(['id', 'cs', 'tr']), ['id', 'cs', 'tr'])
   assert.deepStrictEqual(normalizeTranslationLanguages(['en-GB']), ['en-gb'])
+}
+
+// American and British English are two languages, so either can translate a form in the other
+function testBothEnglishesAreSeparateLanguages() {
+  for (const [locale, other] of [
+    ['en', 'en-gb'],
+    ['en-GB', 'en']
+  ]) {
+    const settings = { locale, languages: [other] }
+
+    assert.strictEqual(hasFormTranslations(settings), true)
+    assert.strictEqual(getSubmissionLanguage(other, settings), other)
+    assert.strictEqual(getSubmissionLanguage(locale, settings), locale.toLowerCase())
+  }
 }
 
 function testOnlyTranslationsOfChangedTextAreCleared() {
@@ -553,6 +569,7 @@ async function run() {
   testChoicesAreSentWithoutATitle()
   testSpanishIsATranslationLanguage()
   testRendererLanguagesAreTranslationLanguages()
+  testBothEnglishesAreSeparateLanguages()
   testOnlyTranslationsOfChangedTextAreCleared()
   testOnlyMissingAndOutdatedStringsAreTranslated()
   testOnlyRequestedStringsAreTakenFromTheReply()
