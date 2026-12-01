@@ -123,6 +123,20 @@ test('a translation of text that has since changed shows the current text', () =
   ])
 })
 
+test('a value saved before sources were recorded still shows beside ones that record theirs', () => {
+  const translated = applyFieldTranslation(choice, {
+    title: ['Fruit (fr)'],
+    buttonText: 'Continuer',
+    choices: { a: 'Pomme', b: 'Banane' },
+    // Only the title was translated since sources were recorded
+    _source: { title: 'Fruit' }
+  })
+
+  expect(translated.title).toEqual(['Fruit (fr)'])
+  expect(translated.properties?.buttonText).toBe('Continuer')
+  expect(translated.properties?.choices?.map(c => c.label)).toEqual(['Pomme', 'Banane'])
+})
+
 test('cleared, missing and malformed translations keep the field as it is', () => {
   expect(applyFieldTranslation(choice, null)).toBe(choice)
   expect(applyFieldTranslation(choice, 'x')).toBe(choice)

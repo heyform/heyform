@@ -245,31 +245,82 @@ export function getTranslationWriteUpdates(
 }
 
 // Translations saved before their source text was recorded can't be checked when the form is
-// shown, so a publish clears those whose field changed: the field shows the new primary-language
-// text until it is translated again. Translations with a recorded source are left as they are,
-// and the renderer skips any that no longer match.
+// shown, so a publish clears each such string whose text changed: it shows the new
+// primary-language text until it is translated again. A string with a recorded source is left
+// as it is, and the renderer skips it while it no longer matches.
 export function getOutdatedTranslationUpdates(
   previousFields: FormField[] | undefined,
   nextFields: FormField[] | undefined,
   translations: Record<string, Record<string, unknown> | undefined> | undefined
-): Record<string, null> {
+): Record<string, unknown> {
   const previous = getFormTranslationSource(previousFields)
   const next = getFormTranslationSource(nextFields)
-  // Includes a field whose text was all removed, which has no entry in `next`
-  const changed = Object.keys(previous).filter(
-    id => JSON.stringify(previous[id]) !== JSON.stringify(next[id])
-  )
-  const updates: Record<string, null> = {}
+  const changed: Array<{ id: string; key: string; itemId?: string }> = []
 
-  Object.entries(translations || {}).forEach(([language, fields]) => {
-    changed.forEach(id => {
-      const entry = fields?.[id]
+  // Includes text that was removed, which `next` doesn't have
+  Object.entries(previous).forEach(([id, texts]) => {
+    Object.entries(texts).forEach(([key, text]) => {
+      const nextText = (next[id] as Record<string, any> | undefined)?.[key]
 
-      if (isPlainObject(entry) && !isPlainObject(entry._source)) {
-        updates[`translations.${language}.${id}`] = null
+      if (isPlainObject(text)) {
+        Object.entries(text).forEach(([itemId, label]) => {
+          if (label !== nextText?.[itemId]) {
+            changed.push({ id, key, itemId })
+          }
+        })
+      } else if (text !== nextText) {
+        changed.push({ id, key })
       }
     })
   })
 
+  const updates: Record<string, unknown> = {}
+
+  Object.entries(translations || {}).forEach(([language, fields]) => {
+    const strings: TranslatedString[] = changed
+      .filter(({ id, key, itemId }) => {
+        const entry = fields?.[id]
+
+        if (!isPlainObject(entry)) {
+          return false
+        }
+
+        const value = itemId
+          ? isPlainObject(entry[key])
+            ? entry[key][itemId]
+            : undefined
+          : entry[key]
+        const sources = isPlainObject(entry._source) ? entry._source : {}
+        const source = itemId
+          ? isPlainObject(sources[key])
+            ? sources[key][itemId]
+            : undefined
+          : sources[key]
+
+        return value !== undefined && value !== null && source === undefined
+      })
+      .map(string => ({ ...string, value: null, source: '' }))
+
+    Object.assign(updates, getTranslationWriteUpdates(language, fields, strings))
+  })
+
   return updates
+}
+
+// What a closed form sends so its closed message can show in another language: each language's
+// FORM_TRANSLATION_ID entry, and nothing about its questions
+export function getClosedFormTranslations(
+  translations: Record<string, unknown> | undefined
+): Record<string, Record<string, unknown>> {
+  const result: Record<string, Record<string, unknown>> = {}
+
+  Object.entries(translations || {}).forEach(([language, entries]) => {
+    const entry = isPlainObject(entries) ? entries[FORM_TRANSLATION_ID] : undefined
+
+    if (isPlainObject(entry)) {
+      result[language] = { [FORM_TRANSLATION_ID]: entry }
+    }
+  })
+
+  return result
 }

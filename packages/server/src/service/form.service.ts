@@ -10,7 +10,12 @@ import { TeamService } from './team.service'
 import { GOOGLE_RECAPTCHA_KEY } from '@environments'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
-import { literalSearchRegex, mapToObject, normalizeTranslationLanguages } from '@utils'
+import {
+  getClosedFormTranslations,
+  literalSearchRegex,
+  mapToObject,
+  normalizeTranslationLanguages
+} from '@utils'
 import { getUpdateQuery } from '@utils'
 
 interface UpdateFiledOptions {
@@ -333,11 +338,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form?.translations)),
         themeSettings: form?.themeSettings
       }
     }
@@ -359,11 +367,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form.translations)),
         themeSettings: form.themeSettings
       }
     }

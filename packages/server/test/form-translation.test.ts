@@ -3,6 +3,7 @@ import assert from 'assert'
 
 import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import {
+  getClosedFormTranslations,
   getOutdatedTranslationUpdates,
   getPendingTranslations,
   getReturnedTranslations,
@@ -68,7 +69,12 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
     id: 'choice',
     kind: FieldKindEnum.MULTIPLE_CHOICE,
     title: ['Fruit'],
-    properties: { choices: [{ id: 'a', label }] }
+    properties: {
+      choices: [
+        { id: 'a', label },
+        { id: 'b', label: 'Kiwi' }
+      ]
+    }
   })
   const nested = (title: string): FormField => ({
     id: 'group',
@@ -78,17 +84,22 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
   })
   const kept: FormField = { id: 'kept', kind: FieldKindEnum.SHORT_TEXT, title: ['Same'] }
   const translations = {
-    fr: { choice: { title: 'Fruit' }, nested: { title: 'Avant' }, kept: { title: 'Pareil' } },
+    fr: {
+      choice: { title: 'Fruit', choices: { a: 'Pomme', b: 'Kiwi' } },
+      nested: { title: 'Avant' },
+      kept: { title: 'Pareil' }
+    },
     de: { kept: { title: 'Gleich' } }
   }
 
+  // Only the strings whose text changed, not the rest of their field
   assert.deepStrictEqual(
     getOutdatedTranslationUpdates(
       [choice('Apple'), nested('Before'), kept],
       [choice('Pear'), nested('After'), kept, { id: 'new', kind: FieldKindEnum.SHORT_TEXT }],
       translations
     ),
-    { 'translations.fr.choice': null, 'translations.fr.nested': null }
+    { 'translations.fr.choice.choices.a': null, 'translations.fr.nested.title': null }
   )
   // A question whose text was all removed loses its translation too
   assert.deepStrictEqual(
@@ -97,14 +108,27 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
       [{ id: 'kept', kind: FieldKindEnum.SHORT_TEXT }],
       translations
     ),
-    { 'translations.fr.kept': null, 'translations.de.kept': null }
+    { 'translations.fr.kept.title': null, 'translations.de.kept.title': null }
   )
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), {})
-  // A translation that records its source is checked when the form is shown, so it's kept
+  // A string that records its source is checked when the form is shown, so it's kept, while an
+  // older string in the same entry is cleared
   assert.deepStrictEqual(
-    getOutdatedTranslationUpdates([choice('Apple')], [choice('Pear')], {
-      fr: { choice: { title: 'Fruit', _source: { title: 'Fruit' } } }
-    }),
+    getOutdatedTranslationUpdates(
+      [choice('Apple'), nested('Before')],
+      [choice('Pear'), nested('After')],
+      {
+        fr: {
+          choice: { choices: { a: 'Pomme' }, _source: { choices: { a: 'Apple' } } },
+          nested: { title: 'Avant', description: 'Aide', _source: { description: 'Help' } }
+        }
+      }
+    ),
+    { 'translations.fr.nested.title': null }
+  )
+  // A cleared entry has nothing to clear
+  assert.deepStrictEqual(
+    getOutdatedTranslationUpdates([kept], [], { fr: { kept: null } as any }),
     {}
   )
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), {})
@@ -343,6 +367,19 @@ async function testHandTranslationsAreSavedWithTheirSource() {
   assert.strictEqual(updates.length, 2)
 }
 
+// A closed form shows only its closed message, so it sends only that message's translations
+function testClosedFormsSendOnlyTheClosedMessage() {
+  assert.deepStrictEqual(
+    getClosedFormTranslations({
+      fr: { q1: { title: ['Question'] }, '@form': { closedFormTitle: 'Fermé' } },
+      de: { q1: { title: ['Frage'] } },
+      es: null
+    }),
+    { fr: { '@form': { closedFormTitle: 'Fermé' } } }
+  )
+  assert.deepStrictEqual(getClosedFormTranslations(undefined), {})
+}
+
 async function run() {
   testSourceIncludesQuestionsInsideGroups()
   testChoicesAreSentWithoutATitle()
@@ -354,6 +391,7 @@ async function run() {
   testStoredValues()
   testLongFormsAreSentInParts()
   await testHandTranslationsAreSavedWithTheirSource()
+  testClosedFormsSendOnlyTheClosedMessage()
 }
 
 if (require.main === module) {

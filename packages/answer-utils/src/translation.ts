@@ -155,19 +155,22 @@ function isPlainObject(value: unknown): value is Record<string, any> {
 }
 
 // Whether a stored value is still a translation of the current text. A value saved before
-// `_source` was recorded can't be checked, so it counts as current.
+// sources were recorded has none, even in an entry where other values do, and can't be checked,
+// so it counts as current.
 function isCurrent(
   entry: FieldTranslation,
   key: string,
   current: string | undefined,
   itemId?: string
 ): boolean {
-  if (!isPlainObject(entry._source)) {
-    return true
-  }
+  const sources = isPlainObject(entry._source) ? (entry._source as Record<string, any>) : {}
+  const source = itemId
+    ? isPlainObject(sources[key])
+      ? sources[key][itemId]
+      : undefined
+    : sources[key]
 
-  const source = itemId ? (entry._source as any)[key]?.[itemId] : (entry._source as any)[key]
-  return source === current
+  return source === undefined || source === current
 }
 
 // A copy of the field with every translated text in place: the translation where it was made
