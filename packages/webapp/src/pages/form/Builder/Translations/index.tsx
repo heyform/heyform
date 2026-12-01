@@ -263,7 +263,7 @@ export default function BuilderTranslations() {
           </p>
         ) : (
           <div className="mx-auto max-w-4xl">
-            <div className="text-secondary sticky top-0 z-10 hidden grid-cols-2 gap-x-6 bg-inherit py-3 text-xs font-medium uppercase sm:grid">
+            <div className="text-secondary bg-foreground border-accent-light sticky top-0 z-10 hidden grid-cols-2 gap-x-6 border-b py-3 text-xs font-medium uppercase sm:grid">
               <div>
                 {t('form.builder.translations.original')} · {languageLabel(primary)}
               </div>
