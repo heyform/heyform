@@ -1635,6 +1635,23 @@ button.button-icon-only {
   line-height: 1.5rem;
 }
 
+// Styled like the progress and countdown pills next to it
+.heyform-language-switcher {
+  @apply mr-2 cursor-pointer appearance-none rounded border-0 px-2.5 py-1.5 text-sm outline-none;
+  line-height: 1.5rem;
+  background-color: var(--heyform-button-color);
+  color: var(--heyform-button-text-color);
+
+  &:hover {
+    @apply opacity-80;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heyform-button-color);
+    outline-offset: 2px;
+  }
+}
+
 .heyform-progress {
   @apply flex items-center;
 

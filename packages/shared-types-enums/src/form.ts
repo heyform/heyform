@@ -49,6 +49,8 @@ export interface FormSettings {
   // Translation
   locale?: string
   languages?: string[]
+  // Lets respondents pick one of the form's languages from the form's header
+  enableLanguageSwitcher?: boolean
 
   // Question navigation
   enableQuestionList?: boolean

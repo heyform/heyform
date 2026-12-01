@@ -1215,6 +1215,10 @@
           "headline": "Übersetzungen",
           "subHeadline": "Übersetzen Sie automatisch die Fragen des Formulars in Ihre gewählten Sprachen mit <a>OpenAI ChatGPT</a>.",
           "placeholder": "Sprachen auswählen"
+        },
+        "languageSwitcher": {
+          "headline": "Sprachauswahl",
+          "subHeadline": "Zeigt im Kopfbereich des Formulars ein Menü, in dem Befragte eine seiner Sprachen wählen können."
         }
       },
       "emailNotification": {

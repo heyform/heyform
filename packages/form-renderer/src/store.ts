@@ -14,6 +14,7 @@ import {
   calculateProgress,
   createStoreContext,
   createStoreReducer,
+  getRespondentFields,
   isFile,
   replaceHTML,
   validateLogicField
@@ -128,6 +129,11 @@ export interface IState {
   fields: IFormField[]
   hiddenFields: HiddenField[]
   translations?: Record<string, any>
+  // The form's own fields and whether payments are on, to show them again in another language
+  formFields?: FormField[]
+  allowPayment?: boolean
+  // Called after a respondent picks another language
+  onLocaleChange?: (locale: string) => void
   query: Record<string, any>
   jumpFieldIds: string[]
   logics?: Logic[]
@@ -165,6 +171,31 @@ export interface IState {
 }
 
 const actions: any = {
+  // Shows the form in another of its languages, keeping the answers and the question on screen
+  setLocale: (state: IState, { locale }: { locale: string }) => {
+    const { welcomeField, thankYouFields, allFields } = getRespondentFields(
+      state.formFields,
+      state.translations?.[locale],
+      state.allowPayment
+    )
+    const { fields, variables } = applyLogicToFields(
+      [...allFields, ...thankYouFields].filter(Boolean) as FormField[],
+      state.logics,
+      state.parameters,
+      state.values
+    )
+
+    return {
+      ...state,
+      locale,
+      welcomeField,
+      thankYouFields,
+      allFields,
+      fields,
+      variables
+    }
+  },
+
   setValues: (state: IState, { values }: any) => {
     const newValues = {
       ...state.values,

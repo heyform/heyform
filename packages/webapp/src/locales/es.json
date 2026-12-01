@@ -1278,6 +1278,10 @@
           "headline": "Traducciones",
           "subHeadline": "Traduce automáticamente las preguntas del formulario a los idiomas que elijas usando <a>OpenAI ChatGPT</a>.",
           "placeholder": "Selecciona idiomas"
+        },
+        "languageSwitcher": {
+          "headline": "Selector de idioma",
+          "subHeadline": "Muestra un menú en la cabecera del formulario donde los encuestados pueden elegir uno de sus idiomas."
         }
       },
       "emailNotification": {

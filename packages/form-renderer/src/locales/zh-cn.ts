@@ -312,5 +312,8 @@ export default {
   Vietnam: '越南',
   Yemen: '也门',
   Zambia: '赞比亚',
-  Zimbabwe: '津巴布韦'
+  Zimbabwe: '津巴布韦',
+
+  // Language switcher
+  Language: '语言'
 }

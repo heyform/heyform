@@ -6,6 +6,7 @@ import { resolveEnding } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Countdown } from '../components/Countdown'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 import { Progress } from './Progress'
 
@@ -61,6 +62,7 @@ export const Header: FC = () => {
         </div>
 
         <div className="heyform-header-right">
+          <LanguageSwitcher />
           {state.settings?.enableTimeLimit && state.settings.timeLimit && (
             <Countdown settings={state.settings!} onEnd={handleCountdownEndCallback} />
           )}
