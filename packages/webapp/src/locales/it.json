@@ -1276,7 +1276,7 @@
         },
         "languageSwitcher": {
           "headline": "Selettore di lingua",
-          "subHeadline": "Mostra un menu nell'intestazione del modulo in cui i partecipanti possono scegliere una delle sue lingue."
+          "subHeadline": "Mostra un menu nel piè di pagina del modulo in cui i partecipanti possono scegliere una delle sue lingue."
         }
       },
       "emailNotification": {

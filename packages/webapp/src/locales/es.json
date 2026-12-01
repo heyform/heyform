@@ -1281,7 +1281,7 @@
         },
         "languageSwitcher": {
           "headline": "Selector de idioma",
-          "subHeadline": "Muestra un menú en la cabecera del formulario donde los encuestados pueden elegir uno de sus idiomas."
+          "subHeadline": "Muestra un menú en el pie del formulario donde los encuestados pueden elegir uno de sus idiomas."
         }
       },
       "emailNotification": {

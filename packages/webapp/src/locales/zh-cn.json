@@ -1354,7 +1354,7 @@
         },
         "languageSwitcher": {
           "headline": "语言切换",
-          "subHeadline": "在表单顶部显示一个菜单，让填写者选择表单的语言。"
+          "subHeadline": "在表单底部显示一个菜单，让填写者选择表单的语言。"
         }
       },
       "emailNotification": {

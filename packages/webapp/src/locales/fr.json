@@ -1218,7 +1218,7 @@
         },
         "languageSwitcher": {
           "headline": "Sélecteur de langue",
-          "subHeadline": "Affiche un menu dans l'en-tête du formulaire où les répondants peuvent choisir l'une de ses langues."
+          "subHeadline": "Affiche un menu dans le pied de page du formulaire où les répondants peuvent choisir l'une de ses langues."
         }
       },
       "emailNotification": {

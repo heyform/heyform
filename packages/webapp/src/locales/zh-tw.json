@@ -1224,7 +1224,7 @@
         },
         "languageSwitcher": {
           "headline": "語言切換",
-          "subHeadline": "在表單頂部顯示一個選單，讓填寫者選擇表單的語言。"
+          "subHeadline": "在表單底部顯示一個選單，讓填寫者選擇表單的語言。"
         }
       },
       "emailNotification": {

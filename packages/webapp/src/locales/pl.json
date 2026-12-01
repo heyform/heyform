@@ -1214,7 +1214,7 @@
         },
         "languageSwitcher": {
           "headline": "Wybór języka",
-          "subHeadline": "Pokazuje w nagłówku formularza menu, w którym respondenci mogą wybrać jeden z jego języków."
+          "subHeadline": "Pokazuje w stopce formularza menu, w którym respondenci mogą wybrać jeden z jego języków."
         }
       },
       "emailNotification": {

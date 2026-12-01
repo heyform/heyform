@@ -1214,7 +1214,7 @@
         },
         "languageSwitcher": {
           "headline": "言語の切り替え",
-          "subHeadline": "フォームのヘッダーにメニューを表示し、回答者がフォームの言語を選べるようにします。"
+          "subHeadline": "フォームのフッターにメニューを表示し、回答者がフォームの言語を選べるようにします。"
         }
       },
       "emailNotification": {

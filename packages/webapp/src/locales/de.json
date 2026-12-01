@@ -1218,7 +1218,7 @@
         },
         "languageSwitcher": {
           "headline": "Sprachauswahl",
-          "subHeadline": "Zeigt im Kopfbereich des Formulars ein Menü, in dem Befragte eine seiner Sprachen wählen können."
+          "subHeadline": "Zeigt im Fußbereich des Formulars ein Menü, in dem Befragte eine seiner Sprachen wählen können."
         }
       },
       "emailNotification": {

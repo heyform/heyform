@@ -1357,7 +1357,7 @@
         },
         "languageSwitcher": {
           "headline": "Language switcher",
-          "subHeadline": "Show a menu in the form's header where respondents can pick one of its languages."
+          "subHeadline": "Show a menu in the form's footer where respondents can pick one of its languages."
         }
       },
       "emailNotification": {
