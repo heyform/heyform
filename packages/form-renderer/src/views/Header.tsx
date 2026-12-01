@@ -10,6 +10,19 @@ import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 import { Progress } from './Progress'
 
+// The welcome screen's header: only the language switcher, so a respondent can pick a language
+// before starting, without starting the countdown
+export const WelcomeHeader: FC = () => (
+  <div className="heyform-header">
+    <div className="heyform-header-wrapper">
+      <div className="heyform-header-left" />
+      <div className="heyform-header-right">
+        <LanguageSwitcher />
+      </div>
+    </div>
+  </div>
+)
+
 export const Header: FC = () => {
   const { state, dispatch } = useStore()
 

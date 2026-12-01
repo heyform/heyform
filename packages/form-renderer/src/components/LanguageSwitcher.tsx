@@ -36,12 +36,21 @@ export function getSwitcherLanguages(settings?: {
   return Array.from(new Set(languages))
 }
 
+// Whether the form shows the language switcher: it's on and the form has another language
+export function isLanguageSwitcherShown(settings?: {
+  locale?: string
+  languages?: string[]
+  enableLanguageSwitcher?: boolean
+}): boolean {
+  return !!settings?.enableLanguageSwitcher && getSwitcherLanguages(settings).length > 1
+}
+
 export const LanguageSwitcher: FC = () => {
   const { t } = useTranslation()
   const { state, dispatch } = useStore()
   const languages = useMemo(() => getSwitcherLanguages(state.settings), [state.settings])
 
-  if (!state.settings?.enableLanguageSwitcher || languages.length < 2) {
+  if (!isLanguageSwitcherShown(state.settings)) {
     return null
   }
 

@@ -27,7 +27,7 @@ export function useKey(key: string, callback: (event: KeyboardEvent) => void) {
     (event: KeyboardEvent) => {
       if (event.key === key) {
         const isIgnoredElement = (event.target as any)?.matches(
-          'input, [contenteditable="true"], [contenteditable="true"] *'
+          'input, select, [contenteditable="true"], [contenteditable="true"] *'
         )
 
         if (!isIgnoredElement) {
@@ -54,7 +54,7 @@ export function useEnterKey(id: string, callback: (event: KeyboardEvent) => void
 
       if (elem?.classList.contains('heyform-body-active') && event.key === 'Enter') {
         const isIgnoredElement = (event.target as any)?.matches(
-          'input, [contenteditable="true"], [contenteditable="true"] *'
+          'input, select, [contenteditable="true"], [contenteditable="true"] *'
         )
         const isDropdownOpen = document.body.classList.contains('heyform-dropdown-open')
 
