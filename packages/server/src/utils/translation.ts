@@ -14,7 +14,8 @@ import { normalizeAIRichText } from './ai-rich-text'
 export const TRANSLATION_LANGUAGE_NAMES = {
   cs: 'Czech',
   de: 'German',
-  en: 'English',
+  en: 'American English',
+  'en-gb': 'British English',
   es: 'Spanish',
   fr: 'French',
   id: 'Indonesian',

@@ -16,6 +16,10 @@ export const locales: Record<string, any> = {
   en: {
     translation: en
   },
+  // British English uses the English text: the renderer's own text reads the same in both
+  'en-gb': {
+    translation: en
+  },
   fr: {
     translation: fr
   },

@@ -51,6 +51,14 @@
     "tr": {
       "original": "Türkçe",
       "translated": "Turecki"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Angielski (USA)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Angielski (Wielka Brytania)"
     }
   },
   "timezones": {

@@ -42,3 +42,26 @@ test('the dashboard picks one of its own languages for the browser, never a form
   expect(getDashboardLanguage('cs')).toBe('en')
   expect(getDashboardLanguage('tr-TR')).toBe('en')
 })
+
+test('English (UK) is a form language of its own, beside English (US)', () => {
+  const english = FORM_LANGUAGE_OPTIONS.filter(l => l.value.startsWith('en'))
+
+  expect(
+    english.map(l => [l.value, (en as any).languages[l.translated.split('.')[1]].translated])
+  ).toEqual([
+    ['en', 'English (US)'],
+    ['en-gb', 'English (UK)']
+  ])
+  // The dashboard itself stays in plain English
+  expect(LOCALE_OPTIONS.find(l => l.value === 'en')?.translated).toBe('languages.en.translated')
+  expect(Object.keys(locales)).toContain('en-gb')
+
+  Object.defineProperty(globalThis, 'window', {
+    value: { navigator: { language: 'en-US' } },
+    configurable: true
+  })
+  expect(getRequestedLanguage('en-GB', 'en', ['en-gb'])).toBe('en-gb')
+  expect(getRequestedLanguage('en-US', 'en', ['en-gb'])).toBe('en')
+  expect(getRequestedLanguage('en-AU', 'en', ['en-gb'])).toBe('en')
+  expect(getFormLanguage(Object.keys(locales), 'en-gb')).toBe('en-gb')
+})
