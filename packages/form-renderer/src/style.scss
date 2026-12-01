@@ -1637,7 +1637,7 @@ button.button-icon-only {
 
 // Styled like the footer's buttons
 .heyform-language-switcher {
-  @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm outline-none;
+  @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-0 text-sm outline-none;
   background-color: var(--heyform-button-color);
   color: var(--heyform-button-text-color);
   line-height: 1.5rem;
@@ -1675,7 +1675,8 @@ button.button-icon-only {
 }
 
 .heyform-branding.heyform-branding-compact {
-  @apply flex items-center gap-1.5 px-2.5 py-1;
+  // As tall as the footer's other buttons
+  @apply flex h-8 items-center gap-1.5 px-2.5 py-0;
 }
 
 .heyform-branding-logo {
@@ -1688,8 +1689,8 @@ button.button-icon-only {
 
 .heyform-branding-words {
   @apply opacity-80;
-  font-size: 0.625rem;
-  line-height: 0.75rem;
+  font-size: 0.5625rem;
+  line-height: 0.625rem;
 }
 
 .heyform-branding-name {
