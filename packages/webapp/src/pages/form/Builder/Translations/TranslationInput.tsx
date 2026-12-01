@@ -17,10 +17,12 @@ interface TranslationInputProps {
   onSave: (row: TranslationRow, value: string) => Promise<boolean>
 }
 
-// Rich text counts as empty when it has no visible text, so a stray <br> doesn't save
+// The text in one form, so the editor's HTML and the saved value compare equal when they say
+// the same thing (the browser writes <br /> back as <br>). Rich text with no visible text counts
+// as empty, so a stray <br> doesn't save.
 function normalize(row: TranslationRow, value: string): string {
   if (row.rich) {
-    return htmlUtils.plain(value).trim() ? value : ''
+    return htmlUtils.plain(value).trim() ? htmlUtils.serialize(htmlUtils.parse(value)) : ''
   }
 
   return value.trim()
@@ -35,9 +37,12 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
 
   // What the editor holds now, what the server last saved, and whether a save is running.
   // Saves run one at a time, each sending the latest text, until the two agree.
-  const latest = useRef(row.value)
-  const saved = useRef(row.value)
+  const latest = useRef(normalize(row, row.value))
+  const saved = useRef(latest.current)
   const isSaving = useRef(false)
+  // Only text someone typed is saved: reading the editor back alone never counts as a change,
+  // so an untouched outdated translation stays outdated
+  const isEdited = useRef(false)
 
   async function persist() {
     if (isSaving.current) {
@@ -65,17 +70,21 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
   const { run: save, flush } = useDebounceFn(persist, { wait: 600 })
 
   function handleChange(next: string) {
+    isEdited.current = true
     latest.current = normalize(row, next)
     save()
   }
 
-  function handleBlur() {
-    setIsFocused(false)
-
-    if (row.rich && richRef.current) {
+  // The editor's text right now, once it has been edited
+  function readEditor() {
+    if (isEdited.current && row.rich && richRef.current) {
       latest.current = normalize(row, richRef.current.innerHTML)
     }
+  }
 
+  function handleBlur() {
+    setIsFocused(false)
+    readEditor()
     flush()
     persist()
   }
@@ -91,14 +100,15 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
   // A translation that arrives from elsewhere, such as Auto translate, shows here unless this
   // row has text of its own that isn't saved yet
   useEffect(() => {
+    const incoming = normalize(row, row.value)
     const hasOwnText = isFocused || latest.current !== saved.current || isSaving.current
 
-    if (hasOwnText || row.value === saved.current) {
+    if (hasOwnText || incoming === saved.current) {
       return
     }
 
-    latest.current = row.value
-    saved.current = row.value
+    latest.current = incoming
+    saved.current = incoming
     setValue(row.value)
 
     if (row.rich && richRef.current) {
@@ -109,9 +119,7 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
   // Leaving the view saves what was typed last, before the editor goes away
   useLayoutEffect(
     () => () => {
-      if (row.rich && richRef.current) {
-        latest.current = normalize(row, richRef.current.innerHTML)
-      }
+      readEditor()
 
       if (latest.current !== saved.current) {
         persist()

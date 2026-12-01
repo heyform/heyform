@@ -109,3 +109,27 @@ test('leaving the view saves what was typed last', async () => {
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ key: 'leftLabel' }), 'Peu probable')
 })
+
+test('an untouched rich translation is not saved when the view closes', async () => {
+  const onSave = vi.fn(async () => true)
+  const outdated: TranslationRow = {
+    id: 'q',
+    key: 'title',
+    rich: true,
+    source: 'New title',
+    value: 'Old translation<br />second line',
+    translatedFrom: 'Old title',
+    status: 'outdated'
+  }
+
+  await act(async () =>
+    root.render(<TranslationInput row={outdated} label="Title" onSave={onSave} />)
+  )
+  // The browser writes the line break back differently from how it was saved
+  expect(container.querySelector('[contenteditable]')!.innerHTML).toContain('<br>')
+
+  await act(async () => root.render(<div />))
+  await wait(1000)
+
+  expect(onSave).not.toHaveBeenCalled()
+})
