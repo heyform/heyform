@@ -4,6 +4,7 @@ import { Trans } from 'react-i18next'
 import { useTranslation } from '../utils'
 
 import { LogoIcon } from '../components'
+import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 
 export const Branding: FC = () => {
@@ -32,7 +33,9 @@ export const WelcomeBranding: FC = () => {
   return (
     <div className="heyform-footer heyform-welcome-footer">
       <div className="heyform-footer-wrapper">
-        <div className="heyform-footer-left" />
+        <div className="heyform-footer-left">
+          <LanguageSwitcher />
+        </div>
         <div className="heyform-footer-right">
           <Branding />
         </div>

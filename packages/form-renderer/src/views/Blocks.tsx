@@ -29,10 +29,9 @@ import { ThankYou } from '../blocks/ThankYou'
 import { Website } from '../blocks/Website'
 import { Welcome } from '../blocks/Welcome'
 import { YesNo } from '../blocks/YesNo'
-import { isLanguageSwitcherShown } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 import { Footer } from './Footer'
-import { Header, WelcomeHeader } from './Header'
+import { Header } from './Header'
 
 const QUESTION_TRANSITION_DURATION = 1000
 type TransitionState = 'active' | 'leaving'
@@ -269,12 +268,7 @@ export const Blocks = () => {
   }, [])
 
   if (!state.isStarted && state.welcomeField) {
-    return (
-      <>
-        {isLanguageSwitcherShown(state.settings) && <WelcomeHeader />}
-        <Welcome field={state.welcomeField} />
-      </>
-    )
+    return <Welcome field={state.welcomeField} />
   }
 
   if (state.isSubmitted) {

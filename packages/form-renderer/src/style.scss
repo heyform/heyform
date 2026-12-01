@@ -1635,20 +1635,56 @@ button.button-icon-only {
   line-height: 1.5rem;
 }
 
-// Styled like the progress and countdown pills next to it
+// Styled like the footer's buttons. The native menu lies over the pill, invisible, so the
+// browser's own arrow never shows.
 .heyform-language-switcher {
-  @apply mr-2 cursor-pointer appearance-none rounded border-0 px-2.5 py-1.5 text-sm outline-none;
-  line-height: 1.5rem;
+  @apply relative inline-flex shrink-0 cursor-pointer items-center rounded-md text-sm;
   background-color: var(--heyform-button-color);
   color: var(--heyform-button-text-color);
+  line-height: 1.5rem;
 
   &:hover {
     @apply opacity-80;
   }
 
-  &:focus-visible {
+  &:focus-within {
     outline: 2px solid var(--heyform-button-color);
     outline-offset: 2px;
+  }
+
+  select {
+    @apply absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0;
+  }
+}
+
+.heyform-language-switcher-value {
+  @apply flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5;
+}
+
+// Small screens show the flag and a short code, so the pill fits beside the footer's buttons
+.heyform-language-switcher-name {
+  @apply hidden md:inline;
+}
+
+.heyform-language-switcher-code {
+  @apply md:hidden;
+}
+
+.heyform-language-switcher-icon {
+  @apply h-4 w-4 shrink-0 opacity-80;
+}
+
+// On a phone the language menu, the question buttons and the badge don't fit on one line, so the
+// badge moves to a row of its own below the buttons
+@media (max-width: 767px) {
+  .heyform-footer-with-language {
+    .heyform-footer-wrapper {
+      @apply items-start gap-2;
+    }
+
+    .heyform-footer-right {
+      @apply flex-wrap justify-end gap-2;
+    }
   }
 }
 
@@ -1682,7 +1718,7 @@ button.button-icon-only {
 }
 
 .heyform-branding {
-  @apply rounded-md;
+  @apply whitespace-nowrap rounded-md;
   line-height: 1.5rem;
 }
 
@@ -1879,8 +1915,12 @@ button.heyform-submit-button {
       @apply border-t border-slate-100 bg-white;
     }
 
+    .heyform-footer-wrapper {
+      @apply gap-2;
+    }
+
     .heyform-footer-right {
-      @apply justify-center;
+      @apply flex-1 justify-center;
     }
 
     .heyform-branding {

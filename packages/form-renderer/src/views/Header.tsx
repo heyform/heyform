@@ -6,22 +6,8 @@ import { resolveEnding } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Countdown } from '../components/Countdown'
-import { LanguageSwitcher } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 import { Progress } from './Progress'
-
-// The welcome screen's header: only the language switcher, so a respondent can pick a language
-// before starting, without starting the countdown
-export const WelcomeHeader: FC = () => (
-  <div className="heyform-header">
-    <div className="heyform-header-wrapper">
-      <div className="heyform-header-left" />
-      <div className="heyform-header-right">
-        <LanguageSwitcher />
-      </div>
-    </div>
-  </div>
-)
 
 export const Header: FC = () => {
   const { state, dispatch } = useStore()
@@ -75,7 +61,6 @@ export const Header: FC = () => {
         </div>
 
         <div className="heyform-header-right">
-          <LanguageSwitcher />
           {state.settings?.enableTimeLimit && state.settings.timeLimit && (
             <Countdown settings={state.settings!} onEnd={handleCountdownEndCallback} />
           )}

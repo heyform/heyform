@@ -56,7 +56,7 @@ async function mount(fields: any[]) {
 }
 
 async function pick(locale: string) {
-  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher')!
+  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher select')!
 
   await act(async () => {
     select.value = locale
@@ -66,7 +66,7 @@ async function pick(locale: string) {
 
 test('pressing Enter on the language menu does not submit the form', async () => {
   const onSubmit = await mount([question(false)])
-  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher')!
+  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher select')!
 
   await act(async () => {
     select.focus()

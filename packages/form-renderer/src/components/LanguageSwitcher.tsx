@@ -1,3 +1,4 @@
+import { IconChevronDown } from '@tabler/icons-react'
 import type { FC } from 'react'
 import { useMemo } from 'react'
 
@@ -7,6 +8,27 @@ import { useStore } from '../store'
 
 function normalizeCode(code?: string) {
   return code?.toLowerCase().replace(/_/g, '-')
+}
+
+// A flag for each language the form can be shown in, to find one's own at a glance
+const LANGUAGE_FLAGS: Record<string, string> = {
+  cs: '🇨🇿',
+  de: '🇩🇪',
+  en: '🇬🇧',
+  es: '🇪🇸',
+  fr: '🇫🇷',
+  id: '🇮🇩',
+  it: '🇮🇹',
+  ja: '🇯🇵',
+  pl: '🇵🇱',
+  'pt-br': '🇧🇷',
+  tr: '🇹🇷',
+  'zh-cn': '🇨🇳',
+  'zh-tw': '🇹🇼'
+}
+
+export function getLanguageFlag(code: string): string | undefined {
+  return LANGUAGE_FLAGS[code]
 }
 
 // A language's name in that language, such as "Français", so a respondent finds their own
@@ -62,18 +84,35 @@ export const LanguageSwitcher: FC = () => {
     state.onLocaleChange?.(locale)
   }
 
+  const flag = getLanguageFlag(state.locale)
+
+  // A pill like the footer's other buttons, with the native menu laid over it, so picking a
+  // language works the same everywhere, keyboards and screen readers included
   return (
-    <select
-      className="heyform-language-switcher"
-      value={state.locale}
-      aria-label={t('Language')}
-      onChange={event => handleChange(event.target.value)}
-    >
-      {languages.map(code => (
-        <option key={code} value={code} lang={code}>
-          {getLanguageName(code)}
-        </option>
-      ))}
-    </select>
+    <div className="heyform-language-switcher">
+      <span className="heyform-language-switcher-value" aria-hidden="true">
+        {flag && <span className="heyform-language-switcher-flag">{flag}</span>}
+        <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
+        <span className="heyform-language-switcher-code">
+          {state.locale.split('-')[0].toUpperCase()}
+        </span>
+        <IconChevronDown className="heyform-language-switcher-icon" />
+      </span>
+      <select
+        value={state.locale}
+        aria-label={t('Language')}
+        onChange={event => handleChange(event.target.value)}
+      >
+        {languages.map(code => {
+          const optionFlag = getLanguageFlag(code)
+
+          return (
+            <option key={code} value={code} lang={code}>
+              {optionFlag ? `${optionFlag} ${getLanguageName(code)}` : getLanguageName(code)}
+            </option>
+          )
+        })}
+      </select>
+    </div>
   )
 }

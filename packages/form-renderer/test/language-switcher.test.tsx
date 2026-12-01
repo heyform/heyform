@@ -8,6 +8,7 @@ import { getRespondentFields } from '../src/utils'
 
 import {
   LanguageSwitcher,
+  getLanguageFlag,
   getLanguageName,
   getSwitcherLanguages
 } from '../src/components/LanguageSwitcher'
@@ -100,10 +101,14 @@ test('picking a language shows the form in it and keeps the answers and the ques
     )
   )
 
-  const select = container.querySelector('select')!
+  const select = container.querySelector('.heyform-language-switcher select')!
 
   expect([...select.options].map(o => o.value)).toEqual(['en', 'fr'])
-  expect([...select.options].map(o => o.textContent)).toEqual(['English', 'Français'])
+  expect([...select.options].map(o => o.textContent)).toEqual(['🇬🇧 English', '🇫🇷 Français'])
+  // The pill shows the language picked, with its flag
+  expect(container.querySelector('.heyform-language-switcher-value')?.textContent).toBe(
+    '🇬🇧EnglishEN'
+  )
   expect(select.getAttribute('aria-label')).toBe('Language')
 
   await act(async () => {
@@ -119,7 +124,9 @@ test('picking a language shows the form in it and keeps the answers and the ques
   expect(latest.passedFieldIds).toEqual(['name'])
   expect(onLocaleChange).toHaveBeenCalledWith('fr')
   // The switcher's own label follows the language
-  expect(container.querySelector('select')!.getAttribute('aria-label')).toBe('Langue')
+  expect(
+    container.querySelector('.heyform-language-switcher select')!.getAttribute('aria-label')
+  ).toBe('Langue')
 
   // And back again
   await act(async () => {
@@ -138,7 +145,7 @@ test('the switcher shows only when it is on and the form has another language', 
     await act(async () =>
       root.render(<Harness key={JSON.stringify(settings)} state={initialState(settings)} />)
     )
-    expect(container.querySelector('select')).toBeNull()
+    expect(container.querySelector('.heyform-language-switcher select')).toBeNull()
   }
 })
 
@@ -151,4 +158,6 @@ test('languages are the primary one first, then each translation once', () => {
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
   expect(getLanguageName('de')).toBe('Deutsch')
   expect(getLanguageName('not a code')).toBe('not a code')
+  expect(getLanguageFlag('pt-br')).toBe('🇧🇷')
+  expect(getLanguageFlag('xx')).toBeUndefined()
 })

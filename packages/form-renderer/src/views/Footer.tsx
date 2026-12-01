@@ -1,9 +1,11 @@
 import { IconChevronDown, IconChevronUp, IconLayoutGrid } from '@tabler/icons-react'
+import clsx from 'clsx'
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
 
 import { Button, Tooltip } from '../components'
+import { LanguageSwitcher, isLanguageSwitcherShown } from '../components/LanguageSwitcher'
 import { useStore } from '../store'
 import { Branding } from './Branding'
 
@@ -29,9 +31,15 @@ export const Footer: FC = () => {
   }
 
   return (
-    <div className="heyform-footer">
+    <div
+      className={clsx('heyform-footer', {
+        'heyform-footer-with-language': isLanguageSwitcherShown(state.settings)
+      })}
+    >
       <div className="heyform-footer-wrapper">
-        <div className="heyform-footer-left"></div>
+        <div className="heyform-footer-left">
+          <LanguageSwitcher />
+        </div>
 
         <div className="heyform-footer-right">
           <div className="heyform-pagination">
