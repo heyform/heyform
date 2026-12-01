@@ -133,3 +133,28 @@ test('an untouched rich translation is not saved when the view closes', async ()
 
   expect(onSave).not.toHaveBeenCalled()
 })
+
+test('a title typed right before the view closes is saved', async () => {
+  const onSave = vi.fn(async () => true)
+  const title: TranslationRow = {
+    id: 'q',
+    key: 'title',
+    rich: true,
+    source: 'Your name',
+    value: '',
+    status: 'missing'
+  }
+
+  await act(async () => root.render(<TranslationInput row={title} label="Title" onSave={onSave} />))
+
+  const editor = container.querySelector('[contenteditable]') as HTMLDivElement
+
+  await act(async () => {
+    editor.innerHTML = 'Votre nom'
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })
+  // Well within the editor's own wait before it reports the change
+  await act(async () => root.render(<div />))
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ key: 'title' }), 'Votre nom')
+})

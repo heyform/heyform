@@ -75,6 +75,10 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
     save()
   }
 
+  function markEdited() {
+    isEdited.current = true
+  }
+
   // The editor's text right now, once it has been edited
   function readEditor() {
     if (isEdited.current && row.rich && richRef.current) {
@@ -157,17 +161,21 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
 
       <div className="min-w-0">
         {row.rich ? (
-          <RichText
-            className="border-input text-primary focus-within:border-primary min-h-9 rounded-lg border px-3 py-1.5 text-sm/6"
-            innerRef={richRef as RefObject<HTMLDivElement>}
-            placeholder={t('form.builder.translations.placeholder')}
-            aria-label={label}
-            onFocus={() => setIsFocused(true)}
-            // Blur and leaving the view read the editor directly, so its own short wait
-            // before onChange never loses the last words typed
-            onBlur={handleBlur}
-            onChange={handleChange}
-          />
+          // Typing, pasting and formatting mark the row edited at once: the editor waits a
+          // moment before onChange, and the row may be gone by then
+          <div onInputCapture={markEdited} onPasteCapture={markEdited}>
+            <RichText
+              className="border-input text-primary focus-within:border-primary min-h-9 rounded-lg border px-3 py-1.5 text-sm/6"
+              innerRef={richRef as RefObject<HTMLDivElement>}
+              placeholder={t('form.builder.translations.placeholder')}
+              aria-label={label}
+              onFocus={() => setIsFocused(true)}
+              // Blur and leaving the view read the editor directly, so its own short wait
+              // before onChange never loses the last words typed
+              onBlur={handleBlur}
+              onChange={handleChange}
+            />
+          </div>
         ) : (
           <Input
             value={value}
