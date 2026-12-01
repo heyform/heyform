@@ -4,6 +4,7 @@ import assert from 'assert'
 import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import {
   getClosedFormTranslations,
+  getConditionalTranslationWrites,
   getOutdatedTranslationUpdates,
   getPendingTranslations,
   getReturnedTranslations,
@@ -307,8 +308,9 @@ async function testHandTranslationsAreSavedWithTheirSource() {
     id: 'form_1',
     settings: { languages: ['fr'], closedFormTitle: 'Closed' },
     fields: [{ ...fruit, title: ['Published'] }],
-    // The editor translates the builder's latest version
-    drafts: [fruit],
+    // The editor translates the builder's latest version. The guard passes a plain object, so
+    // there's no `drafts` getter.
+    _drafts: JSON.stringify([fruit]),
     translations: new Map([['fr', { fruit: { title: ['Ancien'], _source: { title: 'Fruit' } } }]])
   }
 
@@ -367,6 +369,61 @@ async function testHandTranslationsAreSavedWithTheirSource() {
   assert.strictEqual(updates.length, 2)
 }
 
+// The job writes each string only while what it read is still there, so a translation saved
+// while it waited for its reply is kept
+function testJobWritesAreConditionalOnWhatItRead() {
+  const strings = [
+    { id: 'fruit', key: 'title', value: ['Fruit (fr)'], source: 'Fruit' },
+    { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
+  ]
+
+  assert.deepStrictEqual(
+    getConditionalTranslationWrites(
+      'fr',
+      { fruit: { title: ['Vieux'], _source: { title: 'Old' } } },
+      strings
+    ),
+    [
+      {
+        updates: {
+          'translations.fr.fruit.title': ['Fruit (fr)'],
+          'translations.fr.fruit._source.title': 'Fruit'
+        },
+        conditions: {
+          'translations.fr.fruit.title': ['Vieux'],
+          'translations.fr.fruit._source.title': 'Old'
+        }
+      },
+      {
+        updates: {
+          'translations.fr.fruit.choices.a': 'Pomme',
+          'translations.fr.fruit._source.choices.a': 'Apple'
+        },
+        conditions: {
+          'translations.fr.fruit.choices.a': { $exists: false },
+          'translations.fr.fruit._source.choices.a': { $exists: false }
+        }
+      }
+    ]
+  )
+
+  // A cleared entry is replaced by the first string; the next builds on it instead of
+  // replacing it again
+  const writes = getConditionalTranslationWrites('fr', { fruit: null }, strings)
+
+  assert.deepStrictEqual(writes[0], {
+    updates: {
+      'translations.fr.fruit': { title: ['Fruit (fr)'], _source: { title: 'Fruit' } }
+    },
+    conditions: { 'translations.fr.fruit': null }
+  })
+  assert.deepStrictEqual(writes[1].conditions, {
+    'translations.fr.fruit.choices.a': { $exists: false },
+    'translations.fr.fruit._source.choices.a': { $exists: false }
+  })
+  assert.deepStrictEqual(getConditionalTranslationWrites('fr', undefined, []), [])
+}
+
 // A closed form shows only its closed message, so it sends only that message's translations
 function testClosedFormsSendOnlyTheClosedMessage() {
   assert.deepStrictEqual(
@@ -392,6 +449,7 @@ async function run() {
   testLongFormsAreSentInParts()
   await testHandTranslationsAreSavedWithTheirSource()
   testClosedFormsSendOnlyTheClosedMessage()
+  testJobWritesAreConditionalOnWhatItRead()
 }
 
 if (require.main === module) {

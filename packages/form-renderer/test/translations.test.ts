@@ -103,3 +103,41 @@ test('a title changed after it was translated shows the current title', () => {
 
   expect(allFields[0].title).toBe('Your full name')
 })
+
+test('the same fields can be shown in one language, then another', () => {
+  const fields: FormField[] = [
+    {
+      id: 'fruit',
+      kind: FieldKindEnum.MULTIPLE_CHOICE,
+      title: ['Fruit'],
+      properties: { buttonText: 'Continue', choices: [{ id: 'a', label: 'Apple' }] }
+    }
+  ]
+  const fr = {
+    fruit: {
+      title: ['Fruits'],
+      buttonText: 'Continuer',
+      choices: { a: 'Pomme' },
+      _source: { title: 'Fruit', buttonText: 'Continue', choices: { a: 'Apple' } }
+    }
+  }
+  const de = {
+    fruit: {
+      title: ['Obst'],
+      buttonText: 'Weiter',
+      choices: { a: 'Apfel' },
+      _source: { title: 'Fruit', buttonText: 'Continue', choices: { a: 'Apple' } }
+    }
+  }
+
+  expect(getRespondentFields(fields, fr).allFields[0].properties?.choices?.[0].label).toBe('Pomme')
+
+  const german = getRespondentFields(fields, de).allFields[0]
+
+  expect(german.title).toBe('Obst')
+  expect(german.properties?.buttonText).toBe('Weiter')
+  expect(german.properties?.choices?.[0].label).toBe('Apfel')
+  // The form's own fields are left as they were
+  expect(fields[0].title).toEqual(['Fruit'])
+  expect(fields[0].properties?.choices?.[0].label).toBe('Apple')
+})

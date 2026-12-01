@@ -7,6 +7,7 @@ import {
   TranslationSource,
   getFormTranslationSource
 } from '@heyform-inc/answer-utils'
+import { helper, parseJson } from '@heyform-inc/utils'
 
 import { normalizeAIRichText } from './ai-rich-text'
 
@@ -73,6 +74,21 @@ export function isRichTranslationKey(key: string) {
 
 export function isTranslationId(id: string) {
   return id === FORM_TRANSLATION_ID || PATH_SEGMENT.test(id)
+}
+
+// The builder's latest version of the fields, which translations are written against. Read from
+// `_drafts`, because a form passed through the permission guard is a plain object without the
+// model's `drafts` getter.
+export function getLatestFormFields(form: { _drafts?: string; fields?: FormField[] }): FormField[] {
+  if (helper.isValid(form._drafts)) {
+    const drafts = parseJson(form._drafts!)
+
+    if (helper.isValidArray(drafts)) {
+      return drafts as FormField[]
+    }
+  }
+
+  return form.fields || []
 }
 
 // A translated value as it is stored: rich text parsed and sanitized like a field's title, other
@@ -242,6 +258,63 @@ export function getTranslationWriteUpdates(
   })
 
   return updates
+}
+
+export interface ConditionalTranslationWrite {
+  updates: Record<string, unknown>
+  conditions: Record<string, unknown>
+}
+
+function valueAt(root: unknown, path: string[]): unknown {
+  return path.reduce<unknown>(
+    (node, segment) => (isPlainObject(node) ? node[segment] : undefined),
+    root
+  )
+}
+
+function setAt(root: Record<string, any>, path: string[], value: unknown) {
+  let node = root
+
+  path.slice(0, -1).forEach(segment => {
+    node[segment] = isPlainObject(node[segment]) ? node[segment] : {}
+    node = node[segment]
+  })
+  node[path[path.length - 1]] = value
+}
+
+// The job's writes, one per string, each on the condition that every path it writes still holds
+// what the job read. A translation saved while the job was waiting for its reply, by hand or by
+// another job, then makes the write match nothing and is kept. Each write is applied to the
+// job's copy before the next, so later strings of the same field build on the earlier ones.
+export function getConditionalTranslationWrites(
+  language: string,
+  existing: Record<string, unknown> | undefined,
+  strings: TranslatedString[]
+): ConditionalTranslationWrite[] {
+  const prefix = `translations.${language}.`
+  const snapshot: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
+  const writes: ConditionalTranslationWrite[] = []
+
+  strings.forEach(string => {
+    const updates = getTranslationWriteUpdates(language, snapshot, [string])
+    const conditions: Record<string, unknown> = {}
+
+    Object.keys(updates).forEach(key => {
+      const value = valueAt(snapshot, key.slice(prefix.length).split('.'))
+      conditions[key] = value === undefined ? { $exists: false } : value
+    })
+
+    if (Object.keys(updates).length < 1) {
+      return
+    }
+
+    Object.entries(updates).forEach(([key, value]) => {
+      setAt(snapshot, key.slice(prefix.length).split('.'), JSON.parse(JSON.stringify(value)))
+    })
+    writes.push({ updates, conditions })
+  })
+
+  return writes
 }
 
 // Translations saved before their source text was recorded can't be checked when the form is

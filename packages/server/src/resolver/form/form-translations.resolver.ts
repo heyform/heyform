@@ -10,6 +10,7 @@ import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
 import {
   TranslatedString,
+  getLatestFormFields,
   getTranslationSourceText,
   getTranslationWriteUpdates,
   isRichTranslationKey,
@@ -43,7 +44,7 @@ export class FormTranslationsResolver {
     assertFormLanguage(form, input.language)
 
     // Translations follow the builder's latest version, which is what its editor shows
-    const source = getFormTranslationSource((form as any).drafts ?? form.fields, form.settings)
+    const source = getFormTranslationSource(getLatestFormFields(form), form.settings)
     const strings: TranslatedString[] = input.translations.map(
       ({ fieldId, key, itemId, value }) => {
         const text = getTranslationSourceText(source, fieldId, key, itemId ?? undefined)

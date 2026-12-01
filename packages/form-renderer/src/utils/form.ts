@@ -150,17 +150,19 @@ export function parseFields(
     return []
   }
 
-  return result!.map(f => {
+  return result!.map(raw => {
     // Adapt with old form structure
-    const titleSchema = (f as unknown as any).titleSchema
+    const titleSchema = (raw as unknown as any).titleSchema
 
-    if (titleSchema) {
-      f.title = titleSchema
+    // A copy with every text a respondent reads in the requested language where it's
+    // translated. The caller's field keeps its own text, so the next render can compare
+    // translations with it again.
+    const f = {
+      ...applyFieldTranslation(
+        titleSchema ? { ...raw, title: titleSchema } : raw,
+        translations[raw.id]
+      )
     }
-
-    // Every text a respondent reads, in the requested language where it's translated. Written
-    // back onto the field, which the rest of the renderer reads.
-    Object.assign(f, applyFieldTranslation(f, translations[f.id]))
 
     const title = f.title as string[]
 

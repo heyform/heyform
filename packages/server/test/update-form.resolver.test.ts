@@ -12,13 +12,20 @@ function createResolver() {
     languages: string[]
   }> = []
 
+  let reserved: { teamId: string; userId: string } | undefined
   const formService = {
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true
     },
-    addTranslateQueue: (formId: string, teamId: string, userId: string, languages: string[]) => {
-      translateQueueArgs.push({ formId, teamId, userId, languages })
+    reserveTranslations: async (teamId: string, userId: string, languages: string[]) => {
+      reserved = { teamId, userId }
+      return languages
+    },
+    queueTranslations: async (formId: string, languages: string[]) => {
+      // The job only translates a language the form has, so it must be saved first
+      assert.ok(updates, 'translations queued before the languages were saved')
+      translateQueueArgs.push({ formId, ...reserved!, languages })
     }
   }
   const resolver = new UpdateFormResolver(formService as any)

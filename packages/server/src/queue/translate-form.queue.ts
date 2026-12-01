@@ -9,9 +9,10 @@ import { FormService } from '@service'
 import {
   TRANSLATION_LANGUAGE_NAMES,
   TranslatedString,
+  getConditionalTranslationWrites,
+  getLatestFormFields,
   getPendingTranslations,
   getReturnedTranslations,
-  getTranslationWriteUpdates,
   mapToObject,
   parseAIJson,
   toStoredTranslation
@@ -89,7 +90,7 @@ export class TranslateFormQueue extends BaseQueue {
     }
 
     // The builder's latest version, which is what was just published or is about to be
-    const fields = (form as any).drafts ?? form.fields
+    const fields = getLatestFormFields(form)
     const existing = mapToObject(form.translations)[language]
     const pending = getPendingTranslations(
       getFormTranslationSource(fields, form.settings),
@@ -150,8 +151,13 @@ export class TranslateFormQueue extends BaseQueue {
       }
     }
 
-    if (strings.length > 0) {
-      await this.formService.update(formId, getTranslationWriteUpdates(language, existing, strings))
+    // A translation saved since the form was read, by hand or by another job, is kept
+    for (const { updates, conditions } of getConditionalTranslationWrites(
+      language,
+      existing,
+      strings
+    )) {
+      await this.formService.update(formId, updates, conditions)
     }
   }
 }
