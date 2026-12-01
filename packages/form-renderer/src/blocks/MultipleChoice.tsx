@@ -19,7 +19,6 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
   const options = useChoicesOption(
     field.properties?.choices,
     field.properties?.randomize,
-    state.translations?.[state.locale]?.[field.id]?.choices,
     field.properties?.badge
   )
   const { min, max, allowMultiple } = useSelectionRange(

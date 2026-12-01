@@ -55,6 +55,7 @@ export { FormDetailResolver, PublicFormResolver } from './form/form-detail.resol
 export { FormSettingResolver } from './form/form-setting.resolver'
 export { FormReportResolver } from './form/form-report.resolver'
 export { UpdateFormResolver } from './form/update-form.resolver'
+export { FormTranslationsResolver } from './form/form-translations.resolver'
 export { UpdateFormArchiveResolver } from './form/update-form-archive.resolver'
 export { UpdateFormSchemasResolver } from './form/update-form-schemas.resolver'
 export { UpdateFormThemeResolver } from './form/update-form-theme.resolver'

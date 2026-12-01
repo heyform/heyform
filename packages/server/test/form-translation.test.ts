@@ -1,11 +1,18 @@
 import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
+import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import {
-  getFormTranslationSource,
   getOutdatedTranslationUpdates,
-  normalizeTranslationLanguages
+  getPendingTranslations,
+  getReturnedTranslations,
+  getTranslationWriteUpdates,
+  normalizeTranslationLanguages,
+  toStoredTranslation
 } from '../src/utils/translation'
+import { getFormTranslationSource } from '@heyform-inc/answer-utils'
+
+import { chunkTranslations } from '../src/queue/translate-form.queue'
 
 function testSourceIncludesQuestionsInsideGroups() {
   const fields: FormField[] = [
@@ -93,7 +100,247 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
     { 'translations.fr.kept': null, 'translations.de.kept': null }
   )
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), {})
+  // A translation that records its source is checked when the form is shown, so it's kept
+  assert.deepStrictEqual(
+    getOutdatedTranslationUpdates([choice('Apple')], [choice('Pear')], {
+      fr: { choice: { title: 'Fruit', _source: { title: 'Fruit' } } }
+    }),
+    {}
+  )
   assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), {})
+}
+
+const fruit: FormField = {
+  id: 'fruit',
+  kind: FieldKindEnum.MULTIPLE_CHOICE,
+  title: ['Fruit'],
+  properties: {
+    choices: [
+      { id: 'a', label: 'Apple' },
+      { id: 'b', label: 'Banana' }
+    ]
+  }
+}
+
+// Auto translate only sends strings without a current translation, so a hand-written one that
+// still matches its text is never replaced
+function testOnlyMissingAndOutdatedStringsAreTranslated() {
+  const source = getFormTranslationSource([
+    fruit,
+    { id: 'legacy', kind: FieldKindEnum.SHORT_TEXT, title: ['Old AI'] },
+    { id: 'done', kind: FieldKindEnum.SHORT_TEXT, title: ['Done'] }
+  ])
+
+  assert.deepStrictEqual(
+    getPendingTranslations(source, {
+      fruit: {
+        title: ['Fruit (hand)'],
+        choices: { a: 'Pomme', b: 'Banane' },
+        _source: { title: 'Fruit', choices: { a: 'Apple', b: 'Plantain' } }
+      },
+      legacy: { title: ['Vieux'] },
+      done: { title: ['Fait'], _source: { title: 'Done' } }
+    }),
+    {
+      // Banana's translation was made from other text; the title is current
+      fruit: { choices: { b: 'Banana' } },
+      // Saved before sources were recorded
+      legacy: { title: 'Old AI' }
+    }
+  )
+  assert.deepStrictEqual(getPendingTranslations(source, undefined), source)
+  // Cleared and blank translations are pending too
+  assert.deepStrictEqual(
+    getPendingTranslations(source, {
+      fruit: {
+        title: null,
+        choices: { a: ' ', b: 'Banane' },
+        _source: { title: 'Fruit', choices: { a: 'Apple', b: 'Banana' } }
+      },
+      legacy: null,
+      done: { title: [], _source: { title: 'Done' } }
+    }),
+    {
+      fruit: { title: 'Fruit', choices: { a: 'Apple' } },
+      legacy: { title: 'Old AI' },
+      done: { title: 'Done' }
+    }
+  )
+}
+
+function testOnlyRequestedStringsAreTakenFromTheReply() {
+  const requested = { fruit: { title: 'Fruit', choices: { a: 'Apple' } } }
+
+  assert.deepStrictEqual(
+    getReturnedTranslations(requested, {
+      fruit: { title: 'Fruit (fr)', description: 'Extra', choices: { a: 'Pomme', z: 'Extra' } },
+      other: { title: 'Extra' }
+    }),
+    [
+      { id: 'fruit', key: 'title', value: 'Fruit (fr)', source: 'Fruit' },
+      { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
+    ]
+  )
+  assert.deepStrictEqual(
+    getReturnedTranslations(requested, { fruit: { title: ' ', choices: 'x' } }),
+    []
+  )
+  assert.deepStrictEqual(getReturnedTranslations(requested, 'not json'), [])
+}
+
+function testStringsAreWrittenOnePathEachWithTheirSource() {
+  const strings = [
+    { id: 'fruit', key: 'title', value: ['Fruit (fr)'], source: 'Fruit' },
+    { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
+  ]
+
+  assert.deepStrictEqual(
+    getTranslationWriteUpdates(
+      'fr',
+      { fruit: { title: ['Old'], choices: { b: 'Banane' } } },
+      strings
+    ),
+    {
+      'translations.fr.fruit.title': ['Fruit (fr)'],
+      'translations.fr.fruit._source.title': 'Fruit',
+      'translations.fr.fruit.choices.a': 'Pomme',
+      'translations.fr.fruit._source.choices.a': 'Apple'
+    }
+  )
+  // MongoDB can't write through null, so a cleared entry or list is replaced whole
+  assert.deepStrictEqual(getTranslationWriteUpdates('fr', { fruit: null }, strings), {
+    'translations.fr.fruit': {
+      title: ['Fruit (fr)'],
+      choices: { a: 'Pomme' },
+      _source: { title: 'Fruit', choices: { a: 'Apple' } }
+    }
+  })
+  assert.deepStrictEqual(
+    getTranslationWriteUpdates(
+      'fr',
+      { fruit: { choices: null, _source: { choices: 'x' } } },
+      strings
+    ),
+    {
+      'translations.fr.fruit.title': ['Fruit (fr)'],
+      'translations.fr.fruit._source.title': 'Fruit',
+      'translations.fr.fruit.choices': { a: 'Pomme' },
+      'translations.fr.fruit._source.choices': { a: 'Apple' }
+    }
+  )
+  // Clearing writes null and keeps the recorded source
+  assert.deepStrictEqual(
+    getTranslationWriteUpdates('fr', {}, [
+      { id: 'fruit', key: 'title', value: null, source: 'Fruit' }
+    ]),
+    { 'translations.fr.fruit.title': null }
+  )
+  // Ids that can't be a MongoDB path segment are never written
+  assert.deepStrictEqual(
+    getTranslationWriteUpdates('fr', {}, [
+      { id: 'a.b', key: 'title', value: 'x', source: 'y' },
+      { id: 'fruit', key: 'choices', itemId: '$x', value: 'x', source: 'y' }
+    ]),
+    {}
+  )
+}
+
+function testStoredValues() {
+  // Rich text is stored parsed, like a field's title, and sanitized
+  const title = toStoredTranslation('title', '<b>Fruit</b> (fr)<img src=x onerror=alert(1)>')
+  assert.ok(Array.isArray(title))
+  assert.ok(!JSON.stringify(title).includes('onerror'))
+  assert.strictEqual(toStoredTranslation('buttonText', '  Continuer '), 'Continuer')
+  assert.strictEqual(toStoredTranslation('buttonText', '   '), null)
+  assert.strictEqual(toStoredTranslation('title', ''), null)
+  assert.strictEqual(toStoredTranslation('title', undefined), null)
+}
+
+function testLongFormsAreSentInParts() {
+  const pending: Record<string, any> = {
+    a: { title: 'A', choices: { x: '1', y: '2' } },
+    b: { title: 'B' },
+    c: { title: 'C', description: 'D' },
+    d: { choices: { x: '1', y: '2', z: '3', w: '4' } }
+  }
+
+  assert.deepStrictEqual(
+    chunkTranslations(pending, 4).map(chunk => Object.keys(chunk)),
+    [['a', 'b'], ['c'], ['d']]
+  )
+  assert.deepStrictEqual(chunkTranslations({}), [])
+}
+
+async function testHandTranslationsAreSavedWithTheirSource() {
+  const updates: Record<string, any>[] = []
+  const resolver = new FormTranslationsResolver({
+    update: async (_: string, u: Record<string, any>) => {
+      updates.push(u)
+      return true
+    }
+  } as any)
+  const form: any = {
+    id: 'form_1',
+    settings: { languages: ['fr'], closedFormTitle: 'Closed' },
+    fields: [{ ...fruit, title: ['Published'] }],
+    // The editor translates the builder's latest version
+    drafts: [fruit],
+    translations: new Map([['fr', { fruit: { title: ['Ancien'], _source: { title: 'Fruit' } } }]])
+  }
+
+  await resolver.updateFormTranslations(form, {
+    formId: 'form_1',
+    language: 'fr',
+    translations: [
+      { fieldId: 'fruit', key: 'title', value: '<p>Fruit <b>(fr)</b></p>' },
+      { fieldId: 'fruit', key: 'choices', itemId: 'a', value: ' Pomme ' },
+      { fieldId: '@form', key: 'closedFormTitle', value: 'Fermé' }
+    ]
+  })
+
+  assert.strictEqual(updates.length, 1)
+  assert.ok(Array.isArray(updates[0]['translations.fr.fruit.title']))
+  assert.deepStrictEqual(
+    {
+      ...updates[0],
+      'translations.fr.fruit.title': undefined
+    },
+    {
+      'translations.fr.fruit.title': undefined,
+      'translations.fr.fruit._source.title': 'Fruit',
+      'translations.fr.fruit.choices.a': 'Pomme',
+      'translations.fr.fruit._source.choices.a': 'Apple',
+      'translations.fr.@form.closedFormTitle': 'Fermé',
+      'translations.fr.@form._source.closedFormTitle': 'Closed'
+    }
+  )
+
+  // Clearing a translation
+  await resolver.updateFormTranslations(form, {
+    formId: 'form_1',
+    language: 'fr',
+    translations: [{ fieldId: 'fruit', key: 'choices', itemId: 'a', value: '' }]
+  })
+  assert.deepStrictEqual(updates[1], { 'translations.fr.fruit.choices.a': null })
+
+  // Text the form doesn't have, a list key without its item, or a language the form isn't in
+  for (const [language, translation] of [
+    ['fr', { fieldId: 'fruit', key: 'description', value: 'x' }],
+    ['fr', { fieldId: 'fruit', key: 'choices', value: 'x' }],
+    ['fr', { fieldId: 'fruit', key: 'title', itemId: 'a', value: 'x' }],
+    ['fr', { fieldId: 'missing', key: 'title', value: 'x' }],
+    ['fr', { fieldId: 'fruit', key: '__proto__', value: 'x' }],
+    ['de', { fieldId: 'fruit', key: 'title', value: 'x' }]
+  ] as const) {
+    await assert.rejects(
+      resolver.updateFormTranslations(form, {
+        formId: 'form_1',
+        language,
+        translations: [translation as any]
+      })
+    )
+  }
+  assert.strictEqual(updates.length, 2)
 }
 
 async function run() {
@@ -101,6 +348,12 @@ async function run() {
   testChoicesAreSentWithoutATitle()
   testSpanishIsATranslationLanguage()
   testOnlyTranslationsOfChangedTextAreCleared()
+  testOnlyMissingAndOutdatedStringsAreTranslated()
+  testOnlyRequestedStringsAreTakenFromTheReply()
+  testStringsAreWrittenOnePathEachWithTheirSource()
+  testStoredValues()
+  testLongFormsAreSentInParts()
+  await testHandTranslationsAreSavedWithTheirSource()
 }
 
 if (require.main === module) {

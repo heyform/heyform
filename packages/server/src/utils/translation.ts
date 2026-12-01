@@ -1,7 +1,14 @@
-import { CHOICES_FIELD_KINDS, FormField } from '@heyform-inc/shared-types-enums'
+import { FormField } from '@heyform-inc/shared-types-enums'
 
-import { flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
-import { helper } from '@heyform-inc/utils'
+import {
+  FORM_TRANSLATION_ID,
+  LIST_TRANSLATION_KEYS,
+  RICH_TRANSLATION_KEYS,
+  TranslationSource,
+  getFormTranslationSource
+} from '@heyform-inc/answer-utils'
+
+import { normalizeAIRichText } from './ai-rich-text'
 
 export const TRANSLATION_LANGUAGE_NAMES = {
   de: 'German',
@@ -36,49 +43,211 @@ export function normalizeTranslationLanguages(languages: unknown): string[] {
   )
 }
 
-export interface FieldTranslationSource {
-  title?: string
-  description?: string
-  choices?: Record<string, string>
+// One string of a form in one language: the field (or FORM_TRANSLATION_ID), the text's key, the
+// item for a list such as choices, the value to store (null clears it), and the text it
+// translates.
+export interface TranslatedString {
+  id: string
+  key: string
+  itemId?: string
+  value: unknown
+  source: string
 }
 
-// The text the translation job sends, keyed by field id: each field's title and description as
-// HTML, and the labels of its choices. Questions inside a group are included, because the
-// renderer shows them with their own translations.
-export function getFormTranslationSource(
-  fields?: FormField[]
-): Record<string, FieldTranslationSource> {
-  const source: Record<string, FieldTranslationSource> = {}
+const LIST_KEYS: readonly string[] = LIST_TRANSLATION_KEYS
+const RICH_KEYS: readonly string[] = RICH_TRANSLATION_KEYS
+// Ids become MongoDB path segments, so only these characters are written
+const PATH_SEGMENT = /^[A-Za-z0-9_-]{1,64}$/
 
-  flattenFields(fields, true).forEach(f => {
-    const entry: FieldTranslationSource = {}
+function isPlainObject(value: unknown): value is Record<string, any> {
+  return !!value && typeof value === 'object' && !Array.isArray(value)
+}
 
-    if (helper.isValid(f.title)) {
-      entry.title = htmlUtils.serialize(f.title as string[])
-    }
+export function isListTranslationKey(key: string) {
+  return LIST_KEYS.includes(key)
+}
 
-    if (helper.isValid(f.description)) {
-      entry.description = htmlUtils.serialize(f.description as string[])
-    }
+export function isRichTranslationKey(key: string) {
+  return RICH_KEYS.includes(key)
+}
 
-    if (CHOICES_FIELD_KINDS.includes(f.kind) && helper.isValidArray(f.properties?.choices)) {
-      entry.choices = f.properties!.choices!.reduce(
-        (prev, next) => ({ ...prev, [next.id]: next.label }),
-        {} as Record<string, string>
-      )
-    }
+export function isTranslationId(id: string) {
+  return id === FORM_TRANSLATION_ID || PATH_SEGMENT.test(id)
+}
 
-    if (Object.keys(entry).length > 0) {
-      source[f.id] = entry
+// A translated value as it is stored: rich text parsed and sanitized like a field's title, other
+// text trimmed. Blank becomes null, which clears the translation. Throws on invalid rich text.
+export function toStoredTranslation(key: string, value: unknown): unknown {
+  if (typeof value !== 'string' || !value.trim()) {
+    return null
+  }
+
+  if (isRichTranslationKey(key)) {
+    const nodes = normalizeAIRichText(value)
+    return nodes.length > 0 ? nodes : null
+  }
+
+  return value.trim()
+}
+
+// The text a string translates, or undefined when the form doesn't have it
+export function getTranslationSourceText(
+  source: Record<string, TranslationSource>,
+  id: string,
+  key: string,
+  itemId?: string
+): string | undefined {
+  const text = (source[id] as Record<string, unknown> | undefined)?.[key]
+
+  if (isListTranslationKey(key)) {
+    return itemId && isPlainObject(text) && typeof text[itemId] === 'string'
+      ? text[itemId]
+      : undefined
+  }
+
+  return !itemId && typeof text === 'string' ? text : undefined
+}
+
+// The strings of `source` that a language has no current translation for: missing, cleared, or
+// translated from text that has since changed. A translation saved before sources were recorded
+// counts as outdated, so the job records its source.
+export function getPendingTranslations(
+  source: Record<string, TranslationSource>,
+  existing: Record<string, unknown> | undefined
+): Record<string, TranslationSource> {
+  const pending: Record<string, TranslationSource> = {}
+
+  Object.entries(source).forEach(([id, texts]) => {
+    const entry = isPlainObject(existing?.[id]) ? (existing![id] as Record<string, any>) : {}
+    const sources = isPlainObject(entry._source) ? entry._source : undefined
+    const result: Record<string, any> = {}
+
+    Object.entries(texts).forEach(([key, text]) => {
+      if (isPlainObject(text)) {
+        const values = isPlainObject(entry[key]) ? entry[key] : {}
+        const items = Object.entries(text).filter(
+          ([itemId, label]) =>
+            typeof values[itemId] !== 'string' ||
+            !values[itemId].trim() ||
+            sources?.[key]?.[itemId] !== label
+        )
+
+        if (items.length > 0) {
+          result[key] = Object.fromEntries(items)
+        }
+      } else if (
+        entry[key] === undefined ||
+        entry[key] === null ||
+        entry[key] === '' ||
+        (Array.isArray(entry[key]) && entry[key].length < 1) ||
+        sources?.[key] !== text
+      ) {
+        result[key] = text
+      }
+    })
+
+    if (Object.keys(result).length > 0) {
+      pending[id] = result
     }
   })
 
-  return source
+  return pending
 }
 
-// The translations a publish makes outdated, as updates that clear them: for each language,
-// every translated field whose title, description or choices changed. A cleared field shows the
-// new primary-language text until the translation job runs again, rather than the old question.
+// The strings of a translation the job asked for and got back, ready to store. Anything else in
+// the reply is ignored, and so is a value that isn't a non-blank string.
+export function getReturnedTranslations(
+  requested: Record<string, TranslationSource>,
+  reply: unknown
+): Array<Omit<TranslatedString, 'value'> & { value: string }> {
+  const strings: Array<Omit<TranslatedString, 'value'> & { value: string }> = []
+
+  if (!isPlainObject(reply)) {
+    return strings
+  }
+
+  Object.entries(requested).forEach(([id, texts]) => {
+    const returned = reply[id]
+
+    if (!isPlainObject(returned)) {
+      return
+    }
+
+    Object.entries(texts).forEach(([key, text]) => {
+      if (isPlainObject(text)) {
+        Object.entries(text).forEach(([itemId, label]) => {
+          const value = returned[key]?.[itemId]
+
+          if (typeof value === 'string' && value.trim()) {
+            strings.push({ id, key, itemId, value, source: label as string })
+          }
+        })
+      } else if (typeof returned[key] === 'string' && returned[key].trim()) {
+        strings.push({ id, key, value: returned[key], source: text as string })
+      }
+    })
+  })
+
+  return strings
+}
+
+// MongoDB updates that store each string's value and the text it translates, one path per
+// string so other strings saved meanwhile are left alone. MongoDB can't write through a value
+// that isn't an object (a translation cleared to null), so such a value is replaced whole.
+export function getTranslationWriteUpdates(
+  language: string,
+  existing: Record<string, unknown> | undefined,
+  strings: TranslatedString[]
+): Record<string, unknown> {
+  const base = `translations.${language}`
+  const updates: Record<string, unknown> = {}
+
+  function write(path: string[], value: unknown) {
+    let node: unknown = existing
+
+    for (let i = 0; i < path.length - 1; i++) {
+      const next = isPlainObject(node) ? node[path[i]] : undefined
+
+      if (next !== undefined && !isPlainObject(next)) {
+        const key = [base, ...path.slice(0, i + 1)].join('.')
+        const replacement = isPlainObject(updates[key]) ? updates[key] : {}
+        let target = replacement as Record<string, any>
+
+        path.slice(i + 1, -1).forEach(segment => {
+          target[segment] = isPlainObject(target[segment]) ? target[segment] : {}
+          target = target[segment]
+        })
+        target[path[path.length - 1]] = value
+        updates[key] = replacement
+        return
+      }
+
+      node = next
+    }
+
+    updates[[base, ...path].join('.')] = value
+  }
+
+  strings.forEach(({ id, key, itemId, value, source }) => {
+    if (!isTranslationId(id) || (itemId !== undefined && !PATH_SEGMENT.test(itemId))) {
+      return
+    }
+
+    const path = itemId ? [id, key, itemId] : [id, key]
+    write(path, value)
+
+    if (value !== null) {
+      write(itemId ? [id, '_source', key, itemId] : [id, '_source', key], source)
+    }
+  })
+
+  return updates
+}
+
+// Translations saved before their source text was recorded can't be checked when the form is
+// shown, so a publish clears those whose field changed: the field shows the new primary-language
+// text until it is translated again. Translations with a recorded source are left as they are,
+// and the renderer skips any that no longer match.
 export function getOutdatedTranslationUpdates(
   previousFields: FormField[] | undefined,
   nextFields: FormField[] | undefined,
@@ -94,7 +263,9 @@ export function getOutdatedTranslationUpdates(
 
   Object.entries(translations || {}).forEach(([language, fields]) => {
     changed.forEach(id => {
-      if (fields?.[id]) {
+      const entry = fields?.[id]
+
+      if (isPlainObject(entry) && !isPlainObject(entry._source)) {
         updates[`translations.${language}.${id}`] = null
       }
     })
