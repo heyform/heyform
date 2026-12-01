@@ -113,3 +113,19 @@ test('CSV parsing follows RFC 4180', () => {
     ['multi\nline', 'x', '', '']
   ])
 })
+
+test('values that start with an apostrophe or a space read back exactly', () => {
+  const sections = getTranslationSections(fields, settings, {
+    fruit: {
+      title: [' Bonjour '],
+      choices: { a: "'=1+1", b: "'quoted" },
+      _source: { title: 'Old title', choices: { a: '=SUM(1,2)', b: 'Banana "split"' } }
+    }
+  })
+  const csv = toTranslationCSV(sections, () => '')
+
+  expect(parseCSV(csv)[2][5]).toBe("''=1+1")
+  expect(readTranslationCSV(csv, sections)).toEqual({ changes: [], unknown: 0 })
+  // The title stays outdated, untouched
+  expect(sections[0].rows[0].status).toBe('outdated')
+})

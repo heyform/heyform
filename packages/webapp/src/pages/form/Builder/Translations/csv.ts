@@ -14,17 +14,16 @@ export const TRANSLATION_CSV_COLUMNS = [
 ] as const
 
 // Spreadsheets run a cell that starts with one of these as a formula. Such a cell is written
-// with a leading apostrophe, which spreadsheets hide, and the apostrophe is removed on import.
-const FORMULA_PREFIXES = ['=', '+', '-', '@']
+// with a leading apostrophe, which spreadsheets hide. So that import can always remove exactly
+// one, a value that already starts with an apostrophe gets one too.
+const ESCAPED_PREFIXES = ['=', '+', '-', '@', "'"]
 
 function neutralize(value: string): string {
-  return FORMULA_PREFIXES.includes(value.charAt(0)) ? `'${value}` : value
+  return ESCAPED_PREFIXES.includes(value.charAt(0)) ? `'${value}` : value
 }
 
 function restore(value: string): string {
-  return value.charAt(0) === "'" && FORMULA_PREFIXES.includes(value.charAt(1))
-    ? value.slice(1)
-    : value
+  return value.charAt(0) === "'" ? value.slice(1) : value
 }
 
 function cell(value: string): string {
@@ -139,8 +138,8 @@ export function readTranslationCSV(
   let unknown = 0
 
   lines.forEach(cells => {
-    const get = (name: keyof typeof index) =>
-      index[name] >= 0 ? restore((cells[index[name]] || '').trim()) : ''
+    const raw = (name: keyof typeof index) => (index[name] >= 0 ? cells[index[name]] || '' : '')
+    const get = (name: keyof typeof index) => restore(raw(name).trim())
     const row = rows.get(`${get('id')}\u0000${get('key')}\u0000${get('item')}`)
 
     if (!row) {
@@ -148,12 +147,16 @@ export function readTranslationCSV(
       return
     }
 
-    let value = get('translation')
+    // Rich text keeps its spaces and compares in one form, so a translation exported and
+    // imported unchanged isn't a change: saving it would mark an outdated one current. With no
+    // visible text it's empty. Other text is trimmed, as the editor saves it.
+    let value: string
 
-    // Rich text compares in one form, so a translation exported and imported unchanged isn't a
-    // change: saving it would mark an outdated one current. With no visible text it's empty.
     if (row.rich) {
-      value = htmlUtils.plain(value).trim() ? htmlUtils.serialize(htmlUtils.parse(value)) : ''
+      const html = restore(raw('translation'))
+      value = htmlUtils.plain(html).trim() ? htmlUtils.serialize(htmlUtils.parse(html)) : ''
+    } else {
+      value = get('translation')
     }
 
     if (value !== row.value) {
