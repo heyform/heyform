@@ -1,4 +1,11 @@
-import { IconDots, IconLanguage, IconPlayerPlay, IconPlus, IconSparkles } from '@tabler/icons-react'
+import {
+  IconDots,
+  IconFileSpreadsheet,
+  IconLanguage,
+  IconPlayerPlay,
+  IconPlus,
+  IconSparkles
+} from '@tabler/icons-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -17,6 +24,10 @@ import { useAppStore, useFormStore } from '@/store'
 
 import { useStoreContext } from '../store'
 import { TranslationInput } from './TranslationInput'
+import { TranslationCSVError, readTranslationCSV, toTranslationCSV } from './csv'
+
+// The most strings the server takes in one save
+const IMPORT_BATCH_SIZE = 500
 
 // How often, and how many times, to look for Auto translate's results
 const REFRESH_INTERVAL = 3_000
@@ -37,6 +48,8 @@ export default function BuilderTranslations() {
   const [language, setLanguage] = useState<string | undefined>(languages[0])
   const [isTranslating, setIsTranslating] = useState(false)
   const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const fileRef = useRef<HTMLInputElement>(null)
+  const [isImporting, setIsImporting] = useState(false)
 
   useEffect(() => {
     if (!language || !languages.includes(language)) {
@@ -169,6 +182,74 @@ export default function BuilderTranslations() {
     }
   }
 
+  function handleImportExport(value: string) {
+    if (value === 'export') {
+      const csv = toTranslationCSV(sections, sectionHeading)
+      const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
+      const link = document.createElement('a')
+
+      link.href = url
+      link.download = `${form?.name || 'form'} (${language}).csv`
+      document.body.appendChild(link)
+      link.click()
+      link.remove()
+      setTimeout(() => URL.revokeObjectURL(url), 1_000)
+    } else {
+      fileRef.current?.click()
+    }
+  }
+
+  // Saves every translation a file changes, then shows what the server has
+  async function handleImportFile(file?: File) {
+    if (!file || !language) {
+      return
+    }
+
+    setIsImporting(true)
+
+    try {
+      const { changes, unknown } = readTranslationCSV(await file.text(), sections)
+
+      for (let i = 0; i < changes.length; i += IMPORT_BATCH_SIZE) {
+        await FormService.updateTranslations(
+          form!.id,
+          language,
+          changes.slice(i, i + IMPORT_BATCH_SIZE).map(({ row, value }) => ({
+            fieldId: row.id,
+            key: row.key,
+            itemId: row.itemId,
+            value
+          }))
+        )
+      }
+
+      if (changes.length > 0) {
+        await refreshTranslations()
+      }
+
+      toast({
+        title:
+          changes.length > 0
+            ? t('form.builder.translations.importDone', { count: changes.length })
+            : t('form.builder.translations.importNothing'),
+        message:
+          unknown > 0 ? t('form.builder.translations.importSkipped', { count: unknown }) : undefined
+      })
+    } catch (err) {
+      showError(
+        err instanceof TranslationCSVError
+          ? { message: t('form.builder.translations.importInvalid') }
+          : err
+      )
+    } finally {
+      setIsImporting(false)
+
+      if (fileRef.current) {
+        fileRef.current.value = ''
+      }
+    }
+  }
+
   function rowLabel(row: TranslationRow) {
     return t(`form.builder.translations.keys.${row.key}`)
   }
@@ -245,6 +326,27 @@ export default function BuilderTranslations() {
               <IconPlayerPlay className="h-4 w-4" />
               {t('form.builder.translations.preview')}
             </Button.Ghost>
+            <Dropdown
+              options={[
+                { value: 'export', label: t('form.builder.translations.export') },
+                { value: 'import', label: t('form.builder.translations.import') }
+              ]}
+              contentProps={{ align: 'end' }}
+              onClick={handleImportExport}
+            >
+              <Button.Ghost size="sm" loading={isImporting} disabled={sections.length < 1}>
+                <IconFileSpreadsheet className="h-4 w-4" />
+                {t('form.builder.translations.importExport')}
+              </Button.Ghost>
+            </Dropdown>
+            <input
+              ref={fileRef}
+              type="file"
+              accept=".csv,text/csv"
+              className="hidden"
+              data-testid="translations-import"
+              onChange={event => handleImportFile(event.target.files?.[0])}
+            />
           </>
         )}
 
