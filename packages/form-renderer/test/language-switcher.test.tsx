@@ -8,7 +8,7 @@ import { getRespondentFields } from '../src/utils'
 
 import {
   LanguageSwitcher,
-  getLanguageFlag,
+  getLanguageCountry,
   getLanguageName,
   getSwitcherLanguages
 } from '../src/components/LanguageSwitcher'
@@ -101,20 +101,28 @@ test('picking a language shows the form in it and keeps the answers and the ques
     )
   )
 
-  const select = container.querySelector('.heyform-language-switcher select')!
+  const button = container.querySelector<HTMLButtonElement>('.heyform-language-switcher')!
 
-  expect([...select.options].map(o => o.value)).toEqual(['en', 'fr'])
-  expect([...select.options].map(o => o.textContent)).toEqual(['🇬🇧 English', '🇫🇷 Français'])
-  // The pill shows the language picked, with its flag
-  expect(container.querySelector('.heyform-language-switcher-value')?.textContent).toBe(
-    '🇬🇧EnglishEN'
-  )
-  expect(select.getAttribute('aria-label')).toBe('Language')
+  expect(button.getAttribute('role')).toBe('combobox')
+  expect(button.getAttribute('aria-label')).toBe('Language')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  // The pill shows the language picked, with its flag from flag-icons
+  expect(button.querySelector('.fi-us')).not.toBeNull()
+  expect(button.querySelector('.heyform-language-switcher-name')?.textContent).toBe('English (US)')
 
-  await act(async () => {
-    select.value = 'fr'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  await act(async () => button.click())
+
+  const options = [...document.querySelectorAll('[role="option"]')]
+
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+  expect(options.map(o => o.textContent)).toEqual(['English (US)', 'Français'])
+  expect(options.map(o => o.querySelector('.fi')?.className)).toEqual([
+    expect.stringContaining('fi-us'),
+    expect.stringContaining('fi-fr')
+  ])
+  expect(options[0].getAttribute('aria-selected')).toBe('true')
+
+  await act(async () => (options[1] as HTMLElement).click())
 
   expect(latest.locale).toBe('fr')
   expect(latest.fields.map(f => f.title)).toEqual(['Votre nom', 'Fruit (fr)'])
@@ -124,16 +132,30 @@ test('picking a language shows the form in it and keeps the answers and the ques
   expect(latest.passedFieldIds).toEqual(['name'])
   expect(onLocaleChange).toHaveBeenCalledWith('fr')
   // The switcher's own label follows the language
-  expect(
-    container.querySelector('.heyform-language-switcher select')!.getAttribute('aria-label')
-  ).toBe('Langue')
+  expect(button.getAttribute('aria-label')).toBe('Langue')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
 
-  // And back again
-  await act(async () => {
-    select.value = 'en'
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  // And back again, with the keyboard: the list opens on the language picked
+  const key = (k: string) =>
+    act(async () => {
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+    })
+
+  await key('ArrowDown')
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+  expect(button.getAttribute('aria-activedescendant')).toMatch(/-fr$/)
+  await key('ArrowUp')
+  expect(button.getAttribute('aria-activedescendant')).toMatch(/-en$/)
+  await key('Enter')
+  expect(latest.locale).toBe('en')
   expect(latest.fields.map(f => f.title)).toEqual(['Your name', 'Fruit'])
+
+  // Escape closes without changing the language
+  await key('ArrowDown')
+  await key('End')
+  await key('Escape')
+  expect(button.getAttribute('aria-expanded')).toBe('false')
+  expect(latest.locale).toBe('en')
 })
 
 test('the switcher shows only when it is on and the form has another language', async () => {
@@ -145,7 +167,7 @@ test('the switcher shows only when it is on and the form has another language', 
     await act(async () =>
       root.render(<Harness key={JSON.stringify(settings)} state={initialState(settings)} />)
     )
-    expect(container.querySelector('.heyform-language-switcher select')).toBeNull()
+    expect(container.querySelector('.heyform-language-switcher')).toBeNull()
   }
 })
 
@@ -157,7 +179,12 @@ test('languages are the primary one first, then each translation once', () => {
   ])
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
   expect(getLanguageName('de')).toBe('Deutsch')
+  // English is offered as two languages, each with its own flag; Traditional Chinese has none
+  expect(getLanguageName('en')).toBe('English (US)')
+  expect(getLanguageName('en-gb')).toBe('English (UK)')
+  expect(getLanguageCountry('en-gb')).toBe('gb')
+  expect(getLanguageCountry('zh-tw')).toBeUndefined()
   expect(getLanguageName('not a code')).toBe('not a code')
-  expect(getLanguageFlag('pt-br')).toBe('🇧🇷')
-  expect(getLanguageFlag('xx')).toBeUndefined()
+  expect(getLanguageCountry('pt-br')).toBe('br')
+  expect(getLanguageCountry('xx')).toBeUndefined()
 })

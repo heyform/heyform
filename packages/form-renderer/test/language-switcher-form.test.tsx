@@ -56,12 +56,12 @@ async function mount(fields: any[]) {
 }
 
 async function pick(locale: string) {
-  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher select')!
-
-  await act(async () => {
-    select.value = locale
-    select.dispatchEvent(new Event('change', { bubbles: true }))
-  })
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('.heyform-language-switcher')!.click()
+  )
+  await act(async () =>
+    document.querySelector<HTMLElement>(`[role="option"][lang="${locale}"]`)!.click()
+  )
 }
 
 test('the language menu sits on the left of the footer, not in the header', async () => {
@@ -74,16 +74,37 @@ test('the language menu sits on the left of the footer, not in the header', asyn
   )
 })
 
-test('pressing Enter on the language menu does not submit the form', async () => {
+test('the keys that work the language menu never reach the form', async () => {
   const onSubmit = await mount([question(false)])
-  const select = container.querySelector<HTMLSelectElement>('.heyform-language-switcher select')!
+  const button = container.querySelector<HTMLButtonElement>('.heyform-language-switcher')!
+  const key = (k: string) =>
+    act(async () => {
+      button.focus()
+      button.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true }))
+    })
 
-  await act(async () => {
-    select.focus()
-    select.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  })
+  await key('Enter')
+  expect(button.getAttribute('aria-expanded')).toBe('true')
+  await key('ArrowDown')
+  await key('Enter')
 
   expect(onSubmit).not.toHaveBeenCalled()
+  expect(container.textContent).toContain('Votre nom')
+})
+
+test('beside the language menu the badge is compact, with its words above the name', async () => {
+  await mount([question(false)])
+
+  const badge = container.querySelector('.heyform-footer .heyform-branding')!
+
+  expect(badge.classList).toContain('heyform-branding-compact')
+  expect(badge.querySelector('.heyform-branding-words')?.textContent).toBe('Powered by')
+  expect(badge.querySelector('.heyform-branding-name')?.textContent).toBe('HeyForm')
+
+  await pick('fr')
+  expect(container.querySelector('.heyform-footer .heyform-branding-words')?.textContent).toBe(
+    'Fabriqué avec'
+  )
 })
 
 test('the welcome screen offers the language menu in its footer', async () => {
@@ -140,4 +161,5 @@ test('with the switcher off, the footers have no menu and keep their layout', as
 
   expect(container.querySelector('.heyform-language-switcher')).toBeNull()
   expect(container.querySelector('.heyform-footer-with-language')).toBeNull()
+  expect(container.querySelector('.heyform-branding-compact')).toBeNull()
 })

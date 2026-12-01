@@ -1635,10 +1635,9 @@ button.button-icon-only {
   line-height: 1.5rem;
 }
 
-// Styled like the footer's buttons. The native menu lies over the pill, invisible, so the
-// browser's own arrow never shows.
+// Styled like the footer's buttons
 .heyform-language-switcher {
-  @apply relative inline-flex shrink-0 cursor-pointer items-center rounded-md text-sm;
+  @apply inline-flex min-h-9 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm outline-none;
   background-color: var(--heyform-button-color);
   color: var(--heyform-button-text-color);
   line-height: 1.5rem;
@@ -1647,25 +1646,18 @@ button.button-icon-only {
     @apply opacity-80;
   }
 
-  // Shown for keyboard focus, not after picking with the mouse
-  &:has(select:focus-visible) {
+  &:focus-visible {
     outline: 2px solid var(--heyform-button-color);
     outline-offset: 2px;
   }
-
-  // The system's own colours, so the open menu is readable whatever the button colours are
-  select {
-    @apply absolute inset-0 h-full w-full cursor-pointer appearance-none opacity-0;
-    color: CanvasText;
-    background-color: Canvas;
-  }
 }
 
-.heyform-language-switcher-value {
-  @apply flex items-center gap-1.5 whitespace-nowrap px-2.5 py-1.5;
+.heyform-language-flag {
+  @apply h-3 w-4 shrink-0 rounded-sm bg-cover;
 }
 
-// Small screens show the flag and a short code, so the pill fits beside the footer's buttons
+// Small screens show just the flag, or a short code for a language without one, so the pill fits
+// on one row with the footer's buttons and the badge
 .heyform-language-switcher-name {
   @apply hidden md:inline;
 }
@@ -1674,8 +1666,47 @@ button.button-icon-only {
   @apply md:hidden;
 }
 
+.heyform-language-switcher-flagged .heyform-language-switcher-code {
+  @apply hidden;
+}
+
 .heyform-language-switcher-icon {
   @apply h-4 w-4 shrink-0 opacity-80;
+}
+
+.heyform-branding.heyform-branding-compact {
+  @apply flex items-center gap-1.5 px-2.5 py-1;
+}
+
+.heyform-branding-logo {
+  @apply h-5 w-5 shrink-0;
+}
+
+.heyform-branding-text {
+  @apply flex flex-col items-start;
+}
+
+.heyform-branding-words {
+  @apply opacity-80;
+  font-size: 0.625rem;
+  line-height: 0.75rem;
+}
+
+.heyform-branding-name {
+  @apply text-sm font-medium;
+  line-height: 1rem;
+}
+
+.heyform-language-menu {
+  @apply min-w-[12rem] rounded-lg p-1 shadow-lg ring-1 ring-black/5;
+
+  .heyform-radio {
+    @apply mb-0.5 cursor-pointer;
+  }
+
+  .heyform-language-flag {
+    @apply mr-2;
+  }
 }
 
 // On a phone the badge keeps to one line, so when the footer's buttons and the badge don't fit
@@ -1690,8 +1721,10 @@ button.button-icon-only {
       @apply items-start gap-2;
     }
 
+    // Fills the row, so on the narrowest phones, where the badge still has to wrap, it lines up
+    // on the right under the buttons
     .heyform-footer-right {
-      @apply gap-x-2;
+      @apply flex-1 justify-end gap-x-2;
     }
   }
 

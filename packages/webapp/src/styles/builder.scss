@@ -1379,6 +1379,10 @@ button.connect-stripe {
     display: inline;
   }
 
+  .heyform-language-switcher-flagged .heyform-language-switcher-code {
+    display: none;
+  }
+
   .heyform-footer-with-language {
     .heyform-footer-wrapper {
       align-items: flex-start;

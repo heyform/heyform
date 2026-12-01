@@ -78,7 +78,7 @@ export const Footer: FC = () => {
             )}
           </div>
 
-          <Branding />
+          <Branding compact={isLanguageSwitcherShown(state.settings)} />
         </div>
       </div>
     </div>

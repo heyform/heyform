@@ -1,38 +1,55 @@
-import { IconChevronDown } from '@tabler/icons-react'
-import type { FC } from 'react'
-import { useMemo } from 'react'
+import type { Options as PopperOptions } from '@popperjs/core/lib/types'
+import { IconCheck, IconChevronDown } from '@tabler/icons-react'
+import clsx from 'clsx'
+import type { FC, KeyboardEvent } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import { useTranslation } from '../utils'
 
 import { useStore } from '../store'
+import { FlagIcon } from './FlagIcon'
+import { Popup } from './Popup'
 
 function normalizeCode(code?: string) {
   return code?.toLowerCase().replace(/_/g, '-')
 }
 
-// A flag for each language the form can be shown in, to find one's own at a glance
-const LANGUAGE_FLAGS: Record<string, string> = {
-  cs: '🇨🇿',
-  de: '🇩🇪',
-  en: '🇬🇧',
-  es: '🇪🇸',
-  fr: '🇫🇷',
-  id: '🇮🇩',
-  it: '🇮🇹',
-  ja: '🇯🇵',
-  pl: '🇵🇱',
-  'pt-br': '🇧🇷',
-  tr: '🇹🇷',
-  'zh-cn': '🇨🇳',
-  'zh-tw': '🇹🇼'
+// The country whose flag stands for each language, drawn with flag-icons like the country
+// picker's flags, so it looks the same on every platform. Traditional Chinese has none.
+const LANGUAGE_COUNTRIES: Record<string, string> = {
+  cs: 'cz',
+  de: 'de',
+  en: 'us',
+  'en-gb': 'gb',
+  es: 'es',
+  fr: 'fr',
+  id: 'id',
+  it: 'it',
+  ja: 'jp',
+  pl: 'pl',
+  'pt-br': 'br',
+  tr: 'tr',
+  'zh-cn': 'cn'
 }
 
-export function getLanguageFlag(code: string): string | undefined {
-  return LANGUAGE_FLAGS[code]
+// English is offered as two languages, so each says which, and a few names read better than Intl's
+const LANGUAGE_NAMES: Record<string, string> = {
+  en: 'English (US)',
+  'en-gb': 'English (UK)',
+  // Intl calls it "Indonesia", the country; its speakers call the language this
+  id: 'Bahasa Indonesia'
+}
+
+export function getLanguageCountry(code: string): string | undefined {
+  return LANGUAGE_COUNTRIES[code]
 }
 
 // A language's name in that language, such as "Français", so a respondent finds their own
 export function getLanguageName(code: string): string {
+  if (LANGUAGE_NAMES[code]) {
+    return LANGUAGE_NAMES[code]
+  }
+
   try {
     const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
 
@@ -67,52 +84,170 @@ export function isLanguageSwitcherShown(settings?: {
   return !!settings?.enableLanguageSwitcher && getSwitcherLanguages(settings).length > 1
 }
 
+const LanguageFlag: FC<{ code: string }> = ({ code }) => {
+  const country = getLanguageCountry(code)
+  return country ? <FlagIcon className="heyform-language-flag" countryCode={country} /> : null
+}
+
+const POPPER_OPTIONS: Partial<PopperOptions> = {
+  placement: 'top-start',
+  strategy: 'fixed',
+  modifiers: [
+    { name: 'offset', options: { offset: [0, 8] } },
+    { name: 'computeStyles', options: { gpuAcceleration: false } }
+  ]
+}
+
+// A pill like the footer's other buttons that opens a list of the form's languages, each with
+// its flag. It follows the select-only combobox pattern: focus stays on the pill, and the arrow
+// keys, Enter, Space and Escape work the list without reaching the form's own shortcuts.
 export const LanguageSwitcher: FC = () => {
   const { t } = useTranslation()
   const { state, dispatch } = useStore()
   const languages = useMemo(() => getSwitcherLanguages(state.settings), [state.settings])
+  const [ref, setRef] = useState<HTMLButtonElement | null>(null)
+  const [isOpen, setIsOpen] = useState(false)
+  const [highlighted, setHighlighted] = useState(state.locale)
+
+  // The form's Enter shortcut stays off while the list is open, as for the country picker
+  useEffect(() => {
+    document.body.classList.toggle('heyform-dropdown-open', isOpen)
+    return () => document.body.classList.remove('heyform-dropdown-open')
+  }, [isOpen])
 
   if (!isLanguageSwitcherShown(state.settings)) {
     return null
   }
 
-  function handleChange(locale: string) {
-    dispatch({
-      type: 'setLocale',
-      payload: { locale }
-    })
-    state.onLocaleChange?.(locale)
+  function open() {
+    setHighlighted(state.locale)
+    setIsOpen(true)
   }
 
-  const flag = getLanguageFlag(state.locale)
+  function close() {
+    setIsOpen(false)
+    ref?.focus()
+  }
 
-  // A pill like the footer's other buttons, with the native menu laid over it, so picking a
-  // language works the same everywhere, keyboards and screen readers included
+  function pick(locale: string) {
+    close()
+
+    if (locale !== state.locale) {
+      dispatch({
+        type: 'setLocale',
+        payload: { locale }
+      })
+      state.onLocaleChange?.(locale)
+    }
+  }
+
+  function move(step: number) {
+    const index = languages.indexOf(highlighted)
+    setHighlighted(languages[Math.min(languages.length - 1, Math.max(0, index + step))])
+  }
+
+  function handleKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
+    const keys = ['ArrowDown', 'ArrowUp', 'Enter', ' ', 'Escape', 'Home', 'End']
+
+    if (!keys.includes(event.key) || (event.key === 'Escape' && !isOpen)) {
+      return
+    }
+
+    event.preventDefault()
+    event.stopPropagation()
+
+    if (!isOpen) {
+      return event.key !== 'Escape' && open()
+    }
+
+    switch (event.key) {
+      case 'ArrowDown':
+        return move(1)
+      case 'ArrowUp':
+        return move(-1)
+      case 'Home':
+        return setHighlighted(languages[0])
+      case 'End':
+        return setHighlighted(languages[languages.length - 1])
+      case 'Escape':
+        return close()
+      default:
+        return pick(highlighted)
+    }
+  }
+
+  const listId = `heyform-language-list-${state.instanceId}`
+  const optionId = (code: string) => `${listId}-${code}`
+
   return (
-    <div className="heyform-language-switcher">
-      <span className="heyform-language-switcher-value" aria-hidden="true">
-        {flag && <span className="heyform-language-switcher-flag">{flag}</span>}
+    <>
+      <button
+        ref={setRef}
+        type="button"
+        className={clsx('heyform-language-switcher', {
+          'heyform-language-switcher-flagged': !!getLanguageCountry(state.locale)
+        })}
+        role="combobox"
+        aria-label={t('Language')}
+        aria-haspopup="listbox"
+        aria-expanded={isOpen}
+        aria-controls={listId}
+        aria-activedescendant={isOpen ? optionId(highlighted) : undefined}
+        onClick={() => (isOpen ? close() : open())}
+        onKeyDown={handleKeyDown}
+      >
+        <LanguageFlag code={state.locale} />
         <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
         <span className="heyform-language-switcher-code">
           {state.locale.split('-')[0].toUpperCase()}
         </span>
         <IconChevronDown className="heyform-language-switcher-icon" />
-      </span>
-      <select
-        value={state.locale}
-        aria-label={t('Language')}
-        onChange={event => handleChange(event.target.value)}
-      >
-        {languages.map(code => {
-          const optionFlag = getLanguageFlag(code)
+      </button>
 
-          return (
-            <option key={code} value={code} lang={code}>
-              {optionFlag ? `${optionFlag} ${getLanguageName(code)}` : getLanguageName(code)}
-            </option>
-          )
-        })}
-      </select>
-    </div>
+      <Popup
+        visible={isOpen}
+        referenceRef={ref as Element}
+        popperOptions={POPPER_OPTIONS}
+        onExited={() => setIsOpen(false)}
+      >
+        <div
+          id={listId}
+          className="heyform-select-popup heyform-language-menu"
+          role="listbox"
+          aria-label={t('Language')}
+          onMouseLeave={() => setHighlighted(state.locale)}
+        >
+          {languages.map(code => (
+            <div
+              key={code}
+              id={optionId(code)}
+              role="option"
+              lang={code}
+              aria-selected={code === state.locale}
+              className={clsx('heyform-radio', {
+                'heyform-radio-selected': code === state.locale,
+                'heyform-radio-highlighted': code === highlighted
+              })}
+              onMouseEnter={() => setHighlighted(code)}
+              // Keeps focus on the pill, as the combobox pattern expects
+              onMouseDown={event => event.preventDefault()}
+              onClick={() => pick(code)}
+            >
+              <div className="heyform-radio-container">
+                <div className="heyform-radio-content">
+                  <LanguageFlag code={code} />
+                  <span className="heyform-radio-label">{getLanguageName(code)}</span>
+                </div>
+                {code === state.locale && (
+                  <div className="heyform-radio-icon">
+                    <IconCheck />
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+      </Popup>
+    </>
   )
 }
