@@ -1729,8 +1729,8 @@ button.button-icon-only {
     }
   }
 
-  // The welcome and thank-you screens' badge fills its row, so beside the language menu it
-  // moves below it when both don't fit
+  // On the welcome and thank-you screens, the badge moves below the language menu when both
+  // don't fit
   .heyform-welcome-footer.heyform-footer-with-language .heyform-footer-wrapper {
     @apply flex-wrap;
   }
@@ -1976,6 +1976,17 @@ button.heyform-submit-button {
 
       svg {
         @apply block h-auto w-5;
+      }
+    }
+
+    // Beside the language menu, the compact badge keeps its own width, on the right
+    .heyform-footer-with-language {
+      .heyform-footer-right {
+        @apply justify-end;
+      }
+
+      .heyform-branding-compact {
+        @apply w-auto gap-1.5;
       }
     }
   }
