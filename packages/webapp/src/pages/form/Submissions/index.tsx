@@ -37,7 +37,7 @@ import {
   TableState,
   Tooltip
 } from '@/components'
-import { LOCALE_OPTIONS, isSubmissionIpDisabled } from '@/consts'
+import { FORM_LANGUAGE_OPTIONS, isSubmissionIpDisabled } from '@/consts'
 import { useAppStore, useFormStore } from '@/store'
 import { SubmissionType } from '@/types'
 
@@ -136,7 +136,7 @@ export default function FormSubmissions() {
 
   const languageName = useCallback(
     (code: string) => {
-      const option = LOCALE_OPTIONS.find(l => l.value === code)
+      const option = FORM_LANGUAGE_OPTIONS.find(l => l.value === code)
       return option ? t(option.translated) : code
     },
     [t]

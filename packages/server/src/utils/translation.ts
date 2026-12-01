@@ -12,10 +12,12 @@ import { helper, parseJson } from '@heyform-inc/utils'
 import { normalizeAIRichText } from './ai-rich-text'
 
 export const TRANSLATION_LANGUAGE_NAMES = {
+  cs: 'Czech',
   de: 'German',
   en: 'English',
   es: 'Spanish',
   fr: 'French',
+  id: 'Indonesian',
   it: 'Italian',
   ja: 'Japanese',
   pl: 'Polish',

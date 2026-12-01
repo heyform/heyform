@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
 import { Form, Select, Switch } from '@/components'
-import { LOCALE_OPTIONS } from '@/consts'
+import { FORM_LANGUAGE_OPTIONS } from '@/consts'
 import { useFormStore } from '@/store'
 
 export default function FormSettingsTranslations() {
@@ -11,7 +11,7 @@ export default function FormSettingsTranslations() {
 
   const options = useMemo(
     () =>
-      LOCALE_OPTIONS.map(l => ({
+      FORM_LANGUAGE_OPTIONS.map(l => ({
         value: l.value,
         label: (
           <div>

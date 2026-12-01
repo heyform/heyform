@@ -12,7 +12,7 @@ import { FormService } from '@/services'
 import { FORM_TRANSLATION_ID, htmlUtils } from '@heyform-inc/answer-utils'
 
 import { Button, Dropdown, EmptyState, Select, useToast } from '@/components'
-import { LOCALE_OPTIONS } from '@/consts'
+import { FORM_LANGUAGE_OPTIONS } from '@/consts'
 import { useAppStore, useFormStore } from '@/store'
 
 import { useStoreContext } from '../store'
@@ -48,7 +48,7 @@ export default function BuilderTranslations() {
 
   const languageLabel = useCallback(
     (value: string) => {
-      const option = LOCALE_OPTIONS.find(l => l.value === value)
+      const option = FORM_LANGUAGE_OPTIONS.find(l => l.value === value)
       return option ? t(option.translated) : value
     },
     [t]
@@ -62,10 +62,12 @@ export default function BuilderTranslations() {
 
   const addableLanguages = useMemo(
     () =>
-      LOCALE_OPTIONS.filter(l => l.value !== primary && !languages.includes(l.value)).map(l => ({
-        value: l.value,
-        label: t(l.translated)
-      })),
+      FORM_LANGUAGE_OPTIONS.filter(l => l.value !== primary && !languages.includes(l.value)).map(
+        l => ({
+          value: l.value,
+          label: t(l.translated)
+        })
+      ),
     [languages, primary, t]
   )
 
