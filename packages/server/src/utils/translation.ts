@@ -515,10 +515,18 @@ export function getClosedFormTranslations(
 }
 
 // Whether the form is offered in more than one language
+// A language code as the form uses it: lower case, with a hyphen (pt_BR and pt-BR are pt-br)
+function normalizeLanguageCode(code: string): string {
+  return code.trim().toLowerCase().replace(/_/g, '-')
+}
+
+function getPrimaryLanguage(settings: FormSettings | undefined): string {
+  return normalizeLanguageCode(settings?.locale || 'en')
+}
+
 export function hasFormTranslations(settings: FormSettings | undefined): boolean {
-  return normalizeTranslationLanguages(settings?.languages).some(
-    language => language !== (settings?.locale || 'en')
-  )
+  const primary = getPrimaryLanguage(settings)
+  return normalizeTranslationLanguages(settings?.languages).some(language => language !== primary)
 }
 
 // The language a submission was answered in, as sent by the form: kept only when the form has
@@ -531,9 +539,9 @@ export function getSubmissionLanguage(
     return
   }
 
-  const code = language.trim().toLowerCase().replace(/_/g, '-')
+  const code = normalizeLanguageCode(language)
   const languages = [
-    settings?.locale || 'en',
+    getPrimaryLanguage(settings),
     ...normalizeTranslationLanguages(settings?.languages)
   ]
 

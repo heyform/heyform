@@ -620,7 +620,8 @@ export class RestApiService {
       variables: row.variables,
       startAt: row.startAt,
       endAt: row.endAt,
-      pseudonymId: row.pseudonymId
+      pseudonymId: row.pseudonymId,
+      language: row.language
     }
   }
   async updateSubmissionCategory(

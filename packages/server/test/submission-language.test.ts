@@ -10,6 +10,8 @@ const {
 const { ExportFileService } = require('../src/service/export-file.service')
 const { getSubmissionLanguage, hasFormTranslations } = require('../src/utils/translation')
 const { webhookPayload } = require('../src/apps/webhook')
+const { RestApiService } = require('../src/rest-api/rest-api.service')
+const { SubmissionStatusEnum } = require('@heyform-inc/shared-types-enums')
 /* eslint-enable @typescript-eslint/no-var-requires */
 
 const translated = { locale: 'en', languages: ['fr', 'pt-br'] }
@@ -25,6 +27,12 @@ function testOnlyTheFormsLanguagesAreRecorded() {
   // A form in one language doesn't record it on every response
   assert.strictEqual(getSubmissionLanguage('en', { locale: 'en', languages: [] }), undefined)
   assert.strictEqual(getSubmissionLanguage('en', { locale: 'en', languages: ['en'] }), undefined)
+  // A primary language saved in another case or form still matches
+  assert.strictEqual(
+    getSubmissionLanguage('pt-br', { locale: 'pt_BR', languages: ['en'] }),
+    'pt-br'
+  )
+  assert.strictEqual(hasFormTranslations({ locale: 'pt-BR', languages: ['pt-br'] }), false)
   assert.strictEqual(hasFormTranslations(translated), true)
   assert.strictEqual(hasFormTranslations(undefined), false)
 }
@@ -106,10 +114,35 @@ async function testCsvAndWebhookCarryTheLanguage() {
   assert.ok(!('language' in webhookPayload({ ...submission, language: undefined }, form)))
 }
 
+async function testTheRestApiReturnsTheLanguage() {
+  const service = new RestApiService(
+    {} as any,
+    {} as any,
+    {} as any,
+    {} as any,
+    {} as any,
+    {
+      findByFormId: async () => ({
+        id: '0123456789abcdef01234567',
+        formId: 'form_1',
+        status: SubmissionStatusEnum.PUBLIC,
+        answers: [],
+        language: 'fr'
+      })
+    } as any
+  )
+  service.submissionForm = async () => ({ id: 'form_1' })
+
+  const submission = await service.getSubmission({} as any, 'form_1', '0123456789abcdef01234567')
+
+  assert.strictEqual(submission.language, 'fr')
+}
+
 async function run() {
   testOnlyTheFormsLanguagesAreRecorded()
   await testTheResponseIsSavedWithItsLanguage()
   await testCsvAndWebhookCarryTheLanguage()
+  await testTheRestApiReturnsTheLanguage()
 }
 
 if (require.main === module) {
