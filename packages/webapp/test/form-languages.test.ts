@@ -32,3 +32,13 @@ test('an Indonesian form is shown in Indonesian, and ?lang=id picks it', () => {
   expect(getRequestedLanguage('id', 'en', ['id'])).toBe('id')
   expect(getRequestedLanguage('id-ID', 'en', ['id'])).toBe('id')
 })
+
+test('the dashboard picks one of its own languages for the browser, never a form-only one', async () => {
+  const { getDashboardLanguage } = await import('../src/i18n')
+
+  expect(getDashboardLanguage('fr-FR')).toBe('fr')
+  expect(getDashboardLanguage('pt-BR')).toBe('pt-br')
+  expect(getDashboardLanguage('id-ID')).toBe('en')
+  expect(getDashboardLanguage('cs')).toBe('en')
+  expect(getDashboardLanguage('tr-TR')).toBe('en')
+})
