@@ -1547,6 +1547,43 @@
         "title": "Visualização",
         "desktop": "Computador",
         "mobile": "Celular"
+      },
+      "views": {
+        "questions": "Perguntas",
+        "logic": "Lógica",
+        "translations": "Traduções"
+      },
+      "translations": {
+        "title": "Traduções",
+        "addLanguage": "Adicionar idioma",
+        "removeLanguage": "Remover {{language}}",
+        "autoTranslate": "Traduzir automaticamente",
+        "autoTranslateStarted": "Traduzindo os textos ausentes e desatualizados. Eles aparecerão aqui em instantes.",
+        "preview": "Pré-visualizar",
+        "original": "Original",
+        "emptyHeadline": "Traduza seu formulário",
+        "emptySubHeadline": "Adicione um idioma e escreva cada tradução você mesmo ou complete o restante com Traduzir automaticamente. Os respondentes veem um idioma quando o link do formulário termina com ?lang= e o código dele, como ?lang=fr.",
+        "noTexts": "Este formulário ainda não tem texto para traduzir.",
+        "placeholder": "Adicionar uma tradução",
+        "outdated": "Desatualizada",
+        "outdatedTip": "Traduzida de “{{text}}”. O formulário mostra o original até você atualizar isto.",
+        "untranslated": "{{count}} para traduzir",
+        "closedMessage": "Mensagem de formulário fechado",
+        "untitled": "Sem título",
+        "keys": {
+          "title": "Título",
+          "description": "Descrição",
+          "buttonText": "Texto do botão",
+          "leftLabel": "Rótulo esquerdo",
+          "centerLabel": "Rótulo central",
+          "rightLabel": "Rótulo direito",
+          "choices": "Opção",
+          "matrixRows": "Linha",
+          "matrixColumns": "Coluna",
+          "tableColumns": "Coluna",
+          "closedFormTitle": "Título",
+          "closedFormDescription": "Descrição"
+        }
       }
     },
     "suspend": {

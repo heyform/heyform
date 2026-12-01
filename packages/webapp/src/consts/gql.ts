@@ -734,6 +734,18 @@ export const UPDATE_FORM_VARIABLES_GQL = gql`
   }
 `
 
+export const UPDATE_FORM_TRANSLATIONS_GQL = gql`
+  mutation updateFormTranslations($input: UpdateFormTranslationsInput!) {
+    updateFormTranslations(input: $input)
+  }
+`
+
+export const TRANSLATE_FORM_GQL = gql`
+  mutation translateForm($input: TranslateFormInput!) {
+    translateForm(input: $input)
+  }
+`
+
 export const UPDATE_FORM_HIDDEN_FIELDS_GQL = gql`
   mutation updateFormHiddenFields($input: UpdateHiddenFieldsInput!) {
     updateFormHiddenFields(input: $input)

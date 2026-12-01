@@ -1485,6 +1485,43 @@
       },
       "navbar": {
         "syncing": "Zapisywanie pytań..."
+      },
+      "views": {
+        "questions": "Pytania",
+        "logic": "Logika",
+        "translations": "Tłumaczenia"
+      },
+      "translations": {
+        "title": "Tłumaczenia",
+        "addLanguage": "Dodaj język",
+        "removeLanguage": "Usuń {{language}}",
+        "autoTranslate": "Przetłumacz automatycznie",
+        "autoTranslateStarted": "Tłumaczenie brakujących i nieaktualnych tekstów. Za chwilę pojawią się tutaj.",
+        "preview": "Podgląd",
+        "original": "Oryginał",
+        "emptyHeadline": "Przetłumacz formularz",
+        "emptySubHeadline": "Dodaj język, a następnie napisz każde tłumaczenie samodzielnie lub uzupełnij resztę funkcją Przetłumacz automatycznie. Respondenci widzą dany język, gdy link do formularza kończy się na ?lang= i kod języka, np. ?lang=fr.",
+        "noTexts": "Ten formularz nie ma jeszcze tekstu do przetłumaczenia.",
+        "placeholder": "Dodaj tłumaczenie",
+        "outdated": "Nieaktualne",
+        "outdatedTip": "Przetłumaczono z „{{text}}”. Formularz pokazuje oryginał, dopóki tego nie zaktualizujesz.",
+        "untranslated": "{{count}} do przetłumaczenia",
+        "closedMessage": "Wiadomość zamkniętego formularza",
+        "untitled": "Bez tytułu",
+        "keys": {
+          "title": "Tytuł",
+          "description": "Opis",
+          "buttonText": "Tekst przycisku",
+          "leftLabel": "Lewa etykieta",
+          "centerLabel": "Środkowa etykieta",
+          "rightLabel": "Prawa etykieta",
+          "choices": "Opcja",
+          "matrixRows": "Wiersz",
+          "matrixColumns": "Kolumna",
+          "tableColumns": "Kolumna",
+          "closedFormTitle": "Tytuł",
+          "closedFormDescription": "Opis"
+        }
       }
     },
     "suspend": {

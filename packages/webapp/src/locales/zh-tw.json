@@ -1499,6 +1499,43 @@
       },
       "navbar": {
         "syncing": "儲存問題中..."
+      },
+      "views": {
+        "questions": "問題",
+        "logic": "邏輯",
+        "translations": "翻譯"
+      },
+      "translations": {
+        "title": "翻譯",
+        "addLanguage": "新增語言",
+        "removeLanguage": "移除{{language}}",
+        "autoTranslate": "自動翻譯",
+        "autoTranslateStarted": "正在翻譯缺少和過時的文字，稍後會顯示在這裡。",
+        "preview": "預覽",
+        "original": "原文",
+        "emptyHeadline": "翻譯你的表單",
+        "emptySubHeadline": "新增一種語言，然後自己撰寫每則翻譯，或用自動翻譯補齊其餘內容。表單連結以 ?lang= 加語言代碼結尾（例如 ?lang=fr）時，填寫者會看到該語言。",
+        "noTexts": "此表單還沒有可翻譯的文字。",
+        "placeholder": "新增翻譯",
+        "outdated": "已過時",
+        "outdatedTip": "譯自「{{text}}」。在你更新之前，表單會顯示原文。",
+        "untranslated": "{{count}} 則待翻譯",
+        "closedMessage": "表單關閉訊息",
+        "untitled": "無標題",
+        "keys": {
+          "title": "標題",
+          "description": "描述",
+          "buttonText": "按鈕文字",
+          "leftLabel": "左側標籤",
+          "centerLabel": "中間標籤",
+          "rightLabel": "右側標籤",
+          "choices": "選項",
+          "matrixRows": "列",
+          "matrixColumns": "欄",
+          "tableColumns": "欄",
+          "closedFormTitle": "標題",
+          "closedFormDescription": "描述"
+        }
       }
     },
     "suspend": {

@@ -1494,6 +1494,43 @@
       },
       "navbar": {
         "syncing": "Enregistrement des questions..."
+      },
+      "views": {
+        "questions": "Questions",
+        "logic": "Logique",
+        "translations": "Traductions"
+      },
+      "translations": {
+        "title": "Traductions",
+        "addLanguage": "Ajouter une langue",
+        "removeLanguage": "Retirer {{language}}",
+        "autoTranslate": "Traduire automatiquement",
+        "autoTranslateStarted": "Traduction des textes manquants et obsolètes. Ils apparaîtront ici dans un instant.",
+        "preview": "Aperçu",
+        "original": "Original",
+        "emptyHeadline": "Traduisez votre formulaire",
+        "emptySubHeadline": "Ajoutez une langue, puis écrivez chaque traduction vous-même ou complétez le reste avec Traduire automatiquement. Les répondants voient une langue quand le lien du formulaire se termine par ?lang= et son code, par exemple ?lang=fr.",
+        "noTexts": "Ce formulaire n'a pas encore de texte à traduire.",
+        "placeholder": "Ajouter une traduction",
+        "outdated": "Obsolète",
+        "outdatedTip": "Traduit de « {{text}} ». Le formulaire affiche l'original jusqu'à ce que vous mettiez ceci à jour.",
+        "untranslated": "{{count}} à traduire",
+        "closedMessage": "Message de formulaire fermé",
+        "untitled": "Sans titre",
+        "keys": {
+          "title": "Titre",
+          "description": "Description",
+          "buttonText": "Texte du bouton",
+          "leftLabel": "Libellé de gauche",
+          "centerLabel": "Libellé du milieu",
+          "rightLabel": "Libellé de droite",
+          "choices": "Choix",
+          "matrixRows": "Ligne",
+          "matrixColumns": "Colonne",
+          "tableColumns": "Colonne",
+          "closedFormTitle": "Titre",
+          "closedFormDescription": "Description"
+        }
       }
     },
     "suspend": {
