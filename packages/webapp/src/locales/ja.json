@@ -1292,6 +1292,7 @@
         "inputTable": "入力テーブル",
         "submitDate": "提出日",
         "ipAddress": "IP アドレス",
+        "language": "言語",
         "hiddenFields": "非表示フィールド",
         "contactInfo": "連絡先情報",
         "choices": "選択肢",

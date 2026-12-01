@@ -168,8 +168,13 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     setIsPasswordChecked(true)
   }
 
+  // The language the respondent is answering in, sent with the response
+  const localeRef = useRef(locale)
+
   // Keeps the language a respondent picked in the address, so reloading the form keeps it
   function handleLocaleChange(locale: string) {
+    localeRef.current = locale
+
     const url = new URL(window.location.href)
 
     url.searchParams.set('lang', locale)
@@ -211,6 +216,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         openToken: openTokenRef.current,
         passwordToken: passwordTokenRef.current,
         partialSubmission,
+        language: localeRef.current,
         ...(token || {})
       })
 

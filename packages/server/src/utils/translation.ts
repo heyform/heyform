@@ -513,3 +513,29 @@ export function getClosedFormTranslations(
 ): Record<string, Record<string, unknown>> {
   return getPublicTranslations(translations, [], settings)
 }
+
+// Whether the form is offered in more than one language
+export function hasFormTranslations(settings: FormSettings | undefined): boolean {
+  return normalizeTranslationLanguages(settings?.languages).some(
+    language => language !== (settings?.locale || 'en')
+  )
+}
+
+// The language a submission was answered in, as sent by the form: kept only when the form has
+// translations and it is one of the form's languages, so a response can't record anything else
+export function getSubmissionLanguage(
+  language: unknown,
+  settings: FormSettings | undefined
+): string | undefined {
+  if (typeof language !== 'string' || !hasFormTranslations(settings)) {
+    return
+  }
+
+  const code = language.trim().toLowerCase().replace(/_/g, '-')
+  const languages = [
+    settings?.locale || 'en',
+    ...normalizeTranslationLanguages(settings?.languages)
+  ]
+
+  return languages.includes(code) ? code : undefined
+}

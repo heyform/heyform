@@ -175,6 +175,10 @@ export class SubmissionType {
   // Only set when the form displays IP addresses
   @Field({ nullable: true })
   ip?: string
+
+  // The form's language the respondent answered in, when the form has translations
+  @Field({ nullable: true })
+  language?: string
 }
 
 @ObjectType()
