@@ -1,13 +1,22 @@
-import { CHOICES_FIELD_KINDS } from '@heyform-inc/shared-types-enums'
 import { Process, Processor } from '@nestjs/bull'
 import { Job } from 'bull'
 import { OpenAI } from 'openai'
 
 import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
-import { htmlUtils } from '@heyform-inc/answer-utils'
+import { TranslationSource, getFormTranslationSource } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 import { FormService } from '@service'
-import { TRANSLATION_LANGUAGE_NAMES, parseAIJson } from '@utils'
+import {
+  TRANSLATION_LANGUAGE_NAMES,
+  TranslatedString,
+  getConditionalTranslationWrites,
+  getLatestFormFields,
+  getPendingTranslations,
+  getReturnedTranslations,
+  mapToObject,
+  parseAIJson,
+  toStoredTranslation
+} from '@utils'
 
 import { BaseQueue } from './base.queue'
 
@@ -16,95 +25,139 @@ interface TranslateFormQueueJob {
   language: string
 }
 
+// How many strings go in one request, so a long form's reply isn't cut off
+const STRINGS_PER_REQUEST = 40
+
+function countStrings(texts: TranslationSource): number {
+  return Object.values(texts).reduce(
+    (count, text) => count + (typeof text === 'string' ? 1 : Object.keys(text || {}).length),
+    0
+  )
+}
+
+// Fields in order, grouped so that each request carries about STRINGS_PER_REQUEST strings. A
+// field's strings stay together.
+export function chunkTranslations(
+  pending: Record<string, TranslationSource>,
+  size = STRINGS_PER_REQUEST
+): Array<Record<string, TranslationSource>> {
+  const chunks: Array<Record<string, TranslationSource>> = []
+  let chunk: Record<string, TranslationSource> = {}
+  let count = 0
+
+  Object.entries(pending).forEach(([id, texts]) => {
+    const strings = countStrings(texts)
+
+    if (count > 0 && count + strings > size) {
+      chunks.push(chunk)
+      chunk = {}
+      count = 0
+    }
+
+    chunk[id] = texts
+    count += strings
+  })
+
+  if (count > 0) {
+    chunks.push(chunk)
+  }
+
+  return chunks
+}
+
 @Processor('TranslateFormQueue')
 export class TranslateFormQueue extends BaseQueue {
   constructor(private readonly formService: FormService) {
     super()
   }
 
+  // Translates the strings of the form that have no current translation in the language, and
+  // leaves current ones, including those written by hand, as they are.
   @Process()
   async process(job: Job<TranslateFormQueueJob>): Promise<any> {
     const { formId, language } = job.data
-    const form = await this.formService.findById(formId)
 
-    if (!form || helper.isEmpty(form.settings?.languages) || helper.isEmpty(form.fields)) {
+    if (helper.isEmpty(OPENAI_API_KEY)) {
       return this.logger.info(
-        `The form with ID ${formId} does not contain any questions requiring translation`
+        `Skipped translating the form with ID ${formId}: no OpenAI API key is configured`
       )
     }
 
-    const translations: Record<string, any> = {}
+    const form = await this.formService.findById(formId)
 
-    form.fields.forEach(f => {
-      const isTitleValid = helper.isValid(f.title)
-      const isDescriptionValid = helper.isValid(f.description)
+    if (!form || !form.settings?.languages?.includes(language)) {
+      return this.logger.info(`The form with ID ${formId} is not translated into ${language}`)
+    }
 
-      if (isTitleValid || isDescriptionValid) {
-        translations[f.id] = {}
+    // The builder's latest version, which is what was just published or is about to be
+    const fields = getLatestFormFields(form)
+    const existing = mapToObject(form.translations)[language]
+    const pending = getPendingTranslations(
+      getFormTranslationSource(fields, form.settings),
+      existing
+    )
 
-        if (isTitleValid) {
-          translations[f.id].title = htmlUtils.serialize(f.title as string[])
-        }
+    if (helper.isEmpty(pending)) {
+      return this.logger.info(`The form with ID ${formId} is already translated into ${language}`)
+    }
 
-        if (isDescriptionValid) {
-          translations[f.id].description = htmlUtils.serialize(f.description as string[])
-        }
-      }
-
-      if (CHOICES_FIELD_KINDS.includes(f.kind) && helper.isValidArray(f.properties?.choices)) {
-        translations[f.id].choices = f.properties.choices.reduce(
-          (prev, next) => ({ ...prev, [next.id]: next.label }),
-          {}
-        )
-      }
+    const openai = new OpenAI({
+      apiKey: OPENAI_API_KEY,
+      baseURL: OPENAI_BASE_URL
     })
+    const strings: TranslatedString[] = []
 
-    if (helper.isValid(translations)) {
-      const openai = new OpenAI({
-        apiKey: OPENAI_API_KEY,
-        baseURL: OPENAI_BASE_URL
-      })
-
-      const { choices } = await openai.chat.completions.create({
-        model: OPENAI_GPT_MODEL,
-        response_format: {
-          type: 'json_object'
-        },
-        temperature: 0,
-        max_tokens: 1000,
-        top_p: 1,
-        frequency_penalty: 1,
-        presence_penalty: 1,
-        stream: false,
-        messages: [
-          {
-            role: 'user',
-            content: `Translate this JSON to ${TRANSLATION_LANGUAGE_NAMES[language]}, and keep all HTML tags and their attributes!`
+    for (const chunk of chunkTranslations(pending)) {
+      try {
+        const { choices } = await openai.chat.completions.create({
+          model: OPENAI_GPT_MODEL,
+          response_format: {
+            type: 'json_object'
           },
-          {
-            role: 'user',
-            content: JSON.stringify(translations)
-          }
-        ]
-      })
+          temperature: 0,
+          max_tokens: 4096,
+          stream: false,
+          messages: [
+            {
+              role: 'user',
+              content: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}. Return the same JSON with the same keys, and keep all HTML tags and their attributes!`
+            },
+            {
+              role: 'user',
+              content: JSON.stringify(chunk)
+            }
+          ]
+        })
+        const content = choices?.[0]?.message?.content
 
-      if (helper.isValidArray(choices) && helper.isValid(choices[0].message.content)) {
-        const translation = parseAIJson(choices[0].message.content)
+        if (!helper.isValid(content)) {
+          continue
+        }
 
-        Object.keys(translation).forEach(id => {
-          if (translation[id].title) {
-            translation[id].title = htmlUtils.parse(translation[id].title)
-          }
+        getReturnedTranslations(chunk, parseAIJson(content!)).forEach(string => {
+          try {
+            const value = toStoredTranslation(string.key, string.value)
 
-          if (translation[id].description) {
-            translation[id].description = htmlUtils.parse(translation[id].description)
+            if (value !== null) {
+              strings.push({ ...string, value })
+            }
+          } catch (err) {
+            this.logger.info(`Skipped an invalid translation of ${string.id}.${string.key}`)
           }
         })
-
-        await this.formService.update(formId, {
-          [`translations.${language}`]: translation
-        })
+      } catch (err) {
+        // Keep the strings of the other requests
+        this.logger.error(`Translating part of the form with ID ${formId} failed: ${err}`)
       }
+    }
+
+    // A translation saved since the form was read, by hand or by another job, is kept
+    for (const { updates, conditions } of getConditionalTranslationWrites(
+      language,
+      existing,
+      strings
+    )) {
+      await this.formService.update(formId, updates, conditions)
     }
   }
 }

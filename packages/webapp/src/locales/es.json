@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "Spanish"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Checo"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonesio"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Turco"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Inglés (EE. UU.)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Inglés (Reino Unido)"
     }
   },
   "timezones": {
@@ -1278,6 +1298,10 @@
           "headline": "Traducciones",
           "subHeadline": "Traduce automáticamente las preguntas del formulario a los idiomas que elijas usando <a>OpenAI ChatGPT</a>.",
           "placeholder": "Selecciona idiomas"
+        },
+        "languageSwitcher": {
+          "headline": "Selector de idioma",
+          "subHeadline": "Muestra un menú en el pie del formulario donde los encuestados pueden elegir uno de sus idiomas."
         }
       },
       "emailNotification": {
@@ -1341,6 +1365,7 @@
         "inputTable": "Tabla de entrada",
         "submitDate": "Fecha de envío",
         "ipAddress": "Dirección IP",
+        "language": "Idioma",
         "hiddenFields": "Campos ocultos",
         "contactInfo": "Información de contacto",
         "choices": "Opciones",
@@ -1554,6 +1579,50 @@
         "title": "Vista previa",
         "desktop": "Escritorio",
         "mobile": "Móvil"
+      },
+      "views": {
+        "questions": "Preguntas",
+        "logic": "Lógica",
+        "translations": "Traducciones"
+      },
+      "translations": {
+        "title": "Traducciones",
+        "addLanguage": "Añadir idioma",
+        "removeLanguage": "Quitar {{language}}",
+        "autoTranslate": "Traducir automáticamente",
+        "autoTranslateStarted": "Traduciendo los textos que faltan y los desactualizados. Aparecerán aquí en un momento.",
+        "preview": "Vista previa",
+        "importExport": "Importar / Exportar",
+        "export": "Exportar como CSV",
+        "import": "Importar un CSV",
+        "importDone": "Traducciones importadas: {{count}}",
+        "importNothing": "El archivo no cambia ninguna traducción",
+        "importSkipped": "Filas omitidas porque no coinciden con ningún texto de este formulario: {{count}}",
+        "importInvalid": "El archivo necesita las columnas id, key y translation, como en un archivo exportado.",
+        "original": "Original",
+        "emptyHeadline": "Traduce tu formulario",
+        "emptySubHeadline": "Añade un idioma y escribe cada traducción tú mismo o completa el resto con Traducir automáticamente. Los encuestados ven un idioma cuando el enlace del formulario termina en ?lang= y su código, por ejemplo ?lang=fr.",
+        "noTexts": "Este formulario aún no tiene texto que traducir.",
+        "placeholder": "Añadir una traducción",
+        "outdated": "Desactualizada",
+        "outdatedTip": "Traducida de «{{text}}». El formulario muestra el original hasta que la actualices.",
+        "untranslated": "{{count}} por traducir",
+        "closedMessage": "Mensaje de formulario cerrado",
+        "untitled": "Sin título",
+        "keys": {
+          "title": "Título",
+          "description": "Descripción",
+          "buttonText": "Texto del botón",
+          "leftLabel": "Etiqueta izquierda",
+          "centerLabel": "Etiqueta central",
+          "rightLabel": "Etiqueta derecha",
+          "choices": "Opción",
+          "matrixRows": "Fila",
+          "matrixColumns": "Columna",
+          "tableColumns": "Columna",
+          "closedFormTitle": "Título",
+          "closedFormDescription": "Descripción"
+        }
       }
     },
     "suspend": {

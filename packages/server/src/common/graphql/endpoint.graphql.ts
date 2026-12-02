@@ -1,5 +1,5 @@
 import { HiddenFieldAnswer } from '@heyform-inc/shared-types-enums'
-import { IsOptional, IsString, Length } from 'class-validator'
+import { IsOptional, IsString, Length, MaxLength } from 'class-validator'
 
 import { CdnTokenInput } from './user.graphql'
 import { Field, InputType, ObjectType } from '@nestjs/graphql'
@@ -74,6 +74,13 @@ export class CompleteSubmissionInput {
   @IsString()
   @IsOptional()
   recaptchaToken?: string
+
+  // The form's language the respondent answered in
+  @Field({ nullable: true })
+  @IsString()
+  @IsOptional()
+  @MaxLength(16)
+  language?: string
 }
 
 @ObjectType()

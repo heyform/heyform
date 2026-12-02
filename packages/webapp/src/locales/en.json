@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "Spanish"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Czech"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonesian"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Turkish"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "English (US)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "English (UK)"
     }
   },
   "timezones": {
@@ -1354,6 +1374,10 @@
           "headline": "Translations",
           "subHeadline": "Automatically translate the form's questions into your chosen languages using <a>OpenAI ChatGPT</a>.",
           "placeholder": "Select languages"
+        },
+        "languageSwitcher": {
+          "headline": "Language switcher",
+          "subHeadline": "Show a menu in the form's footer where respondents can pick one of its languages."
         }
       },
       "emailNotification": {
@@ -1437,6 +1461,7 @@
         "inputTable": "Input table",
         "submitDate": "Submit date",
         "ipAddress": "IP address",
+        "language": "Language",
         "hiddenFields": "Hidden fields",
         "contactInfo": "Contact info",
         "choices": "Choices",
@@ -1658,6 +1683,50 @@
         "title": "Preview",
         "desktop": "Desktop",
         "mobile": "Mobile"
+      },
+      "views": {
+        "questions": "Questions",
+        "logic": "Logic",
+        "translations": "Translations"
+      },
+      "translations": {
+        "title": "Translations",
+        "addLanguage": "Add language",
+        "removeLanguage": "Remove {{language}}",
+        "autoTranslate": "Auto translate",
+        "autoTranslateStarted": "Translating the missing and outdated texts. They'll appear here in a moment.",
+        "preview": "Preview",
+        "importExport": "Import / Export",
+        "export": "Export as CSV",
+        "import": "Import a CSV",
+        "importDone": "Translations imported: {{count}}",
+        "importNothing": "The file changes no translations",
+        "importSkipped": "Rows skipped because they don't match a text in this form: {{count}}",
+        "importInvalid": "The file needs id, key and translation columns, as in an exported file.",
+        "original": "Original",
+        "emptyHeadline": "Translate your form",
+        "emptySubHeadline": "Add a language, then write each translation yourself or fill in the rest with Auto translate. Respondents see a language when the form link ends with ?lang= and its code, such as ?lang=fr.",
+        "noTexts": "This form has no text to translate yet.",
+        "placeholder": "Add a translation",
+        "outdated": "Outdated",
+        "outdatedTip": "Translated from “{{text}}”. The form shows the original until you update this.",
+        "untranslated": "{{count}} to translate",
+        "closedMessage": "Closed form message",
+        "untitled": "Untitled",
+        "keys": {
+          "title": "Title",
+          "description": "Description",
+          "buttonText": "Button text",
+          "leftLabel": "Left label",
+          "centerLabel": "Middle label",
+          "rightLabel": "Right label",
+          "choices": "Choice",
+          "matrixRows": "Row",
+          "matrixColumns": "Column",
+          "tableColumns": "Column",
+          "closedFormTitle": "Title",
+          "closedFormDescription": "Description"
+        }
       }
     },
     "suspend": {

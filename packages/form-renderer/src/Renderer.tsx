@@ -31,6 +31,8 @@ export interface FormRendererProps {
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
   ssr?: boolean
+  // Called after a respondent picks another language from the header
+  onLocaleChange?: (locale: string) => void
   onSubmit?: (
     values: Record<string, any>,
     isPartial?: boolean,
@@ -74,6 +76,8 @@ function initStore(
     fields,
     hiddenFields: form.hiddenFields || [],
     translations: form.translations,
+    formFields: form.fields,
+    allowPayment,
     query: {},
     jumpFieldIds,
     logics: form.logics,
@@ -108,6 +112,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
   enableQuestionList,
   enableNavigationArrows,
   ssr = false,
+  onLocaleChange,
   onSubmit
 }) => {
   const [isAndroid, setAndroid] = useState(false)
@@ -144,6 +149,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       enableQuestionList: isQuestionListEnabled,
       enableNavigationArrows: isNavigationArrowsEnabled,
       onSubmit,
+      onLocaleChange,
       ...initStore(form, locale, autoSave, allowPayment, ssr),
       query
     }),
@@ -154,6 +160,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       isQuestionListEnabled,
       isNavigationArrowsEnabled,
       onSubmit,
+      onLocaleChange,
       form,
       locale,
       autoSave,
@@ -171,7 +178,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
 
   // No questions in a form
   else if (!helper.isValidArray(form.fields)) {
-    return <ClosedMessage form={form} />
+    return <ClosedMessage form={form} locale={locale} />
   }
 
   useEffect(() => {

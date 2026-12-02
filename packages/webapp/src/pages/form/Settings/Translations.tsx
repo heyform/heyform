@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 
-import { Form, Select } from '@/components'
-import { LOCALE_OPTIONS } from '@/consts'
+import { Form, Select, Switch } from '@/components'
+import { FORM_LANGUAGE_OPTIONS } from '@/consts'
 import { useFormStore } from '@/store'
 
 export default function FormSettingsTranslations() {
@@ -11,7 +11,7 @@ export default function FormSettingsTranslations() {
 
   const options = useMemo(
     () =>
-      LOCALE_OPTIONS.map(l => ({
+      FORM_LANGUAGE_OPTIONS.map(l => ({
         value: l.value,
         label: (
           <div>
@@ -84,6 +84,16 @@ export default function FormSettingsTranslations() {
             }}
             placeholder={t('form.settings.translations.translations.placeholder')}
           />
+        </Form.Item>
+
+        <Form.Item
+          className="[&_[data-slot=content]]:pt-1.5"
+          name="enableLanguageSwitcher"
+          label={t('form.settings.translations.languageSwitcher.headline')}
+          description={t('form.settings.translations.languageSwitcher.subHeadline')}
+          isInline
+        >
+          <Switch />
         </Form.Item>
       </div>
     </section>

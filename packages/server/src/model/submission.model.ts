@@ -53,6 +53,10 @@ export class SubmissionModel extends Document {
   @Prop()
   ip: string
 
+  // The form's language the respondent answered in, when the form has translations
+  @Prop()
+  language?: string
+
   @Prop({ type: Object })
   userAgent: UserAgent
 

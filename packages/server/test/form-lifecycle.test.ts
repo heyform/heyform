@@ -400,13 +400,36 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
   }
 }
 
-function publishSetup(store: ReturnType<typeof createWorkspaceStore>) {
+function publishSetup(
+  store: ReturnType<typeof createWorkspaceStore>,
+  { overBudget = false, queueDown = false } = {}
+) {
   const translated: Record<string, any>[] = []
   const userUpdates: Record<string, any>[] = []
+  const reserved: Record<string, any>[] = []
   const formService = {
     ...store.formService,
-    addTranslateQueue: async (formId: string, teamId: string, userId: string, languages: any) => {
-      translated.push({ formId, teamId, userId, languages })
+    reserveTranslations: async (teamId: string, userId: string, languages: string[]) => {
+      if (overBudget) {
+        throw new Error('Too many translations')
+      }
+
+      reserved.push({ teamId, userId, languages })
+      return languages
+    },
+    queueTranslations: async (formId: string, languages: string[]) => {
+      if (languages.length < 1) {
+        return
+      }
+
+      if (queueDown) {
+        throw new Error('Connection is closed')
+      }
+
+      // The job reads the form when it runs, so the published fields must already be saved
+      const savedTitles = formOf(store, formId).fields.map((f: any) => f.title)
+      const { teamId, userId } = reserved.at(-1)!
+      translated.push({ formId, teamId, userId, languages, savedTitles })
     }
   }
 
@@ -494,6 +517,10 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
     projectId,
     fields: [question, ending],
     settings: { active: false, languages: ['de', 'fr'] },
+    translations: {
+      de: { q1: { title: ['Name (de)'] }, end: { title: ['Danke'] } },
+      fr: { q1: { title: ['Nom'] } }
+    },
     publishedAt: 1000,
     version: 3
   })
@@ -514,9 +541,82 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
   // Publishing reopens the form, and its translations follow the new content
   assert.strictEqual(form.settings.active, true)
   assert.deepStrictEqual(translated, [
-    { formId, teamId, userId: owner.id, languages: ['de', 'fr'] }
+    {
+      formId,
+      teamId,
+      userId: owner.id,
+      languages: ['de', 'fr'],
+      savedTitles: [question.title, ['Bye']]
+    }
   ])
+  // The ending's German translation is for its old text, so it shows the new text until the
+  // job translates it again. Unchanged questions keep their translations.
+  assert.deepStrictEqual(form.translations, {
+    de: { q1: { title: ['Name (de)'] }, end: { title: null } },
+    fr: { q1: { title: ['Nom'] } }
+  })
   assert.deepStrictEqual(userUpdates, [])
+}
+
+// Once the form is saved it is live, so a queue that can't take the job doesn't fail the publish
+async function testPublishingSucceedsWhenTranslationsCannotBeQueued() {
+  const { store, owner, teamId, projectId } = await setup()
+  const formId = await store.addForm({
+    teamId,
+    projectId,
+    fields: [question, ending],
+    settings: { active: false, languages: ['de'] },
+    translations: { de: { end: { title: ['Danke'] } } },
+    publishedAt: 1000,
+    version: 3
+  })
+  const { publish } = publishSetup(store, { queueDown: true })
+  const { team } = await store.inForm(owner, formId)
+
+  await publish.publishForm(team, { ...owner, hasPublishedForm: true } as any, {
+    formId,
+    drafts: [question, { ...ending, title: ['Bye'] }],
+    version: 3
+  })
+
+  const form = formOf(store, formId)
+
+  assert.deepStrictEqual(form.fields[1].title, ['Bye'])
+  assert.strictEqual(form.settings.active, true)
+  assert.deepStrictEqual(form.translations, { de: { end: { title: null } } })
+}
+
+// A form over its translation budget isn't published, as before translations were queued
+// after saving
+async function testPublishingOverTheTranslationBudgetSavesNothing() {
+  const { store, owner, teamId, projectId } = await setup()
+  const formId = await store.addForm({
+    teamId,
+    projectId,
+    fields: [question, ending],
+    settings: { active: false, languages: ['de'] },
+    translations: { de: { end: { title: ['Danke'] } } },
+    publishedAt: 1000,
+    version: 3
+  })
+  const { publish, translated } = publishSetup(store, { overBudget: true })
+  const { team } = await store.inForm(owner, formId)
+
+  await assert.rejects(
+    publish.publishForm(team, { ...owner, hasPublishedForm: true } as any, {
+      formId,
+      drafts: [question, { ...ending, title: ['Bye'] }],
+      version: 3
+    }),
+    /Too many translations/
+  )
+
+  const form = formOf(store, formId)
+
+  assert.deepStrictEqual(form.fields[1].title, ['Thanks'])
+  assert.strictEqual(form.settings.active, false)
+  assert.deepStrictEqual(form.translations, { de: { end: { title: ['Danke'] } } })
+  assert.deepStrictEqual(translated, [])
 }
 
 // Two tabs of the builder: the one that saved last holds the newer version, and the other
@@ -635,6 +735,8 @@ async function run() {
   await testFormDeletionRequiresTrashAndAnActualDeletedRow()
   await testTurningTheArchiveOffDeletesTheFormsSubmissions()
   await testSavedDraftsStayUnpublishedUntilPublished()
+  await testPublishingOverTheTranslationBudgetSavesNothing()
+  await testPublishingSucceedsWhenTranslationsCannotBeQueued()
   await testRepublishingKeepsTheFirstPublicationDate()
   await testStaleBuilderCannotSaveOrPublish()
   await testLogicEditsAreDraftsToo()

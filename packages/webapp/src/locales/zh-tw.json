@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "西班牙語"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "捷克語"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "印尼語"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "土耳其語"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "英文（美國）"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "英文（英國）"
     }
   },
   "timezones": {
@@ -1221,6 +1241,10 @@
           "headline": "翻譯",
           "subHeadline": "通過 <a>OpenAI ChatGPT</a> 自動將表單的問題翻譯成您選擇的語言。",
           "placeholder": "選擇語言"
+        },
+        "languageSwitcher": {
+          "headline": "語言切換",
+          "subHeadline": "在表單底部顯示一個選單，讓填寫者選擇表單的語言。"
         }
       },
       "emailNotification": {
@@ -1299,6 +1323,7 @@
         "inputTable": "輸入表",
         "submitDate": "提交日期",
         "ipAddress": "IP 地址",
+        "language": "語言",
         "hiddenFields": "隱藏字段",
         "contactInfo": "聯繫信息",
         "choices": "選項",
@@ -1499,6 +1524,50 @@
       },
       "navbar": {
         "syncing": "儲存問題中..."
+      },
+      "views": {
+        "questions": "問題",
+        "logic": "邏輯",
+        "translations": "翻譯"
+      },
+      "translations": {
+        "title": "翻譯",
+        "addLanguage": "新增語言",
+        "removeLanguage": "移除{{language}}",
+        "autoTranslate": "自動翻譯",
+        "autoTranslateStarted": "正在翻譯缺少和過時的文字，稍後會顯示在這裡。",
+        "preview": "預覽",
+        "importExport": "匯入 / 匯出",
+        "export": "匯出為 CSV",
+        "import": "匯入 CSV",
+        "importDone": "已匯入的翻譯：{{count}}",
+        "importNothing": "此檔案沒有變更任何翻譯",
+        "importSkipped": "因不符合此表單中的文字而略過的列：{{count}}",
+        "importInvalid": "檔案需要包含 id、key 和 translation 欄，與匯出的檔案相同。",
+        "original": "原文",
+        "emptyHeadline": "翻譯你的表單",
+        "emptySubHeadline": "新增一種語言，然後自己撰寫每則翻譯，或用自動翻譯補齊其餘內容。表單連結以 ?lang= 加語言代碼結尾（例如 ?lang=fr）時，填寫者會看到該語言。",
+        "noTexts": "此表單還沒有可翻譯的文字。",
+        "placeholder": "新增翻譯",
+        "outdated": "已過時",
+        "outdatedTip": "譯自「{{text}}」。在你更新之前，表單會顯示原文。",
+        "untranslated": "{{count}} 則待翻譯",
+        "closedMessage": "表單關閉訊息",
+        "untitled": "無標題",
+        "keys": {
+          "title": "標題",
+          "description": "描述",
+          "buttonText": "按鈕文字",
+          "leftLabel": "左側標籤",
+          "centerLabel": "中間標籤",
+          "rightLabel": "右側標籤",
+          "choices": "選項",
+          "matrixRows": "列",
+          "matrixColumns": "欄",
+          "tableColumns": "欄",
+          "closedFormTitle": "標題",
+          "closedFormDescription": "描述"
+        }
       }
     },
     "suspend": {

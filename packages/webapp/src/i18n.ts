@@ -3,7 +3,7 @@ import i18n from 'i18next'
 import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
-import { LOCALE_COOKIE_NAME } from '@/consts'
+import { LOCALE_COOKIE_NAME, LOCALE_OPTIONS } from '@/consts'
 import de from '@/locales/de.json'
 import en from '@/locales/en.json'
 import es from '@/locales/es.json'
@@ -79,8 +79,20 @@ const resources = {
   }
 }
 
+// Every language with text, including those only forms use, so the form renderer can show them
 const SUPPORTED_LNGS = Object.keys(resources)
 export const DEFAULT_LNG = 'en'
+
+// The dashboard's language for a browser or saved one: a language the dashboard has text for,
+// never one only forms use (such as Indonesian), and English otherwise
+export function getDashboardLanguage(lng: string): string {
+  const lowerLng = lng.toLowerCase()
+
+  return (
+    LOCALE_OPTIONS.map(l => l.value).find(l => lowerLng.startsWith(l) || l.startsWith(lowerLng)) ||
+    DEFAULT_LNG
+  )
+}
 
 i18n
   .use(initReactI18next)
@@ -104,13 +116,7 @@ i18n
       order: ['cookie', 'navigator'],
       caches: ['cookie'],
       lookupCookie: LOCALE_COOKIE_NAME,
-      convertDetectedLanguage: (lng: string) => {
-        const lowerLng = lng.toLowerCase()
-
-        return (
-          SUPPORTED_LNGS.find(l => lowerLng.startsWith(l) || l.startsWith(lowerLng)) || DEFAULT_LNG
-        )
-      }
+      convertDetectedLanguage: getDashboardLanguage
     }
   })
 

@@ -288,6 +288,18 @@ export const Form: FC<FormProps> = ({
     }
   }, [state.errorFieldId])
 
+  // An error on screen is shown again in the language a respondent switches to
+  useEffect(() => {
+    const names = form
+      .getFieldsError()
+      .filter(({ errors }) => errors.length > 0)
+      .map(({ name }) => name)
+
+    if (names.length > 0) {
+      form.validateFields(names).catch(() => undefined)
+    }
+  }, [state.locale])
+
   return (
     <RCForm
       className={clsx('heyform-form', {

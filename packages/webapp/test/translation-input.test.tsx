@@ -1,0 +1,160 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { type Root, createRoot } from 'react-dom/client'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+
+import type { TranslationRow } from '../src/pages/form/Builder/Translations/utils'
+
+import i18n from '../src/i18n'
+import { TranslationInput } from '../src/pages/form/Builder/Translations/TranslationInput'
+
+let root: Root
+let container: HTMLDivElement
+
+beforeEach(async () => {
+  Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  await i18n.changeLanguage('en')
+  vi.useFakeTimers()
+  container = document.createElement('div')
+  document.body.appendChild(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  vi.useRealTimers()
+})
+
+const row = (value: string): TranslationRow => ({
+  id: 'scale',
+  key: 'leftLabel',
+  rich: false,
+  source: 'Unlikely',
+  value,
+  status: value ? 'current' : 'missing'
+})
+
+async function type(value: string) {
+  const input = container.querySelector('input')!
+  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+
+  await act(async () => {
+    setter.call(input, value)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+}
+
+async function wait(ms: number) {
+  await act(async () => {
+    await vi.advanceTimersByTimeAsync(ms)
+  })
+}
+
+test('changing back to the saved text while a save runs still saves it after', async () => {
+  const pending: Array<(ok: boolean) => void> = []
+  const onSave = vi.fn(() => new Promise<boolean>(resolve => pending.push(resolve)))
+
+  await act(async () =>
+    root.render(<TranslationInput row={row('Peu probable')} label="Left label" onSave={onSave} />)
+  )
+
+  await type('Pas probable')
+  await wait(700)
+  expect(onSave).toHaveBeenCalledTimes(1)
+  expect(onSave.mock.calls[0][1]).toBe('Pas probable')
+
+  // Back to the saved text while that save is still running
+  await type('Peu probable')
+  await wait(700)
+  expect(onSave).toHaveBeenCalledTimes(1)
+
+  await act(async () => pending[0](true))
+  expect(onSave).toHaveBeenCalledTimes(2)
+  expect(onSave.mock.calls[1][1]).toBe('Peu probable')
+
+  await act(async () => pending[1](true))
+  await wait(700)
+  expect(onSave).toHaveBeenCalledTimes(2)
+})
+
+test('a translation arriving from Auto translate shows unless the row has unsaved text', async () => {
+  const onSave = vi.fn(async () => true)
+
+  await act(async () =>
+    root.render(<TranslationInput row={row('')} label="Left label" onSave={onSave} />)
+  )
+  await act(async () =>
+    root.render(<TranslationInput row={row('Peu probable')} label="Left label" onSave={onSave} />)
+  )
+  expect(container.querySelector('input')!.value).toBe('Peu probable')
+
+  // Unsaved text of its own is kept
+  await type('Pas probable')
+  await act(async () =>
+    root.render(<TranslationInput row={row('Improbable')} label="Left label" onSave={onSave} />)
+  )
+  expect(container.querySelector('input')!.value).toBe('Pas probable')
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+test('leaving the view saves what was typed last', async () => {
+  const onSave = vi.fn(async () => true)
+
+  await act(async () =>
+    root.render(<TranslationInput row={row('')} label="Left label" onSave={onSave} />)
+  )
+  await type('Peu probable')
+  await act(async () => root.render(<div />))
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ key: 'leftLabel' }), 'Peu probable')
+})
+
+test('an untouched rich translation is not saved when the view closes', async () => {
+  const onSave = vi.fn(async () => true)
+  const outdated: TranslationRow = {
+    id: 'q',
+    key: 'title',
+    rich: true,
+    source: 'New title',
+    value: 'Old translation<br />second line',
+    translatedFrom: 'Old title',
+    status: 'outdated'
+  }
+
+  await act(async () =>
+    root.render(<TranslationInput row={outdated} label="Title" onSave={onSave} />)
+  )
+  // The browser writes the line break back differently from how it was saved
+  expect(container.querySelector('[contenteditable]')!.innerHTML).toContain('<br>')
+
+  await act(async () => root.render(<div />))
+  await wait(1000)
+
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+test('a title typed right before the view closes is saved', async () => {
+  const onSave = vi.fn(async () => true)
+  const title: TranslationRow = {
+    id: 'q',
+    key: 'title',
+    rich: true,
+    source: 'Your name',
+    value: '',
+    status: 'missing'
+  }
+
+  await act(async () => root.render(<TranslationInput row={title} label="Title" onSave={onSave} />))
+
+  const editor = container.querySelector('[contenteditable]') as HTMLDivElement
+
+  await act(async () => {
+    editor.innerHTML = 'Votre nom'
+    editor.dispatchEvent(new InputEvent('input', { bubbles: true }))
+  })
+  // Well within the editor's own wait before it reports the change
+  await act(async () => root.render(<div />))
+
+  expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ key: 'title' }), 'Votre nom')
+})

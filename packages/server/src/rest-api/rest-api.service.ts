@@ -42,7 +42,12 @@ import {
   passwordHash,
   sanitizeFormDrafts
 } from '@utils'
-import { assertSafeSpecialFieldAnswers } from '@utils'
+import {
+  Logger,
+  assertSafeSpecialFieldAnswers,
+  getOutdatedTranslationUpdates,
+  mapToObject
+} from '@utils'
 
 function requireScope(
   principal: ApiPrincipal | undefined,
@@ -73,6 +78,8 @@ function validName(value: unknown): string {
 }
 @Injectable()
 export class RestApiService {
+  private readonly logger = new Logger(RestApiService.name)
+
   constructor(
     private readonly teams: TeamService,
     private readonly teamMembers: TeamMemberService,
@@ -540,13 +547,25 @@ export class RestApiService {
       'settings.active': true
     }
     if (!form.publishedAt) updates.publishedAt = now
+    Object.assign(
+      updates,
+      getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
+    )
     const user = await this.users.findById(principal.userId)
     if (!user) throw new NotFoundException()
-    if (helper.isValidArray(form.settings?.languages)) {
-      await this.forms.addTranslateQueue(id, form.teamId, user.id, form.settings!.languages)
-    }
+    const languages = helper.isValidArray(form.settings?.languages)
+      ? await this.forms.reserveTranslations(form.teamId, user.id, form.settings!.languages!)
+      : []
     if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
     await this.forms.update(id, updates)
+    // Queued only after the new fields are saved, so the job translates what was just published.
+    // The form is live by now and its outdated translations are cleared, so a queue failure
+    // doesn't fail the publish.
+    if (languages.length > 0) {
+      await this.forms
+        .queueTranslations(id, languages)
+        .catch(err => this.logger.error(`Translations for ${id} not queued: ${err}`))
+    }
     return {
       id,
       active: true,
@@ -601,7 +620,8 @@ export class RestApiService {
       variables: row.variables,
       startAt: row.startAt,
       endAt: row.endAt,
-      pseudonymId: row.pseudonymId
+      pseudonymId: row.pseudonymId,
+      language: row.language
     }
   }
   async updateSubmissionCategory(

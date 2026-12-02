@@ -34,6 +34,7 @@ import {
   assertFormIsAcceptingSubmissions,
   assertSafeSpecialFieldAnswers,
   collectChoiceLimits,
+  getSubmissionLanguage,
   isSubmissionDiscarded,
   isTimeLimitUp,
   normalizeSubmissionHiddenFields,
@@ -229,6 +230,7 @@ export class CompleteSubmissionResolver {
       startAt,
       endAt,
       ip: DISABLE_SUBMISSION_IP ? undefined : client.ip,
+      language: getSubmissionLanguage(input.language, form.settings),
       userAgent: client.userAgent,
       status
     }

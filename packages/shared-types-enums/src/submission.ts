@@ -33,5 +33,6 @@ export interface SubmissionModel {
   startAt?: number
   endAt?: number
   ip?: string
+  language?: string
   status: SubmissionStatusEnum
 }

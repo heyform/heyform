@@ -50,3 +50,34 @@ export const LOCALE_OPTIONS = [
     translated: 'languages.zh-tw.translated'
   }
 ]
+
+// The languages a form can be shown in: the dashboard's, and those only the form renderer has
+// text for. The dashboard itself is offered in LOCALE_OPTIONS only. English comes in two, US
+// (`en`, as before) and UK.
+export const FORM_LANGUAGE_OPTIONS = [
+  ...LOCALE_OPTIONS.map(option =>
+    option.value === 'en'
+      ? { value: 'en', label: 'languages.en-us.original', translated: 'languages.en-us.translated' }
+      : option
+  ),
+  {
+    value: 'en-gb',
+    label: 'languages.en-gb.original',
+    translated: 'languages.en-gb.translated'
+  },
+  {
+    value: 'cs',
+    label: 'languages.cs.original',
+    translated: 'languages.cs.translated'
+  },
+  {
+    value: 'id',
+    label: 'languages.id.original',
+    translated: 'languages.id.translated'
+  },
+  {
+    value: 'tr',
+    label: 'languages.tr.original',
+    translated: 'languages.tr.translated'
+  }
+].sort((a, b) => a.value.localeCompare(b.value))

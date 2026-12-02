@@ -1,7 +1,7 @@
-import got from 'got'
 import { createHmac } from 'crypto'
-import { integrationSecrets } from '../service/integration-secrets'
+import got from 'got'
 
+import { integrationSecrets } from '../service/integration-secrets'
 import type { FormModel, SubmissionModel } from '@model'
 import { assertSafeOutboundRequest, assertSafeOutboundUrl, isSubmissionIpVisible } from '@utils'
 
@@ -45,7 +45,8 @@ export function webhookPayload(submission: SubmissionModel, form: FormModel) {
     answers: submission.answers,
     hiddenFields: submission.hiddenFields,
     variables: submission.variables,
-    ...(isSubmissionIpVisible(form as any) && { ip: submission.ip })
+    ...(isSubmissionIpVisible(form as any) && { ip: submission.ip }),
+    ...(submission.language && { language: submission.language })
   }
 }
 
@@ -78,7 +79,11 @@ export default defineApp({
       const timestamp = String(Math.floor(Date.now() / 1000))
       const secret = integrationSecrets.decrypt(config.signingSecretEncrypted)
       headers['x-heyform-timestamp'] = timestamp
-      headers['x-heyform-signature'] = 'sha256=' + createHmac('sha256', secret).update(timestamp + '.' + body).digest('hex')
+      headers['x-heyform-signature'] =
+        'sha256=' +
+        createHmac('sha256', secret)
+          .update(timestamp + '.' + body)
+          .digest('hex')
     }
     const response = got.stream.post(endpointUrl.toString(), {
       followRedirect: false,

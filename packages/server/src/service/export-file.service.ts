@@ -17,6 +17,7 @@ const PSEUDONYM_ID_KEY = 'Pseudonym ID'
 const START_DATE_KEY = 'Start Date (UTC)'
 const SUBMIT_DATE_KEY = 'Submit Date (UTC)'
 const IP_ADDRESS_KEY = 'IP Address'
+const LANGUAGE_KEY = 'Language'
 const SPREADSHEET_FORMULA_PREFIXES = new Set(['=', '+', '-', '@'])
 
 function neutralizeSpreadsheetFormula(value: string): string {
@@ -90,7 +91,8 @@ export class ExportFileService {
     formFields: FormField[],
     selectedHiddenFields: HiddenField[],
     submissions: SubmissionModel[],
-    withIp = false
+    withIp = false,
+    withLanguage = false
   ): Promise<string> {
     const selectedFormFields = formFields
       .filter(field => !STATEMENT_FIELD_KINDS.includes(field.kind))
@@ -166,6 +168,14 @@ export class ExportFileService {
             {
               label: IP_ADDRESS_KEY,
               value: (submission: SubmissionModel) => submission.ip || ''
+            }
+          ]
+        : []),
+      ...(withLanguage
+        ? [
+            {
+              label: LANGUAGE_KEY,
+              value: (submission: SubmissionModel) => submission.language || ''
             }
           ]
         : [])

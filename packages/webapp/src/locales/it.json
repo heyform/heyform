@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "Spagnolo"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Ceco"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonesiano"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Turco"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Inglese (USA)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Inglese (Regno Unito)"
     }
   },
   "timezones": {
@@ -1273,6 +1293,10 @@
           "headline": "Traduzioni",
           "subHeadline": "Traduci automaticamente le domande del modulo nelle lingue scelte utilizzando <a>OpenAI ChatGPT</a>.",
           "placeholder": "Seleziona lingue"
+        },
+        "languageSwitcher": {
+          "headline": "Selettore di lingua",
+          "subHeadline": "Mostra un menu nel piè di pagina del modulo in cui i partecipanti possono scegliere una delle sue lingue."
         }
       },
       "emailNotification": {
@@ -1355,6 +1379,7 @@
         "inputTable": "Tabella di input",
         "submitDate": "Data di invio",
         "ipAddress": "Indirizzo IP",
+        "language": "Lingua",
         "hiddenFields": "Campi nascosti",
         "contactInfo": "Informazioni di contatto",
         "choices": "Scelte",
@@ -1547,6 +1572,50 @@
         "title": "Anteprima",
         "desktop": "Desktop",
         "mobile": "Mobile"
+      },
+      "views": {
+        "questions": "Domande",
+        "logic": "Logica",
+        "translations": "Traduzioni"
+      },
+      "translations": {
+        "title": "Traduzioni",
+        "addLanguage": "Aggiungi lingua",
+        "removeLanguage": "Rimuovi {{language}}",
+        "autoTranslate": "Traduci automaticamente",
+        "autoTranslateStarted": "Traduzione dei testi mancanti e obsoleti in corso. Appariranno qui tra un momento.",
+        "preview": "Anteprima",
+        "importExport": "Importa / Esporta",
+        "export": "Esporta come CSV",
+        "import": "Importa un CSV",
+        "importDone": "Traduzioni importate: {{count}}",
+        "importNothing": "Il file non modifica nessuna traduzione",
+        "importSkipped": "Righe saltate perché non corrispondono a nessun testo di questo modulo: {{count}}",
+        "importInvalid": "Il file deve avere le colonne id, key e translation, come un file esportato.",
+        "original": "Originale",
+        "emptyHeadline": "Traduci il tuo modulo",
+        "emptySubHeadline": "Aggiungi una lingua, poi scrivi ogni traduzione tu stesso o completa il resto con Traduci automaticamente. I partecipanti vedono una lingua quando il link del modulo termina con ?lang= e il suo codice, ad esempio ?lang=fr.",
+        "noTexts": "Questo modulo non ha ancora testo da tradurre.",
+        "placeholder": "Aggiungi una traduzione",
+        "outdated": "Obsoleta",
+        "outdatedTip": "Tradotta da «{{text}}». Il modulo mostra l'originale finché non la aggiorni.",
+        "untranslated": "{{count}} da tradurre",
+        "closedMessage": "Messaggio del modulo chiuso",
+        "untitled": "Senza titolo",
+        "keys": {
+          "title": "Titolo",
+          "description": "Descrizione",
+          "buttonText": "Testo del pulsante",
+          "leftLabel": "Etichetta sinistra",
+          "centerLabel": "Etichetta centrale",
+          "rightLabel": "Etichetta destra",
+          "choices": "Scelta",
+          "matrixRows": "Riga",
+          "matrixColumns": "Colonna",
+          "tableColumns": "Colonna",
+          "closedFormTitle": "Titolo",
+          "closedFormDescription": "Descrizione"
+        }
       }
     },
     "suspend": {

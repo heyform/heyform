@@ -10,7 +10,13 @@ import { TeamService } from './team.service'
 import { GOOGLE_RECAPTCHA_KEY } from '@environments'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
-import { literalSearchRegex, mapToObject, normalizeTranslationLanguages } from '@utils'
+import {
+  getClosedFormTranslations,
+  getPublicTranslations,
+  literalSearchRegex,
+  mapToObject,
+  normalizeTranslationLanguages
+} from '@utils'
 import { getUpdateQuery } from '@utils'
 
 interface UpdateFiledOptions {
@@ -333,11 +339,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form?.translations), form?.settings),
         themeSettings: form?.themeSettings
       }
     }
@@ -359,11 +368,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form.translations), form.settings),
         themeSettings: form.themeSettings
       }
     }
@@ -394,6 +406,7 @@ export class FormService {
       'enableProgress',
       'enableQuestionList',
       'enableNavigationArrows',
+      'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
       'languages',
@@ -418,7 +431,12 @@ export class FormService {
 
       return field
     })
-    masked.translations = mapToObject(form.translations)
+    // Only what translates the published text: translations are written against drafts
+    masked.translations = getPublicTranslations(
+      mapToObject(form.translations),
+      form.fields,
+      form.settings
+    )
 
     const team = await this.teamService.findById(form.teamId)
 
@@ -437,10 +455,21 @@ export class FormService {
     userId: string,
     languages: string[]
   ) {
+    await this.queueTranslations(formId, await this.reserveTranslations(teamId, userId, languages))
+  }
+
+  // Spends the translation budget for these languages, throwing when it is used up, and returns
+  // the languages to translate. Publishing reserves before it saves, so a form over budget isn't
+  // published, and queues after, so the job reads the new fields.
+  public async reserveTranslations(
+    teamId: string,
+    userId: string,
+    languages: string[]
+  ): Promise<string[]> {
     const normalizedLanguages = normalizeTranslationLanguages(languages)
 
     if (normalizedLanguages.length < 1) {
-      return
+      return []
     }
 
     // Count billed translation jobs rather than mutation calls. The user-wide budget prevents
@@ -458,8 +487,12 @@ export class FormService {
       normalizedLanguages.length
     )
 
+    return normalizedLanguages
+  }
+
+  public async queueTranslations(formId: string, languages: string[]) {
     await Promise.all(
-      normalizedLanguages.map(language =>
+      languages.map(language =>
         this.translateFormQueue.add(
           {
             formId,

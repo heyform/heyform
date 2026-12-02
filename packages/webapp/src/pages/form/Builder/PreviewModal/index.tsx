@@ -19,6 +19,8 @@ const PreviewComponent: FC<PreviewComponentProps> = () => {
 
   const { form: rawForm, themeSettings } = useFormStore()
   const { state } = useStoreContext()
+  // The Translations view opens the preview in the language it shows
+  const { payload } = useModal<{ locale?: string }>('PreviewModal')
   const [platform, setPlatform] = useState('mobile')
 
   const form: any = useMemo(
@@ -70,7 +72,7 @@ const PreviewComponent: FC<PreviewComponentProps> = () => {
                 form={form}
                 autoSave={false}
                 query={{}}
-                locale={form?.settings?.locale || 'en'}
+                locale={payload?.locale || form?.settings?.locale || 'en'}
                 alwaysShowNextButton={true}
                 enableQuestionList={form?.settings?.enableQuestionList}
                 enableNavigationArrows={form?.settings?.enableNavigationArrows}

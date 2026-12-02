@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "Espagnol"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Tchèque"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonésien"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Turc"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Anglais (États-Unis)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Anglais (Royaume-Uni)"
     }
   },
   "timezones": {
@@ -1215,6 +1235,10 @@
           "headline": "Traductions",
           "subHeadline": "Traduisez automatiquement les questions du formulaire dans les langues de votre choix en utilisant <a>OpenAI ChatGPT</a>.",
           "placeholder": "Sélectionnez des langues"
+        },
+        "languageSwitcher": {
+          "headline": "Sélecteur de langue",
+          "subHeadline": "Affiche un menu dans le pied de page du formulaire où les répondants peuvent choisir l'une de ses langues."
         }
       },
       "emailNotification": {
@@ -1292,6 +1316,7 @@
         "inputTable": "Tableau d'entrée",
         "submitDate": "Date de soumission",
         "ipAddress": "Adresse IP",
+        "language": "Langue",
         "hiddenFields": "Champs cachés",
         "contactInfo": "Informations de contact",
         "choices": "Choix",
@@ -1494,6 +1519,50 @@
       },
       "navbar": {
         "syncing": "Enregistrement des questions..."
+      },
+      "views": {
+        "questions": "Questions",
+        "logic": "Logique",
+        "translations": "Traductions"
+      },
+      "translations": {
+        "title": "Traductions",
+        "addLanguage": "Ajouter une langue",
+        "removeLanguage": "Retirer {{language}}",
+        "autoTranslate": "Traduire automatiquement",
+        "autoTranslateStarted": "Traduction des textes manquants et obsolètes. Ils apparaîtront ici dans un instant.",
+        "preview": "Aperçu",
+        "importExport": "Importer / Exporter",
+        "export": "Exporter en CSV",
+        "import": "Importer un CSV",
+        "importDone": "Traductions importées : {{count}}",
+        "importNothing": "Le fichier ne modifie aucune traduction",
+        "importSkipped": "Lignes ignorées car elles ne correspondent à aucun texte de ce formulaire : {{count}}",
+        "importInvalid": "Le fichier doit avoir les colonnes id, key et translation, comme un fichier exporté.",
+        "original": "Original",
+        "emptyHeadline": "Traduisez votre formulaire",
+        "emptySubHeadline": "Ajoutez une langue, puis écrivez chaque traduction vous-même ou complétez le reste avec Traduire automatiquement. Les répondants voient une langue quand le lien du formulaire se termine par ?lang= et son code, par exemple ?lang=fr.",
+        "noTexts": "Ce formulaire n'a pas encore de texte à traduire.",
+        "placeholder": "Ajouter une traduction",
+        "outdated": "Obsolète",
+        "outdatedTip": "Traduit de « {{text}} ». Le formulaire affiche l'original jusqu'à ce que vous mettiez ceci à jour.",
+        "untranslated": "{{count}} à traduire",
+        "closedMessage": "Message de formulaire fermé",
+        "untitled": "Sans titre",
+        "keys": {
+          "title": "Titre",
+          "description": "Description",
+          "buttonText": "Texte du bouton",
+          "leftLabel": "Libellé de gauche",
+          "centerLabel": "Libellé du milieu",
+          "rightLabel": "Libellé de droite",
+          "choices": "Choix",
+          "matrixRows": "Ligne",
+          "matrixColumns": "Colonne",
+          "tableColumns": "Colonne",
+          "closedFormTitle": "Titre",
+          "closedFormDescription": "Description"
+        }
       }
     },
     "suspend": {

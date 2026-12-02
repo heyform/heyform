@@ -1,11 +1,41 @@
 import * as assert from 'assert'
 import { test } from 'vitest'
 
-import { getFormLanguage } from '../src/pages/form/Render/utils/brower-language'
+import {
+  getFormLanguage,
+  getRequestedLanguage
+} from '../src/pages/form/Render/utils/brower-language'
 import { setFormMetadata } from '../src/pages/form/Render/utils/metadata'
 
 import { locales } from '../../form-renderer/src/locales'
 import { PUBLIC_FORM_GQL } from '../src/consts/gql'
+
+test('?lang= picks the primary language or a translation, and ignores the rest', () => {
+  const translations = ['fr', 'pt-br', 'zh-cn', 'zh-tw']
+
+  assert.strictEqual(getRequestedLanguage('fr', 'en', translations), 'fr')
+  assert.strictEqual(getRequestedLanguage(' FR ', 'en', translations), 'fr')
+  assert.strictEqual(getRequestedLanguage('pt_BR', 'en', translations), 'pt-br')
+  assert.strictEqual(getRequestedLanguage('en', 'en', translations), 'en')
+  // A region the form doesn't have falls back to the base language, and the reverse
+  assert.strictEqual(getRequestedLanguage('fr-CA', 'en', translations), 'fr')
+  assert.strictEqual(getRequestedLanguage('en-US', 'en', translations), 'en')
+  assert.strictEqual(getRequestedLanguage('pt', 'en', translations), 'pt-br')
+  assert.strictEqual(getRequestedLanguage('zh', 'en', translations), 'zh-cn')
+  assert.strictEqual(getRequestedLanguage('zh-TW', 'en', translations), 'zh-tw')
+  // Languages the form isn't translated into, even ones the renderer knows, are ignored
+  assert.strictEqual(getRequestedLanguage('de', 'en', translations), undefined)
+  assert.strictEqual(getRequestedLanguage('id', 'en', translations), undefined)
+  assert.strictEqual(getRequestedLanguage('', 'en', translations), undefined)
+  assert.strictEqual(getRequestedLanguage(undefined, 'en', translations), undefined)
+  assert.strictEqual(getRequestedLanguage({ x: 'fr' }, 'en', translations), undefined)
+  // A repeated parameter uses its first value
+  assert.strictEqual(getRequestedLanguage(['fr', 'de'], 'en', translations), 'fr')
+  // Without translations only the primary language matches
+  assert.strictEqual(getRequestedLanguage('fr', 'en'), undefined)
+  assert.strictEqual(getRequestedLanguage('en-GB', 'en'), 'en')
+  assert.strictEqual(getRequestedLanguage('fr', undefined, ['fr']), 'fr')
+})
 
 test('form language, branding query and metadata restoration', () => {
   const previousWindow = Object.getOwnPropertyDescriptor(globalThis, 'window')

@@ -314,5 +314,8 @@ export default {
   Vietnam: 'Wietnam',
   Yemen: 'Jemen',
   Zambia: 'Zambia',
-  Zimbabwe: 'Zimbabwe'
+  Zimbabwe: 'Zimbabwe',
+
+  // Language switcher
+  Language: 'Język'
 }

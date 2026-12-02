@@ -584,6 +584,7 @@ export const FORM_DETAIL_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableLanguageSwitcher
         openLinksInNewTab
         enableEmailNotification
         notificationRecipients
@@ -731,6 +732,18 @@ export const CREATE_FORM_THEME_WITH_AI_GQL = gql`
 export const UPDATE_FORM_VARIABLES_GQL = gql`
   mutation ($input: UpdateFormVariablesInput!) {
     updateFormVariables(input: $input)
+  }
+`
+
+export const UPDATE_FORM_TRANSLATIONS_GQL = gql`
+  mutation updateFormTranslations($input: UpdateFormTranslationsInput!) {
+    updateFormTranslations(input: $input)
+  }
+`
+
+export const TRANSLATE_FORM_GQL = gql`
+  mutation translateForm($input: TranslateFormInput!) {
+    translateForm(input: $input)
   }
 `
 
@@ -893,6 +906,7 @@ export const SUBMISSIONS_GQL = gql`
         variables
         endAt
         ip
+        language
       }
     }
   }
@@ -1542,6 +1556,7 @@ export const PUBLIC_FORM_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableLanguageSwitcher
         openLinksInNewTab
         locale
         languages
