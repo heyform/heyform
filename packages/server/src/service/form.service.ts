@@ -437,10 +437,21 @@ export class FormService {
     userId: string,
     languages: string[]
   ) {
+    await this.queueTranslations(formId, await this.reserveTranslations(teamId, userId, languages))
+  }
+
+  // Spends the translation budget for these languages, throwing when it is used up, and returns
+  // the languages to translate. Publishing reserves before it saves, so a form over budget isn't
+  // published, and queues after, so the job reads the new fields.
+  public async reserveTranslations(
+    teamId: string,
+    userId: string,
+    languages: string[]
+  ): Promise<string[]> {
     const normalizedLanguages = normalizeTranslationLanguages(languages)
 
     if (normalizedLanguages.length < 1) {
-      return
+      return []
     }
 
     // Count billed translation jobs rather than mutation calls. The user-wide budget prevents
@@ -458,8 +469,12 @@ export class FormService {
       normalizedLanguages.length
     )
 
+    return normalizedLanguages
+  }
+
+  public async queueTranslations(formId: string, languages: string[]) {
     await Promise.all(
-      normalizedLanguages.map(language =>
+      languages.map(language =>
         this.translateFormQueue.add(
           {
             formId,

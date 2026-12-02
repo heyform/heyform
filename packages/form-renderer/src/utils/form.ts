@@ -36,7 +36,8 @@ export function getRespondentFields(
   const welcomeField = list.find(f => f.kind === FieldKindEnum.WELCOME)
   const thankYouFields = list.filter(f => f.kind === FieldKindEnum.THANK_YOU)
   let allFields = flattenFieldsWithGroups(
-    list.filter(f => f.kind !== FieldKindEnum.WELCOME && f.kind !== FieldKindEnum.THANK_YOU)
+    list.filter(f => f.kind !== FieldKindEnum.WELCOME && f.kind !== FieldKindEnum.THANK_YOU),
+    translations
   )
 
   if (!allowPayment) {
@@ -172,12 +173,15 @@ export function parseFields(
   })
 }
 
-export function flattenFieldsWithGroups(fields: IFormField[]): IFormField[] {
+export function flattenFieldsWithGroups(
+  fields: IFormField[],
+  translations?: Record<string, any>
+): IFormField[] {
   let result: IFormField[] = []
 
   fields.forEach(f => {
     if (f.kind === FieldKindEnum.GROUP) {
-      const children = parseFields(f.properties?.fields)
+      const children = parseFields(f.properties?.fields, translations)
 
       if (helper.isValidArray(children)) {
         const row = {

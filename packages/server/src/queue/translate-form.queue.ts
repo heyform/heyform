@@ -1,4 +1,3 @@
-import { CHOICES_FIELD_KINDS } from '@heyform-inc/shared-types-enums'
 import { Process, Processor } from '@nestjs/bull'
 import { Job } from 'bull'
 import { OpenAI } from 'openai'
@@ -7,7 +6,7 @@ import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments
 import { htmlUtils } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 import { FormService } from '@service'
-import { TRANSLATION_LANGUAGE_NAMES, parseAIJson } from '@utils'
+import { TRANSLATION_LANGUAGE_NAMES, getFormTranslationSource, parseAIJson } from '@utils'
 
 import { BaseQueue } from './base.queue'
 
@@ -25,6 +24,13 @@ export class TranslateFormQueue extends BaseQueue {
   @Process()
   async process(job: Job<TranslateFormQueueJob>): Promise<any> {
     const { formId, language } = job.data
+
+    if (helper.isEmpty(OPENAI_API_KEY)) {
+      return this.logger.info(
+        `Skipped translating the form with ID ${formId}: no OpenAI API key is configured`
+      )
+    }
+
     const form = await this.formService.findById(formId)
 
     if (!form || helper.isEmpty(form.settings?.languages) || helper.isEmpty(form.fields)) {
@@ -33,31 +39,7 @@ export class TranslateFormQueue extends BaseQueue {
       )
     }
 
-    const translations: Record<string, any> = {}
-
-    form.fields.forEach(f => {
-      const isTitleValid = helper.isValid(f.title)
-      const isDescriptionValid = helper.isValid(f.description)
-
-      if (isTitleValid || isDescriptionValid) {
-        translations[f.id] = {}
-
-        if (isTitleValid) {
-          translations[f.id].title = htmlUtils.serialize(f.title as string[])
-        }
-
-        if (isDescriptionValid) {
-          translations[f.id].description = htmlUtils.serialize(f.description as string[])
-        }
-      }
-
-      if (CHOICES_FIELD_KINDS.includes(f.kind) && helper.isValidArray(f.properties?.choices)) {
-        translations[f.id].choices = f.properties.choices.reduce(
-          (prev, next) => ({ ...prev, [next.id]: next.label }),
-          {}
-        )
-      }
-    })
+    const translations = getFormTranslationSource(form.fields)
 
     if (helper.isValid(translations)) {
       const openai = new OpenAI({
