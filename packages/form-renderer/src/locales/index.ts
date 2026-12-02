@@ -3,6 +3,7 @@ import de from './de'
 import en from './en'
 import es from './es'
 import fr from './fr'
+import id from './id'
 import it from './it'
 import ja from './ja'
 import pl from './pl'
@@ -13,6 +14,10 @@ import zhTw from './zh-tw'
 
 export const locales: Record<string, any> = {
   en: {
+    translation: en
+  },
+  // British English uses the English text: the renderer's own text reads the same in both
+  'en-gb': {
     translation: en
   },
   fr: {
@@ -47,5 +52,8 @@ export const locales: Record<string, any> = {
   },
   cs: {
     translation: cs
+  },
+  id: {
+    translation: id
   }
 }

@@ -39,6 +39,26 @@
     "es": {
       "original": "Español",
       "translated": "Spanisch"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Tschechisch"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonesisch"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Türkisch"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Englisch (USA)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Englisch (UK)"
     }
   },
   "timezones": {
