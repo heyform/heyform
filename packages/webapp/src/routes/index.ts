@@ -13,10 +13,6 @@ import SignUp from '@/pages/auth/SignUp'
 import VerifyEmail from '@/pages/auth/VerifyEmail'
 import FormAnalytics from '@/pages/form/Analytics'
 import FormBuilder from '@/pages/form/Builder'
-import {
-  TRANSLATION_PREVIEW_PATH,
-  TranslationPreviewFrame
-} from '@/pages/form/Builder/Translations/MobilePreview'
 import FormIntegrations from '@/pages/form/Integrations'
 import FormRender from '@/pages/form/Render'
 import FormSettings from '@/pages/form/Settings'
@@ -227,10 +223,6 @@ const routes = [
       loginRequired: true,
       title: 'form.builder.title'
     }
-  },
-  {
-    path: TRANSLATION_PREVIEW_PATH,
-    component: TranslationPreviewFrame
   },
   {
     path: '/form/:formId',

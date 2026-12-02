@@ -34,6 +34,8 @@ export interface FormRendererProps {
   ssr?: boolean
   // The builder can open a translation preview at the field being edited.
   initialFieldId?: string
+  // Autofocus only when focus isn't elsewhere on the page, so a preview doesn't take it from an editor
+  preventFocusSteal?: boolean
   // Called after a respondent picks another language from the switcher
   onLocaleChange?: (locale: string) => void
   onSubmit?: (
@@ -123,6 +125,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
   enableNavigationArrows,
   ssr = false,
   initialFieldId,
+  preventFocusSteal,
   onLocaleChange,
   onSubmit
 }) => {
@@ -158,6 +161,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       reportAbuseURL,
       customUrlRedirects,
       alwaysShowNextButton,
+      preventFocusSteal,
       enableQuestionList: isQuestionListEnabled,
       enableNavigationArrows: isNavigationArrowsEnabled,
       onSubmit,
@@ -169,6 +173,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
       reportAbuseURL,
       customUrlRedirects,
       alwaysShowNextButton,
+      preventFocusSteal,
       isQuestionListEnabled,
       isNavigationArrowsEnabled,
       onSubmit,

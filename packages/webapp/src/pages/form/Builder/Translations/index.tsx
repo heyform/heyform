@@ -317,7 +317,14 @@ export default function BuilderTranslations({
 
   return (
     <div className="bg-foreground flex min-h-0 min-w-0 flex-1">
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col max-md:hidden">
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col max-md:hidden"
+        onKeyDown={event => {
+          // The preview's shortcut keys listen on the document and skip only rich text, whose
+          // mention menu also listens there
+          if (!(event.target as HTMLElement).isContentEditable) event.stopPropagation()
+        }}
+      >
         <header className="border-accent-light flex flex-wrap items-center gap-2 border-b px-4 py-2">
           <h2 className="text-primary mr-auto text-sm font-medium">
             {t<string>('form.builder.translations.title')}

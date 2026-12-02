@@ -159,6 +159,7 @@ export interface IState {
   locale: string
   customUrlRedirects?: boolean
   alwaysShowNextButton?: boolean
+  preventFocusSteal?: boolean
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
   logo?: string
