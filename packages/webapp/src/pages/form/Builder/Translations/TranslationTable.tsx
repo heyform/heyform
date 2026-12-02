@@ -46,7 +46,7 @@ export function TranslationTable({
               >
                 <div className="flex min-h-10 items-center gap-2">
                   <span
-                    className="font-semibold"
+                    className="text-xs font-medium"
                     title={
                       language === source.language
                         ? undefined
