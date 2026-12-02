@@ -8,7 +8,36 @@ import { FormService } from '@/services'
 import { useToast } from '@/components'
 import { useFormStore } from '@/store'
 
-import { useStoreContext } from './store'
+import { useStoreContext, useTrackBuilderSave } from './store'
+
+function useSaveBuilderValue<T>(
+  formId: string,
+  value: T[] | undefined,
+  save: (formId: string, value: T[]) => Promise<unknown>
+) {
+  const { t } = useTranslation()
+  const toast = useToast()
+  const trackSave = useTrackBuilderSave()
+  const previous = useRef(value)
+  const pending = useRef(Promise.resolve())
+
+  useEffect(() => {
+    if (previous.current === value) return
+    previous.current = value
+
+    // Each request replaces the entire list. Write edits in the order they were made.
+    const before = pending.current
+    pending.current = trackSave(async () => {
+      await before
+      await save(formId, value ?? [])
+    }).catch(err => {
+      toast({
+        title: t<string>('components.error.title'),
+        message: err instanceof Error ? err.message : undefined
+      })
+    })
+  }, [formId, value, save, trackSave, toast, t])
+}
 
 export default function BuilderSync() {
   const { t } = useTranslation()
@@ -17,6 +46,9 @@ export default function BuilderSync() {
   const { form, updateForm } = useFormStore()
   const queueRef = useRef<Queue | null>(null)
   const versionRef = useRef(form?.version ?? 0)
+
+  useSaveBuilderValue(state.formId, state.variables, FormService.updateVariables)
+  useSaveBuilderValue(state.formId, state.hiddenFields, FormService.updateHiddenFields)
 
   const sync = useCallback(async () => {
     try {

@@ -24,87 +24,145 @@ const fields: FormField[] = [
   }
 ]
 const settings = { closedFormTitle: 'Closed\nfor now' }
+const columns = [
+  {
+    language: 'en',
+    label: 'English',
+    sections: getTranslationSections(fields, settings, undefined)
+  },
+  {
+    language: 'fr',
+    label: 'Français',
+    sections: getTranslationSections(fields, settings, {
+      fruit: {
+        title: [['b', ['Préféré']], ' fruit '],
+        choices: { a: "'Pomme" },
+        _source: { title: 'Old title' }
+      }
+    })
+  },
+  {
+    language: 'pt-BR',
+    label: 'Português',
+    sections: getTranslationSections(fields, settings, {
+      fruit: { choices: { a: 'Maçã', b: ' Banana ' } }
+    })
+  }
+]
 
-test('a language exports as one row per text, quoted where needed, and reads back unchanged', () => {
-  const sections = getTranslationSections(fields, settings, {
-    fruit: {
-      title: [['b', ['Préféré']], ' fruit'],
-      choices: { a: 'Pomme' },
-      _source: { title: '<b>Favourite</b> fruit, please', choices: { a: '=SUM(1,2)' } }
-    }
-  })
-  const csv = toTranslationCSV(sections, () => 'Favourite fruit, please')
-
-  expect(csv.charAt(0)).toBe('﻿')
-
-  const rows = parseCSV(csv)
-
-  expect(rows).toEqual([
-    ['id', 'key', 'item', 'question', 'original', 'translation'],
-    [
-      'fruit',
-      'title',
-      '',
-      'Favourite fruit, please',
-      '<b>Favourite</b> fruit, please',
-      '<b>Préféré</b> fruit'
-    ],
-    // A cell a spreadsheet would run as a formula starts with an apostrophe
-    ['fruit', 'choices', 'a', 'Favourite fruit, please', "'=SUM(1,2)", 'Pomme'],
-    ['fruit', 'choices', 'b', 'Favourite fruit, please', 'Banana "split"', ''],
-    // So does the closed message's id; import removes the apostrophe again
-    ["'@form", 'closedFormTitle', '', '', 'Closed\nfor now', '']
+test('exports originals and translations under their locale headers, without metadata', () => {
+  const csv = toTranslationCSV(columns)
+  expect(csv.charAt(0)).toBe('\uFEFF')
+  expect(parseCSV(csv)).toEqual([
+    ['English (en-us)', 'Français (fr)', 'Português (pt-br)'],
+    ['<b>Favourite</b> fruit, please', '<b>Préféré</b> fruit ', ''],
+    ["'=SUM(1,2)", "''Pomme", 'Maçã'],
+    ['Banana "split"', '', ' Banana '],
+    ['Closed\nfor now', '', '']
   ])
-
-  // The same file imported back changes nothing
-  expect(readTranslationCSV(csv, sections)).toEqual({ changes: [], unknown: 0 })
+  expect(columns[1].sections[0].rows[0].status).toBe('outdated')
+  expect(readTranslationCSV(csv, columns)).toEqual({ changes: [], unknown: 0 })
 })
 
-test('an import saves what changed, in any row order, and skips texts the form lacks', () => {
-  const sections = getTranslationSections(fields, settings, {
-    fruit: { choices: { a: 'Pomme' } }
-  })
+test('maps edits to the correct locale and text after reordering and counts unknown originals', () => {
   const csv = [
-    'translation,key,id,item',
-    "'=1+1,choices,fruit,b",
-    ',choices,fruit,a',
-    'Fermé,closedFormTitle,@form,',
-    'Old,title,deleted-question,',
-    '"<p><br></p>",title,fruit,'
-  ].join('\n')
-
-  const { changes, unknown } = readTranslationCSV(csv, sections)
-
-  expect(changes.map(({ row, value }) => [row.id, row.key, row.itemId, value])).toEqual([
-    // The apostrophe a spreadsheet keeps in front of a formula is removed
-    ['fruit', 'choices', 'b', '=1+1'],
-    // Cleared
-    ['fruit', 'choices', 'a', ''],
-    ['@form', 'closedFormTitle', undefined, 'Fermé']
+    'English (en-us),Português (pt-br),Français (fr)',
+    '"Closed\nfor now",Fechado,Fermé',
+    '"Banana ""split""",\',\'=1+1',
+    '"\'=SUM(1,2)",Maçã,',
+    'Old title,Velho,Vieux'
+  ].join('\r\n')
+  const { changes, unknown } = readTranslationCSV(csv, columns)
+  expect(
+    changes.map(({ language, row, value }) => [language, row.id, row.key, row.itemId, value])
+  ).toEqual([
+    ['pt-BR', '@form', 'closedFormTitle', undefined, 'Fechado'],
+    ['fr', '@form', 'closedFormTitle', undefined, 'Fermé'],
+    ['pt-BR', 'fruit', 'choices', 'b', "'"],
+    ['fr', 'fruit', 'choices', 'b', '=1+1'],
+    ['fr', 'fruit', 'choices', 'a', '']
   ])
-  // An empty rich text title isn't a change from no title
   expect(unknown).toBe(1)
 })
 
-test('an outdated translation exported and imported unchanged stays outdated', () => {
-  const sections = getTranslationSections(fields, undefined, {
-    fruit: { title: ['Ancien titre'], _source: { title: 'Old title' } }
+test('clears only explicitly present empty cells, including in partial files', () => {
+  const csv = 'English (en-us),Français (fr),Português (pt-br)\n"\'=SUM(1,2)",'
+  expect(readTranslationCSV(csv, columns)).toEqual({
+    changes: [{ language: 'fr', row: columns[1].sections[0].rows[1], value: '' }],
+    unknown: 0
   })
-
-  expect(sections[0].rows[0].status).toBe('outdated')
   expect(
-    readTranslationCSV(
-      toTranslationCSV(sections, () => ''),
-      sections
-    ).changes
+    readTranslationCSV('English (en-us),Français (fr)\n"\'=SUM(1,2)"', columns).changes
   ).toEqual([])
+  expect(() => readTranslationCSV(csv + '"', columns)).toThrow(TranslationCSVError)
 })
 
-test('a file without the needed columns is refused', () => {
-  const sections = getTranslationSections(fields, undefined, undefined)
+test('skips every ambiguous row when the file or the form repeats a source', () => {
+  const csv = 'English (en-us),Français (fr)\n"\'=SUM(1,2)",Premier\n"\'=SUM(1,2)",Dernier'
+  expect(readTranslationCSV(csv, columns)).toEqual({ changes: [], unknown: 2 })
 
-  expect(() => readTranslationCSV('name,value\nx,y', sections)).toThrow(TranslationCSVError)
-  expect(() => readTranslationCSV('', sections)).toThrow(TranslationCSVError)
+  const sections = getTranslationSections(fields, { closedFormTitle: '=SUM(1,2)' }, undefined)
+  expect(
+    readTranslationCSV(csv.split('\n').slice(0, 2).join('\n'), [
+      { ...columns[0], sections },
+      columns[1]
+    ])
+  ).toEqual({ changes: [], unknown: 1 })
+})
+
+test('identical originals use form order only when the complete source sequence matches', () => {
+  const repeated = fields.map(field => ({
+    ...field,
+    properties: {
+      choices: [
+        { id: 'a', label: 'Yes' },
+        { id: 'b', label: 'Yes' }
+      ]
+    }
+  }))
+  const both = [
+    {
+      language: 'fr',
+      label: 'French',
+      sections: getTranslationSections(repeated, settings, undefined)
+    },
+    {
+      language: 'en',
+      label: 'English',
+      sections: getTranslationSections(repeated, settings, {
+        fruit: { choices: { a: 'One', b: 'Two' } }
+      })
+    }
+  ]
+  const csv = toTranslationCSV(both)
+  expect(parseCSV(csv).slice(2, 4)).toEqual([
+    ['Yes', 'One'],
+    ['Yes', 'Two']
+  ])
+  expect(readTranslationCSV(csv, both)).toEqual({ changes: [], unknown: 0 })
+  const edited = csv.replace('Yes,One', 'Yes,First').replace('Yes,Two', 'Yes,Second')
+  const result = readTranslationCSV(edited, both)
+  expect(result.changes.map(({ language, row, value }) => [language, row.itemId, value])).toEqual([
+    ['en', 'a', 'First'],
+    ['en', 'b', 'Second']
+  ])
+  expect(result.unknown).toBe(0)
+  const reordered = edited.replace('Yes,First\r\n', '') + 'Yes,First\r\n'
+  expect(readTranslationCSV(reordered, both)).toEqual({ changes: [], unknown: 2 })
+  expect(readTranslationCSV(edited.replace('Yes,Second\r\n', ''), both)).toEqual({
+    changes: [],
+    unknown: 1
+  })
+})
+
+test.each([
+  '',
+  'name,value',
+  'Français (fr),English (en-us)',
+  'English (en-us),Deutsch (de)',
+  'English (en-us),Français (fr),French (fr)'
+])('refuses invalid header %j', header => {
+  expect(() => readTranslationCSV(header, columns)).toThrow(TranslationCSVError)
 })
 
 test('CSV parsing follows RFC 4180', () => {
@@ -112,20 +170,4 @@ test('CSV parsing follows RFC 4180', () => {
     ['a', 'b,c', 'd "e"', ''],
     ['multi\nline', 'x', '', '']
   ])
-})
-
-test('values that start with an apostrophe or a space read back exactly', () => {
-  const sections = getTranslationSections(fields, settings, {
-    fruit: {
-      title: [' Bonjour '],
-      choices: { a: "'=1+1", b: "'quoted" },
-      _source: { title: 'Old title', choices: { a: '=SUM(1,2)', b: 'Banana "split"' } }
-    }
-  })
-  const csv = toTranslationCSV(sections, () => '')
-
-  expect(parseCSV(csv)[2][5]).toBe("''=1+1")
-  expect(readTranslationCSV(csv, sections)).toEqual({ changes: [], unknown: 0 })
-  // The title stays outdated, untouched
-  expect(sections[0].rows[0].status).toBe('outdated')
 })

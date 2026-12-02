@@ -13,6 +13,7 @@ import {
   getLatestFormFields,
   getPendingTranslations,
   getReturnedTranslations,
+  getTranslationTargetLanguages,
   mapToObject,
   parseAIJson,
   toStoredTranslation
@@ -23,6 +24,7 @@ import { BaseQueue } from './base.queue'
 interface TranslateFormQueueJob {
   formId: string
   language: string
+  missingOnly?: boolean
 }
 
 // How many strings go in one request, so a long form's reply isn't cut off
@@ -75,7 +77,7 @@ export class TranslateFormQueue extends BaseQueue {
   // leaves current ones, including those written by hand, as they are.
   @Process()
   async process(job: Job<TranslateFormQueueJob>): Promise<any> {
-    const { formId, language } = job.data
+    const { formId, language, missingOnly } = job.data
 
     if (helper.isEmpty(OPENAI_API_KEY)) {
       return this.logger.info(
@@ -85,7 +87,8 @@ export class TranslateFormQueue extends BaseQueue {
 
     const form = await this.formService.findById(formId)
 
-    if (!form || !form.settings?.languages?.includes(language)) {
+    const languages = getTranslationTargetLanguages(form?.settings)
+    if (!form || !languages.includes(language)) {
       return this.logger.info(`The form with ID ${formId} is not translated into ${language}`)
     }
 
@@ -94,7 +97,8 @@ export class TranslateFormQueue extends BaseQueue {
     const existing = mapToObject(form.translations)[language]
     const pending = getPendingTranslations(
       getFormTranslationSource(fields, form.settings),
-      existing
+      existing,
+      missingOnly
     )
 
     if (helper.isEmpty(pending)) {

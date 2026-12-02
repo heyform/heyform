@@ -28,7 +28,7 @@ function normalize(row: TranslationRow, value: string): string {
   return value.trim()
 }
 
-// One string: its original text, and its translation, saved shortly after typing stops
+// Save an edited translation shortly after typing stops.
 export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave }) => {
   const { t } = useTranslation()
   const richRef = useRef<HTMLDivElement>(null)
@@ -134,62 +134,53 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
   )
 
   return (
-    <div
-      className="grid grid-cols-1 gap-x-6 gap-y-2 py-3 sm:grid-cols-2"
-      data-slot="translation-row"
-      data-status={row.status}
-    >
-      <div className="min-w-0">
-        <div className="text-secondary flex items-center gap-x-2 text-xs font-medium">
-          {label}
-          {row.status === 'outdated' && (
-            <Tooltip
-              label={t('form.builder.translations.outdatedTip', {
-                text: htmlUtils.plain(row.translatedFrom || '')
-              })}
-            >
-              <span>
-                <Badge color="amber">{t('form.builder.translations.outdated')}</Badge>
-              </span>
-            </Tooltip>
-          )}
-        </div>
-        <div className="text-primary mt-1 break-words text-sm/6">
-          {row.rich ? htmlUtils.plain(row.source) : row.source}
-        </div>
-      </div>
-
-      <div className="min-w-0">
-        {row.rich ? (
-          // Typing, pasting and formatting mark the row edited at once: the editor waits a
-          // moment before onChange, and the row may be gone by then
-          <div onInputCapture={markEdited} onPasteCapture={markEdited}>
-            <RichText
-              className="border-input text-primary focus-within:border-primary min-h-9 rounded-lg border px-3 py-1.5 text-sm/6"
-              innerRef={richRef as RefObject<HTMLDivElement>}
-              placeholder={t('form.builder.translations.placeholder')}
-              aria-label={label}
-              onFocus={() => setIsFocused(true)}
-              // Blur and leaving the view read the editor directly, so its own short wait
-              // before onChange never loses the last words typed
-              onBlur={handleBlur}
-              onChange={handleChange}
-            />
-          </div>
-        ) : (
-          <Input
-            value={value}
+    <div data-status={row.status}>
+      {row.status === 'outdated' && (
+        <Tooltip
+          label={t<string>('form.builder.translations.outdatedTip', {
+            text: htmlUtils.plain(row.translatedFrom || '')
+          })}
+        >
+          <span>
+            <Badge color="amber">{t<string>('form.builder.translations.outdated')}</Badge>
+          </span>
+        </Tooltip>
+      )}
+      {row.rich ? (
+        // Typing, pasting and formatting mark the row edited at once: the editor waits a
+        // moment before onChange, and the row may be gone by then
+        <div onInputCapture={markEdited} onPasteCapture={markEdited}>
+          <RichText
+            className="text-primary empty:before:text-secondary min-h-6 break-words text-sm/6 outline-none empty:before:pointer-events-none empty:before:content-[attr(placeholder)]"
+            role="textbox"
+            aria-multiline="true"
+            dir="auto"
+            innerRef={richRef as RefObject<HTMLDivElement>}
             placeholder={t('form.builder.translations.placeholder')}
             aria-label={label}
             onFocus={() => setIsFocused(true)}
-            onChange={(next: string) => {
-              setValue(next)
-              handleChange(next)
-            }}
+            // Blur and leaving the view read the editor directly, so its own short wait
+            // before onChange never loses the last words typed
             onBlur={handleBlur}
+            onChange={handleChange}
           />
-        )}
-      </div>
+        </div>
+      ) : (
+        <Input.TextArea
+          rows={1}
+          dir="auto"
+          className="[&_textarea]:resize-none [&_textarea]:rounded-none [&_textarea]:border-0 [&_textarea]:p-0 [&_textarea]:text-sm/6 [&_textarea]:[field-sizing:content]"
+          value={value}
+          placeholder={t('form.builder.translations.placeholder')}
+          aria-label={label}
+          onFocus={() => setIsFocused(true)}
+          onChange={(next: string) => {
+            setValue(next)
+            handleChange(next)
+          }}
+          onBlur={handleBlur}
+        />
+      )}
     </div>
   )
 }

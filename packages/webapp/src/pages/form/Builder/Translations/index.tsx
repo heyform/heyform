@@ -1,177 +1,176 @@
-import {
-  IconDots,
-  IconFileSpreadsheet,
-  IconLanguage,
-  IconPlayerPlay,
-  IconPlus,
-  IconSparkles
-} from '@tabler/icons-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { FormSettings } from '@heyform-inc/shared-types-enums'
+import { IconChevronDown, IconFileSpreadsheet, IconPlus, IconSparkles } from '@tabler/icons-react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import {
-  type TranslationRow,
-  countUntranslated,
-  getTranslationSections,
-  setTranslationValue
-} from './utils'
+import { type TranslationRow, getTranslationSections, setTranslationValue } from './utils'
 import { FormService } from '@/services'
-import { FORM_TRANSLATION_ID, htmlUtils } from '@heyform-inc/answer-utils'
 
-import { Button, Dropdown, EmptyState, Select, useToast } from '@/components'
+import { Button, Dropdown, Modal, Select, useToast } from '@/components'
 import { FORM_LANGUAGE_OPTIONS } from '@/consts'
-import { useAppStore, useFormStore } from '@/store'
+import { useFormStore } from '@/store'
 
-import { useStoreContext } from '../store'
-import { TranslationInput } from './TranslationInput'
+import { useStoreContext, useTrackBuilderSave } from '../store'
+import { MobilePreview } from './MobilePreview'
+import { TranslationTable } from './TranslationTable'
 import { TranslationCSVError, readTranslationCSV, toTranslationCSV } from './csv'
+import type { useTranslationRefresh } from './useTranslationRefresh'
 
 // The most strings the server takes in one save
 const IMPORT_BATCH_SIZE = 500
 
-// How often, and how many times, to look for Auto translate's results
-const REFRESH_INTERVAL = 3_000
-const REFRESH_ATTEMPTS = 20
-
-export default function BuilderTranslations() {
+export default function BuilderTranslations({
+  isAutoTranslating,
+  startAutoTranslate,
+  refreshAddedLanguage
+}: ReturnType<typeof useTranslationRefresh>) {
   const { t } = useTranslation()
   const toast = useToast()
   const { state } = useStoreContext()
-  const { openModal } = useAppStore()
+  const trackSave = useTrackBuilderSave()
+  const [preview, setPreview] = useState<{ language: string; fieldId?: string }>()
   const { form, updateForm, updateSettings } = useFormStore()
 
-  const primary = form?.settings?.locale || 'en'
+  const source = form?.settings?.sourceLanguage || form?.settings?.locale || 'en'
+  const [chosenSource, setChosenSource] = useState<string | null>(null)
   const languages = useMemo(
-    () => (form?.settings?.languages || []).filter(l => l !== primary),
-    [form?.settings?.languages, primary]
+    () => (form?.settings?.languages || []).filter(language => language !== source),
+    [form?.settings?.languages, source]
   )
-  const [language, setLanguage] = useState<string | undefined>(languages[0])
-  const [isTranslating, setIsTranslating] = useState(false)
-  const refreshTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  const [updatingLanguages, setUpdatingLanguages] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const [isImporting, setIsImporting] = useState(false)
 
-  useEffect(() => {
-    if (!language || !languages.includes(language)) {
-      setLanguage(languages[0])
-    }
-  }, [language, languages])
+  const columns = useMemo(
+    () =>
+      [source, ...languages].map(language => {
+        const option = FORM_LANGUAGE_OPTIONS.find(l => l.value === language)
+        const label =
+          language === 'en' ? 'English' : option ? t(option.translated, { lng: 'en' }) : language
+        return {
+          language,
+          label,
+          title: option ? t<string>(option.translated) : language,
+          sections: getTranslationSections(
+            state.fields,
+            form?.settings,
+            form?.translations?.[language]
+          )
+        }
+      }),
+    [source, languages, state.fields, form?.settings, form?.translations, t]
+  )
+  const defaultLanguage =
+    columns.find(c => c.language === form?.settings?.defaultLanguage)?.language ?? source
 
-  useEffect(() => () => clearTimeout(refreshTimer.current), [])
+  const previewColumn =
+    columns.find(column => column.language === preview?.language) ??
+    columns.find(column => column.language === defaultLanguage)!
 
-  const languageLabel = useCallback(
-    (value: string) => {
-      const option = FORM_LANGUAGE_OPTIONS.find(l => l.value === value)
-      return option ? t(option.translated) : value
-    },
+  const languageOptions = useMemo(
+    () =>
+      FORM_LANGUAGE_OPTIONS.map(l => ({
+        value: l.value,
+        label: t<string>(l.translated),
+        englishName: t<string>(l.translated, { lng: 'en' })
+      })).sort((a, b) => a.englishName.localeCompare(b.englishName, 'en')),
     [t]
   )
-
-  const entries = language ? (form?.translations as Any)?.[language] : undefined
-  const sections = useMemo(
-    () => getTranslationSections(state.fields, form?.settings, entries),
-    [state.fields, form?.settings, entries]
-  )
-
-  const addableLanguages = useMemo(
-    () =>
-      FORM_LANGUAGE_OPTIONS.filter(l => l.value !== primary && !languages.includes(l.value)).map(
-        l => ({
-          value: l.value,
-          label: t(l.translated)
-        })
-      ),
-    [languages, primary, t]
+  const addableLanguages = languageOptions.filter(
+    l => l.value !== source && !languages.includes(l.value)
   )
 
   function showError(err: Any) {
     toast({
-      title: t('components.error.title'),
+      title: t<string>('components.error.title'),
       message: err?.message
     })
   }
 
-  // The translations as the server has them now, for Auto translate's results
-  async function refreshTranslations() {
-    const result = await FormService.detail(form!.id)
-    updateForm({ translations: result.translations })
-  }
+  const hasMissing = columns
+    .slice(1)
+    .some(column =>
+      column.sections.some(section => section.rows.some(row => row.status === 'missing'))
+    )
 
-  function watchTranslations(attempt = 0) {
-    clearTimeout(refreshTimer.current)
-
-    if (attempt >= REFRESH_ATTEMPTS) {
-      return setIsTranslating(false)
-    }
-
-    refreshTimer.current = setTimeout(async () => {
-      try {
-        await refreshTranslations()
-      } catch {
-        // Try again next time
+  async function saveLanguageSettings(settings: Partial<FormSettings>) {
+    setUpdatingLanguages(true)
+    try {
+      const saved = await trackSave(() => FormService.update(form!.id, settings))
+      if (!saved) throw new Error(t('components.error.title'))
+      const current = useFormStore.getState().form
+      if (!current || current.id !== form?.id) return false
+      if (settings.sourceLanguage) {
+        const targets = (current.settings?.languages || []).filter(
+          l => l !== settings.sourceLanguage
+        )
+        const previousDefault = current.settings?.defaultLanguage
+        updateSettings({
+          ...settings,
+          languages: targets,
+          defaultLanguage:
+            previousDefault && targets.includes(previousDefault)
+              ? previousDefault
+              : settings.sourceLanguage
+        })
+      } else {
+        updateSettings(settings)
       }
-      watchTranslations(attempt + 1)
-    }, REFRESH_INTERVAL)
-  }
-
-  async function updateLanguages(next: string[]) {
-    await FormService.update(form!.id, { languages: next })
-    updateSettings({ languages: next })
-  }
-
-  async function handleAddLanguage(value: string) {
-    try {
-      await updateLanguages([...languages, value])
-      setLanguage(value)
-      // The server translates a new language right away when Auto translate is available
-      watchTranslations()
+      return true
     } catch (err) {
       showError(err)
+      return false
+    } finally {
+      setUpdatingLanguages(false)
     }
   }
 
-  async function handleRemoveLanguage() {
-    try {
-      await updateLanguages(languages.filter(l => l !== language))
-    } catch (err) {
-      showError(err)
+  async function handleAddLanguage(language: string) {
+    if (await saveLanguageSettings({ languages: [...languages, language] })) {
+      refreshAddedLanguage(language)
+    }
+  }
+
+  function handleLanguageAction(action: string, language: string) {
+    if (action === 'assign') {
+      setChosenSource(source)
+    } else if (action === 'default') {
+      saveLanguageSettings({ defaultLanguage: language })
+    } else if (action === 'remove') {
+      saveLanguageSettings({
+        languages: languages.filter(l => l !== language),
+        ...(language === defaultLanguage && { defaultLanguage: source })
+      })
     }
   }
 
   async function handleAutoTranslate() {
-    setIsTranslating(true)
-
     try {
-      await FormService.translate(form!.id, language!)
-      toast({
-        title: t('form.builder.translations.autoTranslateStarted')
-      })
-      watchTranslations()
+      await startAutoTranslate()
     } catch (err) {
-      setIsTranslating(false)
       showError(err)
     }
   }
 
-  function handlePreview() {
-    openModal('PreviewModal', { locale: language })
-  }
-
-  async function handleSave(row: TranslationRow, value: string): Promise<boolean> {
-    const saving = language!
-
+  async function handleSave(
+    language: string,
+    row: TranslationRow,
+    value: string
+  ): Promise<boolean> {
     try {
-      await FormService.updateTranslations(form!.id, saving, [
-        { fieldId: row.id, key: row.key, itemId: row.itemId, value }
-      ])
+      await trackSave(() =>
+        FormService.updateTranslations(form!.id, language, [
+          { fieldId: row.id, key: row.key, itemId: row.itemId, value }
+        ])
+      )
 
       // Read the latest translations, since other rows may have saved meanwhile
-      const latest = useFormStore.getState().form?.translations as Any
+      const latest = useFormStore.getState().form?.translations
 
       updateForm({
         translations: {
           ...latest,
-          [saving]: setTranslationValue(latest?.[saving], row, value)
+          [language]: setTranslationValue(latest?.[language], row, value)
         }
       })
 
@@ -184,12 +183,12 @@ export default function BuilderTranslations() {
 
   function handleImportExport(value: string) {
     if (value === 'export') {
-      const csv = toTranslationCSV(sections, sectionHeading)
+      const csv = toTranslationCSV(columns)
       const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
       const link = document.createElement('a')
 
       link.href = url
-      link.download = `${form?.name || 'form'} (${language}).csv`
+      link.download = `${form?.name || 'form'}-translations.csv`
       document.body.appendChild(link)
       link.click()
       link.remove()
@@ -199,41 +198,51 @@ export default function BuilderTranslations() {
     }
   }
 
-  // Saves every translation a file changes, then shows what the server has
+  // Apply each successful batch locally so a partial import can be retried.
   async function handleImportFile(file?: File) {
-    if (!file || !language) {
+    if (!file) {
       return
     }
 
     setIsImporting(true)
 
     try {
-      const { changes, unknown } = readTranslationCSV(await file.text(), sections)
+      await trackSave(async () => {
+        const { changes, unknown } = readTranslationCSV(await file.text(), columns)
 
-      for (let i = 0; i < changes.length; i += IMPORT_BATCH_SIZE) {
-        await FormService.updateTranslations(
-          form!.id,
-          language,
-          changes.slice(i, i + IMPORT_BATCH_SIZE).map(({ row, value }) => ({
-            fieldId: row.id,
-            key: row.key,
-            itemId: row.itemId,
-            value
-          }))
-        )
-      }
+        for (const language of languages) {
+          const edits = changes.filter(change => change.language === language)
+          for (let i = 0; i < edits.length; i += IMPORT_BATCH_SIZE) {
+            const batch = edits.slice(i, i + IMPORT_BATCH_SIZE)
+            await FormService.updateTranslations(
+              form!.id,
+              language,
+              batch.map(({ row, value }) => ({
+                fieldId: row.id,
+                key: row.key,
+                itemId: row.itemId,
+                value
+              }))
+            )
+            const latest = useFormStore.getState().form?.translations
+            let entries = latest?.[language] ?? {}
+            for (const { row, value } of batch) {
+              entries = setTranslationValue(entries, row, value)
+            }
+            updateForm({ translations: { ...latest, [language]: entries } })
+          }
+        }
 
-      if (changes.length > 0) {
-        await refreshTranslations()
-      }
-
-      toast({
-        title:
-          changes.length > 0
-            ? t('form.builder.translations.importDone', { count: changes.length })
-            : t('form.builder.translations.importNothing'),
-        message:
-          unknown > 0 ? t('form.builder.translations.importSkipped', { count: unknown }) : undefined
+        toast({
+          title:
+            changes.length > 0
+              ? t<string>('form.builder.translations.importDone', { count: changes.length })
+              : t<string>('form.builder.translations.importNothing'),
+          message:
+            unknown > 0
+              ? t<string>('form.builder.translations.importSkipped', { count: unknown })
+              : undefined
+        })
       })
     } catch (err) {
       showError(
@@ -250,157 +259,141 @@ export default function BuilderTranslations() {
     }
   }
 
-  function rowLabel(row: TranslationRow) {
-    return t(`form.builder.translations.keys.${row.key}`)
-  }
-
-  function sectionHeading(section: (typeof sections)[number]) {
-    if (section.id === FORM_TRANSLATION_ID) {
-      return t('form.builder.translations.closedMessage')
-    }
-
-    const title = section.field?.title
-    const plain = htmlUtils.plain(Array.isArray(title) ? htmlUtils.serialize(title) : title || '')
-
-    return plain.trim() || t('form.builder.translations.untitled')
-  }
-
-  const addLanguage = (
-    <Dropdown
-      options={addableLanguages}
-      contentProps={{ align: 'end' }}
-      onClick={handleAddLanguage}
+  const needsSource = !form?.settings?.sourceLanguage
+  const sourceModal = (needsSource || chosenSource !== null) && (
+    <Modal.Simple
+      open
+      isCloseButtonShow={!needsSource}
+      loading={updatingLanguages}
+      onOpenChange={open => {
+        if (!open && !needsSource) setChosenSource(null)
+      }}
+      title={t<string>('form.builder.translations.setPrimaryLanguage')}
+      contentProps={{
+        'aria-label': t('form.builder.translations.setPrimaryLanguage'),
+        onOpenAutoFocus: undefined,
+        onEscapeKeyDown: event => {
+          if (needsSource) event.preventDefault()
+        },
+        onInteractOutside: event => {
+          if (needsSource) event.preventDefault()
+        }
+      }}
     >
-      <Button.Ghost size="sm" disabled={addableLanguages.length < 1}>
-        <IconPlus className="h-4 w-4" />
-        {t('form.builder.translations.addLanguage')}
-      </Button.Ghost>
-    </Dropdown>
+      <Select.Native
+        className="w-full"
+        aria-label={t('workspace.sidebar.language')}
+        options={[
+          { value: '', label: t('form.builder.translations.selectLanguage'), disabled: true },
+          ...languageOptions.filter(option => needsSource || !languages.includes(option.value))
+        ]}
+        value={chosenSource ?? ''}
+        disabled={updatingLanguages}
+        onChange={setChosenSource}
+      />
+      <Button
+        className="mt-4"
+        size="md"
+        disabled={!chosenSource || (!needsSource && chosenSource === source) || updatingLanguages}
+        loading={updatingLanguages}
+        onClick={async () => {
+          if (
+            chosenSource &&
+            (await saveLanguageSettings({ sourceLanguage: chosenSource, locale: chosenSource }))
+          ) {
+            setChosenSource(null)
+            setPreview(current =>
+              current?.language === source ? { ...current, language: chosenSource } : current
+            )
+          }
+        }}
+      >
+        {t<string>('components.save')}
+      </Button>
+    </Modal.Simple>
   )
 
+  if (needsSource) return sourceModal
+
   return (
-    <div className="bg-foreground lg:ring-primary/5 flex min-w-0 flex-1 flex-col lg:rounded-lg lg:shadow-sm lg:ring-1">
-      <div className="border-accent-light flex flex-wrap items-center gap-2 border-b px-4 py-2">
-        <h2 className="text-primary mr-auto text-sm/6 font-medium">
-          {t('form.builder.translations.title')}
-        </h2>
-
-        {language && (
-          <>
-            <Select
-              className="min-w-40"
-              value={language}
-              options={languages.map(l => ({ value: l, label: languageLabel(l) }))}
-              contentProps={{ align: 'end' }}
-              onChange={setLanguage}
-            />
-            <Dropdown
-              options={[
-                {
-                  value: 'remove',
-                  label: t('form.builder.translations.removeLanguage', {
-                    language: languageLabel(language)
-                  })
-                }
-              ]}
-              contentProps={{ align: 'end' }}
-              onClick={handleRemoveLanguage}
-            >
-              <Button.Link
-                size="sm"
-                iconOnly
-                aria-label={String(
-                  t('form.builder.translations.removeLanguage', {
-                    language: languageLabel(language)
-                  })
-                )}
-              >
-                <IconDots className="h-5 w-5" />
-              </Button.Link>
-            </Dropdown>
-            <Button.Ghost size="sm" loading={isTranslating} onClick={handleAutoTranslate}>
-              <IconSparkles className="h-4 w-4" />
-              {t('form.builder.translations.autoTranslate')}
+    <div className="bg-foreground flex min-h-0 min-w-0 flex-1">
+      <div
+        className="flex min-h-0 min-w-0 flex-1 flex-col max-md:hidden"
+        onKeyDown={event => {
+          // The preview's shortcut keys listen on the document and skip only rich text, whose
+          // mention menu also listens there
+          if (!(event.target as HTMLElement).isContentEditable) event.stopPropagation()
+        }}
+      >
+        <header className="border-accent-light flex flex-wrap items-center gap-2 border-b px-4 py-2">
+          <h2 className="text-primary mr-auto text-sm font-medium">
+            {t<string>('form.builder.translations.title')}
+          </h2>
+          <Button.Ghost
+            size="sm"
+            loading={isAutoTranslating}
+            disabled={!hasMissing || isImporting}
+            onClick={handleAutoTranslate}
+          >
+            <IconSparkles className="h-4 w-4" />
+            {t<string>('form.builder.translations.autoTranslate')}
+          </Button.Ghost>
+          <Dropdown
+            options={[
+              { value: 'export', label: t('form.builder.translations.export') },
+              {
+                value: 'import',
+                label: t('form.builder.translations.import'),
+                disabled: !languages.length
+              }
+            ]}
+            disabled={isImporting || !columns[0].sections.length}
+            onClick={handleImportExport}
+          >
+            <Button.Ghost size="sm" loading={isImporting} disabled={!columns[0].sections.length}>
+              <IconFileSpreadsheet className="h-4 w-4" />
+              {t<string>('form.builder.translations.importExport')}
             </Button.Ghost>
-            <Button.Ghost size="sm" onClick={handlePreview}>
-              <IconPlayerPlay className="h-4 w-4" />
-              {t('form.builder.translations.preview')}
-            </Button.Ghost>
-            <Dropdown
-              options={[
-                { value: 'export', label: t('form.builder.translations.export') },
-                { value: 'import', label: t('form.builder.translations.import') }
-              ]}
-              contentProps={{ align: 'end' }}
-              onClick={handleImportExport}
-            >
-              <Button.Ghost size="sm" loading={isImporting} disabled={sections.length < 1}>
-                <IconFileSpreadsheet className="h-4 w-4" />
-                {t('form.builder.translations.importExport')}
-              </Button.Ghost>
-            </Dropdown>
-            <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              className="hidden"
-              data-testid="translations-import"
-              onChange={event => handleImportFile(event.target.files?.[0])}
-            />
-          </>
-        )}
-
-        {addLanguage}
-      </div>
-
-      <div className="scrollbar flex-1 overflow-y-auto px-4 pb-8">
-        {!language ? (
-          <EmptyState
-            className="mx-auto mt-24 max-w-md"
-            icon={<IconLanguage className="h-8 w-8" />}
-            headline={t('form.builder.translations.emptyHeadline')}
-            subHeadline={t('form.builder.translations.emptySubHeadline')}
+          </Dropdown>
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".csv,text/csv"
+            className="hidden"
+            data-testid="translations-import"
+            onChange={event => handleImportFile(event.target.files?.[0])}
           />
-        ) : sections.length < 1 ? (
-          <p className="text-secondary mt-24 text-center text-sm">
-            {t('form.builder.translations.noTexts')}
-          </p>
-        ) : (
-          <div className="mx-auto max-w-4xl">
-            <div className="text-secondary bg-foreground border-accent-light sticky top-0 z-10 hidden grid-cols-2 gap-x-6 border-b py-3 text-xs font-medium uppercase sm:grid">
-              <div>
-                {t('form.builder.translations.original')} · {languageLabel(primary)}
-              </div>
-              <div>
-                {languageLabel(language)} ·{' '}
-                {t('form.builder.translations.untranslated', {
-                  count: countUntranslated(sections)
-                })}
-              </div>
-            </div>
-
-            {sections.map(section => (
-              <section
-                key={section.id}
-                className="border-accent-light border-t pt-3"
-                data-slot="translation-section"
-              >
-                <h3 className="text-primary truncate text-sm font-semibold">
-                  {sectionHeading(section)}
-                </h3>
-                {section.rows.map(row => (
-                  <TranslationInput
-                    key={`${language}:${row.key}:${row.itemId || ''}`}
-                    row={row}
-                    label={rowLabel(row)}
-                    onSave={handleSave}
-                  />
-                ))}
-              </section>
-            ))}
-          </div>
-        )}
+          <Dropdown
+            options={addableLanguages}
+            disabled={updatingLanguages || !addableLanguages.length}
+            onClick={handleAddLanguage}
+          >
+            <Button size="sm" disabled={updatingLanguages || !addableLanguages.length}>
+              <IconPlus className="h-4 w-4 text-white" />
+              {t<string>('form.builder.translations.addLanguage')}
+              <IconChevronDown className="h-4 w-4 text-white" />
+            </Button>
+          </Dropdown>
+        </header>
+        <TranslationTable
+          columns={columns}
+          defaultLanguage={defaultLanguage}
+          updatingLanguages={updatingLanguages}
+          onLanguageAction={handleLanguageAction}
+          onSave={handleSave}
+          onCellFocus={(language, fieldId) => setPreview({ language, fieldId })}
+        />
       </div>
+      {sourceModal}
+      <MobilePreview
+        language={previewColumn.language}
+        languages={columns.map(({ language, title }) => ({
+          value: language,
+          label: title
+        }))}
+        onLanguageChange={language => setPreview({ language, fieldId: preview?.fieldId })}
+        fieldId={preview?.fieldId}
+      />
     </div>
   )
 }

@@ -131,7 +131,7 @@ export default function FormSubmissions() {
   const showIpAddress = !isSubmissionIpDisabled() && !!form?.settings?.displayIpAddress
   // Responses record their language once the form is offered in more than one
   const showLanguage = (form?.settings?.languages || []).some(
-    l => l !== (form?.settings?.locale || 'en')
+    code => code !== (form?.settings?.sourceLanguage || form?.settings?.locale || 'en')
   )
 
   const languageName = useCallback(

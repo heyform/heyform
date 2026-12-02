@@ -7,6 +7,8 @@ import { FormFieldType } from '@/types'
 
 import * as actions from './actions'
 
+export type BuilderView = 'question' | 'design' | 'logic' | 'translations'
+
 export interface IState {
   formId: string
   locale: string
@@ -31,10 +33,11 @@ export interface IState {
   hiddenFields: HiddenField[]
   selectedHiddenField?: HiddenField
 
-  activeTabName?: string
+  activeTabName?: BuilderView
   activeDesignTabName?: string
 
   isSyncing?: boolean
+  pendingSaves?: number
 }
 
 export interface SetFieldsAction {
@@ -152,7 +155,7 @@ export interface DeleteVariableAction {
 export interface SetActiveTabNameAction {
   type: 'setActiveTabName'
   payload: {
-    activeTabName: string
+    activeTabName: BuilderView
   }
 }
 
@@ -192,6 +195,11 @@ export interface SetSyncingAction {
   }
 }
 
+interface TrackSaveAction {
+  type: 'trackSave'
+  payload: 1 | -1
+}
+
 export interface IContext {
   state: IState
   dispatch: (action: IAction) => void
@@ -226,6 +234,7 @@ export type IAction =
   | EditHiddenFieldAction
   | DeleteHiddenFieldAction
   | SetSyncingAction
+  | TrackSaveAction
 
 const SYNC_ACTIONS = [
   'setFields',
@@ -281,6 +290,9 @@ export const storeReducer = (state: IState, action: IAction) => {
     case 'deleteHiddenField':
     case 'setSyncing':
       return handleAction(state, action)
+
+    case 'trackSave':
+      return { ...state, pendingSaves: (state.pendingSaves ?? 0) + action.payload }
 
     default:
       console.warn(`Unknown action type: ${(action as unknown as Any).type}`)

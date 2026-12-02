@@ -12,11 +12,14 @@ import { Image, Loader, useToast } from '@/components'
 import { FORM_THEMES } from '@/consts'
 import { useFormStore, useWorkspaceStore } from '@/store'
 
+import { useTrackBuilderSave } from '../../store'
+
 const ThemeItem: FC<{ theme: FormTheme; logo?: string }> = ({ theme, logo }) => {
   const { t } = useTranslation()
 
   const { formId } = useParam()
   const toast = useToast()
+  const trackSave = useTrackBuilderSave()
   const { updateThemeSettings, updateForm, themeSettings } = useFormStore()
 
   const [loading, { setTrue, setFalse }] = useBoolean(false)
@@ -31,12 +34,14 @@ const ThemeItem: FC<{ theme: FormTheme; logo?: string }> = ({ theme, logo }) => 
     try {
       const newTheme = getTheme(theme)
 
-      await FormService.updateTheme({
-        formId,
-        theme: newTheme,
-        favicon: themeSettings?.favicon,
-        logo
-      })
+      await trackSave(() =>
+        FormService.updateTheme({
+          formId,
+          theme: newTheme,
+          favicon: themeSettings?.favicon,
+          logo
+        })
+      )
 
       updateForm({ themeSettings: { ...themeSettings, logo, theme: newTheme } })
       updateThemeSettings({

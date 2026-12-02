@@ -33,6 +33,9 @@ function testOnlyTheFormsLanguagesAreRecorded() {
     'pt-br'
   )
   assert.strictEqual(hasFormTranslations({ locale: 'pt-BR', languages: ['pt-br'] }), false)
+  const confirmed = { ...translated, sourceLanguage: 'es' }
+  assert.strictEqual(getSubmissionLanguage('es', confirmed), 'es')
+  assert.strictEqual(getSubmissionLanguage('en', confirmed), undefined)
   assert.strictEqual(hasFormTranslations(translated), true)
   assert.strictEqual(hasFormTranslations(undefined), false)
 }
@@ -70,7 +73,7 @@ async function testTheResponseIsSavedWithItsLanguage() {
     {} as any
   )
 
-  for (const language of ['fr', 'de', undefined]) {
+  for (const language of ['en', 'fr', 'original', undefined]) {
     await resolver.completeSubmission(
       { ip: '203.0.113.10', deviceId: 'device_1', lang: 'en', userAgent: {} as any },
       'anonymous_1',
@@ -86,7 +89,7 @@ async function testTheResponseIsSavedWithItsLanguage() {
 
   assert.deepStrictEqual(
     stored.map(submission => submission.language),
-    ['fr', undefined, undefined]
+    ['en', 'fr', undefined, undefined]
   )
 }
 

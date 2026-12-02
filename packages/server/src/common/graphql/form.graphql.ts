@@ -519,6 +519,16 @@ export class UpdateFormInput extends FormDetailInput {
   @IsOptional()
   requirePassword?: boolean
 
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  sourceLanguage?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  defaultLanguage?: string
+
   @Field(type => [String], { nullable: true })
   @IsOptional()
   @IsArray()
@@ -849,9 +859,10 @@ export class UpdateFormTranslationsInput extends FormDetailInput {
 
 @InputType()
 export class TranslateFormInput extends FormDetailInput {
-  @Field()
+  @Field({ nullable: true })
+  @IsOptional()
   @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
-  language: string
+  language?: string
 }
 
 @InputType()
@@ -1104,6 +1115,12 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   locale?: string
+
+  @Field({ nullable: true })
+  sourceLanguage?: string
+
+  @Field({ nullable: true })
+  defaultLanguage?: string
 
   @Field(type => [String], { nullable: true, defaultValue: [] })
   languages?: string[]

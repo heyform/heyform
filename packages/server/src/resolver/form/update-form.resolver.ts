@@ -7,6 +7,7 @@ import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
 import {
   Logger,
+  getLanguageSettingUpdates,
   normalizeNotificationRecipients,
   normalizeTranslationLanguages,
   passwordHash
@@ -50,7 +51,6 @@ export class UpdateFormResolver {
       ['enableLanguageSwitcher', 'settings.enableLanguageSwitcher'],
       ['openLinksInNewTab', 'settings.openLinksInNewTab'],
       ['locale', 'settings.locale'],
-      ['languages', 'settings.languages'],
       ['enableClosedMessage', 'settings.enableClosedMessage'],
       ['closedFormTitle', 'settings.closedFormTitle'],
       ['closedFormDescription', 'settings.closedFormDescription'],
@@ -84,24 +84,14 @@ export class UpdateFormResolver {
       }
     }
 
-    // `pickValidValues` drops empty arrays, but we must persist language updates
-    // (including clearing translations to an empty list).
-    const hasLanguagesInput =
-      Object.prototype.hasOwnProperty.call(input, 'languages') ||
-      helper.isNull(input.languages) ||
-      helper.isArray(input.languages)
-
-    if (hasLanguagesInput) {
-      updates['settings.languages'] = normalizeTranslationLanguages(input.languages)
-    }
+    const languageUpdates = getLanguageSettingUpdates(form.settings, input)
+    Object.assign(updates, languageUpdates)
 
     let addedLanguages: string[] = []
-
-    if (helper.isValidArray(input.languages)) {
-      const currentLanguages = new Set(form.settings?.languages || [])
-      const languages = normalizeTranslationLanguages(input.languages).filter(
-        language => !currentLanguages.has(language)
-      )
+    const targets = languageUpdates['settings.languages']
+    if (Array.isArray(targets)) {
+      const currentLanguages = normalizeTranslationLanguages(form.settings?.languages)
+      const languages = targets.filter(language => !currentLanguages.includes(language))
 
       // The budget is spent before saving, so a form over it keeps its languages
       if (languages.length > 0) {

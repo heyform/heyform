@@ -5,6 +5,7 @@ import type { FC } from 'react'
 import { useEffect, useMemo, useReducer, useState } from 'react'
 
 import { calculateProgress, getRespondentFields } from './utils'
+import { getLocaleTranslation, getSourceLanguage, normalizeLanguage } from './utils/language'
 import { applyLogicToFields } from '@heyform-inc/answer-utils'
 import { helper, nanoid } from '@heyform-inc/utils'
 
@@ -31,7 +32,11 @@ export interface FormRendererProps {
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
   ssr?: boolean
-  // Called after a respondent picks another language from the header
+  // The builder can open a translation preview at the field being edited.
+  initialFieldId?: string
+  // Autofocus only when focus isn't elsewhere on the page, so a preview doesn't take it from an editor
+  preventFocusSteal?: boolean
+  // Called after a respondent picks another language from the switcher
   onLocaleChange?: (locale: string) => void
   onSubmit?: (
     values: Record<string, any>,
@@ -45,11 +50,12 @@ function initStore(
   locale: string,
   autoSave: boolean,
   allowPayment: boolean,
-  ssr?: boolean
+  ssr?: boolean,
+  initialFieldId?: string
 ): IState {
   const { welcomeField, thankYouFields, allFields } = getRespondentFields(
     form.fields,
-    form.translations?.[locale],
+    getLocaleTranslation(form, locale),
     allowPayment
   )
 
@@ -66,6 +72,9 @@ function initStore(
   )
 
   const { questionCount, percentage } = calculateProgress(fields, values)
+
+  const initialIndex = initialFieldId ? fields.findIndex(field => field.id === initialFieldId) : -1
+  const ending = initialFieldId && thankYouFields.find(field => field.id === initialFieldId)
 
   return {
     // Preventing hydration mismatch errors
@@ -88,7 +97,10 @@ function initStore(
     questionCount,
     passedFieldIds: [],
     formId: form.id,
-    scrollIndex: 0,
+    scrollIndex: Math.max(0, initialIndex),
+    isStarted: initialIndex >= 0 || !!ending,
+    isSubmitted: !!ending,
+    thankYouFieldId: ending ? ending.id : undefined,
     scrollTo: 'next',
     settings: form.settings,
     autoSave,
@@ -101,7 +113,7 @@ function initStore(
 export const FormRenderer: FC<FormRendererProps> = ({
   className,
   form,
-  locale,
+  locale: requestedLocale,
   query = {},
   autoSave = false,
   stripeApiKey,
@@ -112,10 +124,13 @@ export const FormRenderer: FC<FormRendererProps> = ({
   enableQuestionList,
   enableNavigationArrows,
   ssr = false,
+  initialFieldId,
+  preventFocusSteal,
   onLocaleChange,
   onSubmit
 }) => {
   const [isAndroid, setAndroid] = useState(false)
+  const locale = normalizeLanguage(requestedLocale) || getSourceLanguage(form.settings)
 
   useEffect(() => {
     setAndroid(window.heyform.device.android)
@@ -146,17 +161,19 @@ export const FormRenderer: FC<FormRendererProps> = ({
       reportAbuseURL,
       customUrlRedirects,
       alwaysShowNextButton,
+      preventFocusSteal,
       enableQuestionList: isQuestionListEnabled,
       enableNavigationArrows: isNavigationArrowsEnabled,
       onSubmit,
       onLocaleChange,
-      ...initStore(form, locale, autoSave, allowPayment, ssr),
+      ...initStore(form, locale, autoSave, allowPayment, ssr, initialFieldId),
       query
     }),
     [
       reportAbuseURL,
       customUrlRedirects,
       alwaysShowNextButton,
+      preventFocusSteal,
       isQuestionListEnabled,
       isNavigationArrowsEnabled,
       onSubmit,
@@ -166,23 +183,18 @@ export const FormRenderer: FC<FormRendererProps> = ({
       autoSave,
       allowPayment,
       ssr,
+      initialFieldId,
       query
     ]
   )
   const [state, dispatch] = useReducer(StoreReducer, memoState)
 
-  // Form suspended
-  if (form.suspended) {
-    return <SuspendedMessage />
-  }
-
-  // No questions in a form
-  else if (!helper.isValidArray(form.fields)) {
-    return <ClosedMessage form={form} locale={locale} />
-  }
+  useEffect(() => {
+    dispatch({ type: 'setLocale', payload: { locale } })
+  }, [locale])
 
   useEffect(() => {
-    if (allowPayment) {
+    if (!form.suspended && allowPayment) {
       const paymentField = memoState.fields.find(f => f.kind === FieldKindEnum.PAYMENT)
 
       if (paymentField) {
@@ -204,6 +216,18 @@ export const FormRenderer: FC<FormRendererProps> = ({
       }
     }
   }, [])
+
+  if (form.suspended || !helper.isValidArray(form.fields)) {
+    return (
+      <StoreContext.Provider value={{ state, dispatch }}>
+        {form.suspended ? (
+          <SuspendedMessage />
+        ) : (
+          <ClosedMessage form={form} locale={state.locale} />
+        )}
+      </StoreContext.Provider>
+    )
+  }
 
   return (
     <StoreContext.Provider value={{ state, dispatch }}>
