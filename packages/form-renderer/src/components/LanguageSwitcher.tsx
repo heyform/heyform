@@ -37,20 +37,31 @@ const DISPLAY_CODES: Record<string, string> = {
   'zh-tw': 'zh-Hant'
 }
 
+// Intl calls it "Indonesia", the country; its speakers call the language this
+const LANGUAGE_NAMES: Record<string, string> = {
+  id: 'Bahasa Indonesia'
+}
+
 export function getLanguageCountry(code: string): string | undefined {
   return LANGUAGE_COUNTRIES[code]
 }
 
-export function getLanguageName(code: string, displayLocale: string): string {
+// A language's name in that language, such as "Français", so a respondent finds their own
+export function getLanguageName(code: string): string {
+  if (LANGUAGE_NAMES[code]) {
+    return LANGUAGE_NAMES[code]
+  }
+
   try {
-    const names = new Intl.DisplayNames([displayLocale], {
+    const displayCode = DISPLAY_CODES[code] ?? code
+    const names = new Intl.DisplayNames([displayCode], {
       type: 'language',
       languageDisplay: 'standard',
       style: 'short'
     })
-    const name = names.of(DISPLAY_CODES[code] ?? code)
+    const name = names.of(displayCode)
     if (name) {
-      return (name.charAt(0).toLocaleUpperCase(displayLocale) + name.slice(1))
+      return (name.charAt(0).toLocaleUpperCase(displayCode) + name.slice(1))
         .replace('（', ' (')
         .replace('）', ')')
     }
@@ -203,9 +214,7 @@ export const LanguageSwitcher: FC = () => {
         onKeyUp={event => event.key === ' ' && event.preventDefault()}
       >
         <LanguageFlag code={state.locale} />
-        <span className="heyform-language-switcher-name">
-          {getLanguageName(state.locale, state.locale)}
-        </span>
+        <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
         <span className="heyform-language-switcher-code">
           {state.locale.split('-')[0].toUpperCase()}
         </span>
@@ -231,7 +240,7 @@ export const LanguageSwitcher: FC = () => {
               key={code}
               id={optionId(code)}
               role="option"
-              lang={state.locale}
+              lang={code}
               aria-selected={code === state.locale}
               className={clsx('heyform-radio', {
                 'heyform-radio-selected': code === state.locale,
@@ -245,7 +254,7 @@ export const LanguageSwitcher: FC = () => {
               <div className="heyform-radio-container">
                 <div className="heyform-radio-content">
                   <LanguageFlag code={code} />
-                  <span className="heyform-radio-label">{getLanguageName(code, state.locale)}</span>
+                  <span className="heyform-radio-label">{getLanguageName(code)}</span>
                 </div>
                 {code === state.locale && (
                   <div className="heyform-radio-icon">
