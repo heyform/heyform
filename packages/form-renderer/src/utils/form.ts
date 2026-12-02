@@ -7,6 +7,7 @@ import {
 } from '@heyform-inc/shared-types-enums'
 
 import {
+  applyFieldTranslation,
   escapeHtmlText,
   htmlUtils,
   parsePlainAnswer,
@@ -149,11 +150,21 @@ export function parseFields(
     return []
   }
 
-  return result!.map(f => {
-    const translation = translations[f.id]
-
+  return result!.map(raw => {
     // Adapt with old form structure
-    const title = (translation?.title || (f as unknown as any).titleSchema || f.title) as string[]
+    const titleSchema = (raw as unknown as any).titleSchema
+
+    // A copy with every text a respondent reads in the requested language where it's
+    // translated. The caller's field keeps its own text, so the next render can compare
+    // translations with it again.
+    const f = {
+      ...applyFieldTranslation(
+        titleSchema ? { ...raw, title: titleSchema } : raw,
+        translations[raw.id]
+      )
+    }
+
+    const title = f.title as string[]
 
     if (helper.isArray(title)) {
       f.title = htmlUtils.serialize(title, {
@@ -161,7 +172,7 @@ export function parseFields(
       })
     }
 
-    const description = translation?.description || f.description
+    const description = f.description
 
     if (helper.isArray(description)) {
       f.description = htmlUtils.serialize(description as string[], {

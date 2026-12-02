@@ -552,7 +552,7 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
   // The ending's German translation is for its old text, so it shows the new text until the
   // job translates it again. Unchanged questions keep their translations.
   assert.deepStrictEqual(form.translations, {
-    de: { q1: { title: ['Name (de)'] }, end: null },
+    de: { q1: { title: ['Name (de)'] }, end: { title: null } },
     fr: { q1: { title: ['Nom'] } }
   })
   assert.deepStrictEqual(userUpdates, [])
@@ -583,7 +583,7 @@ async function testPublishingSucceedsWhenTranslationsCannotBeQueued() {
 
   assert.deepStrictEqual(form.fields[1].title, ['Bye'])
   assert.strictEqual(form.settings.active, true)
-  assert.deepStrictEqual(form.translations, { de: { end: null } })
+  assert.deepStrictEqual(form.translations, { de: { end: { title: null } } })
 }
 
 // A form over its translation budget isn't published, as before translations were queued

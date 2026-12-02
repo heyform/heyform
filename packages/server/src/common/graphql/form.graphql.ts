@@ -811,6 +811,45 @@ export class UpdateHiddenFieldsInput extends FormDetailInput {
 }
 
 @InputType()
+export class FormTranslationValueInput {
+  // A field id, or "@form" for the form's own texts
+  @Field()
+  fieldId: string
+
+  // title, description, buttonText, leftLabel, centerLabel, rightLabel, choices, matrixRows,
+  // matrixColumns, tableColumns, closedFormTitle or closedFormDescription
+  @Field()
+  key: string
+
+  // The choice, row or column, for keys that hold a list
+  @Field({ nullable: true })
+  itemId?: string
+
+  // HTML for title and description, plain text otherwise. Empty clears the translation.
+  @Field({ nullable: true })
+  value?: string
+}
+
+@InputType()
+export class UpdateFormTranslationsInput extends FormDetailInput {
+  @Field()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  language: string
+
+  @Field(type => [FormTranslationValueInput])
+  @IsArray()
+  @ArrayMaxSize(500)
+  translations: FormTranslationValueInput[]
+}
+
+@InputType()
+export class TranslateFormInput extends FormDetailInput {
+  @Field()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  language: string
+}
+
+@InputType()
 export class FormThemeInput {
   @Field({ nullable: true })
   fontFamily?: string

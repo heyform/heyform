@@ -6,6 +6,7 @@ import { FormModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
 import {
+  Logger,
   normalizeNotificationRecipients,
   normalizeTranslationLanguages,
   passwordHash
@@ -14,6 +15,8 @@ import {
 @Resolver()
 @Auth()
 export class UpdateFormResolver {
+  private readonly logger = new Logger(UpdateFormResolver.name)
+
   constructor(private readonly formService: FormService) {}
 
   @Mutation(returns => Boolean)
@@ -91,14 +94,17 @@ export class UpdateFormResolver {
       updates['settings.languages'] = normalizeTranslationLanguages(input.languages)
     }
 
+    let addedLanguages: string[] = []
+
     if (helper.isValidArray(input.languages)) {
       const currentLanguages = new Set(form.settings?.languages || [])
-      const addedLanguages = normalizeTranslationLanguages(input.languages).filter(
+      const languages = normalizeTranslationLanguages(input.languages).filter(
         language => !currentLanguages.has(language)
       )
 
-      if (addedLanguages.length > 0) {
-        await this.formService.addTranslateQueue(input.formId, form.teamId, user.id, addedLanguages)
+      // The budget is spent before saving, so a form over it keeps its languages
+      if (languages.length > 0) {
+        addedLanguages = await this.formService.reserveTranslations(form.teamId, user.id, languages)
       }
     }
 
@@ -115,6 +121,17 @@ export class UpdateFormResolver {
       updates['settings.metaOGImageUrl'] = null
     }
 
-    return this.formService.update(input.formId, updates)
+    const result = await this.formService.update(input.formId, updates)
+
+    // Queued only after the new languages are saved: the job translates only a language the
+    // form has, so one queued before the save could be skipped. The settings are saved by now,
+    // so a queue failure doesn't fail them.
+    if (addedLanguages.length > 0) {
+      await this.formService
+        .queueTranslations(input.formId, addedLanguages)
+        .catch(err => this.logger.error(`Translations for ${input.formId} not queued: ${err}`))
+    }
+
+    return result
   }
 }

@@ -10,7 +10,13 @@ import { TeamService } from './team.service'
 import { GOOGLE_RECAPTCHA_KEY } from '@environments'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
-import { literalSearchRegex, mapToObject, normalizeTranslationLanguages } from '@utils'
+import {
+  getClosedFormTranslations,
+  getPublicTranslations,
+  literalSearchRegex,
+  mapToObject,
+  normalizeTranslationLanguages
+} from '@utils'
 import { getUpdateQuery } from '@utils'
 
 interface UpdateFiledOptions {
@@ -333,11 +339,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form?.translations), form?.settings),
         themeSettings: form?.themeSettings
       }
     }
@@ -359,11 +368,14 @@ export class FormService {
         settings: {
           active: false,
           ...pickObject(form?.settings || {}, [
+            'locale',
+            'languages',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
           ])
         },
+        translations: getClosedFormTranslations(mapToObject(form.translations), form.settings),
         themeSettings: form.themeSettings
       }
     }
@@ -418,7 +430,12 @@ export class FormService {
 
       return field
     })
-    masked.translations = mapToObject(form.translations)
+    // Only what translates the published text: translations are written against drafts
+    masked.translations = getPublicTranslations(
+      mapToObject(form.translations),
+      form.fields,
+      form.settings
+    )
 
     const team = await this.teamService.findById(form.teamId)
 

@@ -171,7 +171,7 @@ export const FormRenderer: FC<FormRendererProps> = ({
 
   // No questions in a form
   else if (!helper.isValidArray(form.fields)) {
-    return <ClosedMessage form={form} />
+    return <ClosedMessage form={form} locale={locale} />
   }
 
   useEffect(() => {
