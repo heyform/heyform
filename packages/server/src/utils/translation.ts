@@ -513,3 +513,37 @@ export function getClosedFormTranslations(
 ): Record<string, Record<string, unknown>> {
   return getPublicTranslations(translations, [], settings)
 }
+
+// Whether the form is offered in more than one language
+// A language code as the form uses it: lower case, with a hyphen (pt_BR and pt-BR are pt-br)
+function normalizeLanguageCode(code: string): string {
+  return code.trim().toLowerCase().replace(/_/g, '-')
+}
+
+function getPrimaryLanguage(settings: FormSettings | undefined): string {
+  return normalizeLanguageCode(settings?.locale || 'en')
+}
+
+export function hasFormTranslations(settings: FormSettings | undefined): boolean {
+  const primary = getPrimaryLanguage(settings)
+  return normalizeTranslationLanguages(settings?.languages).some(language => language !== primary)
+}
+
+// The language a submission was answered in, as sent by the form: kept only when the form has
+// translations and it is one of the form's languages, so a response can't record anything else
+export function getSubmissionLanguage(
+  language: unknown,
+  settings: FormSettings | undefined
+): string | undefined {
+  if (typeof language !== 'string' || !hasFormTranslations(settings)) {
+    return
+  }
+
+  const code = normalizeLanguageCode(language)
+  const languages = [
+    getPrimaryLanguage(settings),
+    ...normalizeTranslationLanguages(settings?.languages)
+  ]
+
+  return languages.includes(code) ? code : undefined
+}

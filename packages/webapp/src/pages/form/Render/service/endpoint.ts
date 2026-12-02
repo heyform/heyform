@@ -83,6 +83,8 @@ export class EndpointService {
     // Google reCAPTCHA token
     recaptchaToken?: string
     partialSubmission?: boolean
+    // The form's language the respondent answered in
+    language?: string
   }): Promise<{ clientSecret?: string; pseudonymId?: string }> {
     const result = await axios({
       query: COMPLETE_SUBMISSION_GQL,
