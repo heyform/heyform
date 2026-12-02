@@ -284,7 +284,14 @@ export const Block: FC<BlockProps> = ({
       () => {
         const container = bodyRef.current
 
-        if (!container) {
+        const active = document.activeElement
+        if (
+          !container ||
+          (state.preventFocusSteal &&
+            active &&
+            active !== document.body &&
+            !container.closest('.heyform-root')?.contains(active))
+        ) {
           return
         }
 
@@ -321,7 +328,14 @@ export const Block: FC<BlockProps> = ({
     return () => {
       window.clearTimeout(timeoutId)
     }
-  }, [field.id, isActiveBlock, isLeaving, isReducedMotion, state.scrollIndex])
+  }, [
+    field.id,
+    isActiveBlock,
+    isLeaving,
+    isReducedMotion,
+    state.preventFocusSteal,
+    state.scrollIndex
+  ])
 
   return (
     <div

@@ -1,3 +1,4 @@
+import { EventStreamContentType, fetchEventSource } from '@fortaine/fetch-event-source'
 import {
   FormField,
   FormKindEnum,
@@ -10,7 +11,7 @@ import {
   Variable
 } from '@heyform-inc/shared-types-enums'
 
-import { apollo } from '@/utils'
+import { apollo, getDeviceId } from '@/utils'
 
 import {
   COMPLETE_SUBMISSION_GQL,
@@ -39,7 +40,6 @@ import {
   SEARCH_FORM_GQL,
   TEMPLATES_GQL,
   TEMPLATE_DETAILS_GQL,
-  TRANSLATE_FORM_GQL,
   UPDATE_FORM_ARCHIVE_GQL,
   UPDATE_FORM_FIELD_GQL,
   UPDATE_FORM_GQL,
@@ -54,6 +54,15 @@ import {
   VERIFY_FORM_PASSWORD_GQL
 } from '@/consts'
 import { TemplateType } from '@/types'
+
+export interface StreamedTranslation {
+  language: string
+  fieldId: string
+  key: string
+  itemId?: string
+  source: string
+  value: string
+}
 
 export class FormService {
   static async forms(projectId: string, status = FormStatusEnum.NORMAL) {
@@ -302,15 +311,47 @@ export class FormService {
     })
   }
 
-  // Auto translate: fills every string of a language that has no current translation
-  static translate(formId: string, language: string) {
-    return apollo.mutate({
-      mutation: TRANSLATE_FORM_GQL,
-      variables: {
-        input: {
-          formId,
-          language
+  static streamTranslations(
+    formId: string,
+    signal: AbortSignal,
+    onTranslation: (item: StreamedTranslation) => void
+  ) {
+    let done = false
+    return fetchEventSource(`/api/forms/${encodeURIComponent(formId)}/translations/stream`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': getDeviceId(),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: '{}',
+      signal,
+      openWhenHidden: true,
+      async onopen(response) {
+        if (
+          !response.ok ||
+          !response.headers.get('content-type')?.startsWith(EventStreamContentType)
+        ) {
+          const error = await response.json().catch(() => null)
+          throw new Error(error?.message || response.statusText || 'Unable to start translation')
         }
+      },
+      onmessage(message) {
+        if (message.event === 'translation') {
+          onTranslation(JSON.parse(message.data))
+        } else if (message.event === 'done') {
+          done = true
+        } else if (message.event === 'error') {
+          throw new Error(JSON.parse(message.data).message)
+        }
+      },
+      onclose() {
+        if (!done) throw new Error('The translation stream was interrupted.')
+      },
+      onerror(error) {
+        // A reconnect would issue a second POST and start another translation job.
+        throw error
       }
     })
   }

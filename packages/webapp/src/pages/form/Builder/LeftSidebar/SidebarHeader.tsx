@@ -1,11 +1,10 @@
 import { IconPlus } from '@tabler/icons-react'
-import { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { Button, Tooltip } from '@/components'
 import { useAppStore } from '@/store'
 
-export default function SidebarHeader({ action }: { action?: ReactNode }) {
+export default function SidebarHeader() {
   const { t } = useTranslation()
 
   const { openModal } = useAppStore()
@@ -20,20 +19,17 @@ export default function SidebarHeader({ action }: { action?: ReactNode }) {
         {t('form.builder.sidebar.questions')}
       </div>
 
-      <div className="flex items-center">
-        {action}
-        <Tooltip label={t('form.builder.sidebar.addQuestion')}>
-          <Button.Link
-            className="-mr-2"
-            size="sm"
-            iconOnly
-            aria-label={String(t('form.builder.sidebar.addQuestion'))}
-            onClick={handleOpenModal}
-          >
-            <IconPlus className="h-5 w-5" />
-          </Button.Link>
-        </Tooltip>
-      </div>
+      <Tooltip label={t('form.builder.sidebar.addQuestion')}>
+        <Button.Link
+          className="-mr-2"
+          size="sm"
+          iconOnly
+          aria-label={String(t('form.builder.sidebar.addQuestion'))}
+          onClick={handleOpenModal}
+        >
+          <IconPlus className="h-5 w-5" />
+        </Button.Link>
+      </Tooltip>
     </div>
   )
 }

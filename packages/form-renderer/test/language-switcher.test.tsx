@@ -43,6 +43,7 @@ const formFields: FormField[] = [
   }
 ]
 const translations = {
+  en: { name: { title: ['English name'] } },
   fr: {
     name: { title: ['Votre nom'] },
     fruit: { title: ['Fruit (fr)'], choices: { a: 'Pomme' } }
@@ -96,7 +97,7 @@ test('picking a language shows the form in it and keeps the answers and the ques
     root.render(
       <Harness
         state={initialState(
-          { locale: 'en', languages: ['fr'], enableLanguageSwitcher: true },
+          { locale: 'en', languages: ['en', 'fr'], enableLanguageSwitcher: true },
           onLocaleChange
         )}
       />
@@ -150,6 +151,7 @@ test('picking a language shows the form in it and keeps the answers and the ques
   expect(button.getAttribute('aria-activedescendant')).toMatch(/-en$/)
   await key('Enter')
   expect(latest.locale).toBe('en')
+  expect(onLocaleChange).toHaveBeenLastCalledWith('en')
   expect(latest.fields.map(f => f.title)).toEqual(['Your name', 'Fruit'])
 
   // Focus stays on the pill after a pick, so the keyboard carries on from it
@@ -225,8 +227,14 @@ test('languages are the primary one first, then each translation once', () => {
     'fr',
     'pt-br'
   ])
+  expect(
+    getSwitcherLanguages({ sourceLanguage: 'ZH_CN', locale: 'en', languages: ['en', 'zh-cn'] })
+  ).toEqual(['zh-cn', 'en'])
+  expect(getLanguageName('zh-cn')).toBe('中文 (简体)')
+  expect(getLanguageName('zh-tw')).toBe('中文 (繁體)')
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
   expect(getLanguageName('de')).toBe('Deutsch')
+  expect(getLanguageName('id')).toBe('Bahasa Indonesia')
   // English is offered as two languages, each with its own flag; Traditional Chinese has none
   expect(getLanguageName('en')).toBe('English (US)')
   expect(getLanguageName('en-gb')).toBe('English (UK)')

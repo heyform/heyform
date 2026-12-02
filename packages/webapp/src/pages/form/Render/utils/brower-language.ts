@@ -1,3 +1,5 @@
+import type { FormSettings } from '@heyform-inc/shared-types-enums'
+
 function normalizeCode(code?: string) {
   return code?.toLowerCase().replace(/_/g, '-')
 }
@@ -27,10 +29,27 @@ export function getFormLanguage(languages: string[], formLocale?: string) {
   return locale && languages.includes(locale) ? locale : getPreferredLanguage(languages, 'en')
 }
 
-// The language a `?lang=` parameter asks for, when the form is available in it: its primary
-// language or one of its translations. A region the form doesn't have falls back to the base
-// language (`en-US` to `en`), and a bare base language matches a regional one (`pt` to `pt-br`),
-// preferring the primary language. Anything else is ignored, so the form keeps its primary one.
+export function getInitialFormLanguage(settings?: FormSettings, requested?: unknown) {
+  const { sourceLanguage, locale, defaultLanguage, languages } = settings || {}
+  const source = normalizeCode(sourceLanguage || locale)
+  const override = getRequestedLanguage(requested, source || 'en', languages || [])
+  if (override) return override
+
+  return defaultLanguage && languages?.includes(defaultLanguage) ? defaultLanguage : source
+}
+
+export function replaceFormLanguageInURL(language: string, settings?: FormSettings) {
+  const url = new URL(window.location.href)
+  if (language === getInitialFormLanguage(settings)) {
+    if (!url.searchParams.has('lang')) return
+    url.searchParams.delete('lang')
+  } else {
+    url.searchParams.set('lang', language)
+  }
+  if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
+}
+
+// Match a requested translation by exact code, base language, then region.
 export function getRequestedLanguage(
   requested: unknown,
   formLocale?: string,
@@ -39,9 +58,7 @@ export function getRequestedLanguage(
   const value = Array.isArray(requested) ? requested[0] : requested
   const code = typeof value === 'string' ? normalizeCode(value.trim()) : undefined
 
-  if (!code) {
-    return
-  }
+  if (!code) return
 
   const available = [formLocale, ...translationLanguages]
     .map(normalizeCode)

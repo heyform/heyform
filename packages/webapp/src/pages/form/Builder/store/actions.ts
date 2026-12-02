@@ -8,7 +8,6 @@ import {
 } from '@heyform-inc/shared-types-enums'
 
 import { getValidLogics, removeInvalidNextFieldIds, serializeFields } from '../utils'
-import { FormService } from '@/services'
 import { htmlUtils, isValidNextFieldId } from '@heyform-inc/answer-utils'
 import { clone, helper, nanoid } from '@heyform-inc/utils'
 
@@ -404,8 +403,6 @@ export function cleanLogics(state: IState): IState {
 }
 
 export function setVariables(state: IState, variables: Variable[] = []): IState {
-  FormService.updateVariables(state.formId, variables)
-
   return {
     ...state,
     variables
@@ -472,8 +469,6 @@ export function setActiveDesignTabName(
 }
 
 function setHiddenFields(state: IState, hiddenFields: HiddenField[] = []): IState {
-  FormService.updateHiddenFields(state.formId, hiddenFields)
-
   return {
     ...state,
     hiddenFields

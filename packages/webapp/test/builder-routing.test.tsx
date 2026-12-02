@@ -22,7 +22,9 @@ import { IState, StoreContext, storeReducer } from '../src/pages/form/Builder/st
 import { useAppStore, useFormStore } from '../src/store'
 
 // Only the API boundary is mocked; dialog, form controls, stores, reducer and save queue are real.
-vi.mock('@/services', () => ({ FormService: { updateFormSchemas: vi.fn() } }))
+vi.mock('@/services', () => ({
+  FormService: { updateFormSchemas: vi.fn(), updateTheme: vi.fn() }
+}))
 
 let root: Root
 let container: HTMLDivElement
@@ -235,6 +237,21 @@ test('gives "Other" its own required destination when branching', async () => {
 })
 
 test('keeps autosave active in the production Logic Flow tab and persists its connection', async () => {
+  let finishTheme!: () => void
+  vi.mocked(FormService.updateTheme).mockImplementationOnce(
+    () =>
+      new Promise(resolve => {
+        finishTheme = () => resolve({})
+      })
+  )
+  let finishSchema!: () => void
+  vi.mocked(FormService.updateFormSchemas).mockImplementationOnce(
+    input =>
+      new Promise(resolve => {
+        finishSchema = () =>
+          resolve({ drafts: input.drafts, version: input.version + 1, canPublish: true })
+      })
+  )
   Object.assign(window, {
     heyform: { device: { mobile: false }, enableGoogleFonts: false },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
@@ -268,7 +285,25 @@ test('keeps autosave active in the production Logic Flow tab and persists its co
       </MemoryRouter>
     )
   )
-  await click('Logic')
+  async function selectView(label: string) {
+    const button = container.querySelector<HTMLButtonElement>(`nav button[aria-label="${label}"]`)!
+    await act(async () => button.click())
+    expect(button.getAttribute('aria-current')).toBe('page')
+  }
+
+  expect(container.querySelector('[aria-label="Collapse questions"]')).toBeNull()
+  const status = () => container.querySelector('[role="status"]')?.textContent
+  expect(status()).toBe('')
+  await selectView('Design')
+  const rail = container.querySelector('main nav')!
+  expect(rail.nextElementSibling).toBe(container.querySelector('aside'))
+  expect(container.querySelector('.builder-sidebar')).toBeNull()
+  expect(container.querySelector('aside')?.textContent).toContain('Preset themes')
+  await act(async () => container.querySelector<HTMLElement>('aside ul li')!.click())
+  expect(FormService.updateTheme).toHaveBeenCalledOnce()
+  expect(status()).toBe('Saving changes…')
+  await selectView('Logic')
+  expect(rail.nextElementSibling).toBe(container.querySelector('aside'))
   expect(document.querySelector('.logic-flow')).toBeTruthy()
   await act(async () =>
     document.querySelector<HTMLElement>('.react-flow__node[data-id="a"]')!.click()
@@ -281,13 +316,20 @@ test('keeps autosave active in the production Logic Flow tab and persists its co
   })
   await click('Save changes')
   await flushSave()
+  await act(async () => finishTheme())
+  expect(status()).toBe('Saving changes…')
+  await act(async () => finishSchema())
+  expect(status()).toBe('')
   expect(
     vi
       .mocked(FormService.updateFormSchemas)
       .mock.calls.at(-1)![0]
       .drafts.find(f => f.id === 'a')!.nextFieldId
   ).toBe('end')
-  await click('Question')
+  await selectView('Questions')
+  expect(rail.nextElementSibling).toBe(container.querySelector('.builder-sidebar'))
+  expect(container.querySelector('main')?.lastElementChild).toBe(container.querySelector('aside'))
+  expect(container.querySelector('aside h2')?.textContent).toBe('Question')
   expect(document.querySelector('.logic-flow')).toBeNull()
 })
 

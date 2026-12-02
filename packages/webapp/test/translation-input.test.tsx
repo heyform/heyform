@@ -7,6 +7,7 @@ import type { TranslationRow } from '../src/pages/form/Builder/Translations/util
 
 import i18n from '../src/i18n'
 import { TranslationInput } from '../src/pages/form/Builder/Translations/TranslationInput'
+import { TranslationTable } from '../src/pages/form/Builder/Translations/TranslationTable'
 
 let root: Root
 let container: HTMLDivElement
@@ -36,8 +37,8 @@ const row = (value: string): TranslationRow => ({
 })
 
 async function type(value: string) {
-  const input = container.querySelector('input')!
-  const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!
+  const input = container.querySelector('textarea')!
+  const setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!
 
   await act(async () => {
     setter.call(input, value)
@@ -50,6 +51,52 @@ async function wait(ms: number) {
     await vi.advanceTimersByTimeAsync(ms)
   })
 }
+
+test('the original is read-only and a translation set as default can still be edited', async () => {
+  const onCellFocus = vi.fn()
+  const onSave = vi.fn(async () => true)
+  const sections = [
+    {
+      id: 'scale',
+      rows: [row('Peu probable'), { ...row('Échelle'), key: 'title' as const, rich: true }]
+    }
+  ]
+  await act(async () =>
+    root.render(
+      <TranslationTable
+        columns={['en', 'fr'].map(language => ({
+          language,
+          label: language,
+          title: language === 'en' ? 'English (US)' : 'French',
+          sections
+        }))}
+        defaultLanguage="fr"
+        updatingLanguages={false}
+        onLanguageAction={vi.fn()}
+        onCellFocus={onCellFocus}
+        onSave={onSave}
+      />
+    )
+  )
+
+  expect(container.querySelector('th[scope="col"]')?.textContent).toBe('English (US)')
+  const original = container.querySelector<HTMLElement>('th[scope="row"]')!
+  expect(original.tabIndex).toBe(0)
+  await act(async () => original.focus())
+  expect(document.activeElement).toBe(original)
+  expect(onCellFocus).toHaveBeenLastCalledWith('en', 'scale')
+  expect(original.textContent).toBe('Unlikely')
+  expect(original.querySelector('textarea, input, [contenteditable]')).toBeNull()
+  for (const cell of container.querySelectorAll('td')) {
+    await act(async () => cell.click())
+    expect(document.activeElement).toBe(cell.querySelector('textarea, [contenteditable="true"]'))
+    expect(onCellFocus).toHaveBeenLastCalledWith('fr', 'scale')
+  }
+  expect(onSave).not.toHaveBeenCalled()
+  await type('Improbable')
+  await wait(700)
+  expect(onSave).toHaveBeenCalledWith('fr', sections[0].rows[0], 'Improbable')
+})
 
 test('changing back to the saved text while a save runs still saves it after', async () => {
   const pending: Array<(ok: boolean) => void> = []
@@ -87,14 +134,14 @@ test('a translation arriving from Auto translate shows unless the row has unsave
   await act(async () =>
     root.render(<TranslationInput row={row('Peu probable')} label="Left label" onSave={onSave} />)
   )
-  expect(container.querySelector('input')!.value).toBe('Peu probable')
+  expect(container.querySelector('textarea')!.value).toBe('Peu probable')
 
   // Unsaved text of its own is kept
   await type('Pas probable')
   await act(async () =>
     root.render(<TranslationInput row={row('Improbable')} label="Left label" onSave={onSave} />)
   )
-  expect(container.querySelector('input')!.value).toBe('Pas probable')
+  expect(container.querySelector('textarea')!.value).toBe('Pas probable')
   expect(onSave).not.toHaveBeenCalled()
 })
 

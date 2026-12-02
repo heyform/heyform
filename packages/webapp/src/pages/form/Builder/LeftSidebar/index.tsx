@@ -1,17 +1,15 @@
 import { Content, Description, Overlay, Portal, Root, Title } from '@radix-ui/react-dialog'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
-import { ReactNode } from 'react'
 
 import { useModal } from '@/store'
 
-import SidebarToggle from '../SidebarToggle'
 import QuestionList from './QuestionList'
 import SidebarHeader from './SidebarHeader'
 
-const BuilderLeftSidebarComponent = ({ action }: { action?: ReactNode }) => {
+const BuilderLeftSidebarComponent = () => {
   return (
     <>
-      <SidebarHeader action={action} />
+      <SidebarHeader />
       <QuestionList />
     </>
   )
@@ -38,21 +36,10 @@ export const BuilderLeftSidebarModal = () => {
   )
 }
 
-export default function BuilderLeftSidebar({
-  collapsed,
-  onToggle
-}: {
-  collapsed: boolean
-  onToggle: () => void
-}) {
+export default function BuilderLeftSidebar() {
   return (
-    <div
-      data-collapsed={collapsed}
-      className="builder-sidebar bg-foreground lg:ring-primary/5 relative flex h-full w-[16rem] shrink-0 flex-col data-[collapsed=true]:w-16 max-lg:hidden lg:rounded-lg lg:shadow-sm lg:ring-1"
-    >
-      <BuilderLeftSidebarComponent
-        action={!collapsed && <SidebarToggle side="left" expanded onClick={onToggle} />}
-      />
+    <div className="builder-sidebar bg-foreground border-accent-light relative flex h-full w-[16rem] shrink-0 flex-col border-r max-lg:hidden">
+      <BuilderLeftSidebarComponent />
     </div>
   )
 }

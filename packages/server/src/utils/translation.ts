@@ -1,15 +1,19 @@
 import { FormField, FormSettings } from '@heyform-inc/shared-types-enums'
+import { BadRequestException } from '@nestjs/common'
 
 import {
   FORM_TRANSLATION_ID,
   LIST_TRANSLATION_KEYS,
   RICH_TRANSLATION_KEYS,
   TranslationSource,
-  getFormTranslationSource
+  getFormTranslationSource,
+  htmlUtils
 } from '@heyform-inc/answer-utils'
 import { helper, parseJson } from '@heyform-inc/utils'
+import type { FormModel } from '@model'
 
 import { normalizeAIRichText } from './ai-rich-text'
+import { mapToObject } from './map-to-object'
 
 export const TRANSLATION_LANGUAGE_NAMES = {
   cs: 'Czech',
@@ -41,7 +45,7 @@ export function normalizeTranslationLanguages(languages: unknown): string[] {
     new Set(
       languages
         .filter((language): language is string => typeof language === 'string')
-        .map(language => language.trim().toLowerCase())
+        .map(normalizeLanguageCode)
         .filter(language => supported.has(language))
     )
   )
@@ -127,12 +131,20 @@ export function getTranslationSourceText(
   return !itemId && typeof text === 'string' ? text : undefined
 }
 
+// Match the editor's missing status, including rich HTML or stored nodes with no visible text.
+export function isMissingTranslation(key: string, value: unknown): boolean {
+  const text = Array.isArray(value) ? htmlUtils.serialize(value) : value
+  if (typeof text !== 'string' || !text.trim()) return true
+  return isRichTranslationKey(key) && !htmlUtils.plain(text).trim()
+}
+
 // The strings of `source` that a language has no current translation for: missing, cleared, or
 // translated from text that has since changed. A translation saved before sources were recorded
 // counts as outdated, so the job records its source.
 export function getPendingTranslations(
   source: Record<string, TranslationSource>,
-  existing: Record<string, unknown> | undefined
+  existing: Record<string, unknown> | undefined,
+  missingOnly = false
 ): Record<string, TranslationSource> {
   const pending: Record<string, TranslationSource> = {}
 
@@ -144,22 +156,24 @@ export function getPendingTranslations(
     Object.entries(texts).forEach(([key, text]) => {
       if (isPlainObject(text)) {
         const values = isPlainObject(entry[key]) ? entry[key] : {}
-        const items = Object.entries(text).filter(
-          ([itemId, label]) =>
-            typeof values[itemId] !== 'string' ||
-            !values[itemId].trim() ||
-            sources?.[key]?.[itemId] !== label
+        const items = Object.entries(text).filter(([itemId, label]) =>
+          missingOnly
+            ? isMissingTranslation(key, values[itemId])
+            : typeof values[itemId] !== 'string' ||
+              !values[itemId].trim() ||
+              sources?.[key]?.[itemId] !== label
         )
 
         if (items.length > 0) {
           result[key] = Object.fromEntries(items)
         }
       } else if (
-        entry[key] === undefined ||
-        entry[key] === null ||
-        entry[key] === '' ||
-        (Array.isArray(entry[key]) && entry[key].length < 1) ||
-        sources?.[key] !== text
+        missingOnly
+          ? isMissingTranslation(key, entry[key])
+          : entry[key] == null ||
+            entry[key] === '' ||
+            (Array.isArray(entry[key]) && entry[key].length < 1) ||
+            sources?.[key] !== text
       ) {
         result[key] = text
       }
@@ -171,6 +185,15 @@ export function getPendingTranslations(
   })
 
   return pending
+}
+
+export function getMissingTranslationLanguages(form: FormModel): string[] {
+  const source = getFormTranslationSource(getLatestFormFields(form), form.settings)
+  const translations = mapToObject(form.translations)
+
+  return getTranslationTargetLanguages(form.settings).filter(
+    language => Object.keys(getPendingTranslations(source, translations[language], true)).length > 0
+  )
 }
 
 // The strings of a translation the job asked for and got back, ready to store. Anything else in
@@ -285,27 +308,31 @@ function setAt(root: Record<string, any>, path: string[], value: unknown) {
   node[path[path.length - 1]] = value
 }
 
-// The job's writes, one per string, each on the condition that every path it writes still holds
-// what the job read. A translation saved while the job was waiting for its reply, by hand or by
-// another job, then makes the write match nothing and is kept. Each write is applied to the
-// job's copy before the next, so later strings of the same field build on the earlier ones.
-export function getConditionalTranslationWrites(
+// Build guarded writes against a private snapshot so later strings can use the paths created
+// by earlier ones, including when an earlier write replaced a legacy null parent.
+export function createConditionalTranslationWriter(
   language: string,
-  existing: Record<string, unknown> | undefined,
-  strings: TranslatedString[]
-): ConditionalTranslationWrite[] {
+  existing: Record<string, unknown> | undefined
+) {
   const prefix = `translations.${language}.`
   const snapshot: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
-  const writes: ConditionalTranslationWrite[] = []
 
-  strings.forEach(string => {
+  return (string: TranslatedString): ConditionalTranslationWrite | undefined => {
     const updates = getTranslationWriteUpdates(language, snapshot, [string])
     const conditions: Record<string, unknown> = {}
 
+    const comparisons = []
     Object.keys(updates).forEach(key => {
       const value = valueAt(snapshot, key.slice(prefix.length).split('.'))
-      conditions[key] = value === undefined ? { $exists: false } : value
+      if (value === undefined) {
+        conditions[key] = { $exists: false }
+      } else {
+        // Query equality can also match an element inside an array. Compare the whole cell.
+        comparisons.push({ $eq: [`$${key}`, { $literal: value }] })
+      }
     })
+
+    if (comparisons.length) conditions.$expr = { $and: comparisons }
 
     if (Object.keys(updates).length < 1) {
       return
@@ -314,10 +341,17 @@ export function getConditionalTranslationWrites(
     Object.entries(updates).forEach(([key, value]) => {
       setAt(snapshot, key.slice(prefix.length).split('.'), JSON.parse(JSON.stringify(value)))
     })
-    writes.push({ updates, conditions })
-  })
+    return { updates, conditions }
+  }
+}
 
-  return writes
+export function getConditionalTranslationWrites(
+  language: string,
+  existing: Record<string, unknown> | undefined,
+  strings: TranslatedString[]
+): ConditionalTranslationWrite[] {
+  const createWrite = createConditionalTranslationWriter(language, existing)
+  return strings.map(createWrite).filter((write): write is ConditionalTranslationWrite => !!write)
 }
 
 // Translations saved before their source text was recorded can't be checked when the form is
@@ -394,7 +428,7 @@ export function getPublicTranslations(
   settings: FormSettings | undefined
 ): Record<string, Record<string, unknown>> {
   const source = getFormTranslationSource(fields, settings)
-  const languages = normalizeTranslationLanguages(settings?.languages)
+  const languages = getTranslationTargetLanguages(settings)
   const result: Record<string, Record<string, unknown>> = {}
 
   languages.forEach(language => {
@@ -517,36 +551,98 @@ export function getClosedFormTranslations(
   return getPublicTranslations(translations, [], settings)
 }
 
-// Whether the form is offered in more than one language
 // A language code as the form uses it: lower case, with a hyphen (pt_BR and pt-BR are pt-br)
 function normalizeLanguageCode(code: string): string {
   return code.trim().toLowerCase().replace(/_/g, '-')
 }
 
-function getPrimaryLanguage(settings: FormSettings | undefined): string {
-  return normalizeLanguageCode(settings?.locale || 'en')
+function getSourceLanguage(settings: FormSettings | undefined): string {
+  return normalizeLanguageCode(settings?.sourceLanguage || settings?.locale || 'en')
+}
+
+export function getTranslationTargetLanguages(settings: FormSettings | undefined): string[] {
+  const source = getSourceLanguage(settings)
+  return normalizeTranslationLanguages(settings?.languages).filter(language => language !== source)
+}
+
+export function getDefaultContentLanguage(settings: FormSettings | undefined): string {
+  const language = settings?.defaultLanguage
+  return getTranslationTargetLanguages(settings).includes(language)
+    ? language
+    : getSourceLanguage(settings)
+}
+
+export function getLanguageSettingUpdates(
+  settings: FormSettings | undefined,
+  input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages' | 'defaultLanguage'>
+) {
+  const updates: {
+    'settings.sourceLanguage'?: string
+    'settings.defaultLanguage'?: string
+    'settings.languages'?: string[]
+    $pull?: { 'settings.languages': { $in: string[] } }
+  } = {}
+  const configurationChanged =
+    input.sourceLanguage !== undefined ||
+    input.languages !== undefined ||
+    input.locale !== undefined
+  if (!configurationChanged && input.defaultLanguage === undefined) return updates
+
+  const sourceLanguage = input.sourceLanguage ?? settings?.sourceLanguage
+  const source = getSourceLanguage({ sourceLanguage, locale: input.locale || settings?.locale })
+  const configured = normalizeTranslationLanguages(settings?.languages)
+
+  if (input.sourceLanguage !== undefined) {
+    if (!SUPPORTED_TRANSLATION_LANGUAGES.includes(input.sourceLanguage)) {
+      throw new BadRequestException('Unsupported source language')
+    }
+    if (settings?.sourceLanguage && getTranslationTargetLanguages(settings).includes(source)) {
+      throw new BadRequestException('Source language is already a translation target')
+    }
+    updates['settings.sourceLanguage'] = source
+  }
+
+  const languages =
+    input.languages === undefined ? configured : normalizeTranslationLanguages(input.languages)
+  const targets = languages.filter(language => language !== source)
+  if (input.languages !== undefined) {
+    updates['settings.languages'] = targets
+  } else if (input.sourceLanguage !== undefined && configured.includes(source)) {
+    // Confirming a former target keeps saved strings and concurrent additions to the list.
+    const duplicates = settings.languages.filter(
+      language => typeof language === 'string' && normalizeLanguageCode(language) === source
+    )
+    updates.$pull = { 'settings.languages': { $in: duplicates } }
+  }
+
+  if (input.defaultLanguage !== undefined) {
+    const language = input.defaultLanguage ?? source
+    if (language !== source && !targets.includes(language)) {
+      throw new BadRequestException('Default language must be one of the form languages')
+    }
+    updates['settings.defaultLanguage'] = language
+  } else if (settings?.defaultLanguage && configurationChanged) {
+    const previous = settings.defaultLanguage
+    // A legacy default can name a translation whose code also matched the old UI locale.
+    const next = configured.includes(previous) && targets.includes(previous) ? previous : source
+    if (previous !== next) updates['settings.defaultLanguage'] = next
+  }
+  return updates
 }
 
 export function hasFormTranslations(settings: FormSettings | undefined): boolean {
-  const primary = getPrimaryLanguage(settings)
-  return normalizeTranslationLanguages(settings?.languages).some(language => language !== primary)
+  return getTranslationTargetLanguages(settings).length > 0
 }
 
-// The language a submission was answered in, as sent by the form: kept only when the form has
-// translations and it is one of the form's languages, so a response can't record anything else
 export function getSubmissionLanguage(
   language: unknown,
   settings: FormSettings | undefined
 ): string | undefined {
-  if (typeof language !== 'string' || !hasFormTranslations(settings)) {
-    return
-  }
+  if (typeof language !== 'string') return
+
+  const languages = getTranslationTargetLanguages(settings)
+  if (!languages.length) return
 
   const code = normalizeLanguageCode(language)
-  const languages = [
-    getPrimaryLanguage(settings),
-    ...normalizeTranslationLanguages(settings?.languages)
-  ]
-
-  return languages.includes(code) ? code : undefined
+  return code === getSourceLanguage(settings) || languages.includes(code) ? code : undefined
 }

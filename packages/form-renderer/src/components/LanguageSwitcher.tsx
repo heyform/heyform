@@ -1,3 +1,4 @@
+import type { FormSettings } from '@heyform-inc/shared-types-enums'
 import type { Options as PopperOptions } from '@popperjs/core/lib/types'
 import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
@@ -5,14 +6,11 @@ import type { FC, KeyboardEvent } from 'react'
 import { useEffect, useId, useMemo, useState } from 'react'
 
 import { useTranslation } from '../utils'
+import { getSourceLanguage, normalizeLanguage } from '../utils/language'
 
 import { useStore } from '../store'
 import { FlagIcon } from './FlagIcon'
 import { Popup } from './Popup'
-
-function normalizeCode(code?: string) {
-  return code?.toLowerCase().replace(/_/g, '-')
-}
 
 // The country whose flag stands for each language, drawn with flag-icons like the country
 // picker's flags, so it looks the same on every platform. Traditional Chinese has none.
@@ -32,11 +30,15 @@ const LANGUAGE_COUNTRIES: Record<string, string> = {
   'zh-cn': 'cn'
 }
 
-// English is offered as two languages, so each says which, and a few names read better than Intl's
+// Form codes distinguish English regions and Chinese scripts.
+const DISPLAY_CODES: Record<string, string> = {
+  en: 'en-US',
+  'zh-cn': 'zh-Hans',
+  'zh-tw': 'zh-Hant'
+}
+
+// Intl calls it "Indonesia", the country; its speakers call the language this
 const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English (US)',
-  'en-gb': 'English (UK)',
-  // Intl calls it "Indonesia", the country; its speakers call the language this
   id: 'Bahasa Indonesia'
 }
 
@@ -51,10 +53,17 @@ export function getLanguageName(code: string): string {
   }
 
   try {
-    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
-
+    const displayCode = DISPLAY_CODES[code] ?? code
+    const names = new Intl.DisplayNames([displayCode], {
+      type: 'language',
+      languageDisplay: 'standard',
+      style: 'short'
+    })
+    const name = names.of(displayCode)
     if (name) {
-      return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+      return (name.charAt(0).toLocaleUpperCase(displayCode) + name.slice(1))
+        .replace('（', ' (')
+        .replace('）', ')')
     }
   } catch {
     // An unknown code shows as itself
@@ -64,23 +73,16 @@ export function getLanguageName(code: string): string {
 }
 
 // The form's languages a respondent can pick: its primary language, then its translations
-export function getSwitcherLanguages(settings?: {
-  locale?: string
-  languages?: string[]
-}): string[] {
-  const languages = [settings?.locale || 'en', ...(settings?.languages || [])]
-    .map(normalizeCode)
+export function getSwitcherLanguages(settings?: FormSettings): string[] {
+  const languages = [getSourceLanguage(settings), ...(settings?.languages || [])]
+    .map(normalizeLanguage)
     .filter((code): code is string => !!code)
 
   return Array.from(new Set(languages))
 }
 
 // Whether the form shows the language switcher: it's on and the form has another language
-export function isLanguageSwitcherShown(settings?: {
-  locale?: string
-  languages?: string[]
-  enableLanguageSwitcher?: boolean
-}): boolean {
+export function isLanguageSwitcherShown(settings?: FormSettings): boolean {
   return !!settings?.enableLanguageSwitcher && getSwitcherLanguages(settings).length > 1
 }
 

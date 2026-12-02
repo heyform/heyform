@@ -2,7 +2,7 @@ import { IconBrandAppleFilled, IconLock } from '@tabler/icons-react'
 import { FC, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { getDeviceId, useRouter } from '@/utils'
+import { cn, getDeviceId, useRouter } from '@/utils'
 
 import IconGoogle from '@/assets/google.svg?react'
 import { Button, Divider } from '@/components'
@@ -21,7 +21,7 @@ interface SocialLoginProps {
 }
 
 const SocialIcon: FC<{ children: ReactNode }> = ({ children }) => (
-  <span className="inline-flex h-[18px] w-[18px] shrink-0 items-center justify-center">
+  <span aria-hidden="true" className="inline-flex size-4 shrink-0 items-center justify-center">
     {children}
   </span>
 )
@@ -48,7 +48,7 @@ const SocialLogin: FC<SocialLoginProps> = ({ isSignUp }) => {
           icon: (
             <SocialIcon>
               <IconBrandAppleFilled
-                size={18}
+                size={16}
                 aria-hidden="true"
                 className="shrink-0"
                 color="currentColor"
@@ -70,7 +70,7 @@ const SocialLogin: FC<SocialLoginProps> = ({ isSignUp }) => {
                   alt=""
                 />
               ) : (
-                <IconLock size={18} aria-hidden="true" className="shrink-0" color="currentColor" />
+                <IconLock size={16} aria-hidden="true" className="shrink-0" color="currentColor" />
               )}
             </SocialIcon>
           )
@@ -95,19 +95,22 @@ const SocialLogin: FC<SocialLoginProps> = ({ isSignUp }) => {
     <>
       <div className={providers.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-2 gap-4'}>
         {providers.map((provider, index) => (
-          <Button
+          <Button.Ghost
             key={provider.id}
-            variant="outline"
-            className={
-              providers.length > 1 && providers.length % 2 === 1 && index === providers.length - 1
-                ? 'col-span-2 w-full'
-                : 'w-full'
-            }
+            className={cn(
+              'focus-visible:ring-primary focus-visible:ring-offset-foreground w-full rounded-lg focus-visible:ring-2 focus-visible:ring-offset-2',
+              providers.length > 1 &&
+                providers.length % 2 === 1 &&
+                index === providers.length - 1 &&
+                'col-span-2'
+            )}
             onClick={() => handleConnect(provider.id)}
           >
             {provider.icon}
-            <span>{provider.label}</span>
-          </Button>
+            <span className="truncate" title={provider.id === 'oidc' ? provider.label : undefined}>
+              {provider.label}
+            </span>
+          </Button.Ghost>
         ))}
       </div>
 

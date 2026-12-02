@@ -23,9 +23,9 @@ import { Button, Loader, Tooltip, usePrompt, useToast } from '@/components'
 import { useAppStore, useFormStore, useWorkspaceStore } from '@/store'
 
 import WorkspaceAccount from '../../../layouts/Workspace/WorkspaceAccount'
-import { useStoreContext } from './store'
+import { useStoreContext, useTrackBuilderSave } from './store'
 
-export default function BuilderNavBar() {
+export default function BuilderNavBar({ isTranslating }: { isTranslating: boolean }) {
   const { t } = useTranslation()
 
   const router = useRouter()
@@ -35,8 +35,15 @@ export default function BuilderNavBar() {
   const { workspaceId, projectId, formId } = useParam()
   const { openModal } = useAppStore()
   const { state } = useStoreContext()
+  const trackSave = useTrackBuilderSave()
   const { workspace, project } = useWorkspaceStore()
   const { form, updateForm } = useFormStore()
+  const isSaving = state.isSyncing || !!state.pendingSaves
+  const activity = isTranslating
+    ? t<string>('form.builder.navbar.translating')
+    : isSaving
+      ? t<string>('form.builder.navbar.syncing')
+      : ''
 
   const { loading, run } = useRequest(
     async () => {
@@ -116,7 +123,7 @@ export default function BuilderNavBar() {
         label: t('components.save')
       },
       fetch: async values => {
-        await FormService.update(formId, values)
+        await trackSave(() => FormService.update(formId, values))
         updateForm(values)
       }
     })
@@ -184,11 +191,16 @@ export default function BuilderNavBar() {
 
       <div className="flex h-9 items-center gap-4">
         <div className="flex items-center gap-1">
-          {state.isSyncing && (
-            <Tooltip label={t('form.builder.navbar.syncing')}>
-              <Loader className="h-5 w-5" />
-            </Tooltip>
-          )}
+          <div role="status" className="flex w-5 shrink-0 items-center justify-center">
+            {activity && (
+              <Tooltip label={activity}>
+                <span tabIndex={0}>
+                  <Loader aria-hidden="true" />
+                  <span className="sr-only">{activity}</span>
+                </span>
+              </Tooltip>
+            )}
+          </div>
 
           <Tooltip label={t('form.builder.preview.title')}>
             <Button.Link size="md" iconOnly onClick={handlePreview}>
