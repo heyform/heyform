@@ -284,7 +284,7 @@ export const Block: FC<BlockProps> = ({
       () => {
         const container = bodyRef.current
 
-        if (!container) {
+        if (!container || (window.parent !== window && !document.hasFocus())) {
           return
         }
 

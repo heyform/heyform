@@ -14,6 +14,7 @@ import {
 import { FC, useEffect, useRef, useState } from 'react'
 
 import { EndpointService } from '../service/endpoint'
+import { replaceFormLanguageInURL } from '../utils/brower-language'
 import { recaptchaToken } from '../utils/captcha'
 import { loadPageApps, trackPageApps } from '../utils/page-apps'
 import { isStripeEnabled } from '../utils/payment'
@@ -175,10 +176,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
   function handleLocaleChange(locale: string) {
     localeRef.current = locale
 
-    const url = new URL(window.location.href)
-
-    url.searchParams.set('lang', locale)
-    window.history.replaceState(window.history.state, '', url)
+    replaceFormLanguageInURL(locale, form.settings)
   }
 
   async function handleSubmit(values: Any, partialSubmission?: boolean, stripe?: Any) {

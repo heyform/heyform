@@ -43,6 +43,7 @@ const formFields: FormField[] = [
   }
 ]
 const translations = {
+  en: { name: { title: ['English name'] } },
   fr: {
     name: { title: ['Votre nom'] },
     fruit: { title: ['Fruit (fr)'], choices: { a: 'Pomme' } }
@@ -96,7 +97,7 @@ test('picking a language shows the form in it and keeps the answers and the ques
     root.render(
       <Harness
         state={initialState(
-          { locale: 'en', languages: ['fr'], enableLanguageSwitcher: true },
+          { locale: 'en', languages: ['en', 'fr'], enableLanguageSwitcher: true },
           onLocaleChange
         )}
       />
@@ -117,7 +118,7 @@ test('picking a language shows the form in it and keeps the answers and the ques
   const options = [...document.querySelectorAll('[role="option"]')]
 
   expect(button.getAttribute('aria-expanded')).toBe('true')
-  expect(options.map(o => o.textContent)).toEqual(['English (US)', 'Français'])
+  expect(options.map(o => o.textContent)).toEqual(['English (US)', 'French'])
   expect(options.map(o => o.querySelector('.fi')?.className)).toEqual([
     expect.stringContaining('fi-us'),
     expect.stringContaining('fi-fr')
@@ -150,6 +151,7 @@ test('picking a language shows the form in it and keeps the answers and the ques
   expect(button.getAttribute('aria-activedescendant')).toMatch(/-en$/)
   await key('Enter')
   expect(latest.locale).toBe('en')
+  expect(onLocaleChange).toHaveBeenLastCalledWith('en')
   expect(latest.fields.map(f => f.title)).toEqual(['Your name', 'Fruit'])
 
   // Focus stays on the pill after a pick, so the keyboard carries on from it
@@ -225,14 +227,19 @@ test('languages are the primary one first, then each translation once', () => {
     'fr',
     'pt-br'
   ])
+  expect(
+    getSwitcherLanguages({ sourceLanguage: 'ZH_CN', locale: 'en', languages: ['en', 'zh-cn'] })
+  ).toEqual(['zh-cn', 'en'])
+  expect(getLanguageName('zh-cn', 'zh-cn')).toBe('中文 (简体)')
+  expect(getLanguageName('zh-tw', 'zh-cn')).toBe('中文 (繁体)')
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
-  expect(getLanguageName('de')).toBe('Deutsch')
+  expect(getLanguageName('de', 'en')).toBe('German')
   // English is offered as two languages, each with its own flag; Traditional Chinese has none
-  expect(getLanguageName('en')).toBe('English (US)')
-  expect(getLanguageName('en-gb')).toBe('English (UK)')
+  expect(getLanguageName('en', 'en')).toBe('English (US)')
+  expect(getLanguageName('en-gb', 'en')).toBe('English (UK)')
   expect(getLanguageCountry('en-gb')).toBe('gb')
   expect(getLanguageCountry('zh-tw')).toBeUndefined()
-  expect(getLanguageName('not a code')).toBe('not a code')
+  expect(getLanguageName('not a code', 'en')).toBe('not a code')
   expect(getLanguageCountry('pt-br')).toBe('br')
   expect(getLanguageCountry('xx')).toBeUndefined()
 })

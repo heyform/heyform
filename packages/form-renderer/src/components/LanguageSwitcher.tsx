@@ -1,3 +1,4 @@
+import type { FormSettings } from '@heyform-inc/shared-types-enums'
 import type { Options as PopperOptions } from '@popperjs/core/lib/types'
 import { IconCheck, IconChevronDown } from '@tabler/icons-react'
 import clsx from 'clsx'
@@ -5,14 +6,11 @@ import type { FC, KeyboardEvent } from 'react'
 import { useEffect, useId, useMemo, useState } from 'react'
 
 import { useTranslation } from '../utils'
+import { getSourceLanguage, normalizeLanguage } from '../utils/language'
 
 import { useStore } from '../store'
 import { FlagIcon } from './FlagIcon'
 import { Popup } from './Popup'
-
-function normalizeCode(code?: string) {
-  return code?.toLowerCase().replace(/_/g, '-')
-}
 
 // The country whose flag stands for each language, drawn with flag-icons like the country
 // picker's flags, so it looks the same on every platform. Traditional Chinese has none.
@@ -32,29 +30,29 @@ const LANGUAGE_COUNTRIES: Record<string, string> = {
   'zh-cn': 'cn'
 }
 
-// English is offered as two languages, so each says which, and a few names read better than Intl's
-const LANGUAGE_NAMES: Record<string, string> = {
-  en: 'English (US)',
-  'en-gb': 'English (UK)',
-  // Intl calls it "Indonesia", the country; its speakers call the language this
-  id: 'Bahasa Indonesia'
+// Form codes distinguish English regions and Chinese scripts.
+const DISPLAY_CODES: Record<string, string> = {
+  en: 'en-US',
+  'zh-cn': 'zh-Hans',
+  'zh-tw': 'zh-Hant'
 }
 
 export function getLanguageCountry(code: string): string | undefined {
   return LANGUAGE_COUNTRIES[code]
 }
 
-// A language's name in that language, such as "Français", so a respondent finds their own
-export function getLanguageName(code: string): string {
-  if (LANGUAGE_NAMES[code]) {
-    return LANGUAGE_NAMES[code]
-  }
-
+export function getLanguageName(code: string, displayLocale: string): string {
   try {
-    const name = new Intl.DisplayNames([code], { type: 'language' }).of(code)
-
+    const names = new Intl.DisplayNames([displayLocale], {
+      type: 'language',
+      languageDisplay: 'standard',
+      style: 'short'
+    })
+    const name = names.of(DISPLAY_CODES[code] ?? code)
     if (name) {
-      return name.charAt(0).toLocaleUpperCase(code) + name.slice(1)
+      return (name.charAt(0).toLocaleUpperCase(displayLocale) + name.slice(1))
+        .replace('（', ' (')
+        .replace('）', ')')
     }
   } catch {
     // An unknown code shows as itself
@@ -64,23 +62,16 @@ export function getLanguageName(code: string): string {
 }
 
 // The form's languages a respondent can pick: its primary language, then its translations
-export function getSwitcherLanguages(settings?: {
-  locale?: string
-  languages?: string[]
-}): string[] {
-  const languages = [settings?.locale || 'en', ...(settings?.languages || [])]
-    .map(normalizeCode)
+export function getSwitcherLanguages(settings?: FormSettings): string[] {
+  const languages = [getSourceLanguage(settings), ...(settings?.languages || [])]
+    .map(normalizeLanguage)
     .filter((code): code is string => !!code)
 
   return Array.from(new Set(languages))
 }
 
 // Whether the form shows the language switcher: it's on and the form has another language
-export function isLanguageSwitcherShown(settings?: {
-  locale?: string
-  languages?: string[]
-  enableLanguageSwitcher?: boolean
-}): boolean {
+export function isLanguageSwitcherShown(settings?: FormSettings): boolean {
   return !!settings?.enableLanguageSwitcher && getSwitcherLanguages(settings).length > 1
 }
 
@@ -212,7 +203,9 @@ export const LanguageSwitcher: FC = () => {
         onKeyUp={event => event.key === ' ' && event.preventDefault()}
       >
         <LanguageFlag code={state.locale} />
-        <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
+        <span className="heyform-language-switcher-name">
+          {getLanguageName(state.locale, state.locale)}
+        </span>
         <span className="heyform-language-switcher-code">
           {state.locale.split('-')[0].toUpperCase()}
         </span>
@@ -238,7 +231,7 @@ export const LanguageSwitcher: FC = () => {
               key={code}
               id={optionId(code)}
               role="option"
-              lang={code}
+              lang={state.locale}
               aria-selected={code === state.locale}
               className={clsx('heyform-radio', {
                 'heyform-radio-selected': code === state.locale,
@@ -252,7 +245,7 @@ export const LanguageSwitcher: FC = () => {
               <div className="heyform-radio-container">
                 <div className="heyform-radio-content">
                   <LanguageFlag code={code} />
-                  <span className="heyform-radio-label">{getLanguageName(code)}</span>
+                  <span className="heyform-radio-label">{getLanguageName(code, state.locale)}</span>
                 </div>
                 {code === state.locale && (
                   <div className="heyform-radio-icon">
