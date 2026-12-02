@@ -516,7 +516,7 @@ async function testRepublishingKeepsTheFirstPublicationDate() {
     teamId,
     projectId,
     fields: [question, ending],
-    settings: { active: false, languages: ['de', 'fr'] },
+    settings: { active: false, locale: 'en', languages: ['de', 'fr', 'en'] },
     translations: {
       de: { q1: { title: ['Name (de)'] }, end: { title: ['Danke'] } },
       fr: { q1: { title: ['Nom'] } }

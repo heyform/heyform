@@ -29,8 +29,8 @@
       "translated": "Chiński (uproszczony)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Chiński (Tajwan)"
+      "original": "繁體中文",
+      "translated": "Chiński (tradycyjny)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1518,7 +1518,8 @@
         "emptyState": "Nie znaleziono wyników."
       },
       "navbar": {
-        "syncing": "Zapisywanie pytań..."
+        "syncing": "Zapisywanie zmian…",
+        "translating": "Tłumaczenie…"
       },
       "views": {
         "questions": "Pytania",
@@ -1527,10 +1528,13 @@
       },
       "translations": {
         "title": "Tłumaczenia",
+        "assignLanguage": "Przypisz język",
+        "setPrimaryLanguage": "Ustaw swój główny język",
+        "selectLanguage": "Wybierz język",
         "addLanguage": "Dodaj język",
         "removeLanguage": "Usuń {{language}}",
         "autoTranslate": "Przetłumacz automatycznie",
-        "autoTranslateStarted": "Tłumaczenie brakujących i nieaktualnych tekstów. Za chwilę pojawią się tutaj.",
+        "autoTranslateStarted": "Trwa tłumaczenie pustych komórek we wszystkich językach.",
         "preview": "Podgląd",
         "importExport": "Import / Eksport",
         "export": "Eksportuj jako CSV",
@@ -1538,7 +1542,10 @@
         "importDone": "Zaimportowane tłumaczenia: {{count}}",
         "importNothing": "Plik nie zmienia żadnych tłumaczeń",
         "importSkipped": "Pominięte wiersze, które nie pasują do żadnego tekstu w tym formularzu: {{count}}",
-        "importInvalid": "Plik musi mieć kolumny id, key i translation, jak w wyeksportowanym pliku.",
+        "default": "Domyślny",
+        "setDefault": "Ustaw jako domyślny",
+        "languageMenu": "Opcje języka {{language}}",
+        "importInvalid": "Użyj jednej kolumny na język i nagłówków w formacie English (en-us). Zacznij od języka źródłowego i użyj wyeksportowanego pliku jako wzoru.",
         "original": "Oryginał",
         "emptyHeadline": "Przetłumacz formularz",
         "emptySubHeadline": "Dodaj język, a następnie napisz każde tłumaczenie samodzielnie lub uzupełnij resztę funkcją Przetłumacz automatycznie. Respondenci widzą dany język, gdy link do formularza kończy się na ?lang= i kod języka, np. ?lang=fr.",

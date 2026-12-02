@@ -1,4 +1,4 @@
-import { FC, useMemo, useReducer, useState } from 'react'
+import { FC, useMemo, useReducer } from 'react'
 
 import { initFields } from './utils'
 import { FormService } from '@/services'
@@ -19,13 +19,13 @@ import LogicFlow from './LogicFlow'
 import LogicModal from './LogicModal'
 import BuilderNavBar from './NavBar'
 import PreviewModal from './PreviewModal'
-import BuilderRightSidebar from './RightSidebar'
-import SidebarToggle from './SidebarToggle'
+import BuilderSettingsPanel from './RightSidebar'
 import BuilderSync from './Sync'
 import BuilderTranslations from './Translations'
+import { useTranslationRefresh } from './Translations/useTranslationRefresh'
 import VariableModal from './VariableModal'
-import ViewRail, { getBuilderView } from './ViewRail'
-import { IState, StoreContext, storeReducer } from './store'
+import ViewRail from './ViewRail'
+import { BuilderView, IState, StoreContext, storeReducer } from './store'
 
 interface IBuilderProps {
   form: FormType
@@ -34,7 +34,7 @@ interface IBuilderProps {
 const Skeleton = () => (
   <div className="bg-background flex h-screen flex-col">
     <div className="h-14"></div>
-    <main className="flex h-[calc(100vh-3.5rem)] flex-1 gap-2 px-2 pb-2"></main>
+    <main className="flex h-[calc(100vh-3.5rem)] flex-1 sm:mx-2 sm:mb-2"></main>
   </div>
 )
 
@@ -49,58 +49,42 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
     hiddenFields: form.hiddenFields || [],
     ...initFields(form.drafts, form.draftLogics ?? form.logics)
   }
-  const [leftCollapsed, setLeftCollapsed] = useState(false)
-  const [rightHidden, setRightHidden] = useState(false)
   const [state, dispatch] = useReducer(storeReducer, initialState)
   const store = useMemo(() => ({ state, dispatch }), [state])
-  const view = getBuilderView(state.activeTabName)
+  const view = state.activeTabName ?? 'question'
+  const translationRefresh = useTranslationRefresh(form, state.fields)
+
+  function selectView(activeTabName: BuilderView) {
+    dispatch({ type: 'setActiveTabName', payload: { activeTabName } })
+  }
+
+  const settingsSide = view === 'question' ? 'right' : 'left'
+  const settingsPanel = view !== 'translations' && (
+    <BuilderSettingsPanel view={view} side={settingsSide} />
+  )
 
   return (
     <StoreContext.Provider value={store}>
       <BuilderSync />
       <div className="bg-background flex h-screen flex-col">
-        <BuilderNavBar />
+        <BuilderNavBar isTranslating={translationRefresh.isTranslating} />
 
-        <main className="flex h-[calc(100vh-3.5rem)] flex-1 sm:gap-2 sm:px-2 sm:pb-2">
-          <ViewRail />
-          {view === 'question' && (
-            <BuilderLeftSidebar
-              collapsed={leftCollapsed}
-              onToggle={() => setLeftCollapsed(v => !v)}
-            />
-          )}
+        <main className="lg:ring-primary/5 flex h-[calc(100vh-3.5rem)] flex-1 sm:mx-2 sm:mb-2 lg:overflow-hidden lg:rounded-lg lg:shadow-sm lg:ring-1">
+          <ViewRail view={view} onSelect={selectView} />
+          {view === 'question' && <BuilderLeftSidebar />}
+          {settingsSide === 'left' && settingsPanel}
           <div className="relative isolate flex min-w-0 flex-1">
-            {leftCollapsed && view === 'question' && (
-              <div className="absolute left-2 top-2 z-10 max-lg:hidden">
-                <SidebarToggle
-                  side="left"
-                  expanded={false}
-                  onClick={() => setLeftCollapsed(false)}
-                />
-              </div>
-            )}
-            {rightHidden && view !== 'translations' && (
-              <div className="absolute right-2 top-2 z-10 max-lg:hidden">
-                <SidebarToggle
-                  side="right"
-                  expanded={false}
-                  onClick={() => setRightHidden(false)}
-                />
-              </div>
-            )}
             <div className="relative z-0 flex min-w-0 flex-1">
               {view === 'logic' ? (
                 <LogicFlow />
               ) : view === 'translations' ? (
-                <BuilderTranslations />
+                <BuilderTranslations {...translationRefresh} />
               ) : (
                 <BuilderCompose />
               )}
             </div>
           </div>
-          {view !== 'translations' && (
-            <BuilderRightSidebar hidden={rightHidden} onToggle={() => setRightHidden(v => !v)} />
-          )}
+          {settingsSide === 'right' && settingsPanel}
         </main>
       </div>
 

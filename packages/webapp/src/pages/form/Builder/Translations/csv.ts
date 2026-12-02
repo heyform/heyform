@@ -1,17 +1,18 @@
 import type { TranslationRow, TranslationSection } from './utils'
-import { FORM_TRANSLATION_ID, htmlUtils } from '@heyform-inc/answer-utils'
+import { htmlUtils } from '@heyform-inc/answer-utils'
 
-// A language's translations as a spreadsheet: one row per text, with the original beside it.
-// `id`, `key` and `item` say which text a row is; `question` is there to read and is ignored on
-// import.
-export const TRANSLATION_CSV_COLUMNS = [
-  'id',
-  'key',
-  'item',
-  'question',
-  'original',
-  'translation'
-] as const
+export interface TranslationCSVColumn {
+  language: string
+  label: string
+  sections: TranslationSection[]
+}
+
+export interface TranslationImport {
+  changes: Array<{ language: string; row: TranslationRow; value: string }>
+  unknown: number
+}
+
+export class TranslationCSVError extends Error {}
 
 // Spreadsheets run a cell that starts with one of these as a formula. Such a cell is written
 // with a leading apostrophe, which spreadsheets hide. So that import can always remove exactly
@@ -23,33 +24,50 @@ function neutralize(value: string): string {
 }
 
 function restore(value: string): string {
-  return value.charAt(0) === "'" ? value.slice(1) : value
+  return value.charAt(0) === "'" && ESCAPED_PREFIXES.includes(value.charAt(1))
+    ? value.slice(1)
+    : value
 }
 
 function cell(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
-export function toTranslationCSV(
-  sections: TranslationSection[],
-  questionTitle: (section: TranslationSection) => string
-): string {
-  const lines = [TRANSLATION_CSV_COLUMNS.join(',')]
+function locale(language: string): string {
+  const code = language.toLowerCase()
+  return code === 'en' ? 'en-us' : code
+}
 
-  sections.forEach(section => {
-    const question = section.id === FORM_TRANSLATION_ID ? '' : questionTitle(section)
+function rowId(row: TranslationRow): string {
+  return JSON.stringify([row.id, row.key, row.itemId])
+}
 
-    section.rows.forEach(row => {
-      lines.push(
-        [row.id, row.key, row.itemId || '', question, row.source, row.value]
-          .map(value => cell(neutralize(value)))
-          .join(',')
-      )
-    })
-  })
+function columnRows(column: TranslationCSVColumn): TranslationRow[] {
+  return column.sections.flatMap(section => section.rows)
+}
 
-  // The byte order mark lets spreadsheets read the file as UTF-8
-  return '﻿' + lines.join('\r\n') + '\r\n'
+function indexRows(column: TranslationCSVColumn) {
+  return new Map(columnRows(column).map(row => [rowId(row), row]))
+}
+
+export function toTranslationCSV(columns: TranslationCSVColumn[]): string {
+  const [primary, ...targets] = columns
+  if (!primary) {
+    throw new TranslationCSVError('The file needs an original language')
+  }
+  const rows = [columns.map(column => `${column.label} (${locale(column.language)})`)]
+  const translations = targets.map(indexRows)
+
+  for (const row of columnRows(primary)) {
+    const id = rowId(row)
+    rows.push([row.source, ...translations.map(target => target.get(id)?.value ?? '')])
+  }
+
+  return (
+    '\uFEFF' +
+    rows.map(row => row.map(value => cell(neutralize(value))).join(',')).join('\r\n') +
+    '\r\n'
+  )
 }
 
 // RFC 4180: fields separated by commas, rows by line breaks, quotes around fields that hold
@@ -95,6 +113,10 @@ export function parseCSV(text: string): string[][] {
     }
   }
 
+  if (quoted) {
+    throw new TranslationCSVError('Unclosed quoted field')
+  }
+
   if (field !== '' || row.length > 0) {
     row.push(field)
     rows.push(row)
@@ -103,66 +125,85 @@ export function parseCSV(text: string): string[][] {
   return rows.filter(cells => cells.some(value => value !== ''))
 }
 
-export interface TranslationImport {
-  // The texts whose translation the file changes, with their new value
-  changes: Array<{ row: TranslationRow; value: string }>
-  // Rows naming a text the form doesn't have, such as a deleted question
-  unknown: number
-}
-
-export class TranslationCSVError extends Error {}
-
-// The changes a file makes to a language's translations. Rows are matched by id, key and item,
-// so their order doesn't matter; an empty translation clears one.
+// The first column identifies the original text. Target columns are matched by locale so
+// translators can move or omit them without sending edits to the wrong language.
 export function readTranslationCSV(
   text: string,
-  sections: TranslationSection[]
+  columns: TranslationCSVColumn[]
 ): TranslationImport {
   const [header, ...lines] = parseCSV(text)
-  const columns = (header || []).map(value => value.trim().toLowerCase())
-  const index = Object.fromEntries(
-    TRANSLATION_CSV_COLUMNS.map(name => [name, columns.indexOf(name)])
-  )
-
-  if (index.id < 0 || index.key < 0 || index.translation < 0) {
-    throw new TranslationCSVError('The file needs id, key and translation columns')
+  const [primary, ...targets] = columns
+  const locales = (header ?? []).map(value => /\(([^()]+)\)\s*$/.exec(value)?.[1].toLowerCase())
+  if (
+    !primary ||
+    locales[0] !== locale(primary.language) ||
+    new Set(locales).size !== locales.length
+  ) {
+    throw new TranslationCSVError(
+      'The file needs a unique column per language, starting with the original language'
+    )
   }
 
-  const rows = new Map<string, TranslationRow>()
+  const targetColumns = locales.slice(1).map(code => {
+    const column = targets.find(target => locale(target.language) === code)
+    if (!column) {
+      throw new TranslationCSVError('Unrecognized translation language')
+    }
+    return { language: column.language, rows: indexRows(column) }
+  })
 
-  sections.forEach(section =>
-    section.rows.forEach(row => rows.set(`${row.id}\u0000${row.key}\u0000${row.itemId || ''}`, row))
-  )
+  const sourceRows = columnRows(primary)
+  const sources = lines.map(cells => restore(cells[0]))
+  const inOrder =
+    sources.length === sourceRows.length &&
+    sources.every((source, index) => source === sourceRows[index].source)
+
+  // Position distinguishes identical originals only while the complete source sequence matches.
+  const originals = new Map<string, string | null>()
+  if (!inOrder) {
+    for (const row of sourceRows) {
+      originals.set(row.source, originals.has(row.source) ? null : rowId(row))
+    }
+    const seen = new Set<string>()
+    for (const source of sources) {
+      if (seen.has(source)) {
+        originals.set(source, null)
+      }
+      seen.add(source)
+    }
+  }
 
   const changes: TranslationImport['changes'] = []
   let unknown = 0
-
-  lines.forEach(cells => {
-    const raw = (name: keyof typeof index) => (index[name] >= 0 ? cells[index[name]] || '' : '')
-    const get = (name: keyof typeof index) => restore(raw(name).trim())
-    const row = rows.get(`${get('id')}\u0000${get('key')}\u0000${get('item')}`)
-
-    if (!row) {
+  for (const [line, cells] of lines.entries()) {
+    if (cells.length > header.length) {
+      throw new TranslationCSVError('A row contains more cells than the header')
+    }
+    const id = inOrder ? rowId(sourceRows[line]) : originals.get(sources[line])
+    if (!id) {
       unknown++
-      return
+      continue
     }
 
-    // Rich text keeps its spaces and compares in one form, so a translation exported and
-    // imported unchanged isn't a change: saving it would mark an outdated one current. With no
-    // visible text it's empty. Other text is trimmed, as the editor saves it.
-    let value: string
+    targetColumns.forEach(({ language, rows }, index) => {
+      const row = rows.get(id)
+      const raw = cells[index + 1]
+      if (!row || raw === undefined) {
+        return
+      }
+      const edited = restore(raw)
+      if (edited === row.value) {
+        return
+      }
 
-    if (row.rich) {
-      const html = restore(raw('translation'))
-      value = htmlUtils.plain(html).trim() ? htmlUtils.serialize(htmlUtils.parse(html)) : ''
-    } else {
-      value = get('translation')
-    }
-
-    if (value !== row.value) {
-      changes.push({ row, value })
-    }
-  })
-
+      let value = edited.trim()
+      if (row.rich) {
+        value = htmlUtils.plain(edited).trim() ? htmlUtils.serialize(htmlUtils.parse(edited)) : ''
+      }
+      if (value !== row.value) {
+        changes.push({ language, row, value })
+      }
+    })
+  }
   return { changes, unknown }
 }

@@ -1,23 +1,33 @@
 import { CaptchaKindEnum, FormField, FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { InjectQueue } from '@nestjs/bull'
-import { BadRequestException, Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Queue } from 'bull'
 import { Model } from 'mongoose'
+import { OpenAI } from 'openai'
 
 import { RedisService } from './redis.service'
 import { TeamService } from './team.service'
-import { GOOGLE_RECAPTCHA_KEY } from '@environments'
+import { GOOGLE_RECAPTCHA_KEY, OPENAI_API_KEY, OPENAI_BASE_URL } from '@environments'
+import { getFormTranslationSource, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
 import {
+  createConditionalTranslationWriter,
   getClosedFormTranslations,
+  getLatestFormFields,
+  getPendingTranslations,
   getPublicTranslations,
+  getTranslationTargetLanguages,
+  isMissingTranslation,
   literalSearchRegex,
   mapToObject,
-  normalizeTranslationLanguages
+  normalizeTranslationLanguages,
+  toStoredTranslation
 } from '@utils'
 import { getUpdateQuery } from '@utils'
+
+import { streamTranslationCells, translationCells } from './translation-stream'
 
 interface UpdateFiledOptions {
   formId: string
@@ -149,12 +159,6 @@ export class FormService {
 
   async findAllByIds(ids: string[]): Promise<FormModel[]> {
     return this.formModel.find({ _id: { $in: ids } })
-  }
-
-  async findAllByFieldLength(maxLength = 2) {
-    return this.formModel.find({
-      $where: `this.fields.length <= ${maxLength}`
-    })
   }
 
   public async countMaps(projectIds: string[]): Promise<any> {
@@ -338,9 +342,11 @@ export class FormService {
         hiddenFields: [],
         settings: {
           active: false,
+          languages: getTranslationTargetLanguages(form?.settings),
           ...pickObject(form?.settings || {}, [
             'locale',
-            'languages',
+            'sourceLanguage',
+            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -367,9 +373,11 @@ export class FormService {
         hiddenFields: [],
         settings: {
           active: false,
+          languages: getTranslationTargetLanguages(form?.settings),
           ...pickObject(form?.settings || {}, [
             'locale',
-            'languages',
+            'sourceLanguage',
+            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -409,11 +417,14 @@ export class FormService {
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
-      'languages',
+      'sourceLanguage',
+      'defaultLanguage',
       'enableClosedMessage',
       'closedFormTitle',
       'closedFormDescription'
     ])
+
+    masked.settings.languages = getTranslationTargetLanguages(form.settings)
 
     masked.fields = form.fields.map(field => {
       //!!! Do not disclose scope and other information to the front end
@@ -449,13 +460,74 @@ export class FormService {
     return masked
   }
 
+  public async *streamMissingTranslations(
+    formId: string,
+    userId: string,
+    signal: AbortSignal
+  ): AsyncGenerator<{
+    language: string
+    fieldId: string
+    key: string
+    itemId?: string
+    source: string
+    value: string
+  }> {
+    signal.throwIfAborted()
+    const form = await this.findById(formId)
+    if (!form) throw new NotFoundException('Form not found')
+    const source = getFormTranslationSource(getLatestFormFields(form), form.settings)
+    const translations = mapToObject(form.translations)
+    const pending = getTranslationTargetLanguages(form.settings)
+      .map(language => ({
+        language,
+        cells: translationCells(getPendingTranslations(source, translations[language], true))
+      }))
+      .filter(({ cells }) => cells.length)
+    if (!pending.length) return
+    if (helper.isEmpty(OPENAI_API_KEY)) {
+      throw new BadRequestException('OpenAI API key is not configured')
+    }
+
+    signal.throwIfAborted()
+    const languages = pending.map(({ language }) => language)
+    await this.reserveTranslations(form.teamId, userId, languages)
+    const client = new OpenAI({ apiKey: OPENAI_API_KEY, baseURL: OPENAI_BASE_URL })
+    for (const { language, cells } of pending) {
+      const createWrite = createConditionalTranslationWriter(language, translations[language])
+      const results = streamTranslationCells(client, language, cells, signal)
+      for await (const { id, value, ...cell } of results) {
+        signal.throwIfAborted()
+        const stored = toStoredTranslation(cell.key, value)
+        if (isMissingTranslation(cell.key, stored)) throw new Error('Empty translated text')
+        const write = createWrite({ ...cell, id, value: stored })
+        if (!write) throw new Error('Invalid translation path')
+        const result = await this.formModel.updateOne(
+          { _id: formId, ...write.conditions },
+          write.updates
+        )
+        if (!result.acknowledged) throw new Error('Translation write was not acknowledged')
+        signal.throwIfAborted()
+        if (result.matchedCount) {
+          yield {
+            language,
+            fieldId: id,
+            ...cell,
+            value: Array.isArray(stored) ? htmlUtils.serialize(stored) : String(stored)
+          }
+        }
+      }
+    }
+  }
+
   public async addTranslateQueue(
     formId: string,
     teamId: string,
     userId: string,
-    languages: string[]
+    languages: string[],
+    missingOnly = false
   ) {
-    await this.queueTranslations(formId, await this.reserveTranslations(teamId, userId, languages))
+    const reserved = await this.reserveTranslations(teamId, userId, languages)
+    await this.queueTranslations(formId, reserved, missingOnly)
   }
 
   // Spends the translation budget for these languages, throwing when it is used up, and returns
@@ -490,16 +562,17 @@ export class FormService {
     return normalizedLanguages
   }
 
-  public async queueTranslations(formId: string, languages: string[]) {
+  public async queueTranslations(formId: string, languages: string[], missingOnly = false) {
     await Promise.all(
       languages.map(language =>
         this.translateFormQueue.add(
           {
             formId,
-            language
+            language,
+            missingOnly
           },
           {
-            jobId: `translate:${formId}:${language}`,
+            jobId: `translate:${formId}:${language}${missingOnly ? ':missing' : ''}`,
             removeOnFail: true
           }
         )

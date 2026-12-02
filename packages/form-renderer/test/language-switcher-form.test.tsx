@@ -4,7 +4,7 @@ import { act } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { FormRenderer } from '../src/Renderer'
+import { FormRenderer, type FormRendererProps } from '../src/Renderer'
 import { initI18n } from '../src/i18n'
 
 let root: Root
@@ -32,7 +32,7 @@ const question = (required: boolean) => ({
   validations: { required }
 })
 
-async function mount(fields: any[]) {
+async function mount(fields: any[], props?: Partial<FormRendererProps>) {
   const onSubmit = vi.fn(async () => {})
 
   await act(async () =>
@@ -48,6 +48,7 @@ async function mount(fields: any[]) {
           }
         }}
         onSubmit={onSubmit}
+        {...props}
       />
     )
   )
@@ -60,13 +61,16 @@ async function pick(locale: string) {
     container.querySelector<HTMLButtonElement>('.heyform-language-switcher')!.click()
   )
   await act(async () =>
-    document.querySelector<HTMLElement>(`[role="option"][lang="${locale}"]`)!.click()
+    document.querySelector<HTMLElement>(`[role="option"][id$="-${locale}"]`)!.click()
   )
 }
 
 test('the language menu sits on the left of the footer, not in the header', async () => {
   await mount([question(false)])
 
+  expect(container.querySelector('.heyform-language-switcher-name')?.textContent).toBe(
+    'English (US)'
+  )
   expect(container.querySelector('.heyform-footer-left .heyform-language-switcher')).not.toBeNull()
   expect(container.querySelector('.heyform-header .heyform-language-switcher')).toBeNull()
   expect(container.querySelector('.heyform-footer')?.classList).toContain(
@@ -162,4 +166,37 @@ test('with the switcher off, the footers have no menu and keep their layout', as
   expect(container.querySelector('.heyform-language-switcher')).toBeNull()
   expect(container.querySelector('.heyform-footer-with-language')).toBeNull()
   expect(container.querySelector('.heyform-branding-compact')).toBeNull()
+})
+
+test('an explicit French source uses authored content when switching back from English', async () => {
+  const form = {
+    id: 'english-translation',
+    fields: [question(false)],
+    settings: { ...settings, sourceLanguage: 'fr', languages: ['en', 'fr'] },
+    translations: {
+      en: { name: { title: ['Translated name'] } },
+      fr: { name: { title: ['Stale source overlay'] } }
+    }
+  }
+  await mount(form.fields, { form, locale: 'fr' })
+  expect(container.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Langue')
+  expect(container.textContent).toContain('Your name')
+  expect(container.textContent).not.toContain('Translated name')
+  await pick('en')
+  expect(container.textContent).toContain('Translated name')
+  expect(container.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Language')
+  await pick('fr')
+  expect(container.textContent).toContain('Your name')
+  expect(container.querySelector('[role="combobox"]')?.getAttribute('aria-label')).toBe('Langue')
+})
+
+test('legacy English selections use the translation when the configured source is French', async () => {
+  const form = {
+    id: 'legacy-english',
+    fields: [question(false)],
+    settings: { locale: 'fr', languages: ['en'] },
+    translations: { en: { name: { title: ['Translated name'] } } }
+  }
+  await mount(form.fields, { form, locale: 'en' })
+  expect(container.textContent).toContain('Translated name')
 })

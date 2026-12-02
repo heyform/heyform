@@ -31,7 +31,7 @@ import {
   flattenFields,
   validate
 } from '@heyform-inc/answer-utils'
-import { helper, nanoid, timestamp } from '@heyform-inc/utils'
+import { nanoid, timestamp } from '@heyform-inc/utils'
 import { isTeamOwner } from '@model'
 import {
   assertValidChoiceBranching,
@@ -45,7 +45,10 @@ import {
 import {
   Logger,
   assertSafeSpecialFieldAnswers,
+  getDefaultContentLanguage,
+  getLanguageSettingUpdates,
   getOutdatedTranslationUpdates,
+  getTranslationTargetLanguages,
   mapToObject
 } from '@utils'
 
@@ -386,6 +389,8 @@ export class RestApiService {
     const strings = [
       'expirationTimeZone',
       'locale',
+      'defaultLanguage',
+      'sourceLanguage',
       'closedFormTitle',
       'closedFormDescription',
       'metaTitle',
@@ -423,6 +428,7 @@ export class RestApiService {
         updates['settings.password'] = await passwordHash(value, BCRYPT_SALT)
       else throw new BadRequestException('Invalid or unsupported setting: ' + key)
     }
+    Object.assign(updates, getLanguageSettingUpdates(form.settings, body))
     if (body.requirePassword === true && !updates['settings.password'] && !form.settings?.password)
       throw new BadRequestException('Password required')
     await this.forms.update(id, updates)
@@ -553,8 +559,9 @@ export class RestApiService {
     )
     const user = await this.users.findById(principal.userId)
     if (!user) throw new NotFoundException()
-    const languages = helper.isValidArray(form.settings?.languages)
-      ? await this.forms.reserveTranslations(form.teamId, user.id, form.settings!.languages!)
+    const targets = getTranslationTargetLanguages(form.settings)
+    const languages = targets.length
+      ? await this.forms.reserveTranslations(form.teamId, user.id, targets)
       : []
     if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
     await this.forms.update(id, updates)
@@ -726,6 +733,12 @@ export class RestApiService {
       logics: form.logics,
       draftLogics: form.draftLogics,
       themeSettings: form.themeSettings,
+      settings: {
+        locale: form.settings?.locale,
+        sourceLanguage: form.settings?.sourceLanguage,
+        languages: getTranslationTargetLanguages(form.settings),
+        defaultLanguage: getDefaultContentLanguage(form.settings)
+      },
       status: form.status,
       active: form.settings?.active,
       version: form.version,

@@ -29,8 +29,8 @@
       "translated": "Chinois (Simplifié)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Chinois (Taïwan)"
+      "original": "繁體中文",
+      "translated": "Chinois (traditionnel)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1527,7 +1527,8 @@
         "emptyState": "Aucun résultat trouvé."
       },
       "navbar": {
-        "syncing": "Enregistrement des questions..."
+        "syncing": "Enregistrement des modifications…",
+        "translating": "Traduction en cours…"
       },
       "views": {
         "questions": "Questions",
@@ -1536,10 +1537,13 @@
       },
       "translations": {
         "title": "Traductions",
+        "assignLanguage": "Attribuer une langue",
+        "setPrimaryLanguage": "Définissez votre langue principale",
+        "selectLanguage": "Choisir une langue",
         "addLanguage": "Ajouter une langue",
         "removeLanguage": "Retirer {{language}}",
         "autoTranslate": "Traduire automatiquement",
-        "autoTranslateStarted": "Traduction des textes manquants et obsolètes. Ils apparaîtront ici dans un instant.",
+        "autoTranslateStarted": "Traduction des cellules vides dans toutes les langues.",
         "preview": "Aperçu",
         "importExport": "Importer / Exporter",
         "export": "Exporter en CSV",
@@ -1547,7 +1551,10 @@
         "importDone": "Traductions importées : {{count}}",
         "importNothing": "Le fichier ne modifie aucune traduction",
         "importSkipped": "Lignes ignorées car elles ne correspondent à aucun texte de ce formulaire : {{count}}",
-        "importInvalid": "Le fichier doit avoir les colonnes id, key et translation, comme un fichier exporté.",
+        "default": "Par défaut",
+        "setDefault": "Définir par défaut",
+        "languageMenu": "Options pour {{language}}",
+        "importInvalid": "Utilisez une colonne par langue avec des en-têtes comme English (en-us). Placez la langue source en premier et utilisez le fichier exporté comme modèle.",
         "original": "Original",
         "emptyHeadline": "Traduisez votre formulaire",
         "emptySubHeadline": "Ajoutez une langue, puis écrivez chaque traduction vous-même ou complétez le reste avec Traduire automatiquement. Les répondants voient une langue quand le lien du formulaire se termine par ?lang= et son code, par exemple ?lang=fr.",

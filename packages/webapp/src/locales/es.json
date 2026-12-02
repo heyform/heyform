@@ -2,43 +2,43 @@
   "languages": {
     "de": {
       "original": "Deutsch",
-      "translated": "German"
+      "translated": "Alemán"
     },
     "en": {
       "original": "English",
-      "translated": "English"
+      "translated": "Inglés"
     },
     "fr": {
       "original": "Français",
-      "translated": "French"
+      "translated": "Francés"
     },
     "it": {
       "original": "Italiano",
-      "translated": "Italian"
+      "translated": "Italiano"
     },
     "ja": {
       "original": "日本語",
-      "translated": "Japanese"
+      "translated": "Japonés"
     },
     "pl": {
       "original": "Polski",
-      "translated": "Polish"
+      "translated": "Polaco"
     },
     "zh-cn": {
       "original": "简体中文",
-      "translated": "Chinese (Simplified)"
+      "translated": "Chino (simplificado)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Chinese (Taiwan)"
+      "original": "繁體中文",
+      "translated": "Chino (tradicional)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
-      "translated": "Brazilian Portuguese"
+      "translated": "Portugués de Brasil"
     },
     "es": {
       "original": "Español",
-      "translated": "Spanish"
+      "translated": "Español"
     },
     "cs": {
       "original": "Čeština",
@@ -1334,7 +1334,8 @@
     "builder": {
       "title": "Constructor",
       "navbar": {
-        "syncing": "Guardando preguntas..."
+        "syncing": "Guardando cambios…",
+        "translating": "Traduciendo…"
       },
       "question": {
         "menuTip": "Duplicar, eliminar y más...",
@@ -1596,10 +1597,13 @@
       },
       "translations": {
         "title": "Traducciones",
+        "assignLanguage": "Asignar idioma",
+        "setPrimaryLanguage": "Establece tu idioma principal",
+        "selectLanguage": "Selecciona un idioma",
         "addLanguage": "Añadir idioma",
         "removeLanguage": "Quitar {{language}}",
         "autoTranslate": "Traducir automáticamente",
-        "autoTranslateStarted": "Traduciendo los textos que faltan y los desactualizados. Aparecerán aquí en un momento.",
+        "autoTranslateStarted": "Traduciendo las celdas vacías de todos los idiomas.",
         "preview": "Vista previa",
         "importExport": "Importar / Exportar",
         "export": "Exportar como CSV",
@@ -1607,7 +1611,10 @@
         "importDone": "Traducciones importadas: {{count}}",
         "importNothing": "El archivo no cambia ninguna traducción",
         "importSkipped": "Filas omitidas porque no coinciden con ningún texto de este formulario: {{count}}",
-        "importInvalid": "El archivo necesita las columnas id, key y translation, como en un archivo exportado.",
+        "default": "Predeterminado",
+        "setDefault": "Establecer como predeterminado",
+        "languageMenu": "Opciones de {{language}}",
+        "importInvalid": "Usa una columna por idioma con encabezados como English (en-us). Empieza por el idioma original y usa el archivo exportado como plantilla.",
         "original": "Original",
         "emptyHeadline": "Traduce tu formulario",
         "emptySubHeadline": "Añade un idioma y escribe cada traducción tú mismo o completa el resto con Traducir automáticamente. Los encuestados ven un idioma cuando el enlace del formulario termina en ?lang= y su código, por ejemplo ?lang=fr.",

@@ -29,8 +29,8 @@
       "translated": "Chinese (Simplified)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Chinese (Taiwan)"
+      "original": "繁體中文",
+      "translated": "Chinese (Traditional)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1429,7 +1429,8 @@
     "builder": {
       "title": "Builder",
       "navbar": {
-        "syncing": "Saving questions..."
+        "syncing": "Saving changes…",
+        "translating": "Translating…"
       },
       "question": {
         "menuTip": "Duplicate, delete and more...",
@@ -1700,10 +1701,13 @@
       },
       "translations": {
         "title": "Translations",
+        "assignLanguage": "Assign language",
+        "setPrimaryLanguage": "Set your primary language",
+        "selectLanguage": "Select a language",
         "addLanguage": "Add language",
         "removeLanguage": "Remove {{language}}",
         "autoTranslate": "Auto translate",
-        "autoTranslateStarted": "Translating the missing and outdated texts. They'll appear here in a moment.",
+        "autoTranslateStarted": "Translating empty cells across all languages.",
         "preview": "Preview",
         "importExport": "Import / Export",
         "export": "Export as CSV",
@@ -1711,7 +1715,10 @@
         "importDone": "Translations imported: {{count}}",
         "importNothing": "The file changes no translations",
         "importSkipped": "Rows skipped because they don't match a text in this form: {{count}}",
-        "importInvalid": "The file needs id, key and translation columns, as in an exported file.",
+        "default": "Default",
+        "setDefault": "Set as default",
+        "languageMenu": "Options for {{language}}",
+        "importInvalid": "Use one column per language with headers like English (en-us). Start with the source language and use the exported file as a template.",
         "original": "Original",
         "emptyHeadline": "Translate your form",
         "emptySubHeadline": "Add a language, then write each translation yourself or fill in the rest with Auto translate. Respondents see a language when the form link ends with ?lang= and its code, such as ?lang=fr.",

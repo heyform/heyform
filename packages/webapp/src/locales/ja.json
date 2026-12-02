@@ -29,8 +29,8 @@
       "translated": "簡体字中国語"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "繁体字中国語（台湾）"
+      "original": "繁體中文",
+      "translated": "繁体字中国語"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1518,7 +1518,8 @@
         "emptyState": "結果が見つかりませんでした。"
       },
       "navbar": {
-        "syncing": "質問を保存中…"
+        "syncing": "変更を保存中…",
+        "translating": "翻訳中…"
       },
       "views": {
         "questions": "質問",
@@ -1527,10 +1528,13 @@
       },
       "translations": {
         "title": "翻訳",
+        "assignLanguage": "言語を指定",
+        "setPrimaryLanguage": "メインの言語を設定",
+        "selectLanguage": "言語を選択",
         "addLanguage": "言語を追加",
         "removeLanguage": "{{language}}を削除",
         "autoTranslate": "自動翻訳",
-        "autoTranslateStarted": "未翻訳と古いテキストを翻訳しています。まもなくここに表示されます。",
+        "autoTranslateStarted": "各言語の空欄を翻訳しています。",
         "preview": "プレビュー",
         "importExport": "インポート / エクスポート",
         "export": "CSVでエクスポート",
@@ -1538,7 +1542,10 @@
         "importDone": "インポートした翻訳: {{count}}",
         "importNothing": "このファイルで変わる翻訳はありません",
         "importSkipped": "このフォームのテキストに一致しないためスキップした行: {{count}}",
-        "importInvalid": "ファイルには、エクスポートしたファイルと同じく id、key、translation の列が必要です。",
+        "default": "デフォルト",
+        "setDefault": "デフォルトに設定",
+        "languageMenu": "{{language}}のオプション",
+        "importInvalid": "言語ごとに列を分け、見出しを English (en-us) の形式にしてください。最初の列は原文の言語です。エクスポートしたファイルをひな形として使用できます。",
         "original": "元のテキスト",
         "emptyHeadline": "フォームを翻訳する",
         "emptySubHeadline": "言語を追加し、各翻訳を自分で書くか、残りを自動翻訳で埋めてください。フォームのリンクの末尾に ?lang= と言語コード（例: ?lang=fr）を付けると、回答者にその言語で表示されます。",

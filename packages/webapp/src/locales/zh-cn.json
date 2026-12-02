@@ -26,11 +26,11 @@
     },
     "zh-cn": {
       "original": "简体中文",
-      "translated": "简体中文"
+      "translated": "中文 (简体)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "繁体中文（台湾）"
+      "original": "繁體中文",
+      "translated": "中文 (繁体)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1426,7 +1426,8 @@
     "builder": {
       "title": "构建器",
       "navbar": {
-        "syncing": "正在保存问题..."
+        "syncing": "正在保存更改…",
+        "translating": "正在翻译…"
       },
       "question": {
         "menuTip": "创建副本、删除等...",
@@ -1691,10 +1692,13 @@
       },
       "translations": {
         "title": "翻译",
+        "assignLanguage": "指定语种",
+        "setPrimaryLanguage": "设置你的主要语言",
+        "selectLanguage": "选择语言",
         "addLanguage": "添加语言",
         "removeLanguage": "移除{{language}}",
         "autoTranslate": "自动翻译",
-        "autoTranslateStarted": "正在翻译缺失和过时的文本，稍后会显示在这里。",
+        "autoTranslateStarted": "正在翻译各语言中的空白项。",
         "preview": "预览",
         "importExport": "导入 / 导出",
         "export": "导出为 CSV",
@@ -1702,7 +1706,10 @@
         "importDone": "已导入的翻译：{{count}}",
         "importNothing": "该文件没有更改任何翻译",
         "importSkipped": "因与此表单中的文本不匹配而跳过的行：{{count}}",
-        "importInvalid": "文件需要包含 id、key 和 translation 列，与导出的文件相同。",
+        "default": "默认",
+        "setDefault": "设为默认语言",
+        "languageMenu": "{{language}}选项",
+        "importInvalid": "每种语言占一列，表头格式为 English (en-us)。第一列为原文语言，请参照导出的 CSV 文件。",
         "original": "原文",
         "emptyHeadline": "翻译你的表单",
         "emptySubHeadline": "添加一种语言，然后自己撰写每条翻译，或用自动翻译补全其余内容。表单链接以 ?lang= 加语言代码结尾（例如 ?lang=fr）时，填写者会看到该语言。",

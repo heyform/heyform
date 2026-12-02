@@ -1,7 +1,8 @@
-import { FormModel } from '@heyform-inc/shared-types-enums'
+import type { FormModel } from '@heyform-inc/shared-types-enums'
 import { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getLocaleTranslation } from '../utils/language'
 import { FORM_TRANSLATION_ID, applyFormTranslation } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
@@ -16,7 +17,7 @@ export const ClosedMessage: FC<ClosedMessageProps> = ({ form, locale }) => {
   const { t } = useTranslation()
   const settings = applyFormTranslation(
     form.settings,
-    locale ? form.translations?.[locale]?.[FORM_TRANSLATION_ID] : undefined
+    getLocaleTranslation(form, locale)?.[FORM_TRANSLATION_ID]
   )
 
   const field: any = {

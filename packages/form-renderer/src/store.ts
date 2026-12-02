@@ -19,6 +19,7 @@ import {
   replaceHTML,
   validateLogicField
 } from './utils'
+import { getLocaleTranslation } from './utils/language'
 import { applyLogicToFields } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
@@ -158,6 +159,7 @@ export interface IState {
   locale: string
   customUrlRedirects?: boolean
   alwaysShowNextButton?: boolean
+  preventFocusSteal?: boolean
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
   logo?: string
@@ -173,9 +175,11 @@ export interface IState {
 const actions: any = {
   // Shows the form in another of its languages, keeping the answers and the question on screen
   setLocale: (state: IState, { locale }: { locale: string }) => {
+    if (locale === state.locale) return state
+
     const { welcomeField, thankYouFields, allFields } = getRespondentFields(
       state.formFields,
-      state.translations?.[locale],
+      getLocaleTranslation(state, locale),
       state.allowPayment
     )
     const { fields, variables } = applyLogicToFields(

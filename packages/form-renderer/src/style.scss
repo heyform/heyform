@@ -1938,11 +1938,12 @@ button.heyform-submit-button {
 }
 
 .heyform-sidebar-question-title {
+  @apply min-w-0 break-words;
   color: var(--heyform-description-color);
 }
 
 .heyform-sidebar-question-toggle-collapse {
-  @apply flex h-full min-h-0 w-4 items-center justify-center pr-2 text-gray-500;
+  @apply flex h-full min-h-0 w-4 shrink-0 items-center justify-center pr-2 text-gray-500;
   min-height: 1.5rem;
 }
 

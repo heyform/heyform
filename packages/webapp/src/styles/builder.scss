@@ -46,7 +46,7 @@
 }
 
 .react-flow {
-  @apply h-full flex-1 bg-foreground lg:rounded-lg lg:shadow-sm lg:ring-1 lg:ring-primary/5;
+  @apply h-full flex-1 bg-foreground;
 }
 
 
@@ -112,6 +112,16 @@
     img {
       @apply block h-full w-full rounded-lg object-cover object-center;
     }
+  }
+
+  .heyform-root,
+  .heyform-layout,
+  .heyform-layout-cover img,
+  .heyform-layout-split_left img,
+  .heyform-layout-split_right img,
+  .heyform-theme-background,
+  .heyform-theme-background:before {
+    @apply lg:rounded-none;
   }
 
   .heyform-layout-cover {
@@ -1574,46 +1584,5 @@ button.connect-stripe {
     &:hover {
       @apply opacity-80;
     }
-  }
-}
-
-.builder-sidebar[data-collapsed='true'] {
-  > div:first-child button,
-  [data-panel] > .flex.items-center button {
-    margin-right: 0;
-  }
-
-  > div:first-child {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  > div:first-child > div:first-child,
-  .question-title,
-  [data-slot='index'],
-  .question-item-body > div:last-child,
-  .question-handle > span {
-    display: none;
-  }
-  .question-handle {
-    justify-content: center;
-    padding-left: 0;
-  }
-  [data-slot='question-icon'] {
-    width: 1.75rem;
-    justify-content: center;
-  }
-  .question-group,
-  .question-children {
-    padding: 0;
-    border: 0;
-  }
-  [data-panel] > .flex.items-center {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  [data-panel] > .flex.items-center > div:first-child {
-    display: none;
   }
 }

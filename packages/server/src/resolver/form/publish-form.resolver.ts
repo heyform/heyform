@@ -2,7 +2,7 @@ import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import { Auth, FormGuard, Team, User } from '@decorator'
 import { UpdateFormSchemasInput } from '@graphql'
-import { helper, timestamp } from '@heyform-inc/utils'
+import { timestamp } from '@heyform-inc/utils'
 import { TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService, UserService } from '@service'
@@ -12,6 +12,7 @@ import {
   assertValidChoiceMatrices,
   assertValidFormNavigation,
   getOutdatedTranslationUpdates,
+  getTranslationTargetLanguages,
   mapToObject,
   sanitizeFormDrafts
 } from '@utils'
@@ -68,8 +69,9 @@ export class PublishFormResolver {
       getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
     )
 
-    const languages = helper.isValidArray(form.settings?.languages)
-      ? await this.formService.reserveTranslations(team.id, user.id, form.settings!.languages!)
+    const targets = getTranslationTargetLanguages(form.settings)
+    const languages = targets.length
+      ? await this.formService.reserveTranslations(team.id, user.id, targets)
       : []
 
     if (!user.hasPublishedForm) {

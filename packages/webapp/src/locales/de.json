@@ -14,7 +14,7 @@
     },
     "it": {
       "original": "Italiano",
-      "translated": "Italiano"
+      "translated": "Italienisch"
     },
     "ja": {
       "original": "日本語",
@@ -29,8 +29,8 @@
       "translated": "Chinesisch (vereinfacht)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Chinesisch (Taiwan)"
+      "original": "繁體中文",
+      "translated": "Chinesisch (traditionell)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1522,7 +1522,8 @@
         "emptyState": "Keine Ergebnisse gefunden."
       },
       "navbar": {
-        "syncing": "Fragen werden gespeichert..."
+        "syncing": "Änderungen werden gespeichert…",
+        "translating": "Übersetzung läuft…"
       },
       "views": {
         "questions": "Fragen",
@@ -1531,10 +1532,13 @@
       },
       "translations": {
         "title": "Übersetzungen",
+        "assignLanguage": "Sprache zuweisen",
+        "setPrimaryLanguage": "Lege deine Hauptsprache fest",
+        "selectLanguage": "Sprache auswählen",
         "addLanguage": "Sprache hinzufügen",
         "removeLanguage": "{{language}} entfernen",
         "autoTranslate": "Automatisch übersetzen",
-        "autoTranslateStarted": "Fehlende und veraltete Texte werden übersetzt. Sie erscheinen gleich hier.",
+        "autoTranslateStarted": "Leere Felder werden in allen Sprachen übersetzt.",
         "preview": "Vorschau",
         "importExport": "Import / Export",
         "export": "Als CSV exportieren",
@@ -1542,7 +1546,10 @@
         "importDone": "Importierte Übersetzungen: {{count}}",
         "importNothing": "Die Datei ändert keine Übersetzungen",
         "importSkipped": "Übersprungene Zeilen, die zu keinem Text in diesem Formular passen: {{count}}",
-        "importInvalid": "Die Datei braucht die Spalten id, key und translation, wie in einer exportierten Datei.",
+        "default": "Standard",
+        "setDefault": "Als Standard festlegen",
+        "languageMenu": "Optionen für {{language}}",
+        "importInvalid": "Verwende eine Spalte pro Sprache mit Überschriften wie English (en-us). Die Ausgangssprache steht zuerst. Nutze die exportierte Datei als Vorlage.",
         "original": "Original",
         "emptyHeadline": "Übersetzen Sie Ihr Formular",
         "emptySubHeadline": "Fügen Sie eine Sprache hinzu und schreiben Sie jede Übersetzung selbst oder ergänzen Sie den Rest mit „Automatisch übersetzen“. Befragte sehen eine Sprache, wenn der Formularlink mit ?lang= und ihrem Code endet, z. B. ?lang=fr.",

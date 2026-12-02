@@ -29,8 +29,8 @@
       "translated": "Cinese (Semplificato)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "Cinese (Taiwan)"
+      "original": "繁體中文",
+      "translated": "Cinese (tradizionale)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -1348,7 +1348,8 @@
     "builder": {
       "title": "Builder",
       "navbar": {
-        "syncing": "Salvataggio domande..."
+        "syncing": "Salvataggio delle modifiche…",
+        "translating": "Traduzione in corso…"
       },
       "question": {
         "menuTip": "Duplica, elimina e altro...",
@@ -1589,10 +1590,13 @@
       },
       "translations": {
         "title": "Traduzioni",
+        "assignLanguage": "Assegna lingua",
+        "setPrimaryLanguage": "Imposta la tua lingua principale",
+        "selectLanguage": "Seleziona una lingua",
         "addLanguage": "Aggiungi lingua",
         "removeLanguage": "Rimuovi {{language}}",
         "autoTranslate": "Traduci automaticamente",
-        "autoTranslateStarted": "Traduzione dei testi mancanti e obsoleti in corso. Appariranno qui tra un momento.",
+        "autoTranslateStarted": "Traduzione delle celle vuote in tutte le lingue in corso.",
         "preview": "Anteprima",
         "importExport": "Importa / Esporta",
         "export": "Esporta come CSV",
@@ -1600,7 +1604,10 @@
         "importDone": "Traduzioni importate: {{count}}",
         "importNothing": "Il file non modifica nessuna traduzione",
         "importSkipped": "Righe saltate perché non corrispondono a nessun testo di questo modulo: {{count}}",
-        "importInvalid": "Il file deve avere le colonne id, key e translation, come un file esportato.",
+        "default": "Predefinita",
+        "setDefault": "Imposta come predefinita",
+        "languageMenu": "Opzioni per {{language}}",
+        "importInvalid": "Usa una colonna per lingua con intestazioni come English (en-us). Inizia dalla lingua originale e usa il file esportato come modello.",
         "original": "Originale",
         "emptyHeadline": "Traduci il tuo modulo",
         "emptySubHeadline": "Aggiungi una lingua, poi scrivi ogni traduzione tu stesso o completa il resto con Traduci automaticamente. I partecipanti vedono una lingua quando il link del modulo termina con ?lang= e il suo codice, ad esempio ?lang=fr.",

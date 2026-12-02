@@ -2,7 +2,11 @@ import { locales } from '@heyform-inc/form-renderer/src'
 import { FormModel } from '@heyform-inc/shared-types-enums'
 import { useEffect, useState } from 'react'
 
-import { getFormLanguage, getRequestedLanguage } from './utils/brower-language'
+import {
+  getFormLanguage,
+  getInitialFormLanguage,
+  replaceFormLanguageInURL
+} from './utils/brower-language'
 import { setFormMetadata } from './utils/metadata'
 import { FormService } from '@/services'
 import { useParam, useQuery } from '@/utils'
@@ -31,15 +35,10 @@ export default function FormRender() {
   async function fetchData() {
     const result = await FormService.publicForm(formId)
 
-    const { locale: formLocale, languages } = result.settings || {}
-
     setForm(result)
-    setLocale(
-      getFormLanguage(
-        LANGUAGES,
-        getRequestedLanguage(query.lang, formLocale, languages || []) || formLocale
-      )
-    )
+    const language = getFormLanguage(LANGUAGES, getInitialFormLanguage(result.settings, query.lang))
+    setLocale(language)
+    if (query.lang) replaceFormLanguageInURL(language, result.settings)
 
     return true
   }

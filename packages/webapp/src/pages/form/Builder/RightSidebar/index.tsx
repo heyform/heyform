@@ -1,76 +1,43 @@
-import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Tabs } from '@/components'
+import { cn } from '@/utils'
 
-import SidebarToggle from '../SidebarToggle'
-import { useStoreContext } from '../store'
+import type { BuilderView } from '../store'
 import Design from './Design'
 import { Logic } from './Logic'
 import Question from './Question'
 
-export default function BuilderRightSidebar({
-  hidden,
-  onToggle
+const PANELS = { question: Question, design: Design, logic: Logic }
+
+export default function BuilderSettingsPanel({
+  view,
+  side
 }: {
-  hidden: boolean
-  onToggle: () => void
+  view: Exclude<BuilderView, 'translations'>
+  side: 'left' | 'right'
 }) {
   const { t } = useTranslation()
-  const { state, dispatch } = useStoreContext()
-
-  const tabs = useMemo(
-    () => [
-      {
-        value: 'question',
-        label: t('form.builder.question.title'),
-        content: <Question />
-      },
-      {
-        value: 'design',
-        label: t('form.builder.design.title'),
-        content: <Design />
-      },
-      {
-        value: 'logic',
-        label: t('form.builder.logic.title'),
-        content: <Logic />
-      }
-    ],
-    [t]
-  )
-
-  // Stable, so the tabs report only a change of tab, and don't switch back while catching up
-  // with one made from the view rail
-  const handleChange = useCallback(
-    (activeTabName: string) => {
-      dispatch({
-        type: 'setActiveTabName',
-        payload: {
-          activeTabName
-        }
-      })
-    },
-    [dispatch]
-  )
+  const Panel = PANELS[view]
 
   return (
-    <div
-      hidden={hidden}
-      className="lg:bg-foreground lg:ring-primary/5 h-full w-[20rem] shrink-0 max-lg:hidden lg:rounded-lg lg:shadow-sm lg:ring-1"
+    <aside
+      aria-labelledby="builder-settings-title"
+      className={cn(
+        'bg-foreground border-accent-light h-full w-[20rem] shrink-0 max-lg:hidden',
+        side === 'left' ? 'border-r' : 'border-l'
+      )}
     >
-      <Tabs
-        className="[&_[data-slot=content]]:scrollbar flex h-full flex-col [&_[data-slot=content]]:flex-1"
-        action={
-          <div className="-mt-3">
-            <SidebarToggle side="right" expanded onClick={onToggle} />
-          </div>
-        }
-        tabs={tabs}
-        defaultTab="question"
-        value={state.activeTabName}
-        onChange={handleChange}
-      />
-    </div>
+      <div className="flex h-full flex-col">
+        <h2
+          id="builder-settings-title"
+          className="border-accent-light flex h-12 shrink-0 items-center border-b px-4 text-sm font-medium"
+        >
+          {t(`form.builder.${view}.title`)}
+        </h2>
+        <div key={view} className="scrollbar flex-1">
+          <Panel />
+        </div>
+      </div>
+    </aside>
   )
 }
