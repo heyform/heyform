@@ -161,6 +161,8 @@ export const WORKSPACE_RECENT_FORMS_GQL = gql`
         enableNavigationArrows
         openLinksInNewTab
         locale
+        sourceLanguage
+        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -445,6 +447,8 @@ export const FORMS_GQL = gql`
         enableNavigationArrows
         openLinksInNewTab
         locale
+        sourceLanguage
+        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -533,6 +537,8 @@ export const FORM_SUMMARY_GQL = gql`
         ipLimitTime
         displayIpAddress
         locale
+        sourceLanguage
+        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -592,6 +598,8 @@ export const FORM_DETAIL_GQL = gql`
         notificationSubjectRespondent
         notificationSkipOwner
         locale
+        sourceLanguage
+        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -738,12 +746,6 @@ export const UPDATE_FORM_VARIABLES_GQL = gql`
 export const UPDATE_FORM_TRANSLATIONS_GQL = gql`
   mutation updateFormTranslations($input: UpdateFormTranslationsInput!) {
     updateFormTranslations(input: $input)
-  }
-`
-
-export const TRANSLATE_FORM_GQL = gql`
-  mutation translateForm($input: TranslateFormInput!) {
-    translateForm(input: $input)
   }
 `
 
@@ -1559,6 +1561,8 @@ export const PUBLIC_FORM_GQL = gql`
         enableLanguageSwitcher
         openLinksInNewTab
         locale
+        sourceLanguage
+        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle

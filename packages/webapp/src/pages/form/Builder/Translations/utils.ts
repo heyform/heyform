@@ -138,7 +138,7 @@ export function getTranslationSections(
 // text it translates, or null when cleared. Rich text stays HTML here; the renderer accepts both.
 export function setTranslationValue(
   entries: Record<string, unknown> | undefined,
-  row: TranslationRow,
+  row: Pick<TranslationRow, 'id' | 'key' | 'itemId' | 'source'>,
   value: string
 ): Record<string, unknown> {
   const entry: Record<string, any> = isPlainObject(entries?.[row.id])

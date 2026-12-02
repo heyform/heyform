@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { FormService } from '@/services'
 import { useParam } from '@/utils'
-import { helper, toSecond } from '@heyform-inc/utils'
+import { toSecond } from '@heyform-inc/utils'
 
 import { AnchorNavigation, Button, Form } from '@/components'
 import { useFormStore } from '@/store'
@@ -22,7 +22,7 @@ export default function FormSettings() {
 
   const [rcForm] = useRCForm()
   const { formId } = useParam()
-  const { isFormLoaded, tempSettings, updateTempSettings, updateForm } = useFormStore()
+  const { isFormLoaded, tempSettings, updateTempSettings, updateSettings } = useFormStore()
   const [isDisabled, setDisabled] = useState(true)
 
   const { loading, error, run } = useRequest(
@@ -62,21 +62,8 @@ export default function FormSettings() {
       settings.active = !settings.closeForm
       delete settings.closeForm
 
-      const currentLocale = helper.isValid(settings.locale)
-        ? settings.locale
-        : rcForm.getFieldValue('locale')
-      const currentLanguages = helper.isArray(settings.languages) ? settings.languages : []
-      const normalizedLanguages = currentLanguages.filter((l: string) => l !== currentLocale)
-      settings.languages = normalizedLanguages.length > 0 ? normalizedLanguages : null
-
       await FormService.update(formId, settings)
-
-      updateForm({
-        settings: {
-          ...settings,
-          languages: normalizedLanguages
-        }
-      })
+      updateSettings(settings)
       setDisabled(true)
     },
     {

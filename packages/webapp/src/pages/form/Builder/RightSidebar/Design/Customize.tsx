@@ -12,6 +12,7 @@ import { helper } from '@heyform-inc/utils'
 import { Button, ColorPicker, Form, ImagePicker, Input, Select, useToast } from '@/components'
 import { useFormStore } from '@/store'
 
+import { useTrackBuilderSave } from '../../store'
 import ImageBrightness, { ImageBrightnessProps } from '../Question/ImageBrightness'
 
 export const BackgroundImage: FC<Pick<ImageBrightnessProps, 'value' | 'onChange'>> = ({
@@ -42,17 +43,20 @@ export default function Customize() {
 
   const { formId } = useParam()
   const toast = useToast()
+  const trackSave = useTrackBuilderSave()
   const [rcForm] = useRCForm()
   const { themeSettings, updateThemeSettings, revertThemeSettings, updateForm } = useFormStore()
 
   const { loading, run } = useRequest(
     async (theme: any) => {
-      await FormService.updateTheme({
-        formId,
-        theme,
-        logo: themeSettings?.logo,
-        favicon: themeSettings?.favicon
-      })
+      await trackSave(() =>
+        FormService.updateTheme({
+          formId,
+          theme,
+          logo: themeSettings?.logo,
+          favicon: themeSettings?.favicon
+        })
+      )
       updateForm({ themeSettings: { ...themeSettings, theme } })
     },
     {
