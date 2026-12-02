@@ -6,12 +6,15 @@ import { Auth, FormGuard } from '@decorator'
 import { APP_HOMEPAGE_URL } from '@environments'
 import { UserModel } from '@model'
 import { FormService } from '@service'
+import { Logger } from '@utils'
 
 import { toClientException } from '../common/filter'
 
 @Controller()
 @Auth()
 export class FormTranslationsController {
+  private readonly logger = new Logger(FormTranslationsController.name)
+
   constructor(private readonly formService: FormService) {}
 
   @Post('/api/forms/:formId/translations/stream')
@@ -68,6 +71,8 @@ export class FormTranslationsController {
     } catch (error) {
       if (signal.aborted) return
       if (!res.headersSent) throw error
+      // The exception filter can't see errors after the stream opens, so log them here.
+      this.logger.error(error, (error as Error)?.stack)
       const message = toClientException(error).message
       res.end(`event: error\ndata: ${JSON.stringify({ message })}\n\n`)
     } finally {
