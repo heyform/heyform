@@ -47,6 +47,7 @@ export default {
   'End date is not valid': 'Tanggal selesai tidak valid',
   'End date must be after start date': 'Tanggal selesai harus setelah tanggal mulai',
   'Response ID': 'ID Tanggapan',
+  'Embedded content': 'Konten tersemat',
   'Thank you!': 'Terima kasih!',
   'Thanks for completing this form. Now create your own form.':
     'Terima kasih telah mengisi formulir ini. Sekarang buat formulir Anda sendiri.',

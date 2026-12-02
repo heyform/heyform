@@ -47,6 +47,7 @@ export default {
   'End date is not valid': 'Bitiş tarihi geçerli değil',
   'End date must be after start date': 'Bitiş tarihi başlangıç tarihinden sonra olmalıdır',
   'Response ID': 'Yanıt kimliği',
+  'Embedded content': 'Gömülü içerik',
   'Thank you!': 'Teşekkürler!',
   'Thanks for completing this form. Now create your own form.':
     'Bu formu doldurduğunuz için teşekkürler. Şimdi kendi formunuzu oluşturun.',

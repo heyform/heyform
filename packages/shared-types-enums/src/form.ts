@@ -185,6 +185,14 @@ export interface Property {
   redirectDelay?: number
   // Responses that reach this ending are not saved
   discardSubmission?: boolean
+  // Widgets shown below the ending's text, each in a sandboxed frame
+  enableEmbedUrl?: boolean
+  embedUrl?: string
+  embedUrlHeight?: number
+  enableEmbedHtml?: boolean
+  embedHtml?: string
+  // Empty fits the frame to the widget's content
+  embedHtmlHeight?: number
 }
 
 export interface Validation {
