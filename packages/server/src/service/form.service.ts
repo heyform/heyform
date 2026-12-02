@@ -13,6 +13,7 @@ import { FormModel } from '@model'
 import {
   getClosedFormTranslations,
   getPublicTranslations,
+  getTranslationTargetLanguages,
   literalSearchRegex,
   mapToObject,
   normalizeTranslationLanguages
@@ -338,9 +339,11 @@ export class FormService {
         hiddenFields: [],
         settings: {
           active: false,
+          languages: getTranslationTargetLanguages(form?.settings),
           ...pickObject(form?.settings || {}, [
             'locale',
-            'languages',
+            'sourceLanguage',
+            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -367,9 +370,11 @@ export class FormService {
         hiddenFields: [],
         settings: {
           active: false,
+          languages: getTranslationTargetLanguages(form?.settings),
           ...pickObject(form?.settings || {}, [
             'locale',
-            'languages',
+            'sourceLanguage',
+            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -409,11 +414,14 @@ export class FormService {
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
-      'languages',
+      'sourceLanguage',
+      'defaultLanguage',
       'enableClosedMessage',
       'closedFormTitle',
       'closedFormDescription'
     ])
+
+    masked.settings.languages = getTranslationTargetLanguages(form.settings)
 
     masked.fields = form.fields.map(field => {
       //!!! Do not disclose scope and other information to the front end
@@ -453,9 +461,11 @@ export class FormService {
     formId: string,
     teamId: string,
     userId: string,
-    languages: string[]
+    languages: string[],
+    missingOnly = false
   ) {
-    await this.queueTranslations(formId, await this.reserveTranslations(teamId, userId, languages))
+    const reserved = await this.reserveTranslations(teamId, userId, languages)
+    await this.queueTranslations(formId, reserved, missingOnly)
   }
 
   // Spends the translation budget for these languages, throwing when it is used up, and returns
@@ -490,16 +500,17 @@ export class FormService {
     return normalizedLanguages
   }
 
-  public async queueTranslations(formId: string, languages: string[]) {
+  public async queueTranslations(formId: string, languages: string[], missingOnly = false) {
     await Promise.all(
       languages.map(language =>
         this.translateFormQueue.add(
           {
             formId,
-            language
+            language,
+            missingOnly
           },
           {
-            jobId: `translate:${formId}:${language}`,
+            jobId: `translate:${formId}:${language}${missingOnly ? ':missing' : ''}`,
             removeOnFail: true
           }
         )

@@ -12,12 +12,13 @@ import {
   TranslatedString,
   applyTranslationPathResets,
   getLatestFormFields,
+  getMissingTranslationLanguages,
   getTranslationPathResets,
   getTranslationSourceText,
+  getTranslationTargetLanguages,
   getTranslationWriteUpdates,
   isRichTranslationKey,
   mapToObject,
-  normalizeTranslationLanguages,
   toStoredTranslation
 } from '@utils'
 
@@ -25,7 +26,7 @@ const MAX_RICH_TEXT_LENGTH = 20_000
 const MAX_TEXT_LENGTH = 2_000
 
 function assertFormLanguage(form: FormModel, language: string) {
-  if (!normalizeTranslationLanguages(form.settings?.languages).includes(language)) {
+  if (!getTranslationTargetLanguages(form.settings).includes(language)) {
     throw new BadRequestException(`The form isn't translated into ${language}`)
   }
 }
@@ -97,7 +98,6 @@ export class FormTranslationsResolver {
     )
   }
 
-  // Auto translate: queues the job that translates every string without a current translation
   @Mutation(returns => Boolean)
   @FormGuard()
   async translateForm(
@@ -105,13 +105,28 @@ export class FormTranslationsResolver {
     @User() user: UserModel,
     @Args('input') input: TranslateFormInput
   ): Promise<boolean> {
-    assertFormLanguage(form, input.language)
+    const missingOnly = input.language == null
+    let languages: string[]
+
+    if (missingOnly) {
+      languages = getMissingTranslationLanguages(form)
+      if (!languages.length) return false
+    } else {
+      assertFormLanguage(form, input.language)
+      languages = [input.language]
+    }
 
     if (helper.isEmpty(OPENAI_API_KEY)) {
       throw new BadRequestException('OpenAI API key is not configured')
     }
 
-    await this.formService.addTranslateQueue(input.formId, form.teamId, user.id, [input.language])
+    await this.formService.addTranslateQueue(
+      input.formId,
+      form.teamId,
+      user.id,
+      languages,
+      missingOnly
+    )
 
     return true
   }
