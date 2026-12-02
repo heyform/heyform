@@ -125,7 +125,8 @@ function sanitizeRichTextNodes(nodes: unknown[]): any[] {
   return nodes.map(sanitizeRichTextNode).filter(Boolean)
 }
 
-function sanitizeRichTextHTML(value: unknown): string {
+// Also used by the Translations view, which edits translated titles the same way
+export function sanitizeRichTextHTML(value: unknown): string {
   if (Array.isArray(value)) {
     return htmlUtils.serialize(sanitizeRichTextNodes(value))
   }

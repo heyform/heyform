@@ -1547,6 +1547,43 @@
         "title": "Anteprima",
         "desktop": "Desktop",
         "mobile": "Mobile"
+      },
+      "views": {
+        "questions": "Domande",
+        "logic": "Logica",
+        "translations": "Traduzioni"
+      },
+      "translations": {
+        "title": "Traduzioni",
+        "addLanguage": "Aggiungi lingua",
+        "removeLanguage": "Rimuovi {{language}}",
+        "autoTranslate": "Traduci automaticamente",
+        "autoTranslateStarted": "Traduzione dei testi mancanti e obsoleti in corso. Appariranno qui tra un momento.",
+        "preview": "Anteprima",
+        "original": "Originale",
+        "emptyHeadline": "Traduci il tuo modulo",
+        "emptySubHeadline": "Aggiungi una lingua, poi scrivi ogni traduzione tu stesso o completa il resto con Traduci automaticamente. I partecipanti vedono una lingua quando il link del modulo termina con ?lang= e il suo codice, ad esempio ?lang=fr.",
+        "noTexts": "Questo modulo non ha ancora testo da tradurre.",
+        "placeholder": "Aggiungi una traduzione",
+        "outdated": "Obsoleta",
+        "outdatedTip": "Tradotta da «{{text}}». Il modulo mostra l'originale finché non la aggiorni.",
+        "untranslated": "{{count}} da tradurre",
+        "closedMessage": "Messaggio del modulo chiuso",
+        "untitled": "Senza titolo",
+        "keys": {
+          "title": "Titolo",
+          "description": "Descrizione",
+          "buttonText": "Testo del pulsante",
+          "leftLabel": "Etichetta sinistra",
+          "centerLabel": "Etichetta centrale",
+          "rightLabel": "Etichetta destra",
+          "choices": "Scelta",
+          "matrixRows": "Riga",
+          "matrixColumns": "Colonna",
+          "tableColumns": "Colonna",
+          "closedFormTitle": "Titolo",
+          "closedFormDescription": "Descrizione"
+        }
       }
     },
     "suspend": {

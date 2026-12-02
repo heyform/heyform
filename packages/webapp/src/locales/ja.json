@@ -1485,6 +1485,43 @@
       },
       "navbar": {
         "syncing": "質問を保存中…"
+      },
+      "views": {
+        "questions": "質問",
+        "logic": "ロジック",
+        "translations": "翻訳"
+      },
+      "translations": {
+        "title": "翻訳",
+        "addLanguage": "言語を追加",
+        "removeLanguage": "{{language}}を削除",
+        "autoTranslate": "自動翻訳",
+        "autoTranslateStarted": "未翻訳と古いテキストを翻訳しています。まもなくここに表示されます。",
+        "preview": "プレビュー",
+        "original": "元のテキスト",
+        "emptyHeadline": "フォームを翻訳する",
+        "emptySubHeadline": "言語を追加し、各翻訳を自分で書くか、残りを自動翻訳で埋めてください。フォームのリンクの末尾に ?lang= と言語コード（例: ?lang=fr）を付けると、回答者にその言語で表示されます。",
+        "noTexts": "このフォームにはまだ翻訳するテキストがありません。",
+        "placeholder": "翻訳を追加",
+        "outdated": "古い翻訳",
+        "outdatedTip": "「{{text}}」から翻訳されました。更新するまでフォームには元のテキストが表示されます。",
+        "untranslated": "未翻訳 {{count}} 件",
+        "closedMessage": "フォーム終了時のメッセージ",
+        "untitled": "無題",
+        "keys": {
+          "title": "タイトル",
+          "description": "説明",
+          "buttonText": "ボタンのテキスト",
+          "leftLabel": "左のラベル",
+          "centerLabel": "中央のラベル",
+          "rightLabel": "右のラベル",
+          "choices": "選択肢",
+          "matrixRows": "行",
+          "matrixColumns": "列",
+          "tableColumns": "列",
+          "closedFormTitle": "タイトル",
+          "closedFormDescription": "説明"
+        }
       }
     },
     "suspend": {

@@ -22,7 +22,9 @@ import PreviewModal from './PreviewModal'
 import BuilderRightSidebar from './RightSidebar'
 import SidebarToggle from './SidebarToggle'
 import BuilderSync from './Sync'
+import BuilderTranslations from './Translations'
 import VariableModal from './VariableModal'
+import ViewRail, { getBuilderView } from './ViewRail'
 import { IState, StoreContext, storeReducer } from './store'
 
 interface IBuilderProps {
@@ -51,6 +53,7 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
   const [rightHidden, setRightHidden] = useState(false)
   const [state, dispatch] = useReducer(storeReducer, initialState)
   const store = useMemo(() => ({ state, dispatch }), [state])
+  const view = getBuilderView(state.activeTabName)
 
   return (
     <StoreContext.Provider value={store}>
@@ -59,14 +62,15 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
         <BuilderNavBar />
 
         <main className="flex h-[calc(100vh-3.5rem)] flex-1 sm:gap-2 sm:px-2 sm:pb-2">
-          {state.activeTabName !== 'logic' && (
+          <ViewRail />
+          {view === 'question' && (
             <BuilderLeftSidebar
               collapsed={leftCollapsed}
               onToggle={() => setLeftCollapsed(v => !v)}
             />
           )}
           <div className="relative isolate flex min-w-0 flex-1">
-            {leftCollapsed && state.activeTabName !== 'logic' && (
+            {leftCollapsed && view === 'question' && (
               <div className="absolute left-2 top-2 z-10 max-lg:hidden">
                 <SidebarToggle
                   side="left"
@@ -75,7 +79,7 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
                 />
               </div>
             )}
-            {rightHidden && (
+            {rightHidden && view !== 'translations' && (
               <div className="absolute right-2 top-2 z-10 max-lg:hidden">
                 <SidebarToggle
                   side="right"
@@ -85,10 +89,18 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
               </div>
             )}
             <div className="relative z-0 flex min-w-0 flex-1">
-              {state.activeTabName === 'logic' ? <LogicFlow /> : <BuilderCompose />}
+              {view === 'logic' ? (
+                <LogicFlow />
+              ) : view === 'translations' ? (
+                <BuilderTranslations />
+              ) : (
+                <BuilderCompose />
+              )}
             </div>
           </div>
-          <BuilderRightSidebar hidden={rightHidden} onToggle={() => setRightHidden(v => !v)} />
+          {view !== 'translations' && (
+            <BuilderRightSidebar hidden={rightHidden} onToggle={() => setRightHidden(v => !v)} />
+          )}
         </main>
       </div>
 

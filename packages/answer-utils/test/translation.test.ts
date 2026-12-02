@@ -157,3 +157,14 @@ test('the closed message follows the same rule', () => {
   ).toEqual({ closedFormTitle: 'Fermé', closedFormDescription: 'Come back later' })
   expect(applyFormTranslation(settings, undefined)).toBe(settings)
 })
+
+test("the builder's HTML and the saved title give the same source", () => {
+  const saved = getFormTranslationSource([
+    { id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: ['Hello', ['br', []], 'world'] }
+  ])
+  const edited = getFormTranslationSource([
+    { id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: 'Hello<br>world' }
+  ])
+
+  expect(edited).toEqual(saved)
+})

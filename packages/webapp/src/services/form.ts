@@ -39,6 +39,7 @@ import {
   SEARCH_FORM_GQL,
   TEMPLATES_GQL,
   TEMPLATE_DETAILS_GQL,
+  TRANSLATE_FORM_GQL,
   UPDATE_FORM_ARCHIVE_GQL,
   UPDATE_FORM_FIELD_GQL,
   UPDATE_FORM_GQL,
@@ -47,6 +48,7 @@ import {
   UPDATE_FORM_LOGICS_GQL,
   UPDATE_FORM_SCHEMAS_GQL,
   UPDATE_FORM_THEME_GQL,
+  UPDATE_FORM_TRANSLATIONS_GQL,
   UPDATE_FORM_VARIABLES_GQL,
   USE_TEMPLATE_GQL,
   VERIFY_FORM_PASSWORD_GQL
@@ -277,6 +279,37 @@ export class FormService {
         input: {
           formId,
           hiddenFields
+        }
+      }
+    })
+  }
+
+  // Saves translations written in the builder. An empty value clears one.
+  static updateTranslations(
+    formId: string,
+    language: string,
+    translations: Array<{ fieldId: string; key: string; itemId?: string; value: string }>
+  ) {
+    return apollo.mutate({
+      mutation: UPDATE_FORM_TRANSLATIONS_GQL,
+      variables: {
+        input: {
+          formId,
+          language,
+          translations
+        }
+      }
+    })
+  }
+
+  // Auto translate: fills every string of a language that has no current translation
+  static translate(formId: string, language: string) {
+    return apollo.mutate({
+      mutation: TRANSLATE_FORM_GQL,
+      variables: {
+        input: {
+          formId,
+          language
         }
       }
     })

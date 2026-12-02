@@ -11,13 +11,21 @@ interface TabsProps extends Omit<ComponentProps, 'onChange'> {
   tabs: TabItem[]
   action?: ReactNode
   defaultTab?: string
+  // Switches to this tab when it changes, for tabs that something else can also switch
+  value?: string
   onChange?: (tab: string) => void
 }
 
-const TabsComponent: FC<TabsProps> = ({ className, tabs, defaultTab, action, onChange }) => {
+const TabsComponent: FC<TabsProps> = ({ className, tabs, defaultTab, value, action, onChange }) => {
   const triggersRef = useRef<AnyMap<string, HTMLButtonElement | null>>({})
 
-  const [activeTab, setActiveTab] = useState(defaultTab || tabs[0].value)
+  const [activeTab, setActiveTab] = useState(value || defaultTab || tabs[0].value)
+
+  useEffect(() => {
+    if (value && tabs.some(t => t.value === value)) {
+      setActiveTab(value)
+    }
+  }, [value, tabs])
   const [underlineWidth, setUnderlineWidth] = useState(0)
   const [underlineLeft, setUnderlineLeft] = useState(0)
 
