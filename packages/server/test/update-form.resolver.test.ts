@@ -155,6 +155,30 @@ async function testHashesFormPasswordBeforePersistence() {
   assert.strictEqual(await bcrypt.compare('FormSecret123!', stored), true)
 }
 
+async function testSavesTheLanguageSwitcherSetting() {
+  const { resolver, getUpdates } = createResolver()
+
+  await resolver.updateForm(
+    { settings: {} } as any,
+    TEST_USER as any,
+    {
+      formId: 'form_6',
+      enableLanguageSwitcher: true
+    } as any
+  )
+  assert.strictEqual(getUpdates()?.['settings.enableLanguageSwitcher'], true)
+
+  await resolver.updateForm(
+    { settings: {} } as any,
+    TEST_USER as any,
+    {
+      formId: 'form_6',
+      enableLanguageSwitcher: false
+    } as any
+  )
+  assert.strictEqual(getUpdates()?.['settings.enableLanguageSwitcher'], false)
+}
+
 async function run() {
   await testPersistsEmptyLanguagesArray()
   await testOmitsLanguagesWhenInputIsNotArray()
@@ -162,6 +186,7 @@ async function run() {
   await testAllowArchiveFalseOnlyUpdatesSettings()
   await testQueuesOnlyNewSupportedLanguages()
   await testHashesFormPasswordBeforePersistence()
+  await testSavesTheLanguageSwitcherSetting()
 }
 
 if (require.main === module) {

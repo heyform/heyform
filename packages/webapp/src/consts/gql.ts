@@ -584,6 +584,7 @@ export const FORM_DETAIL_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableLanguageSwitcher
         openLinksInNewTab
         enableEmailNotification
         notificationRecipients
@@ -1554,6 +1555,7 @@ export const PUBLIC_FORM_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableLanguageSwitcher
         openLinksInNewTab
         locale
         languages

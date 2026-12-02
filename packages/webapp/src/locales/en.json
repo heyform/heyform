@@ -1354,6 +1354,10 @@
           "headline": "Translations",
           "subHeadline": "Automatically translate the form's questions into your chosen languages using <a>OpenAI ChatGPT</a>.",
           "placeholder": "Select languages"
+        },
+        "languageSwitcher": {
+          "headline": "Language switcher",
+          "subHeadline": "Show a menu in the form's footer where respondents can pick one of its languages."
         }
       },
       "emailNotification": {

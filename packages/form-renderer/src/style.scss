@@ -1635,6 +1635,107 @@ button.button-icon-only {
   line-height: 1.5rem;
 }
 
+// Styled like the footer's buttons
+.heyform-language-switcher {
+  @apply inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-2.5 py-0 text-sm outline-none;
+  background-color: var(--heyform-button-color);
+  color: var(--heyform-button-text-color);
+  line-height: 1.5rem;
+
+  &:hover {
+    @apply opacity-80;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heyform-button-color);
+    outline-offset: 2px;
+  }
+}
+
+.heyform-language-flag {
+  @apply h-3 w-4 shrink-0 rounded-sm bg-cover;
+}
+
+// Small screens show just the flag, or a short code for a language without one, so the pill fits
+// on one row with the footer's buttons and the badge
+.heyform-language-switcher-name {
+  @apply hidden md:inline;
+}
+
+.heyform-language-switcher-code {
+  @apply md:hidden;
+}
+
+.heyform-language-switcher-flagged .heyform-language-switcher-code {
+  @apply hidden;
+}
+
+.heyform-language-switcher-icon {
+  @apply h-4 w-4 shrink-0 opacity-80;
+}
+
+.heyform-branding.heyform-branding-compact {
+  // As tall as the footer's other buttons
+  @apply flex h-8 items-center gap-1.5 px-2.5 py-0;
+}
+
+.heyform-branding-logo {
+  @apply h-5 w-5 shrink-0;
+}
+
+.heyform-branding-text {
+  @apply flex flex-col items-start;
+}
+
+.heyform-branding-words {
+  @apply opacity-80;
+  font-size: 0.5625rem;
+  line-height: 0.625rem;
+}
+
+.heyform-branding-name {
+  @apply text-sm font-medium;
+  line-height: 1rem;
+}
+
+.heyform-language-menu {
+  @apply min-w-[12rem] rounded-lg p-1 shadow-lg ring-1 ring-black/5;
+
+  .heyform-radio {
+    @apply mb-0.5 cursor-pointer;
+  }
+
+  .heyform-language-flag {
+    @apply mr-2;
+  }
+}
+
+// On a phone the badge keeps to one line, so when the footer's buttons and the badge don't fit
+// on one row, the badge moves to a row of its own below them. A footer that fits is unchanged.
+@media (max-width: 767px) {
+  .heyform-footer-right {
+    @apply flex-wrap justify-end gap-y-2;
+  }
+
+  .heyform-footer-with-language {
+    .heyform-footer-wrapper {
+      @apply items-start gap-2;
+    }
+
+    // Fills the row, so on the narrowest phones, where the badge still has to wrap, it lines up
+    // on the right under the buttons
+    .heyform-footer-right {
+      @apply flex-1 justify-end gap-x-2;
+    }
+  }
+
+  // On the welcome and thank-you screens, the badge moves below the language menu when both
+  // don't fit
+  .heyform-welcome-footer.heyform-footer-with-language .heyform-footer-wrapper {
+    @apply flex-wrap;
+  }
+}
+
 .heyform-progress {
   @apply flex items-center;
 
@@ -1665,7 +1766,7 @@ button.button-icon-only {
 }
 
 .heyform-branding {
-  @apply rounded-md;
+  @apply whitespace-nowrap rounded-md;
   line-height: 1.5rem;
 }
 
@@ -1862,8 +1963,12 @@ button.heyform-submit-button {
       @apply border-t border-slate-100 bg-white;
     }
 
+    .heyform-footer-wrapper {
+      @apply gap-2;
+    }
+
     .heyform-footer-right {
-      @apply justify-center;
+      @apply flex-1 justify-center;
     }
 
     .heyform-branding {
@@ -1871,6 +1976,17 @@ button.heyform-submit-button {
 
       svg {
         @apply block h-auto w-5;
+      }
+    }
+
+    // Beside the language menu, the compact badge keeps its own width, on the right
+    .heyform-footer-with-language {
+      .heyform-footer-right {
+        @apply justify-end;
+      }
+
+      .heyform-branding-compact {
+        @apply w-auto gap-1.5;
       }
     }
   }

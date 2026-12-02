@@ -168,6 +168,14 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     setIsPasswordChecked(true)
   }
 
+  // Keeps the language a respondent picked in the address, so reloading the form keeps it
+  function handleLocaleChange(locale: string) {
+    const url = new URL(window.location.href)
+
+    url.searchParams.set('lang', locale)
+    window.history.replaceState(window.history.state, '', url)
+  }
+
   async function handleSubmit(values: Any, partialSubmission?: boolean, stripe?: Any) {
     try {
       let token: Record<string, Any> = {}
@@ -284,6 +292,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
         customUrlRedirects={(form.settings as Any)?.customUrlRedirects}
         enableQuestionList={form.settings?.enableQuestionList}
         enableNavigationArrows={form.settings?.enableNavigationArrows}
+        onLocaleChange={handleLocaleChange}
         onSubmit={handleSubmit}
       />
 

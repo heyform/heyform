@@ -1211,6 +1211,10 @@
           "headline": "翻訳",
           "subHeadline": "<a>OpenAI ChatGPT</a> を使用してフォームの質問を自動的に選択した言語に翻訳します。",
           "placeholder": "言語を選択"
+        },
+        "languageSwitcher": {
+          "headline": "言語の切り替え",
+          "subHeadline": "フォームのフッターにメニューを表示し、回答者がフォームの言語を選べるようにします。"
         }
       },
       "emailNotification": {

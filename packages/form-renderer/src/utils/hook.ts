@@ -8,12 +8,16 @@ export function useTranslation(overrideLng?: string) {
   const { t: _t, i18n } = useReactTranslation()
   const { state } = useStore()
 
-  const t = useCallback((key: string, options?: AnyMap) => {
-    return _t(key, {
-      ...options,
-      lng: overrideLng || state.locale
-    })
-  }, [])
+  // Follows the form's language, which a respondent can change from the language switcher
+  const t = useCallback(
+    (key: string, options?: AnyMap) => {
+      return _t(key, {
+        ...options,
+        lng: overrideLng || state.locale
+      })
+    },
+    [_t, overrideLng, state.locale]
+  )
 
   return { t, i18n }
 }
@@ -23,7 +27,7 @@ export function useKey(key: string, callback: (event: KeyboardEvent) => void) {
     (event: KeyboardEvent) => {
       if (event.key === key) {
         const isIgnoredElement = (event.target as any)?.matches(
-          'input, [contenteditable="true"], [contenteditable="true"] *'
+          'input, select, [contenteditable="true"], [contenteditable="true"] *'
         )
 
         if (!isIgnoredElement) {
@@ -50,7 +54,7 @@ export function useEnterKey(id: string, callback: (event: KeyboardEvent) => void
 
       if (elem?.classList.contains('heyform-body-active') && event.key === 'Enter') {
         const isIgnoredElement = (event.target as any)?.matches(
-          'input, [contenteditable="true"], [contenteditable="true"] *'
+          'input, select, [contenteditable="true"], [contenteditable="true"] *'
         )
         const isDropdownOpen = document.body.classList.contains('heyform-dropdown-open')
 

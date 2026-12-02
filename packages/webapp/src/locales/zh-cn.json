@@ -1351,6 +1351,10 @@
           "headline": "翻译",
           "subHeadline": "通过 <a>OpenAI ChatGPT</a> 自动将表单的问题翻译成您选择的语言。",
           "placeholder": "选择语言"
+        },
+        "languageSwitcher": {
+          "headline": "语言切换",
+          "subHeadline": "在表单底部显示一个菜单，让填写者选择表单的语言。"
         }
       },
       "emailNotification": {

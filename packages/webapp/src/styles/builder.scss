@@ -1368,6 +1368,33 @@ button.connect-stripe {
   .heyform-multiple-choice .heyform-radio-group.heyform-radio-group-horizontal {
     @apply flex-col;
   }
+
+  // The renderer lays out the language menu for a phone by the window's width, which here is
+  // the builder's, so the mobile preview applies the phone layout itself
+  .heyform-language-switcher-name {
+    display: none;
+  }
+
+  .heyform-language-switcher-code {
+    display: inline;
+  }
+
+  .heyform-language-switcher-flagged .heyform-language-switcher-code {
+    display: none;
+  }
+
+  .heyform-footer-with-language {
+    .heyform-footer-wrapper {
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .heyform-footer-right {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+  }
 }
 
 .builder-preview-modal {
