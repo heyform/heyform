@@ -84,6 +84,10 @@ To connect a self-hosted identity provider such as Authelia, Authentik, or Keycl
 	<img src="https://zop.dev/deploytozopday-inkhard.svg" alt="Deploy on ZopDay" height="36" />
 </a>
 
+<a href="https://podway.io/start?app=heyform&ref=docs-heyform" style="margin-left:24px">
+	<img src="https://podway.io/img/deploy-on-podway.svg" alt="Deploy on Podway" height="36" />
+</a>
+
 ## Local development
 
 Follow the [local installation instructions](https://docs.heyform.net/open-source/local-development) to run the project locally.
