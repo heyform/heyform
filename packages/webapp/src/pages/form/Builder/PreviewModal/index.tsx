@@ -8,7 +8,7 @@ import { cn } from '@/utils'
 
 import { Modal, Select, Tabs } from '@/components'
 import { FORM_LANGUAGE_OPTIONS } from '@/consts'
-import { useFormStore, useModal } from '@/store'
+import { useFormStore, useModal, useWorkspaceStore } from '@/store'
 
 import { useStoreContext } from '../store'
 
@@ -16,6 +16,8 @@ function PreviewComponent() {
   const { t } = useTranslation()
 
   const { form: rawForm, themeSettings } = useFormStore()
+  const { workspace } = useWorkspaceStore()
+  const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
   const { payload } = useModal<{ locale?: string }>('PreviewModal')
   const [platform, setPlatform] = useState('mobile')
@@ -38,10 +40,11 @@ function PreviewComponent() {
       variables: state.variables,
       settings: {
         ...rawForm?.settings,
-        whitelabelBranding: true
+        // The workspace's setting, which the server adds to a published form
+        removeBranding
       }
     }),
-    [rawForm, themeSettings, state.fields, state.logics, state.variables]
+    [rawForm, themeSettings, state.fields, state.logics, state.variables, removeBranding]
   )
 
   const tabs = useMemo(
