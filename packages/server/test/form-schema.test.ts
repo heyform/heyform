@@ -14,6 +14,7 @@ import {
   isSafeCustomCSS,
   sanitizeFormDrafts
 } from '../src/utils/form-schema'
+import { APP_HOMEPAGE_URL } from '@environments'
 import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
 
 function testDefaultNavigationValidation() {
@@ -338,6 +339,57 @@ function testChoiceBranchingValidation() {
   )
 }
 
+// An ending widget must never be stored as a script URL, an oversized page or an unbounded frame
+function testSanitizesEndingEmbeds() {
+  const ending = (properties: Record<string, any>) =>
+    sanitizeFormDrafts([{ id: 'end', kind: FieldKindEnum.THANK_YOU, properties }])[0].properties
+
+  const cases: Array<[string, Record<string, any>, Record<string, any>]> = [
+    [
+      'keeps a website and a fixed height',
+      { enableEmbedUrl: true, embedUrl: ' https://example.com/game ', embedUrlHeight: 480 },
+      { enableEmbedUrl: true, embedUrl: 'https://example.com/game', embedUrlHeight: 480 }
+    ],
+    [
+      'drops a script URL',
+      { enableEmbedUrl: true, embedUrl: ' JavaScript:alert(1)' },
+      { enableEmbedUrl: true }
+    ],
+    [
+      'clamps heights into the range the builder offers',
+      { embedUrlHeight: 10, embedHtmlHeight: 99_999 },
+      { embedUrlHeight: 100, embedHtmlHeight: 2000 }
+    ],
+    ['drops a height that is not a positive number', { embedHtmlHeight: 'tall' }, {}],
+    [
+      'drops a URL on HeyForm itself, whatever its scheme or port',
+      { embedUrl: `${new URL(APP_HOMEPAGE_URL).hostname}:8443/dashboard` },
+      {}
+    ],
+    [
+      'drops values of the wrong type',
+      { embedUrl: ['https://a.example'], embedHtml: { a: 1 } },
+      {}
+    ],
+    [
+      'only a real true switches a widget on',
+      { enableEmbedUrl: 'false', enableEmbedHtml: true },
+      { enableEmbedUrl: false, enableEmbedHtml: true }
+    ],
+    [
+      'keeps widget code as written',
+      { enableEmbedHtml: true, embedHtml: '<div id="game"></div><script>start()</script>' },
+      { enableEmbedHtml: true, embedHtml: '<div id="game"></div><script>start()</script>' }
+    ]
+  ]
+
+  for (const [name, properties, expected] of cases) {
+    assert.deepStrictEqual(ending(properties), expected, name)
+  }
+
+  assert.throws(() => ending({ embedHtml: 'x'.repeat(100_001) }), /at most 100000 characters/)
+}
+
 function run() {
   testDefaultNavigationValidation()
   testChoiceBranchingValidation()
@@ -347,6 +399,7 @@ function run() {
   testDropsControlCharacterSplitUnsafeHrefProtocols()
   testCustomCssRejectsHtmlBreakingCharacters()
   testCssValueRejectsRuleBreakingCharacters()
+  testSanitizesEndingEmbeds()
 }
 
 if (require.main === module) {

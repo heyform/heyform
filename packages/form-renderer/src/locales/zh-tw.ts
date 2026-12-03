@@ -47,6 +47,7 @@ export default {
   'End date is not valid': '結束日期無效',
   'End date must be after start date': '結束日期必須在開始日期之後',
   'Response ID': '回答 ID',
+  'Embedded content': '嵌入內容',
   'Thank you!': '謝謝！',
   'Thanks for completing this form. Now create your own form.':
     '感謝您完成此表單。現在創建您自己的表單。',

@@ -47,6 +47,7 @@ export default {
   'End date is not valid': 'Data zakończenia jest nieprawidłowa',
   'End date must be after start date': 'Data zakończenia musi być po dacie rozpoczęcia',
   'Response ID': 'Identyfikator odpowiedzi',
+  'Embedded content': 'Osadzona treść',
   'Thank you!': 'Dziękujemy!',
   'Thanks for completing this form. Now create your own form.':
     'Dziękujemy za wypełnienie formularza. Teraz stwórz własny formularz.',

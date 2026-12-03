@@ -47,6 +47,7 @@ export default {
   'End date is not valid': 'Datum konce není platné',
   'End date must be after start date': 'Datum konce musí být po datu začátku',
   'Response ID': 'ID odpovědi',
+  'Embedded content': 'Vložený obsah',
   'Thank you!': 'Děkujeme!',
   'Thanks for completing this form. Now create your own form.':
     'Děkujeme za vyplnění formuláře. Nyní můžete vyplnit vlastní.',
