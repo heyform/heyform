@@ -6,7 +6,7 @@ import { getFilteredFields } from '../utils'
 import { FORM_TRANSLATION_ID } from '@heyform-inc/answer-utils'
 
 import { Select } from '@/components'
-import { useFormStore } from '@/store'
+import { useFormStore, useWorkspaceStore } from '@/store'
 
 import { useStoreContext } from '../store'
 
@@ -23,6 +23,8 @@ export function MobilePreview({
 }) {
   const { t } = useTranslation()
   const { form, themeSettings } = useFormStore()
+  const { workspace } = useWorkspaceStore()
+  const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
   const fields = useMemo(() => getFilteredFields(state.fields).fields, [state.fields])
   const data = useMemo(() => {
@@ -40,11 +42,22 @@ export function MobilePreview({
         settings: {
           ...form.settings,
           ...(closed && { active: false, enableClosedMessage: true }),
-          enableLanguageSwitcher: false
+          enableLanguageSwitcher: false,
+          // The workspace's setting, which the server adds to a published form
+          removeBranding
         }
       }
     }
-  }, [form, themeSettings, fields, state.logics, state.variables, language, fieldId])
+  }, [
+    form,
+    themeSettings,
+    fields,
+    state.logics,
+    state.variables,
+    language,
+    fieldId,
+    removeBranding
+  ])
 
   // The renderer reads its props when it mounts, so mount it again for each change.
   const [preview, setPreview] = useState({ data, key: 0 })
