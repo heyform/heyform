@@ -44,6 +44,7 @@ export class UpdateFormResolver {
       ['enableIpLimit', 'settings.enableIpLimit'],
       ['ipLimitCount', 'settings.ipLimitCount'],
       ['ipLimitTime', 'settings.ipLimitTime'],
+      ['ipLimitByDevice', 'settings.ipLimitByDevice'],
       ['displayIpAddress', 'settings.displayIpAddress'],
       ['enableProgress', 'settings.enableProgress'],
       ['enableQuestionList', 'settings.enableQuestionList'],

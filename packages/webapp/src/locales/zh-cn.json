@@ -1343,7 +1343,11 @@
           "headline": "限制同一 IP 地址的提交频率",
           "subHeadline": "如果您希望限制同一 IP 地址在一段时间内的提交次数，可以在此设置。",
           "times": "次数",
-          "inEvery": "每隔"
+          "inEvery": "每隔",
+          "byDevice": {
+            "headline": "按设备而非 IP 地址计数",
+            "subHeadline": "这样，同一网络（例如活动现场的 Wi-Fi）中的每个人都可以提交。清除浏览器数据或使用无痕窗口会重置该限制。"
+          }
         },
         "displayIpAddress": {
           "headline": "显示填写者的 IP 地址",
