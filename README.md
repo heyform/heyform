@@ -84,6 +84,10 @@ To connect a self-hosted identity provider such as Authelia, Authentik, or Keycl
 	<img src="https://zop.dev/deploytozopday-inkhard.svg" alt="Deploy on ZopDay" height="36" />
 </a>
 
+<a href="https://appdonia.com/self-host/heyform" style="margin-left:24px">
+	<img src="https://appdonia.com/images/badges/deploy-on-appdonia.svg" alt="Deploy on Appdonia" height="36" />
+</a>
+
 ## Local development
 
 Follow the [local installation instructions](https://docs.heyform.net/open-source/local-development) to run the project locally.
