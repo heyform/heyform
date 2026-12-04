@@ -171,6 +171,18 @@ export default function FormSettingsAccess() {
               </Form.Item>
             </div>
           )}
+
+          {tempSettings?.enableIpLimit && (
+            <Form.Item
+              className="mt-4 [&_[data-slot=content]]:pt-1.5"
+              name="ipLimitByDevice"
+              label={t('form.settings.access.limitIP.byDevice.headline')}
+              description={t('form.settings.access.limitIP.byDevice.subHeadline')}
+              isInline
+            >
+              <Switch />
+            </Form.Item>
+          )}
         </div>
 
         {!isSubmissionIpDisabled() && (

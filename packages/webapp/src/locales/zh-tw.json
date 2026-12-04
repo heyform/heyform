@@ -1213,7 +1213,11 @@
           "headline": "限制同一 IP 地址的提交頻率",
           "subHeadline": "如果您希望限制同一 IP 地址在一段時間內的提交次數，可以在此設置。",
           "times": "次數",
-          "inEvery": "每隔"
+          "inEvery": "每隔",
+          "byDevice": {
+            "headline": "按裝置而非 IP 地址計數",
+            "subHeadline": "這樣，同一網路（例如活動現場的 Wi-Fi）中的每個人都可以提交。清除瀏覽器資料或使用無痕視窗會重設該限制。"
+          }
         },
         "displayIpAddress": {
           "headline": "顯示填寫者的 IP 地址",

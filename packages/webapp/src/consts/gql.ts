@@ -155,6 +155,7 @@ export const WORKSPACE_RECENT_FORMS_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
@@ -441,6 +442,7 @@ export const FORMS_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
@@ -535,6 +537,7 @@ export const FORM_SUMMARY_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         locale
         sourceLanguage
@@ -586,6 +589,7 @@ export const FORM_DETAIL_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
@@ -1555,6 +1559,7 @@ export const PUBLIC_FORM_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         enableProgress
         enableQuestionList
         enableNavigationArrows

@@ -1270,7 +1270,11 @@
           "headline": "Limitar la frecuencia de envío desde la misma dirección IP",
           "subHeadline": "Puedes definirlo aquí si quieres limitar el número de envíos desde una misma dirección IP en un periodo.",
           "times": "veces",
-          "inEvery": "cada"
+          "inEvery": "cada",
+          "byDevice": {
+            "headline": "Contar dispositivos en lugar de direcciones IP",
+            "subHeadline": "Así, cada persona de una misma red, como el wifi de un evento, puede enviar su respuesta. Borrar los datos del navegador o usar una ventana privada restablece el límite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostrar las direcciones IP de los encuestados",

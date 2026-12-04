@@ -1203,7 +1203,11 @@
           "headline": "Ogranicz częstotliwość przesyłania dla tego samego adresu IP",
           "subHeadline": "Możesz to ustawić tutaj, jeśli chcesz ograniczyć liczbę przesłań z tego samego adresu IP w danym okresie.",
           "times": "razy",
-          "inEvery": "w każdym"
+          "inEvery": "w każdym",
+          "byDevice": {
+            "headline": "Licz urządzenia zamiast adresów IP",
+            "subHeadline": "Osoby w tej samej sieci, np. Wi-Fi na wydarzeniu, mogą wtedy przesłać zgłoszenie każda z osobna. Wyczyszczenie danych przeglądarki lub użycie okna prywatnego resetuje limit."
+          }
         },
         "displayIpAddress": {
           "headline": "Pokazuj adresy IP respondentów",

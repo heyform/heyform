@@ -575,6 +575,10 @@ export class UpdateFormInput extends FormDetailInput {
 
   @Field({ nullable: true })
   @IsOptional()
+  ipLimitByDevice?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
   displayIpAddress?: boolean
 
   @Field({ nullable: true })
@@ -1094,6 +1098,9 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   ipLimitTime?: number
+
+  @Field({ nullable: true })
+  ipLimitByDevice?: boolean
 
   @Field({ nullable: true })
   displayIpAddress?: boolean
