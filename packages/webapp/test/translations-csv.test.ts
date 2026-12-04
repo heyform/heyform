@@ -159,6 +159,31 @@ test('texts that repeat across questions keep their own translations', () => {
   ])
 })
 
+test('ids that contain a slash still give each row its own key', () => {
+  const tricky: FormField[] = [
+    {
+      id: 'q',
+      kind: FieldKindEnum.MULTIPLE_CHOICE,
+      title: 'Pick',
+      properties: { choices: [{ id: 'title', label: 'Yes' }] }
+    },
+    { id: 'q/choices', kind: FieldKindEnum.SHORT_TEXT, title: 'Yes' }
+  ]
+  const both = ['en', 'fr'].map(language => ({
+    language,
+    label: language,
+    sections: getTranslationSections(tricky, {}, undefined)
+  }))
+  const keys = parseCSV(toTranslationCSV(both))
+    .slice(1)
+    .map(([key]) => key)
+  expect(keys).toEqual(['q/title', 'q/choices/title', 'q%2Fchoices/title'])
+  const csv = 'Key,en (en-us),fr (fr)\nq/choices/title,Yes,Oui'
+  expect(readTranslationCSV(csv, both).changes.map(({ row }) => [row.id, row.itemId])).toEqual([
+    ['q', 'title']
+  ])
+})
+
 test.each([
   '',
   'name,value',

@@ -40,10 +40,13 @@ function locale(language: string): string {
   return code === 'en' ? 'en-us' : code
 }
 
-// Says which text a row holds: field, key and, for lists, the item. It's only compared, never
-// parsed, so an id that contains a slash can't be misread.
+// Says which text a row holds: field, key and, for lists, the item. A slash or percent sign in
+// an id is escaped, so two rows can't share a key.
 function rowKey(row: TranslationRow): string {
-  return [row.id, row.key, row.itemId].filter(Boolean).join('/')
+  return [row.id, row.key, row.itemId]
+    .filter(Boolean)
+    .map(part => part!.replace(/%/g, '%25').replace(/\//g, '%2F'))
+    .join('/')
 }
 
 function columnRows(column: TranslationCSVColumn): TranslationRow[] {
