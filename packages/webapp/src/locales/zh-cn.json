@@ -1700,7 +1700,7 @@
         "default": "默认",
         "setDefault": "设为默认语言",
         "languageMenu": "{{language}}选项",
-        "importInvalid": "每种语言占一列，表头格式为 English (en-us)。第一列为原文语言，请参照导出的 CSV 文件。",
+        "importInvalid": "请参照导出的 CSV 文件：第一列为 Key，之后每种语言占一列，表头格式为 English (en-us)，从原文语言开始。",
         "original": "原文",
         "emptyHeadline": "翻译你的表单",
         "emptySubHeadline": "添加一种语言，然后自己撰写每条翻译，或用自动翻译补全其余内容。表单链接以 ?lang= 加语言代码结尾（例如 ?lang=fr）时，填写者会看到该语言。",

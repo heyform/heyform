@@ -1540,7 +1540,7 @@
         "default": "Standard",
         "setDefault": "Als Standard festlegen",
         "languageMenu": "Optionen für {{language}}",
-        "importInvalid": "Verwende eine Spalte pro Sprache mit Überschriften wie English (en-us). Die Ausgangssprache steht zuerst. Nutze die exportierte Datei als Vorlage.",
+        "importInvalid": "Nutze die exportierte Datei als Vorlage: zuerst die Spalte Key, dann eine Spalte pro Sprache mit Überschriften wie English (en-us), beginnend mit der Ausgangssprache.",
         "original": "Original",
         "emptyHeadline": "Übersetzen Sie Ihr Formular",
         "emptySubHeadline": "Fügen Sie eine Sprache hinzu und schreiben Sie jede Übersetzung selbst oder ergänzen Sie den Rest mit „Automatisch übersetzen“. Befragte sehen eine Sprache, wenn der Formularlink mit ?lang= und ihrem Code endet, z. B. ?lang=fr.",
