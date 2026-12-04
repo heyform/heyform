@@ -1706,8 +1706,6 @@
         "importDone": "Translations imported: {{count}}",
         "importNothing": "The file changes no translations",
         "importSkipped": "Rows skipped because they don't match a text in this form: {{count}}",
-        "default": "Default",
-        "setDefault": "Set as default",
         "languageMenu": "Options for {{language}}",
         "importInvalid": "Use one column per language with headers like English (en-us). Start with the source language and use the exported file as a template.",
         "original": "Original",

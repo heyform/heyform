@@ -184,10 +184,9 @@ async function testSavesTheLanguageSwitcherSetting() {
   assert.strictEqual(getUpdates()?.['settings.enableLanguageSwitcher'], false)
 }
 
-async function testSetsDefaultLanguageWithoutTranslatingOrChangingSource() {
+async function testUpdatesSourceAndTargetLanguagesWithoutTranslating() {
   const input = Object.assign(new UpdateFormInput(), {
     sourceLanguage: 'fr',
-    defaultLanguage: 'en',
     languages: ['en']
   })
   assert.deepStrictEqual(validateSync(input), [])
@@ -197,21 +196,12 @@ async function testSetsDefaultLanguageWithoutTranslatingOrChangingSource() {
   assert.ok(validateSync(input).some(error => error.property === 'languages'))
 
   const { resolver, getUpdates, getTranslateQueueArgs } = createResolver()
-  const form = { settings: { locale: 'en', languages: ['fr'], defaultLanguage: 'fr' } } as any
+  const form = { settings: { locale: 'en', languages: ['fr'] } } as any
   const update = (input: Record<string, unknown>) =>
     resolver.updateForm(form, TEST_USER as any, { formId: 'form_1', ...input })
 
-  for (const defaultLanguage of ['fr', 'en']) {
-    await update({ defaultLanguage })
-    assert.deepStrictEqual(getUpdates(), { 'settings.defaultLanguage': defaultLanguage })
-  }
-  await assert.rejects(update({ defaultLanguage: 'de' }), /form languages/)
-  await assert.rejects(update({ languages: [], defaultLanguage: 'fr' }), /form languages/)
   await update({ languages: [] })
-  assert.deepStrictEqual(getUpdates(), {
-    'settings.languages': [],
-    'settings.defaultLanguage': 'en'
-  })
+  assert.deepStrictEqual(getUpdates(), { 'settings.languages': [] })
   assert.deepStrictEqual(getTranslateQueueArgs(), [])
 
   form.settings.languages.push('FR')
@@ -234,7 +224,6 @@ async function testSetsDefaultLanguageWithoutTranslatingOrChangingSource() {
   await update({ languages: ['en', 'fr'] })
   assert.deepStrictEqual(getUpdates(), { 'settings.languages': ['fr'] })
   assert.deepStrictEqual(getTranslateQueueArgs(), [])
-  form.settings.defaultLanguage = 'en'
   await update({ sourceLanguage: 'de', locale: 'de' })
   assert.deepStrictEqual(getUpdates(), {
     'settings.sourceLanguage': 'de',
@@ -242,7 +231,7 @@ async function testSetsDefaultLanguageWithoutTranslatingOrChangingSource() {
   })
 }
 
-async function testRestApiSetsContentDefault() {
+async function testRestApiSetsSourceLanguage() {
   const form = {
     teamId: 'team',
     projectId: 'project',
@@ -272,14 +261,8 @@ async function testRestApiSetsContentDefault() {
   assert.deepStrictEqual((await service.getForm(principal, 'form')).settings, {
     locale: 'en',
     sourceLanguage: undefined,
-    defaultLanguage: 'en',
     languages: ['fr']
   })
-  for (const defaultLanguage of ['fr', 'en']) {
-    await service.updateSettings(principal, 'form', { defaultLanguage })
-    assert.deepStrictEqual(writes.pop(), { 'settings.defaultLanguage': defaultLanguage })
-  }
-  await assert.rejects(service.updateSettings(principal, 'form', { defaultLanguage: 'de' }))
   await assert.rejects(service.updateSettings(principal, 'form', { sourceLanguage: 'original' }))
   await service.updateSettings(principal, 'form', { sourceLanguage: 'fr' })
   assert.deepStrictEqual(writes.pop(), {
@@ -295,8 +278,8 @@ async function testRestApiSetsContentDefault() {
 }
 
 async function run() {
-  await testRestApiSetsContentDefault()
-  await testSetsDefaultLanguageWithoutTranslatingOrChangingSource()
+  await testRestApiSetsSourceLanguage()
+  await testUpdatesSourceAndTargetLanguagesWithoutTranslating()
   await testPersistsEmptyLanguagesArray()
   await testOmitsLanguagesWhenInputIsNotArray()
   await testNullLanguagesResetsToEmptyArray()

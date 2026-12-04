@@ -45,7 +45,6 @@ import {
 import {
   Logger,
   assertSafeSpecialFieldAnswers,
-  getDefaultContentLanguage,
   getLanguageSettingUpdates,
   getOutdatedTranslationUpdates,
   getTranslationTargetLanguages,
@@ -389,7 +388,6 @@ export class RestApiService {
     const strings = [
       'expirationTimeZone',
       'locale',
-      'defaultLanguage',
       'sourceLanguage',
       'closedFormTitle',
       'closedFormDescription',
@@ -736,8 +734,7 @@ export class RestApiService {
       settings: {
         locale: form.settings?.locale,
         sourceLanguage: form.settings?.sourceLanguage,
-        languages: getTranslationTargetLanguages(form.settings),
-        defaultLanguage: getDefaultContentLanguage(form.settings)
+        languages: getTranslationTargetLanguages(form.settings)
       },
       status: form.status,
       active: form.settings?.active,

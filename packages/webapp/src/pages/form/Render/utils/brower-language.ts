@@ -29,13 +29,27 @@ export function getFormLanguage(languages: string[], formLocale?: string) {
   return locale && languages.includes(locale) ? locale : getPreferredLanguage(languages, 'en')
 }
 
-export function getInitialFormLanguage(settings?: FormSettings, requested?: unknown) {
-  const { sourceLanguage, locale, defaultLanguage, languages } = settings || {}
-  const source = normalizeCode(sourceLanguage || locale)
-  const override = getRequestedLanguage(requested, source || 'en', languages || [])
-  if (override) return override
+// The respondent's preferred languages, most preferred first
+function getBrowserLanguages(): string[] {
+  const { languages, language } = window.navigator
+  return languages?.length ? [...languages] : language ? [language] : []
+}
 
-  return defaultLanguage && languages?.includes(defaultLanguage) ? defaultLanguage : source
+// A `?lang=` the form has wins. Without one, the form opens in the first of the respondent's
+// browser languages that it has, and otherwise in its source language.
+export function getInitialFormLanguage(
+  settings?: FormSettings,
+  requested?: unknown,
+  browserLanguages: string[] = getBrowserLanguages()
+): string {
+  const { sourceLanguage, locale, languages = [] } = settings || {}
+  const source = normalizeCode(sourceLanguage || locale) || 'en'
+
+  for (const code of [requested, ...browserLanguages]) {
+    const language = getRequestedLanguage(code, source, languages)
+    if (language) return language
+  }
+  return source
 }
 
 export function replaceFormLanguageInURL(language: string, settings?: FormSettings) {

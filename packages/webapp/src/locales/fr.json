@@ -1542,8 +1542,6 @@
         "importDone": "Traductions importées : {{count}}",
         "importNothing": "Le fichier ne modifie aucune traduction",
         "importSkipped": "Lignes ignorées car elles ne correspondent à aucun texte de ce formulaire : {{count}}",
-        "default": "Par défaut",
-        "setDefault": "Définir par défaut",
         "languageMenu": "Options pour {{language}}",
         "importInvalid": "Utilisez une colonne par langue avec des en-têtes comme English (en-us). Placez la langue source en premier et utilisez le fichier exporté comme modèle.",
         "original": "Original",

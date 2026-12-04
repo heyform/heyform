@@ -1533,8 +1533,6 @@
         "importDone": "インポートした翻訳: {{count}}",
         "importNothing": "このファイルで変わる翻訳はありません",
         "importSkipped": "このフォームのテキストに一致しないためスキップした行: {{count}}",
-        "default": "デフォルト",
-        "setDefault": "デフォルトに設定",
         "languageMenu": "{{language}}のオプション",
         "importInvalid": "言語ごとに列を分け、見出しを English (en-us) の形式にしてください。最初の列は原文の言語です。エクスポートしたファイルをひな形として使用できます。",
         "original": "元のテキスト",

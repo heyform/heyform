@@ -60,12 +60,7 @@ export default function BuilderTranslations({
       }),
     [source, languages, state.fields, form?.settings, form?.translations, t]
   )
-  const defaultLanguage =
-    columns.find(c => c.language === form?.settings?.defaultLanguage)?.language ?? source
-
-  const previewColumn =
-    columns.find(column => column.language === preview?.language) ??
-    columns.find(column => column.language === defaultLanguage)!
+  const previewColumn = columns.find(column => column.language === preview?.language) ?? columns[0]
 
   const languageOptions = useMemo(
     () =>
@@ -101,17 +96,9 @@ export default function BuilderTranslations({
       const current = useFormStore.getState().form
       if (!current || current.id !== form?.id) return false
       if (settings.sourceLanguage) {
-        const targets = (current.settings?.languages || []).filter(
-          l => l !== settings.sourceLanguage
-        )
-        const previousDefault = current.settings?.defaultLanguage
         updateSettings({
           ...settings,
-          languages: targets,
-          defaultLanguage:
-            previousDefault && targets.includes(previousDefault)
-              ? previousDefault
-              : settings.sourceLanguage
+          languages: (current.settings?.languages || []).filter(l => l !== settings.sourceLanguage)
         })
       } else {
         updateSettings(settings)
@@ -134,13 +121,8 @@ export default function BuilderTranslations({
   function handleLanguageAction(action: string, language: string) {
     if (action === 'assign') {
       setChosenSource(source)
-    } else if (action === 'default') {
-      saveLanguageSettings({ defaultLanguage: language })
     } else if (action === 'remove') {
-      saveLanguageSettings({
-        languages: languages.filter(l => l !== language),
-        ...(language === defaultLanguage && { defaultLanguage: source })
-      })
+      saveLanguageSettings({ languages: languages.filter(l => l !== language) })
     }
   }
 
@@ -377,7 +359,6 @@ export default function BuilderTranslations({
         </header>
         <TranslationTable
           columns={columns}
-          defaultLanguage={defaultLanguage}
           updatingLanguages={updatingLanguages}
           onLanguageAction={handleLanguageAction}
           onSave={handleSave}

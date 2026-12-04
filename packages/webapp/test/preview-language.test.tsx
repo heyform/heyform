@@ -30,8 +30,7 @@ beforeEach(async () => {
       active: true,
       locale: 'zh-cn',
       sourceLanguage: 'zh-cn',
-      languages: ['en', 'fr'],
-      defaultLanguage: 'fr'
+      languages: ['en', 'fr']
     },
     translations: {
       en: { name: { title: ['English translation'] } },
@@ -51,6 +50,8 @@ afterEach(async () => {
 
 test('the language dropdown beside the device tabs switches the preview independently of the published switcher', async () => {
   Object.assign(HTMLElement.prototype, { scrollIntoView() {}, hasPointerCapture: () => false })
+  // The preview opens in the browser language, as the published form does
+  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR', 'en'])
   const fields = [{ id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Full name' }]
   useAppStore.getState().openModal('PreviewModal')
   await act(async () =>
@@ -84,15 +85,13 @@ test('the language dropdown beside the device tabs switches the preview independ
   })
   await act(async () => document.querySelectorAll<HTMLElement>('[role="option"]')[1].click())
   expect(modal.textContent).toContain('English translation')
-  expect(useFormStore.getState().form?.settings?.defaultLanguage).toBe('fr')
 })
 
 test('the translation editor requires a saved source language before adding a translation', async () => {
   const settings = {
     sourceLanguage: undefined,
     locale: 'en',
-    languages: ['zh-cn'],
-    defaultLanguage: 'en'
+    languages: ['zh-cn']
   }
   useFormStore.getState().updateSettings(settings)
   const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
@@ -168,7 +167,7 @@ test('the translation editor requires a saved source language before adding a tr
   await act(async () => english.click())
   expect(update).toHaveBeenCalledWith('form', { languages: ['en'] })
   const headers = container.querySelectorAll('th[scope="col"]')
-  expect(headers[0].textContent).toBe('Chinese (Simplified)Default')
+  expect(headers[0].textContent).toBe('Chinese (Simplified)')
   expect(headers[1].textContent).toBe('English (US)')
   expect(container.querySelector('th[scope="row"]')?.textContent).toBe('姓名')
   expect(container.querySelector('td [contenteditable="true"]')).toBeTruthy()
@@ -188,10 +187,8 @@ test('the translation editor requires a saved source language before adding a tr
       .click()
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
-  await act(async () => useFormStore.getState().updateSettings({ defaultLanguage: 'en' }))
   await openSourceMenu()
-  expect(menuItems().map(item => item.textContent)).toEqual(['Set as default', 'Assign language'])
-  await act(async () => menuItems()[1].click())
+  await act(async () => menuItems()[0].click())
   const assignDialog = document.querySelector<HTMLElement>('[role="dialog"]')!
   const select = assignDialog.querySelector('select')!
   expect(select.value).toBe('zh-cn')
@@ -203,8 +200,7 @@ test('the translation editor requires a saved source language before adding a tr
   await act(async () => assignDialog.querySelector<HTMLButtonElement>('button')!.click())
   expect(useFormStore.getState().form?.settings).toMatchObject({
     sourceLanguage: 'de',
-    locale: 'de',
-    defaultLanguage: 'en'
+    locale: 'de'
   })
   expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German')
 })
@@ -230,7 +226,6 @@ test('saving the language switcher setting preserves the languages managed by th
   expect(settings).not.toHaveProperty('locale')
   expect(useFormStore.getState().form?.settings).toMatchObject({
     locale: 'zh-cn',
-    languages: ['en', 'fr'],
-    defaultLanguage: 'fr'
+    languages: ['en', 'fr']
   })
 })

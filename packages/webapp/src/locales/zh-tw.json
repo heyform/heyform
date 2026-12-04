@@ -1547,8 +1547,6 @@
         "importDone": "已匯入的翻譯：{{count}}",
         "importNothing": "此檔案沒有變更任何翻譯",
         "importSkipped": "因不符合此表單中的文字而略過的列：{{count}}",
-        "default": "預設",
-        "setDefault": "設為預設語言",
         "languageMenu": "{{language}}選項",
         "importInvalid": "每種語言占一欄，欄名格式為 English (en-us)。第一欄為原文語言，請參照匯出的 CSV 檔案。",
         "original": "原文",
