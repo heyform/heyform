@@ -84,6 +84,10 @@ To connect a self-hosted identity provider such as Authelia, Authentik, or Keycl
 	<img src="https://zop.dev/deploytozopday-inkhard.svg" alt="Deploy on ZopDay" height="36" />
 </a>
 
+<a href="https://noderings.com/deploy/heyform" style="margin-left:24px">
+	<img src="https://noderings.com/badges/deploy-on-noderings.svg" alt="Deploy on NodeRings" height="36" />
+</a>
+
 ## Local development
 
 Follow the [local installation instructions](https://docs.heyform.net/open-source/local-development) to run the project locally.
