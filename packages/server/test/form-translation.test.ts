@@ -2,7 +2,6 @@ import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 import { Completions } from 'openai/resources/chat/completions'
 
-import { FormSettingResolver } from '../src/resolver/form/form-setting.resolver'
 import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import { FormService } from '../src/service/form.service'
 import {
@@ -698,20 +697,26 @@ async function testSavesIntoAClearedEntryKeepOtherStrings() {
   )
 }
 
-async function testPublicFormsIncludeDefaultLanguage() {
+async function testPublicFormsIncludeSourceAndTargetLanguages() {
   for (const availability of [
     { active: true },
     { active: false },
     { active: true, enableExpirationDate: true, closedAt: 1 }
   ]) {
-    for (const [sourceLanguage, defaultLanguage, languages, expected] of [
-      [undefined, undefined, ['en'], 'en'],
-      [undefined, 'original', ['fr'], 'en'],
-      ['ja', 'en', ['en', 'fr'], 'en'],
-      ['ja', undefined, ['ja', 'fr'], 'ja'],
-      ['ja', 'fr', ['ja', 'fr'], 'fr']
+    for (const [sourceLanguage, languages] of [
+      [undefined, ['en']],
+      [undefined, ['fr']],
+      ['ja', ['en', 'fr']],
+      ['ja', ['ja', 'fr']]
     ] as const) {
-      const settings = { locale: 'en', sourceLanguage, languages, defaultLanguage, ...availability }
+      // A default language saved before the option was removed isn't sent to respondents
+      const settings = {
+        locale: 'en',
+        sourceLanguage,
+        languages,
+        defaultLanguage: 'fr',
+        ...availability
+      }
       const service = new FormService(
         { findById: async () => ({ settings, fields: [], toObject: () => ({}) }) } as any,
         { findById: async () => ({}) } as any,
@@ -719,7 +724,7 @@ async function testPublicFormsIncludeDefaultLanguage() {
         null
       )
       const form = await service.findPublicForm('form_1')
-      assert.strictEqual(new FormSettingResolver().defaultLanguage(form.settings), expected)
+      assert.strictEqual('defaultLanguage' in form.settings, false)
       assert.strictEqual(form.settings.sourceLanguage, sourceLanguage)
       const targets = languages.filter(lang => lang !== (sourceLanguage || 'en'))
       assert.deepStrictEqual(form.settings.languages, targets)
@@ -733,7 +738,7 @@ async function testPublicFormsIncludeDefaultLanguage() {
 }
 
 async function run() {
-  await testPublicFormsIncludeDefaultLanguage()
+  await testPublicFormsIncludeSourceAndTargetLanguages()
   testSourceIncludesQuestionsInsideGroups()
   testChoicesAreSentWithoutATitle()
   testSpanishIsATranslationLanguage()
