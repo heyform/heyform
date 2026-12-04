@@ -1598,7 +1598,7 @@
         "default": "Padrão",
         "setDefault": "Definir como padrão",
         "languageMenu": "Opções de {{language}}",
-        "importInvalid": "Use uma coluna por idioma com cabeçalhos como English (en-us). Comece pelo idioma de origem e use o arquivo exportado como modelo.",
+        "importInvalid": "Use o arquivo exportado como modelo: primeiro a coluna Key, depois uma coluna por idioma com cabeçalhos como English (en-us), começando pelo idioma de origem.",
         "original": "Original",
         "emptyHeadline": "Traduza seu formulário",
         "emptySubHeadline": "Adicione um idioma e escreva cada tradução você mesmo ou complete o restante com Traduzir automaticamente. Os respondentes veem um idioma quando o link do formulário termina com ?lang= e o código dele, como ?lang=fr.",

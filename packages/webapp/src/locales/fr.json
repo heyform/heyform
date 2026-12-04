@@ -1545,7 +1545,7 @@
         "default": "Par défaut",
         "setDefault": "Définir par défaut",
         "languageMenu": "Options pour {{language}}",
-        "importInvalid": "Utilisez une colonne par langue avec des en-têtes comme English (en-us). Placez la langue source en premier et utilisez le fichier exporté comme modèle.",
+        "importInvalid": "Utilisez le fichier exporté comme modèle : d'abord la colonne Key, puis une colonne par langue avec des en-têtes comme English (en-us), en commençant par la langue source.",
         "original": "Original",
         "emptyHeadline": "Traduisez votre formulaire",
         "emptySubHeadline": "Ajoutez une langue, puis écrivez chaque traduction vous-même ou complétez le reste avec Traduire automatiquement. Les répondants voient une langue quand le lien du formulaire se termine par ?lang= et son code, par exemple ?lang=fr.",

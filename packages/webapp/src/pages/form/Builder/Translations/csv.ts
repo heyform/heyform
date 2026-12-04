@@ -33,13 +33,17 @@ function cell(value: string): string {
   return /[",\r\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
 }
 
+const KEY_HEADER = 'Key'
+
 function locale(language: string): string {
   const code = language.toLowerCase()
   return code === 'en' ? 'en-us' : code
 }
 
-function rowId(row: TranslationRow): string {
-  return JSON.stringify([row.id, row.key, row.itemId])
+// Says which text a row holds: field, key and, for lists, the item. It's only compared, never
+// parsed, so an id that contains a slash can't be misread.
+function rowKey(row: TranslationRow): string {
+  return [row.id, row.key, row.itemId].filter(Boolean).join('/')
 }
 
 function columnRows(column: TranslationCSVColumn): TranslationRow[] {
@@ -47,7 +51,12 @@ function columnRows(column: TranslationCSVColumn): TranslationRow[] {
 }
 
 function indexRows(column: TranslationCSVColumn) {
-  return new Map(columnRows(column).map(row => [rowId(row), row]))
+  return new Map(columnRows(column).map(row => [rowKey(row), row]))
+}
+
+// Spreadsheets may save a line break inside a cell as CRLF
+function sameText(a: string, b: string): boolean {
+  return a.replace(/\r\n/g, '\n') === b.replace(/\r\n/g, '\n')
 }
 
 export function toTranslationCSV(columns: TranslationCSVColumn[]): string {
@@ -55,12 +64,14 @@ export function toTranslationCSV(columns: TranslationCSVColumn[]): string {
   if (!primary) {
     throw new TranslationCSVError('The file needs an original language')
   }
-  const rows = [columns.map(column => `${column.label} (${locale(column.language)})`)]
+  const rows = [
+    [KEY_HEADER, ...columns.map(column => `${column.label} (${locale(column.language)})`)]
+  ]
   const translations = targets.map(indexRows)
 
   for (const row of columnRows(primary)) {
-    const id = rowId(row)
-    rows.push([row.source, ...translations.map(target => target.get(id)?.value ?? '')])
+    const key = rowKey(row)
+    rows.push([key, row.source, ...translations.map(target => target.get(key)?.value ?? '')])
   }
 
   return (
@@ -125,22 +136,25 @@ export function parseCSV(text: string): string[][] {
   return rows.filter(cells => cells.some(value => value !== ''))
 }
 
-// The first column identifies the original text. Target columns are matched by locale so
-// translators can move or omit them without sending edits to the wrong language.
+// Rows are matched by their key, so translators can sort, filter or drop rows, and texts that
+// repeat across questions ("Yes", "No") each keep their own translation. A row whose original no
+// longer matches the form's text was translated from an older version, so it's skipped. Target
+// columns are matched by locale, so they can be moved or omitted.
 export function readTranslationCSV(
   text: string,
   columns: TranslationCSVColumn[]
 ): TranslationImport {
-  const [header, ...lines] = parseCSV(text)
+  const [header = [], ...lines] = parseCSV(text)
   const [primary, ...targets] = columns
-  const locales = (header ?? []).map(value => /\(([^()]+)\)\s*$/.exec(value)?.[1].toLowerCase())
+  const locales = header.slice(1).map(value => /\(([^()]+)\)\s*$/.exec(value)?.[1].toLowerCase())
   if (
     !primary ||
+    header[0]?.trim().toLowerCase() !== KEY_HEADER.toLowerCase() ||
     locales[0] !== locale(primary.language) ||
     new Set(locales).size !== locales.length
   ) {
     throw new TranslationCSVError(
-      'The file needs a unique column per language, starting with the original language'
+      'The file needs a key column, then a unique column per language starting with the original'
     )
   }
 
@@ -151,43 +165,24 @@ export function readTranslationCSV(
     }
     return { language: column.language, rows: indexRows(column) }
   })
-
-  const sourceRows = columnRows(primary)
-  const sources = lines.map(cells => restore(cells[0]))
-  const inOrder =
-    sources.length === sourceRows.length &&
-    sources.every((source, index) => source === sourceRows[index].source)
-
-  // Position distinguishes identical originals only while the complete source sequence matches.
-  const originals = new Map<string, string | null>()
-  if (!inOrder) {
-    for (const row of sourceRows) {
-      originals.set(row.source, originals.has(row.source) ? null : rowId(row))
-    }
-    const seen = new Set<string>()
-    for (const source of sources) {
-      if (seen.has(source)) {
-        originals.set(source, null)
-      }
-      seen.add(source)
-    }
-  }
+  const originals = indexRows(primary)
 
   const changes: TranslationImport['changes'] = []
   let unknown = 0
-  for (const [line, cells] of lines.entries()) {
+  for (const cells of lines) {
     if (cells.length > header.length) {
       throw new TranslationCSVError('A row contains more cells than the header')
     }
-    const id = inOrder ? rowId(sourceRows[line]) : originals.get(sources[line])
-    if (!id) {
+    const key = restore((cells[0] ?? '').trim())
+    const original = originals.get(key)
+    if (!original || !sameText(restore(cells[1] ?? ''), original.source)) {
       unknown++
       continue
     }
 
     targetColumns.forEach(({ language, rows }, index) => {
-      const row = rows.get(id)
-      const raw = cells[index + 1]
+      const row = rows.get(key)
+      const raw = cells[index + 2]
       if (!row || raw === undefined) {
         return
       }
