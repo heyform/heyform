@@ -101,6 +101,14 @@ export function getDashboardLanguage(lng: string): string {
   )
 }
 
+// The page's language and direction follow the dashboard's, so Arabic reads right to left
+function applyDocumentLanguage(lng: string) {
+  document.documentElement.lang = lng
+  document.documentElement.dir = i18n.dir(lng)
+}
+
+i18n.on('languageChanged', applyDocumentLanguage)
+
 i18n
   .use(initReactI18next)
   .use(LanguageDetector)

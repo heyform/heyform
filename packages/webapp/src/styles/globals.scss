@@ -49,6 +49,16 @@ body {
   @apply text-primary antialiased lg:bg-background;
 }
 
+// Arabic text: faces with Arabic letterforms first (Windows, Linux with Noto), then the generic ones.
+// Letter spacing stays 0 for Arabic, because it breaks the joining of the letters.
+:root:lang(ar) {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', ui-sans-serif, system-ui, sans-serif;
+}
+
+:lang(ar) {
+  letter-spacing: 0;
+}
+
 @layer components {
   .scrollbar {
     overflow-y: auto;
