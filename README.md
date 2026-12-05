@@ -84,6 +84,10 @@ To connect a self-hosted identity provider such as Authelia, Authentik, or Keycl
 	<img src="https://zop.dev/deploytozopday-inkhard.svg" alt="Deploy on ZopDay" height="36" />
 </a>
 
+<a href="https://www.simafri.com/en/guides/self-host-heyform/" style="margin-left:24px">
+	<img src="https://www.simafri.com/assets/img/self-host-on-simafri.svg" alt="Self-host on Simafri" height="36" />
+</a>
+
 ## Local development
 
 Follow the [local installation instructions](https://docs.heyform.net/open-source/local-development) to run the project locally.
