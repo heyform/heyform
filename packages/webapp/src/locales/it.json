@@ -59,6 +59,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "Inglese (Regno Unito)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabo"
     }
   },
   "timezones": {

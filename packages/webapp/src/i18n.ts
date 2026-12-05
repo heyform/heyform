@@ -4,6 +4,7 @@ import LanguageDetector from 'i18next-browser-languagedetector'
 import { initReactI18next } from 'react-i18next'
 
 import { LOCALE_COOKIE_NAME, LOCALE_OPTIONS } from '@/consts'
+import ar from '@/locales/ar.json'
 import de from '@/locales/de.json'
 import en from '@/locales/en.json'
 import es from '@/locales/es.json'
@@ -17,6 +18,12 @@ import zhTW from '@/locales/zh-tw.json'
 
 const resources = {
   ...locales,
+  ar: {
+    translation: {
+      ...ar,
+      ...locales.ar.translation
+    }
+  },
   de: {
     translation: {
       ...de,
