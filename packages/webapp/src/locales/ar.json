@@ -59,6 +59,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "الإنجليزية (المملكة المتحدة)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "العربية"
     }
   },
   "timezones": {
@@ -456,7 +460,7 @@
       "unsplash": {
         "title": "Unsplash",
         "search": "ابحث في صور Unsplash",
-        "emptyState": "لم يُعثر على نتائج"
+        "emptyState": "لا توجد نتائج"
       },
       "gradient": {
         "title": "تدرّج"
@@ -519,7 +523,7 @@
   "verifyEmail": {
     "title": "التحقق من البريد الإلكتروني",
     "subHeadline": "أرسلنا إليك بريدًا إلكترونيًا يتضمن رمز تحقق من 6 أرقام. يرجى التحقق من صندوق الوارد على {{email}}.",
-    "resend": "لم تستلم الرمز؟ <button>أعد الإرسال</button>",
+    "resend": "لم تستلم الرمز؟ <button>إعادة الإرسال</button>",
     "resendLabel": "لم تستلم الرمز؟",
     "resendAction": "إعادة الإرسال",
     "resendCountdown": "إعادة الإرسال بعد {{seconds}} ث",
@@ -548,9 +552,9 @@
     "noAccess": "ليست لديك صلاحية الوصول إلى مساحة العمل هذه.",
     "appearance": {
       "title": "المظهر",
-      "system": "حسب إعدادات النظام",
-      "light": "فاتح",
-      "dark": "داكن"
+      "system": "حسب النظام",
+      "light": "الوضع الفاتح",
+      "dark": "الوضع الداكن"
     },
     "sidebar": {
       "workspaces": "مساحات العمل",
@@ -608,7 +612,7 @@
       "forms": "النماذج",
       "selectProject": "إنشاء نموذج في المشروع",
       "placeholder": "ابحث عن النماذج ومستندات المساعدة",
-      "emptyState": "لم يُعثر على نتائج."
+      "emptyState": "لا توجد نتائج."
     }
   },
   "members": {
@@ -632,8 +636,8 @@
       "subHeadline": "يمنحه هذا وصولًا كاملًا إلى مساحة العمل، بما في ذلك جميع المشاريع وإعدادات الملكية."
     },
     "revokeOwner": {
-      "title": "إلغاء الملكية",
-      "headline": "هل تريد إلغاء ملكية {{name}}؟",
+      "title": "سحب الملكية",
+      "headline": "هل تريد سحب ملكية {{name}}؟",
       "subHeadline": "سيبقى عضوًا في مساحة العمل، وسيحتفظ بأي صلاحية وصول إلى المشاريع مُنحت له بشكل مباشر."
     },
     "transfer": {
@@ -709,7 +713,7 @@
       "unused": "غير مستخدم في أي نموذج",
       "disconnect": "قطع الاتصال",
       "disconnectHeadline": "هل تريد قطع الاتصال بـ {{account}}؟",
-      "disconnectDescription": "سيتوقف HeyForm عن استخدام هذا الحساب، وسيطلب من {{provider}} إلغاء صلاحية الوصول الخاصة به. ستتوقف التكاملات التي تستخدمه مؤقتًا، وستنتظر الردود المرسلة حتى يختار أحدهم حسابًا آخر أو يعيد ربط هذا الحساب."
+      "disconnectDescription": "سيتوقف HeyForm عن استخدام هذا الحساب، وسيطلب من {{provider}} سحب صلاحية الوصول الخاصة به. ستتوقف التكاملات التي تستخدمه مؤقتًا، وستنتظر الردود المرسلة حتى يختار أحدهم حسابًا آخر أو يعيد ربط هذا الحساب."
     },
     "exportData": {
       "title": "تصدير البيانات",
@@ -956,7 +960,7 @@
         "submission2_few": "{{count}} ردود · متوسط {{average}}",
         "submission2_many": "{{count}} ردًا · متوسط {{average}}",
         "submission2_other": "{{count}} رد · متوسط {{average}}",
-        "noOtherText": "ترك كل من اختار «أخرى» الحقل فارغًا."
+        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا."
       }
     },
     "customReport": {
@@ -974,7 +978,7 @@
       "question": "السؤال",
       "showQuestion": "إظهار السؤال",
       "hideQuestion": "إخفاء السؤال",
-      "chart": "المخطط",
+      "chart": "الرسم البياني",
       "background": "الخلفية"
     },
     "submissions": {
@@ -1033,9 +1037,9 @@
         "footer": "أضف <a>@HeyForm_bot</a> إلى مجموعة Telegram الخاصة بك، واكتب <code>/start@HeyForm_bot</code> في المجموعة. بعدها ستتلقى رسالة تتضمن معرّف المحادثة."
       },
       "legacyslack": {
-        "label": "عنوان URL للـ Webhook",
-        "invalid": "عنوان URL للـ Webhook غير صالح",
-        "footer": "أنشئ <a1>تطبيق Slack</a1> الخاص بك، وفعّل <a2>Incoming Webhooks</a2>، ثم الصق عنوان URL للـ Webhook هنا."
+        "label": "عنوان Webhook URL",
+        "invalid": "عنوان URL لـ Webhook غير صالح",
+        "footer": "أنشئ <a1>تطبيق Slack</a1> الخاص بك، وفعّل <a2>Incoming Webhooks</a2>، ثم الصق عنوان URL لـ Webhook هنا."
       },
       "slack": {
         "channel": {
@@ -1043,9 +1047,9 @@
         }
       },
       "lark": {
-        "label": "عنوان URL للـ Webhook",
-        "invalid": "عنوان URL للـ Webhook غير صالح",
-        "footer": "أضف <a>Custom bot</a> إلى مجموعتك، ثم الصق عنوان URL للـ Webhook هنا."
+        "label": "عنوان URL لـ Webhook",
+        "invalid": "عنوان URL لـ Webhook غير صالح",
+        "footer": "أضف <a>Custom bot</a> إلى مجموعتك، ثم الصق عنوان URL لـ Webhook هنا."
       },
       "email": {
         "label": "البريد الإلكتروني",
@@ -1312,7 +1316,7 @@
         "transparentBackground": "خلفية شفافة",
         "code": {
           "headline": "أضف HeyForm إلى موقعك",
-          "subHeadline": "الصق مقتطف الكود التالي في قسم الـ body من موقعك."
+          "subHeadline": "الصق مقتطف الكود التالي في قسم body من موقعك."
         }
       }
     },
@@ -1380,7 +1384,7 @@
         },
         "displayIpAddress": {
           "headline": "إظهار عناوين IP للمستجيبين",
-          "subHeadline": "إظهار عنوان IP لكل مستجيب في جدول الردود وملفات CSV المصدَّرة وWebhooks."
+          "subHeadline": "إظهار عنوان IP لكل مستجيب في جدول الردود وملفات CSV المصدَّرة و Webhooks."
         },
         "quotaLimit": {
           "headline": "تحديد عدد الردود",
@@ -1413,7 +1417,7 @@
       "emailNotification": {
         "title": "إشعارات البريد الإلكتروني",
         "self": {
-          "headline": "إشعارات البريد الإلكتروني لي",
+          "headline": "إشعارات البريد الإلكتروني الخاصة بي",
           "subHeadline": "تلقَّ رسالة بريد إلكتروني عند إكمال شخص ما لهذا النموذج."
         },
         "respondent": {
@@ -1436,7 +1440,7 @@
           "subHeadline": "أضف اسم المستجيب (الاسم الكامل الأول أو إجابة النص القصير) إلى موضوع الرسالة."
         },
         "skipOwner": {
-          "headline": "لا ترسل لي رسالة",
+          "headline": "عدم إرسال رسالة إليّ",
           "subHeadline": "تخطَّ نسختك الخاصة عند تحديد مستلمين إضافيين. ستصلك الرسالة إذا لم يكن هناك مستلمون إضافيون."
         }
       },
@@ -1510,7 +1514,7 @@
         "mention": "أشِر إلى سؤال",
         "hiddenfield": "أشِر إلى حقل مخفي",
         "variable": "أشِر إلى متغير",
-        "emptyState": "لم يُعثر على نتائج."
+        "emptyState": "لا توجد نتائج."
       },
       "sidebar": {
         "questions": "الأسئلة",
@@ -1545,7 +1549,7 @@
         "randomize": "ترتيب عشوائي",
         "allowOther": "خيار «أخرى»",
         "requireOtherText": "إلزام إدخال نص لخيار «أخرى»",
-        "total": "المجموع",
+        "total": "الإجمالي",
         "labels": "التسميات",
         "leftLabel": "التسمية اليسرى",
         "centerLabel": "التسمية الوسطى",
@@ -1554,7 +1558,7 @@
         "buttonText": "نص الزر",
         "redirect": "إعادة التوجيه عند الإكمال",
         "discardSubmission": "عدم حفظ الردود",
-        "discardSubmissionDescription": "الردود التي تنتهي عند هذه النقطة لا تُحفظ. لا تعمل الإشعارات وWebhooks والتكاملات، ولا تُحسب ضمن حد الردود.",
+        "discardSubmissionDescription": "الردود التي تنتهي عند هذه النقطة لا تُحفظ. لا تعمل الإشعارات و Webhooks والتكاملات، ولا تُحسب ضمن حد الردود.",
         "discardSubmissionFirstEnding": "هذه هي النهاية الأولى، لذا فأي مسار لا ينتقل إلى نهاية أخرى سينتهي هنا أيضًا، ولن يُحفظ.",
         "shape": "الشكل",
         "star": "نجمة",
@@ -1573,7 +1577,7 @@
           "headline": "الربط مع Stripe",
           "subHeadline": "<div>استلم المدفوعات مباشرةً في حسابك البنكي عبر Stripe.</div><div>يتقاضى HeyForm من المستخدمين المجانيين <a>عمولة 5% + رسوم معاملات Stripe.</a></div><div>لإلغاء عمولة HeyForm البالغة 5% على المدفوعات، قم بالترقية إلى <button>HeyForm Premium</button>.</div>",
           "stripeAccount": "حساب Stripe",
-          "revoke": "إلغاء الصلاحية",
+          "revoke": "سحب",
           "price": "السعر",
           "currency": "العملة",
           "eur": "EUR — يورو",
@@ -1721,7 +1725,7 @@
       "preview": {
         "title": "المعاينة",
         "desktop": "سطح المكتب",
-        "mobile": "الجوال"
+        "mobile": "الهاتف المحمول"
       },
       "views": {
         "questions": "الأسئلة",
@@ -1807,7 +1811,7 @@
     "permissions": "الصلاحيات",
     "permissionAvailability": "يمكنك اختيار الصلاحيات المتاحة لك فقط في كل مساحة عمل مختارة.",
     "permissionCount": "{{count}} من {{total}} محددة",
-    "expiration": "الصلاحية",
+    "expiration": "انتهاء الصلاحية",
     "lifetime": {
       "1m": "شهر واحد",
       "1y": "سنة واحدة",
@@ -1820,7 +1824,7 @@
     "expired": "منتهٍ",
     "createError": "تعذّر إنشاء مفتاح API. تحقق من تاريخ انتهائه وصلاحيات الوصول إلى مساحات العمل، ثم حاول مرة أخرى.",
     "loadError": "تعذّر تحميل إعدادات وصول API.",
-    "retry": "حاول مرة أخرى",
+    "retry": "إعادة المحاولة",
     "copyHint": "انسخ هذا المفتاح الآن. هذه هي المرة الوحيدة التي سيُعرض فيها.",
     "newKey": "مفتاح API جديد",
     "done": "تم",
@@ -1838,7 +1842,7 @@
     "scopeCount_few": "{{count}} صلاحيات",
     "scopeCount_many": "{{count}} صلاحيةً",
     "scopeCount_other": "{{count}} صلاحية",
-    "revoked": "ملغى",
+    "revoked": "مسحوب",
     "actions": "إدارة {{name}}",
     "edit": "تعديل الوصول",
     "editError": "تعذّر حفظ الوصول. تحقق من صلاحياتك في مساحة العمل، ثم حاول مرة أخرى.",
