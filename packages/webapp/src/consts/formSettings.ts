@@ -33,6 +33,10 @@ export const LOCALES_OPTIONS = [
 
 export const FORM_LOCALES_OPTIONS = [
   {
+    label: 'Arabic',
+    value: 'ar'
+  },
+  {
     label: 'English',
     value: 'en'
   },
