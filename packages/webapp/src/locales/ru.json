@@ -1,0 +1,1905 @@
+{
+  "languages": {
+    "de": {
+      "original": "Deutsch",
+      "translated": "Немецкий"
+    },
+    "en": {
+      "original": "English",
+      "translated": "Английский"
+    },
+    "fr": {
+      "original": "Français",
+      "translated": "Французский"
+    },
+    "it": {
+      "original": "Italiano",
+      "translated": "Итальянский"
+    },
+    "ja": {
+      "original": "日本語",
+      "translated": "Японский"
+    },
+    "pl": {
+      "original": "Polski",
+      "translated": "Польский"
+    },
+    "zh-cn": {
+      "original": "简体中文",
+      "translated": "Китайский (упрощённый)"
+    },
+    "zh-tw": {
+      "original": "繁體中文",
+      "translated": "Китайский (традиционный)"
+    },
+    "pt-br": {
+      "original": "Português (Brasil)",
+      "translated": "Португальский (Бразилия)"
+    },
+    "es": {
+      "original": "Español",
+      "translated": "Испанский"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Чешский"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Индонезийский"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Турецкий"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Английский (США)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Английский (Великобритания)"
+    },
+    "ru": {
+      "original": "Русский",
+      "translated": "Русский"
+    }
+  },
+  "timezones": {
+    "niue": "Ниуэ",
+    "samoa": "Самоа",
+    "cookislands": "Острова Кука",
+    "hawaiialeutian": "Гавайско-Алеутское время",
+    "tahiti": "Таити",
+    "marquesas": "Маркизские острова",
+    "gambier": "Острова Гамбье",
+    "hawaiialeutianadak": "Гавайско-Алеутское время (Адак)",
+    "anchorage": "Анкоридж",
+    "juneau": "Джуно",
+    "metlakatla": "Метлакатла",
+    "nome": "Ном",
+    "sitka": "Ситка",
+    "yakutat": "Якутат",
+    "pitcairn": "Питкэрн",
+    "mexicanpacific": "Тихоокеанское время Мексики",
+    "dawsoncreek": "Досон-Крик",
+    "fortnelson": "Форт-Нельсон",
+    "phoenix": "Финикс",
+    "losangeles": "Лос-Анджелес",
+    "tijuana": "Тихуана",
+    "vancouver": "Ванкувер",
+    "dawson": "Досон",
+    "whitehorse": "Уайтхорс",
+    "belize": "Белиз",
+    "costarica": "Коста-Рика",
+    "elsalvador": "Сальвадор",
+    "guatemala": "Гватемала",
+    "managua": "Манагуа",
+    "regina": "Реджайна",
+    "swiftcurrent": "Свифт-Каррент",
+    "tegucigalpa": "Тегусигальпа",
+    "easterisland": "Остров Пасхи",
+    "galapagos": "Галапагосские острова",
+    "chihuahua": "Чиуауа",
+    "mazatlan": "Масатлан",
+    "boise": "Бойсе",
+    "cambridgebay": "Кеймбридж-Бей",
+    "denver": "Денвер",
+    "edmonton": "Эдмонтон",
+    "inuvik": "Инувик",
+    "ojinaga": "Охинага",
+    "yellowknife": "Йеллоунайф",
+    "eirunepe": "Эйрунепе",
+    "riobranco": "Риу-Бранку",
+    "bahiabanderas": "Баия-де-Бандерас",
+    "beulahnorthdakota": "Бьюла, Северная Дакота",
+    "centernorthdakota": "Сентер, Северная Дакота",
+    "chicago": "Чикаго",
+    "knoxindiana": "Нокс, Индиана",
+    "matamoros": "Матаморос",
+    "menominee": "Меномини",
+    "merida": "Мерида",
+    "mexicocity": "Мехико",
+    "monterrey": "Монтеррей",
+    "newsalemnorthdakota": "Нью-Сейлем, Северная Дакота",
+    "rainyriver": "Рейни-Ривер",
+    "rankininlet": "Ранкин-Инлет",
+    "resolute": "Резольют",
+    "tellcityindiana": "Телл-Сити, Индиана",
+    "winnipeg": "Виннипег",
+    "colombia": "Колумбия",
+    "cancun": "Канкун",
+    "jamaica": "Ямайка",
+    "panama": "Панама",
+    "ecuador": "Эквадор",
+    "peru": "Перу",
+    "boavista": "Боа-Виста",
+    "campogrande": "Кампу-Гранди",
+    "cuiaba": "Куяба",
+    "manaus": "Манаус",
+    "portovelho": "Порту-Велью",
+    "barbados": "Барбадос",
+    "martinique": "Мартиника",
+    "puertorico": "Пуэрто-Рико",
+    "santodomingo": "Санто-Доминго",
+    "bolivia": "Боливия",
+    "chile": "Чили",
+    "cuba": "Куба",
+    "detroit": "Детройт",
+    "grandturk": "Гранд-Терк",
+    "indianapolis": "Индианаполис",
+    "iqaluit": "Икалуит",
+    "louisville": "Луисвилл",
+    "marengoindiana": "Маренго, Индиана",
+    "monticellokentucky": "Монтиселло, Кентукки",
+    "newyork": "Нью-Йорк",
+    "nipigon": "Нипигон",
+    "pangnirtung": "Пангниртунг",
+    "petersburgindiana": "Питерсберг, Индиана",
+    "portauprince": "Порт-о-Пренс",
+    "thunderbay": "Тандер-Бей",
+    "toronto": "Торонто",
+    "vevayindiana": "Вевей, Индиана",
+    "vincennesindiana": "Винсенс, Индиана",
+    "winamacindiana": "Уинамак, Индиана",
+    "guyana": "Гайана",
+    "paraguay": "Парагвай",
+    "venezuela": "Венесуэла",
+    "buenosaires": "Буэнос-Айрес",
+    "catamarca": "Катамарка",
+    "cordoba": "Кордова",
+    "jujuy": "Жужуй",
+    "larioja": "Ла-Риоха",
+    "mendoza": "Мендоса",
+    "riogallegos": "Рио-Гальегос",
+    "salta": "Сальта",
+    "sanjuan": "Сан-Хуан",
+    "sanluis": "Сан-Луис",
+    "tucuman": "Тукуман",
+    "ushuaia": "Ушуая",
+    "bermuda": "Бермудские острова",
+    "glacebay": "Глейс-Бей",
+    "goosebay": "Гус-Бей",
+    "halifax": "Галифакс",
+    "moncton": "Монктон",
+    "thule": "Туле",
+    "araguaina": "Арагуаина",
+    "bahia": "Баия",
+    "belem": "Белен",
+    "fortaleza": "Форталеза",
+    "maceio": "Масейо",
+    "recife": "Ресифи",
+    "santarem": "Сантарен",
+    "saopaulo": "Сан-Паулу",
+    "falklandislands": "Фолклендские острова",
+    "frenchguiana": "Французская Гвиана",
+    "palmer": "Палмер",
+    "puntaarenas": "Пунта-Аренас",
+    "rothera": "Ротера",
+    "suriname": "Суринам",
+    "uruguay": "Уругвай",
+    "newfoundland": "Ньюфаундленд",
+    "fernandodenoronha": "Фернанду-ди-Норонья",
+    "southgeorgia": "Южная Георгия",
+    "stpierremiquelon": "Сен-Пьер и Микелон",
+    "westgreenland": "Западная Гренландия",
+    "capeverde": "Кабо-Верде",
+    "azores": "Азорские острова",
+    "coordinateduniversal": "Всемирное координированное время",
+    "eastgreenland": "Восточная Гренландия",
+    "greenwichmean": "Среднее время по Гринвичу",
+    "abidjan": "Абиджан",
+    "bissau": "Бисау",
+    "danmarkshavn": "Данмарксхавн",
+    "monrovia": "Монровия",
+    "reykjavik": "Рейкьявик",
+    "sãotomé": "Сан-Томе",
+    "algiers": "Алжир",
+    "tunis": "Тунис",
+    "ireland": "Ирландия",
+    "morocco": "Марокко",
+    "unitedkingdom": "Великобритания",
+    "lagos": "Лагос",
+    "ndjamena": "Нджамена",
+    "canary": "Канарские острова",
+    "faroe": "Фарерские острова",
+    "lisbon": "Лиссабон",
+    "madeira": "Мадейра",
+    "westernsahara": "Западная Сахара",
+    "juba": "Джуба",
+    "khartoum": "Хартум",
+    "maputo": "Мапуту",
+    "windhoek": "Виндхук",
+    "amsterdam": "Амстердам",
+    "andorra": "Андорра",
+    "belgrade": "Белград",
+    "berlin": "Берлин",
+    "brussels": "Брюссель",
+    "budapest": "Будапешт",
+    "ceuta": "Сеута",
+    "copenhagen": "Копенгаген",
+    "gibraltar": "Гибралтар",
+    "luxembourg": "Люксембург",
+    "madrid": "Мадрид",
+    "malta": "Мальта",
+    "monaco": "Монако",
+    "oslo": "Осло",
+    "paris": "Париж",
+    "prague": "Прага",
+    "rome": "Рим",
+    "stockholm": "Стокгольм",
+    "tirane": "Тирана",
+    "vienna": "Вена",
+    "warsaw": "Варшава",
+    "zurich": "Цюрих",
+    "cairo": "Каир",
+    "kaliningrad": "Калининград",
+    "tripoli": "Триполи",
+    "southafrica": "ЮАР",
+    "troll": "Тролль",
+    "baghdad": "Багдад",
+    "qatar": "Катар",
+    "riyadh": "Эр-Рияд",
+    "eastAfrica": "Восточная Африка",
+    "amman": "Амман",
+    "athens": "Афины",
+    "beirut": "Бейрут",
+    "bucharest": "Бухарест",
+    "chisinau": "Кишинёв",
+    "damascus": "Дамаск",
+    "gaza": "Газа",
+    "hebron": "Хеврон",
+    "helsinki": "Хельсинки",
+    "kiev": "Киев",
+    "nicosia": "Никосия",
+    "riga": "Рига",
+    "sofia": "София",
+    "tallinn": "Таллин",
+    "uzhhorod": "Ужгород",
+    "vilnius": "Вильнюс",
+    "zaporozhye": "Запорожье",
+    "famagusta": "Фамагуста",
+    "israel": "Израиль",
+    "kirov": "Киров",
+    "minsk": "Минск",
+    "moscow": "Москва",
+    "simferopol": "Симферополь",
+    "turkey": "Турция",
+    "volgograd": "Волгоград",
+    "armenia": "Армения",
+    "astrakhan": "Астрахань",
+    "azerbaijan": "Азербайджан",
+    "georgia": "Грузия",
+    "gulf": "Персидский залив",
+    "mauritius": "Маврикий",
+    "réunion": "Реюньон",
+    "samara": "Самара",
+    "saratov": "Саратов",
+    "seychelles": "Сейшельские острова",
+    "ulyanovsk": "Ульяновск",
+    "afghanistan": "Афганистан",
+    "iran": "Иран",
+    "frenchSouthernAntarctic": "Французские Южные и Антарктические территории",
+    "maldives": "Мальдивы",
+    "mawson": "Моусон",
+    "pakistan": "Пакистан",
+    "tajikistan": "Таджикистан",
+    "turkmenistan": "Туркменистан",
+    "samarkand": "Самарканд",
+    "tashkent": "Ташкент",
+    "aktau": "Актау",
+    "aqtobe": "Актобе",
+    "atyrau": "Атырау",
+    "oral": "Уральск",
+    "qyzylorda": "Кызылорда",
+    "yekaterinburg": "Екатеринбург",
+    "colombo": "Коломбо",
+    "kolkata": "Калькутта",
+    "nepal": "Непал",
+    "bangladesh": "Бангладеш",
+    "bhutan": "Бутан",
+    "almaty": "Алматы",
+    "kostanay": "Костанай",
+    "indianOcean": "Индийский океан",
+    "kyrgyzstan": "Кыргызстан",
+    "omsk": "Омск",
+    "urumqi": "Урумчи",
+    "vostok": "Восток",
+    "cocosIslands": "Кокосовые острова",
+    "myanmar": "Мьянма",
+    "barnaul": "Барнаул",
+    "christmasIsland": "Остров Рождества",
+    "davis": "Дейвис",
+    "hovd": "Ховд",
+    "bangkok": "Бангкок",
+    "hoChiMinhCity": "Хошимин",
+    "krasnoyarsk": "Красноярск",
+    "novokuznetsk": "Новокузнецк",
+    "novosibirsk": "Новосибирск",
+    "tomsk": "Томск",
+    "jakarta": "Джакарта",
+    "pontianak": "Понтианак",
+    "australianWestern": "Западноавстралийское время",
+    "bruneiDarussalam": "Бруней-Даруссалам",
+    "centralIndonesia": "Центральная Индонезия",
+    "macao": "Макао",
+    "shanghai": "Шанхай",
+    "hongKong": "Гонконг",
+    "irkutsk": "Иркутск",
+    "kualaLumpur": "Куала-Лумпур",
+    "kuching": "Кучинг",
+    "philippine": "Филиппины",
+    "singapore": "Сингапур",
+    "taipei": "Тайбэй",
+    "choibalsan": "Чойбалсан",
+    "ulaanbaatar": "Улан-Батор",
+    "australianCentralWestern": "Центрально-западноавстралийское время",
+    "eastTimor": "Восточный Тимор",
+    "easternIndonesia": "Восточная Индонезия",
+    "japan": "Япония",
+    "pyongyang": "Пхеньян",
+    "seoul": "Сеул",
+    "palau": "Палау",
+    "chita": "Чита",
+    "khandyga": "Хандыга",
+    "yakutsk": "Якутск",
+    "australianCentral": "Центральноавстралийское время",
+    "adelaide": "Аделаида",
+    "brokenHill": "Брокен-Хилл",
+    "brisbane": "Брисбен",
+    "lindeman": "Линдеман",
+    "chamorro": "Чаморро",
+    "chuuk": "Чуук",
+    "hobart": "Хобарт",
+    "macquarie": "Маккуори",
+    "melbourne": "Мельбурн",
+    "sydney": "Сидней",
+    "papuaNewGuinea": "Папуа - Новая Гвинея",
+    "ustNera": "Усть-Нера",
+    "vladivostok": "Владивосток",
+    "lordHowe": "Лорд-Хау",
+    "bougainville": "Бугенвиль",
+    "casey": "Кейси",
+    "kosrae": "Косраэ",
+    "magadan": "Магадан",
+    "newCaledonia": "Новая Каледония",
+    "norfolkIsland": "Остров Норфолк",
+    "ponape": "Понпеи",
+    "sakhalin": "Сахалин",
+    "solomonIslands": "Соломоновы острова",
+    "srednekolymsk": "Среднеколымск",
+    "vanuatu": "Вануату",
+    "anadyr": "Анадырь",
+    "fiji": "Фиджи",
+    "gilbertIslands": "Острова Гилберта",
+    "kwajalein": "Кваджалейн",
+    "majuro": "Маджуро",
+    "nauru": "Науру",
+    "newZealand": "Новая Зеландия",
+    "petropavlovskKamchatski": "Петропавловск-Камчатский",
+    "tuvalu": "Тувалу",
+    "wakeIsland": "Остров Уэйк",
+    "wallisFutuna": "Уоллис и Футуна",
+    "chatham": "Чатем",
+    "apia": "Апиа",
+    "phoenixIslands": "Острова Феникс",
+    "tokelau": "Токелау",
+    "tonga": "Тонга",
+    "lineIsLands": "Острова Лайн"
+  },
+  "components": {
+    "add": "Добавить",
+    "apply": "Применить",
+    "cancel": "Отмена",
+    "change": "Изменить",
+    "close": "Закрыть",
+    "confirm": "Подтвердить",
+    "continue": "Продолжить",
+    "copy": "Копировать",
+    "copied": "Скопировано",
+    "delete": "Удалить",
+    "enabled": "Включено",
+    "disabled": "Выключено",
+    "duplicate": "Дублировать",
+    "expand": "Развернуть",
+    "edit": "Редактировать",
+    "moveto": "Переместить в",
+    "next": "Далее",
+    "optional": "необязательно",
+    "permanentlyDelete": "Удалить навсегда",
+    "previous": "Назад",
+    "publish": "Опубликовать",
+    "print": "Печать",
+    "revert": "Отменить изменения",
+    "refresh": "Обновить",
+    "rename": "Переименовать",
+    "restore": "Восстановить",
+    "remove": "Удалить",
+    "send": "Отправить",
+    "save": "Сохранить",
+    "share": "Поделиться",
+    "saveChanges": "Сохранить изменения",
+    "pagination": {
+      "title": "Страница {{page}} из {{maxPage}}",
+      "previous": "Назад",
+      "next": "Далее"
+    },
+    "uploader": {
+      "headline": "Загрузите файл или перетащите его сюда",
+      "subHeadline": "{{fileTypes}} до {{maxSize}}",
+      "reselectFile": "Выбрать другой файл",
+      "invalidType": "Неподдерживаемый тип файла",
+      "exceedsMaxSize": "Размер выбранного файла превышает {{maxSize}}",
+      "uploading": "Загрузка..."
+    },
+    "password": {
+      "invalid": "Пароль должен содержать не менее 8 символов, включая заглавную и строчную буквы и цифру"
+    },
+    "imagePicker": {
+      "image": "Изображение",
+      "unsplash": {
+        "title": "Unsplash",
+        "search": "Поиск изображений Unsplash",
+        "emptyState": "Ничего не найдено"
+      },
+      "gradient": {
+        "title": "Градиент"
+      }
+    },
+    "datePicker": {
+      "time": "Время"
+    },
+    "error": {
+      "title": "Произошла ошибка",
+      "message": "Повторите попытку позже, если ошибка повторится, свяжитесь с нами",
+      "retry": "Повторить"
+    }
+  },
+  "login": {
+    "title": "Войти",
+    "headline": "С возвращением",
+    "subHeadline": "Войдите в аккаунт или <a>зарегистрируйтесь</a>",
+    "continueWith": "Или по электронной почте",
+    "email": {
+      "label": "Электронная почта",
+      "required": "Укажите электронную почту",
+      "invalid": "Неверный адрес электронной почты"
+    },
+    "password": {
+      "label": "Пароль",
+      "required": "Введите пароль",
+      "maxLength": "Пароль должен содержать менее 100 символов"
+    },
+    "forgotPassword": "Забыли пароль?"
+  },
+  "signUp": {
+    "title": "Создать аккаунт",
+    "name": {
+      "label": "Имя",
+      "required": "Укажите имя"
+    },
+    "haveAccount": "Уже есть аккаунт? <a>Войти</a>"
+  },
+  "forgotPassword": {
+    "title": "Забыли пароль?",
+    "subHeadline": "Мы отправим на вашу почту код подтверждения",
+    "toLogin": "Вернуться ко <a>входу</a>"
+  },
+  "resetPassword": {
+    "title": "Сбросить пароль",
+    "subHeadline": "Мы отправили шестизначный код подтверждения на {{email}}",
+    "verificationCode": {
+      "label": "Код подтверждения",
+      "required": "Введите код подтверждения"
+    },
+    "newPassword": {
+      "label": "Новый пароль"
+    },
+    "repeatPassword": {
+      "label": "Повторите новый пароль",
+      "invalid": "Пароли не совпадают"
+    }
+  },
+  "verifyEmail": {
+    "title": "Подтвердите электронную почту",
+    "subHeadline": "Мы отправили шестизначный код подтверждения на {{email}}",
+    "resend": "Не получили код? <button>Отправить повторно</button>",
+    "resendLabel": "Не получили код?",
+    "resendAction": "Отправить повторно",
+    "resendCountdown": "Повторная отправка через {{seconds}} с",
+    "resendCooldown": "Новый код можно запросить через {{seconds}} с"
+  },
+  "oauth": {
+    "title": "Разрешить доступ",
+    "headline": "Подключить {{name}}",
+    "subHeadline": "Используйте {{name}} для интеграции HeyForm с чатами, электронной почтой и SMS",
+    "would": "{{name}} запрашивает разрешение:",
+    "scopes": [
+      "Просмотр рабочих пространств",
+      "Получать данные обо всех рабочих пространствах вашего аккаунта HeyForm",
+      "Просмотр проектов",
+      "Получать данные обо всех проектах вашего рабочего пространства HeyForm",
+      "Просмотр форм",
+      "Получать данные обо всех формах вашего проекта HeyForm",
+      "Просмотр ответов",
+      "Получать собранные ответы на формы",
+      "Просмотр аккаунтов",
+      "Получать данные вашего аккаунта HeyForm"
+    ]
+  },
+  "workspace": {
+    "notExist": "Рабочее пространство не существует",
+    "noAccess": "У вас нет доступа к этому рабочему пространству",
+    "appearance": {
+      "title": "Оформление",
+      "system": "Как в системе",
+      "light": "Светлая",
+      "dark": "Тёмная"
+    },
+    "sidebar": {
+      "workspaces": "Рабочие пространства",
+      "projects": "Проекты",
+      "noProjects": "Попросите владельца рабочего пространства добавить вас в проект или создайте новый",
+      "search": "Поиск",
+      "viewProfile": "Профиль",
+      "accountSettings": "Настройки",
+      "language": "Язык",
+      "version": "Версия {{version}}",
+      "logout": "Выйти",
+      "resources": "Ресурсы",
+      "gettingStarted": "Начало работы",
+      "help": "Справка",
+      "template": "Шаблон",
+      "whatsNew": "Что нового"
+    },
+    "creation": {
+      "title": "Создать рабочее пространство",
+      "headline": "Создать рабочее пространство",
+      "subHeadline": "В рабочем пространстве участники работают вместе, после создания вы сможете пригласить коллег",
+      "name": {
+        "label": "Название рабочего пространства",
+        "required": "Укажите название рабочего пространства"
+      },
+      "logo": "Логотип <span>($t(components.optional))</span>"
+    },
+    "invitation": {
+      "title": "Приглашение",
+      "headline": "<span1>{{owner}}</span1> приглашает вас в рабочее пространство <span2>{{name}}</span2>",
+      "subHeadline": "Присоединитесь для совместной работы",
+      "join": "Присоединиться"
+    }
+  },
+  "dashboard": {
+    "title": "Главная",
+    "morning": "Доброе утро, {{name}}",
+    "afternoon": "Добрый день, {{name}}",
+    "evening": "Добрый вечер, {{name}}",
+    "overview": "Обзор",
+    "forms": "Формы",
+    "submission": "Ответ",
+    "resetsOn": "Сброс {{date}}",
+    "members": "Участники",
+    "storage": "Хранилище",
+    "recentForms": "Недавние формы",
+    "noForms": "В рабочем пространстве пока нет форм",
+    "pickTemplate": "Выберите шаблон или начните с нуля",
+    "search": {
+      "actions": "Действия",
+      "navigation": "Навигация",
+      "newWorkspace": "Новое рабочее пространство",
+      "newProject": "Новый проект",
+      "newForm": "Новая форма",
+      "forms": "Формы",
+      "selectProject": "Создать форму в проекте",
+      "placeholder": "Поиск форм и справочных материалов",
+      "emptyState": "Ничего не найдено"
+    }
+  },
+  "members": {
+    "title": "Участники",
+    "name": "Имя",
+    "role": "Роль",
+    "you": "Вы",
+    "owner": "Владелец",
+    "member": "Участник",
+    "lastSeen": "Последняя активность",
+    "menuTip": "Передать, удалить и другие действия",
+    "remove": {
+      "title": "Удалить",
+      "headline": "Удалить {{name}} из рабочего пространства?",
+      "subHeadline": "Участник потеряет доступ к данным рабочего пространства",
+      "confirm": "Удалить"
+    },
+    "grantOwner": {
+      "title": "Назначить владельцем",
+      "headline": "Назначить {{name}} владельцем рабочего пространства?",
+      "subHeadline": "Участник получит полный доступ к рабочему пространству, всем проектам и настройкам владельцев"
+    },
+    "revokeOwner": {
+      "title": "Отозвать права владельца",
+      "headline": "Отозвать права владельца у {{name}}?",
+      "subHeadline": "Пользователь останется участником рабочего пространства и сохранит доступ к проектам, предоставленный ему напрямую"
+    },
+    "transfer": {
+      "title": "Передать владение",
+      "headline": "Передать рабочее пространство пользователю {{name}}?",
+      "subHeadline": "После передачи вы перестанете быть владельцем рабочего пространства",
+      "confirm": "Передать"
+    },
+    "leave": {
+      "title": "Покинуть рабочее пространство",
+      "headline": "Покинуть рабочее пространство?",
+      "subHeadline": "Вы потеряете доступ к данным рабочего пространства",
+      "confirm": "Покинуть"
+    },
+    "invite": {
+      "title": "Пригласить участника",
+      "headline": "Пригласить участников",
+      "subHeadline": "Пригласите коллег по электронной почте, приглашение действует 7 дней",
+      "addMore": "Добавить ещё",
+      "required": "Укажите электронную почту",
+      "sentSuccess_one": "Отправлено {{count}} приглашение",
+      "sentSuccess_other": "Отправлено {{count}} приглашения",
+      "sentSuccessMessage": "Приглашённым участникам отправлены письма для регистрации в HeyForm",
+      "sentSuccess_few": "Отправлено {{count}} приглашения",
+      "sentSuccess_many": "Отправлено {{count}} приглашений"
+    }
+  },
+  "settings": {
+    "title": "Настройки рабочего пространства",
+    "general": {
+      "title": "Основные",
+      "name": "Имя",
+      "logo": "Логотип",
+      "pickLogo": "Выберите логотип рабочего пространства"
+    },
+    "branding": {
+      "title": "Брендинг",
+      "removeBrandingHeadline": "Убрать брендинг HeyForm",
+      "removeBrandingSubHeadline": "Уберите логотип HeyForm внизу формы",
+      "viewBrandKit": "Просмотреть",
+      "logo": {
+        "title": "Логотип",
+        "required": "Укажите логотип",
+        "invalid": "Неверный URL логотипа"
+      },
+      "theme": "Тема",
+      "presetThemes": "Готовые темы",
+      "brandKitHeadline": "Фирменный стиль",
+      "brandKitSubHeadline": "Загрузите логотип и создайте тему, которую смогут использовать все участники рабочего пространства",
+      "brandKitPreview": {
+        "number": "Вопрос 1",
+        "title": "Как вас зовут?",
+        "description": "Введите имя",
+        "input": "Ваш ответ",
+        "next": "Далее"
+      }
+    },
+    "connectedAccounts": {
+      "title": "Подключённые аккаунты",
+      "description": "Аккаунты для интеграций, доступные всем участникам рабочего пространства в любых формах",
+      "empty": "Пока нет подключённых аккаунтов, подключите аккаунт в интеграциях формы",
+      "connectedBy": "Подключил(а) {{name}}",
+      "active": "Подключён",
+      "needsReconnect": "Требуется повторное подключение",
+      "forms_one": "Используется в {{count}} форме: {{names}}",
+      "forms_other": "Используется в {{count}} формах: {{names}}",
+      "unused": "Не используется ни в одной форме",
+      "disconnect": "Отключить",
+      "disconnectHeadline": "Отключить {{account}}?",
+      "disconnectDescription": "HeyForm перестанет использовать аккаунт и запросит у {{provider}} отзыв доступа, интеграции приостановятся, а ответы будут ожидать подключения этого или другого аккаунта",
+      "forms_few": "Используется в {{count}} формах: {{names}}",
+      "forms_many": "Используется в {{count}} формах: {{names}}"
+    },
+    "exportData": {
+      "title": "Экспорт данных",
+      "description": "Получите письмо со всеми формами и настройками в одном файле",
+      "button": "Запросить данные",
+      "successTip": "Когда экспорт будет готов, вы получите письмо со ссылкой для скачивания"
+    },
+    "deletion": {
+      "title": "Удалить рабочее пространство",
+      "description": "Все формы и данные рабочего пространства будут удалены без возможности восстановления",
+      "button": "Удалить рабочее пространство",
+      "headline": "Подтвердите удаление рабочего пространства",
+      "sentSuccess": "Код подтверждения удаления отправлен",
+      "sentFailed": "Не удалось отправить код подтверждения удаления",
+      "tip1": "Подтвердите удаление рабочего пространства <strong>{{name}}</strong>",
+      "tip2": "Все данные рабочего пространства будут удалены без возможности восстановления",
+      "tip3": "После удаления данные рабочего пространства станут недоступны",
+      "code": {
+        "label": "Введите код удаления, отправленный на <strong>{{email}}</strong>",
+        "required": "Введите код подтверждения"
+      }
+    },
+    "form": {
+      "exportImport": "Экспорт и импорт",
+      "exportImportDescription": "Экспортируйте форму в JSON или импортируйте JSON для создания новой формы",
+      "exportJson": "Экспорт в JSON"
+    }
+  },
+  "project": {
+    "menuTip": "Переименовать, удалить и другие действия",
+    "forms": {
+      "title": "Формы",
+      "headline": "В проекте пока нет форм"
+    },
+    "trash": {
+      "title": "Корзина",
+      "headline": "Корзина пуста",
+      "subHeadline": "Формы удаляются из корзины навсегда через 30 дней",
+      "delete": {
+        "headline": "Удалить форму {{name}} навсегда?",
+        "subHeadline": "Все данные формы будут удалены без возможности восстановления"
+      },
+      "tip": "Можно восстановить формы, удалённые за последние 30 дней <a>Подробнее <icon /></a>"
+    },
+    "members": {
+      "title": "Участники",
+      "headline": "Участники проекта",
+      "subHeadline": "Только пользователи, <strong>добавленные в проект</strong>, имеют доступ к его формам и ответам",
+      "addMember": "Добавить участника в проект",
+      "unjoinedMembers": "Неприсоединившиеся участники",
+      "add": "Добавить",
+      "addSuccess": "Участник добавлен",
+      "addFailed": "Не удалось добавить участника",
+      "remove": "Удалить",
+      "removeSuccess": "Участник удалён",
+      "removeFailed": "Не удалось удалить участника",
+      "leave": "Покинуть",
+      "leaveSuccess": "Вы покинули проект",
+      "leaveFailed": "Не удалось покинуть проект"
+    },
+    "creation": {
+      "title": "Создать проект",
+      "headline": "Создать проект",
+      "subHeadline": "Проекты объединяют формы и интеграции внутри рабочего пространства, в каждый проект можно добавлять участников",
+      "name": {
+        "label": "Название проекта",
+        "required": "Укажите название проекта"
+      },
+      "logo": "Логотип <span>($t(components.optional))</span>",
+      "addMembers": "Добавить участников в проект"
+    },
+    "rename": {
+      "headline": "Переименовать проект",
+      "name": {
+        "label": "Имя",
+        "required": "Укажите имя"
+      }
+    },
+    "moveto": {
+      "headline": "Переместить «{{name}}» в",
+      "project": {
+        "required": "Выберите проект"
+      }
+    },
+    "delete": {
+      "headline": "Подтвердите удаление проекта",
+      "sentSuccess": "Код подтверждения удаления отправлен",
+      "sentFailed": "Не удалось отправить код подтверждения удаления",
+      "tip1": "Подтвердите удаление проекта <strong>{{name}}</strong>",
+      "tip2": "Все данные проекта будут удалены без возможности восстановления",
+      "tip3": "После удаления данные проекта станут недоступны",
+      "code": {
+        "label": "Введите код удаления, отправленный на <strong>{{email}}</strong>",
+        "required": "Введите код подтверждения"
+      },
+      "name": {
+        "label": "Для подтверждения введите название проекта <strong>{{name}}</strong>",
+        "required": "Укажите название проекта",
+        "invalid": "Введите {{name}} в точности для подтверждения"
+      },
+      "confirm": "Удалить проект"
+    }
+  },
+  "form": {
+    "menuTip": "Переименовать, дублировать и другие действия",
+    "metadata_zero": "Ответов пока нет · Изменено {{date}}",
+    "metadata_one": "{{count}} ответ · Изменено {{date}}",
+    "metadata_other": "{{count}} ответа · Изменено {{date}}",
+    "metadata2_zero": "Ответов пока нет · Осталось {{date}}",
+    "metadata2_one": "{{count}} ответ · Осталось {{date}}",
+    "metadata2_other": "{{count}} ответа · Осталось {{date}}",
+    "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
+    "editForm": "Редактировать форму",
+    "active": "Активна",
+    "draft": "Черновик",
+    "suspended": "Приостановлена",
+    "closed": "Закрыта",
+    "duplicate": "{{name}} (копия)",
+    "moveToTrash": "В корзину",
+    "copyLinkToShare": "Скопировать ссылку",
+    "creation": {
+      "title": "Создать форму",
+      "headline": "Создать форму",
+      "defaultName": "Без названия",
+      "scratch": {
+        "headline": "Начать с нуля",
+        "subHeadline": "Выберите типы вопросов для формы"
+      },
+      "template": {
+        "headline": "Выбрать шаблон",
+        "subHeadline": "Начните с готового шаблона"
+      },
+      "ai": {
+        "headline": "Создать с ИИ",
+        "subHeadline": "Сгенерируйте вопросы с помощью ИИ"
+      },
+      "project": {
+        "label": "Проект",
+        "required": "Выберите проект"
+      }
+    },
+    "template": {
+      "headline": "Шаблоны",
+      "emptyHeadline": "Нет доступных шаблонов",
+      "emptyDescription": "Импортируйте форму из JSON или вернитесь к созданию с нуля",
+      "loadError": "Не удалось загрузить шаблоны, откройте это окно заново",
+      "importJson": "Импорт из JSON",
+      "categories": [
+        "Опрос",
+        "Сбор заявок",
+        "Поддержка клиентов",
+        "Обратная связь",
+        "Сотрудники и вакансии",
+        "Бронирование и заказы",
+        "Маркетинг",
+        "Регистрация",
+        "Образование",
+        "Мероприятия",
+        "Здравоохранение",
+        "Заявки",
+        "Анкеты и викторины",
+        "Удалённая работа",
+        "Контакты",
+        "Бизнес",
+        "COVID-19",
+        "Голосование",
+        "Запросы",
+        "Банки и финансы",
+        "Пожертвования и благотворительность"
+      ],
+      "use": "Использовать шаблон"
+    },
+    "ai": {
+      "topic": {
+        "label": "Что вы хотите создать?",
+        "description": "Подробно опишите форму, которую хотите создать",
+        "ideasForYou": "Примеры запросов",
+        "examples": [
+          "Создай анкету соискателя для сбора данных кандидатов и резюме",
+          "Опрос удовлетворённости клиентов для оценки качества продукции и обслуживания",
+          "Создай форму регистрации на мероприятие для сбора данных участников"
+        ],
+        "required": "Заполните это поле"
+      },
+      "reference": {
+        "label": "Исходные материалы (необязательно)",
+        "description": "ИИ создаст вопросы и варианты ответов строго на основе исходных материалов"
+      },
+      "submit": "Сгенерировать вопросы"
+    },
+    "chat": {
+      "title": "ИИ-помощник HeyForm",
+      "welcome": "ИИ-помощник поможет создать вопросы и настроить логику формы",
+      "compose": "Задайте вопрос...",
+      "fieldsUpdated": "Вопросы формы обновлены",
+      "logicUpdated": "Логика формы обновлена",
+      "themeUpdated": "Тема формы обновлена"
+    },
+    "rename": {
+      "headline": "Переименовать форму",
+      "name": {
+        "label": "Имя",
+        "required": "Укажите имя"
+      }
+    },
+    "analytics": {
+      "title": "Аналитика",
+      "views": "Просмотры",
+      "submissions": "Ответы",
+      "completeRate": "Доля завершений",
+      "averageDuration": "Среднее время заполнения",
+      "7d": "Последняя неделя",
+      "1m": "Последний месяц",
+      "3m": "Последние 3 месяца",
+      "6m": "Последние 6 месяцев",
+      "1y": "Последний год",
+      "7dTrend": "{{change}}% к прошлой неделе",
+      "1mTrend": "{{change}}% к прошлому месяцу",
+      "3mTrend": "{{change}}% к прошлым 3 месяцам",
+      "6mTrend": "{{change}}% к прошлым 6 месяцам",
+      "1yTrend": "{{change}}% к прошлому году",
+      "report": {
+        "headline": "Отчёт",
+        "submission_zero": "Ответов пока нет",
+        "submission_one": "{{count}} ответ",
+        "submission_other": "{{count}} ответа",
+        "submission2_zero": "Ответов пока нет · Среднее {{average}}",
+        "submission2_one": "{{count}} ответ · Среднее {{average}}",
+        "submission2_other": "{{count}} ответа · Среднее {{average}}",
+        "noOtherText": "Все, кто выбрал «Другое», оставили поле пустым",
+        "submission_few": "{{count}} ответа",
+        "submission_many": "{{count}} ответов",
+        "submission2_few": "{{count}} ответа · Среднее {{average}}",
+        "submission2_many": "{{count}} ответов · Среднее {{average}}"
+      }
+    },
+    "customReport": {
+      "title": "Настроить отчёт",
+      "metadata_zero": "Ответов пока нет",
+      "metadata_one": "{{count}} ответ",
+      "metadata_other": "{{count}} ответа",
+      "enablePublicAccess": "Открыть публичный доступ",
+      "copyLink": "Скопировать ссылку на отчёт",
+      "theme": "Тема",
+      "heading": "Заголовок",
+      "question": "Вопрос",
+      "showQuestion": "Показать вопрос",
+      "hideQuestion": "Скрыть вопрос",
+      "chart": "Диаграмма",
+      "background": "Фон",
+      "metadata_few": "{{count}} ответа",
+      "metadata_many": "{{count}} ответов"
+    },
+    "submissions": {
+      "title": "Ответы",
+      "headline": "Ответов пока нет",
+      "subHeadline": "Поделитесь ссылкой на форму для сбора ответов",
+      "inbox": "Входящие",
+      "spam": "Спам",
+      "archive": "Архив",
+      "view": "Просмотреть",
+      "downloadCSV": "Скачать CSV",
+      "maximize": "Развернуть таблицу",
+      "minimize": "Свернуть таблицу",
+      "moveTo": "Переместить в {{name}}",
+      "detail": {
+        "headline": "Подробности ответа",
+        "menuTip": "Печать и другие действия"
+      }
+    },
+    "integrations": {
+      "title": "Интеграции",
+      "connect": "Подключить",
+      "connectWith": "Подключить {{name}}",
+      "readMore": "Подробнее об интеграции {{name}} <icon />",
+      "reporting": "Отчётность",
+      "analytics": "Аналитика",
+      "marketing": "Маркетинг",
+      "automation": "Автоматизация",
+      "customerSupport": "Поддержка клиентов",
+      "developerTools": "Инструменты разработчика",
+      "productivity": "Продуктивность",
+      "itEngineering": "ИТ и разработка",
+      "fileManagement": "Управление файлами",
+      "mapFields": {
+        "headline": "Сопоставить поля",
+        "subHeadline": "Сопоставьте поля HeyForm со столбцами {{name}}, при изменении столбцов {{name}} обновите сопоставление, иначе интеграция может работать некорректно",
+        "requried": "Настройте сопоставление полей",
+        "leftPlaceholder": "Выберите вопрос HeyForm",
+        "rightPlaceholder": "Столбец {{name}}",
+        "requireLeft": "Заполните левую часть поля {{index}}",
+        "requireRight": "Заполните правую часть поля {{index}}",
+        "addMore": "Добавить поле"
+      },
+      "authorization": {
+        "headline": "Авторизация",
+        "subHeadline": "Разрешите HeyForm доступ к вашим данным",
+        "loginWith": "Войти через {{name}}"
+      },
+      "webhook": {
+        "label": "URL конечной точки",
+        "invalid": "Неверный URL конечной точки"
+      },
+      "telegram": {
+        "label": "ID чата",
+        "required": "Укажите ID чата",
+        "footer": "Добавьте <a>@HeyForm_bot</a> в группу Telegram и отправьте <code>/start@HeyForm_bot</code>, в ответ вы получите ID чата"
+      },
+      "legacyslack": {
+        "label": "URL вебхука",
+        "invalid": "Неверный URL вебхука",
+        "footer": "Создайте <a1>приложение Slack</a1>, включите <a2>Incoming Webhooks</a2> и вставьте URL вебхука сюда"
+      },
+      "slack": {
+        "channel": {
+          "headline": "Канал"
+        }
+      },
+      "lark": {
+        "label": "URL вебхука",
+        "invalid": "Неверный URL вебхука",
+        "footer": "Добавьте <a>своего бота</a> в группу и вставьте URL вебхука сюда"
+      },
+      "email": {
+        "label": "Электронная почта",
+        "invalid": "Неверный адрес электронной почты",
+        "deprecation": "Эта интеграция устарела, используйте <a>настройки формы</a>"
+      },
+      "facebookpixel": {
+        "label": "ID пикселя",
+        "required": "Укажите ID пикселя",
+        "placeholder": "Например, 100xxxxxxxxxxxxx",
+        "footer": "Вставьте ID пикселя Facebook <a>Как найти ID пикселя?</a>"
+      },
+      "googleanalytics": {
+        "label": "Код отслеживания",
+        "required": "Укажите код отслеживания",
+        "placeholder": "Например, UA-XXXXX-Y",
+        "footer": "Вставьте код отслеживания Google Analytics <a>Как найти код отслеживания?</a>"
+      },
+      "googledrive": {
+        "drive": {
+          "headline": "Выберите диск",
+          "footer": "Выберите свой Google Диск или доступный вам <a>общий диск Google</a>"
+        },
+        "folder": {
+          "headline": "Выберите папку",
+          "footer": "Выберите папку для файлов, загружаемых через HeyForm"
+        }
+      },
+      "googlesheets": {
+        "spreadsheet": "Выберите таблицу",
+        "worksheet": "Выберите лист"
+      },
+      "osticket": {
+        "serverURL": {
+          "headline": "URL сервера",
+          "footer": "Адрес веб-интерфейса системы, например <span>https://support.domain.com</span>"
+        },
+        "apiKey": {
+          "headline": "Ключ API",
+          "footer": "Создайте токен API в разделе <a>Manage -> API keys</a> панели администратора и разрешите создание обращений"
+        },
+        "userName": {
+          "headline": "Имя пользователя"
+        },
+        "emailAddress": {
+          "headline": "Электронная почта"
+        },
+        "phoneNumber": {
+          "headline": "Телефон (необязательно)"
+        },
+        "subject": {
+          "headline": "Тема"
+        },
+        "message": {
+          "headline": "Сообщение"
+        }
+      },
+      "hubspot": {
+        "fullName": {
+          "headline": "Полное имя"
+        },
+        "jobTitle": {
+          "headline": "Должность (необязательно)"
+        }
+      },
+      "mailChimp": {
+        "audience": {
+          "headline": "Аудитория",
+          "placeholder": "Выберите аудиторию"
+        },
+        "subscriberEmail": {
+          "headline": "Электронная почта подписчика"
+        },
+        "address": {
+          "headline": "Адрес"
+        }
+      },
+      "airtable": {
+        "base": {
+          "headline": "База"
+        },
+        "table": {
+          "headline": "Таблица"
+        }
+      },
+      "monday": {
+        "board": {
+          "headline": "Доска"
+        },
+        "group": {
+          "headline": "Группа (необязательно)"
+        },
+        "itemName": {
+          "headline": "Название элемента"
+        },
+        "columnValues": {
+          "headline": "Значения столбцов (необязательно)"
+        }
+      },
+      "supportPal": {
+        "systemURL": {
+          "headline": "URL системы",
+          "subHeadline": "Адрес веб-интерфейса системы, например <span>https://support.domain.com</span>"
+        },
+        "token": {
+          "headline": "Токен API",
+          "subHeadline": "Создайте токен API в разделе Settings -> General -> API Tokens панели оператора и разрешите чтение и запись"
+        },
+        "userName": {
+          "headline": "Имя пользователя (необязательно)"
+        },
+        "email": {
+          "headline": "Электронная почта (необязательно)"
+        },
+        "subject": {
+          "headline": "Тема"
+        },
+        "text": {
+          "headline": "Текст"
+        },
+        "department": {
+          "headline": "Отдел"
+        },
+        "priority": {
+          "headline": "Приоритет"
+        },
+        "status": {
+          "headline": "Статус"
+        }
+      },
+      "notion": {
+        "database": {
+          "headline": "База данных"
+        }
+      },
+      "auth": {
+        "apiKey": "Ключ API",
+        "apiKeySaved": "Ключ сохранён ({{hint}}), оставьте поле пустым, чтобы сохранить его",
+        "connectDescription": "Подключите аккаунт {{name}} для отправки ответов из HeyForm",
+        "connectAccount": "Подключить аккаунт {{name}}",
+        "reconnect": "Переподключить",
+        "reconnectAccount": "Переподключить аккаунт {{name}}",
+        "needsReconnect": "Переподключите аккаунт {{name}}, отправка ответов приостановлена",
+        "accessDenied": "Доступ к аккаунту {{name}} не предоставлен",
+        "connectFailed": "Не удалось подключить аккаунт {{name}}, повторите попытку",
+        "account": "Аккаунт",
+        "accountLabel": "{{email}} (подключил(а) {{name}})",
+        "accountNeedsReconnect": "{{label}} · требуется переподключение",
+        "accountMissingAccess": "{{label}} · пока нет доступа для {{app}}",
+        "connectAnother": "Подключить другой аккаунт {{name}}",
+        "accountShared": "Аккаунты доступны всем участникам рабочего пространства",
+        "accountsFailed": "Не удалось загрузить аккаунты рабочего пространства"
+      },
+      "records": {
+        "title": "Последние отправки",
+        "empty": "Пока ни одного ответа не отправлено",
+        "succeeded": "Доставлено",
+        "failed": "Ошибка",
+        "retrying": "Повторная попытка",
+        "attempt": "Попытка {{attempt}} из {{maxAttempts}}",
+        "waiting": "Ожидание",
+        "waitingCount_one": "{{count}} ответ ожидает отправки",
+        "waitingCount_other": "{{count}} ответа ожидают отправки",
+        "waitingCount_few": "{{count}} ответа ожидают отправки",
+        "waitingCount_many": "{{count}} ответов ожидают отправки"
+      },
+      "apps": {
+        "webhook": {
+          "description": "Вебхуки позволяют отправлять каждый ответ на заданный URL сразу после получения",
+          "settings": {
+            "endpointUrl": {
+              "label": "URL конечной точки"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Каждый ответ добавляется строкой в Google Таблицу, для каждого вопроса создаётся столбец",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Создать таблицу",
+              "description": "При сохранении в подключённом аккаунте Google будет создана таблица с названием формы"
+            },
+            "spreadsheet": {
+              "label": "URL таблицы",
+              "description": "URL или ID таблицы, доступной подключённому аккаунту для редактирования",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Лист",
+              "description": "Первая строка содержит заголовки столбцов, HeyForm добавляет столбец для каждого нового вопроса",
+              "placeholder": "Первый лист"
+            }
+          }
+        }
+      }
+    },
+    "share": {
+      "title": "Поделиться",
+      "unpublishedTip": "В форме есть неопубликованные изменения, опубликуйте их перед отправкой ссылки",
+      "link": {
+        "headline": "Ссылка на форму",
+        "viaX": "Поделиться в X",
+        "viaFacebook": "Поделиться в Facebook",
+        "viaLinkedIn": "Поделиться в LinkedIn",
+        "qrcode": {
+          "title": "QR-код",
+          "headline": "Встроить форму",
+          "subHeadline": "Выберите способ встраивания формы на сайт",
+          "download": "Скачать"
+        },
+        "email": {
+          "title": "Отправить по почте",
+          "subject": "Пожалуйста, заполните эту форму",
+          "body": "Пожалуйста, заполните форму: {{url}}, спасибо"
+        },
+        "useCustomDomain": "Свой домен"
+      },
+      "settings": {
+        "headline": "Настройки ссылки",
+        "subHeadline": "Настройте вид ссылки на форму в социальных сетях",
+        "title": "Заголовок",
+        "description": "Описание",
+        "preview": {
+          "headline": "Предпросмотр",
+          "subHeadline": "HeyForm создаёт изображение <a>Open Graph</a> автоматически, вы также можете <button>загрузить своё</button>",
+          "uploadTitle": "Загрузить изображение Open Graph",
+          "uploadDescription": "Рекомендуемый размер: 1200x630 | JPG, PNG"
+        }
+      },
+      "embed": {
+        "title": "Встраивание",
+        "headline": "Встроить форму",
+        "subHeadline": "Выберите способ встраивания формы на сайт",
+        "standard": "Стандартное",
+        "modal": "Модальное окно",
+        "popup": "Всплывающее окно",
+        "fullpage": "На всю страницу",
+        "getCode": "Получить код",
+        "settings": "Настройки",
+        "width": "Ширина",
+        "height": "Высота",
+        "auto": "Автоматически",
+        "fixed": "Фиксированная",
+        "size": "Размер окна",
+        "small": "Маленькое",
+        "medium": "Среднее",
+        "large": "Большое",
+        "launch": "Открывать",
+        "click": "По нажатию кнопки",
+        "load": "При загрузке страницы",
+        "delay": "Через заданное время",
+        "exit": "При попытке уйти",
+        "scroll": "После прокрутки",
+        "triggerBackground": "Фон кнопки открытия",
+        "triggerText": "Текст кнопки открытия",
+        "hideAfterSubmit": "Закрывать после отправки",
+        "secondsDelay": "с задержки",
+        "pageScrolled": "% прокрутки страницы",
+        "position": "Положение",
+        "bottomLeft": "Слева внизу",
+        "bottomRight": "Справа внизу",
+        "transparentBackground": "Прозрачный фон",
+        "code": {
+          "headline": "Добавить HeyForm на сайт",
+          "subHeadline": "Вставьте этот код в раздел body вашего сайта"
+        }
+      }
+    },
+    "settings": {
+      "title": "Настройки формы",
+      "general": {
+        "title": "Основные",
+        "archive": {
+          "headline": "Сохранение ответов",
+          "subHeadline": "Отключите сохранение, если не хотите хранить ответы в HeyForm"
+        },
+        "redirect": {
+          "headline": "Перенаправление после заполнения",
+          "subHeadline": "Перенаправлять на указанный URL после отправки формы",
+          "placeholder": "Введите URL перенаправления, например https://example.com",
+          "invalidUrl": "Неверный URL перенаправления"
+        },
+        "pseudonymId": {
+          "headline": "Псевдонимные идентификаторы",
+          "subHeadline": "Создавать уникальный ID ответа и показывать его после отправки",
+          "column": "ID ответа"
+        },
+        "progressBar": {
+          "headline": "Индикатор прогресса",
+          "subHeadline": "Показывать респондентам прогресс заполнения формы"
+        },
+        "viewQuestions": {
+          "headline": "Просмотр всех вопросов",
+          "subHeadline": "Разрешить респондентам просматривать все вопросы"
+        },
+        "navigationArrows": {
+          "headline": "Стрелки навигации",
+          "subHeadline": "Разрешить респондентам переходить между вопросами"
+        },
+        "openLinksInNewTab": {
+          "headline": "Открывать внешние ссылки в новой вкладке",
+          "subHeadline": "Ссылки в вопросах будут открываться в новой вкладке браузера, чтобы избежать блокировки страниц внутри встроенной формы"
+        }
+      },
+      "access": {
+        "title": "Доступ",
+        "closeForm": {
+          "headline": "Закрыть форму",
+          "subHeadline": "Закройте форму, чтобы прекратить приём ответов и публичный доступ к ней"
+        },
+        "scheduledDate": {
+          "headline": "Закрыть форму по расписанию",
+          "subHeadline": "Задайте даты начала и окончания приёма ответов",
+          "startDate": "Дата начала",
+          "endDate": "Дата окончания"
+        },
+        "countdown": {
+          "headline": "Обратный отсчёт",
+          "subHeadline": "Ограничьте время заполнения, по его истечении отправить форму будет нельзя",
+          "days": "Дни",
+          "seconds": "Секунды",
+          "minutes": "Минуты",
+          "hours": "Часы"
+        },
+        "limitIP": {
+          "headline": "Ограничить частоту отправки ответов",
+          "subHeadline": "Задайте число отправок с одного IP-адреса или устройства за указанный период",
+          "times": "раз",
+          "inEvery": "за каждые",
+          "byDevice": {
+            "headline": "Считать устройства вместо IP-адресов",
+            "subHeadline": "Каждый пользователь общей сети, например Wi-Fi на мероприятии, сможет отправить ответ; очистка данных браузера или приватное окно сбрасывают ограничение"
+          }
+        },
+        "displayIpAddress": {
+          "headline": "Показывать IP-адреса респондентов",
+          "subHeadline": "Показывать IP-адрес каждого респондента в таблице ответов, экспорте CSV и вебхуках"
+        },
+        "quotaLimit": {
+          "headline": "Ограничить число ответов",
+          "subHeadline": "Задайте максимальное число ответов на форму",
+          "invalid": "Неверное число ответов"
+        },
+        "closedMessage": {
+          "headline": "Сообщение закрытой формы",
+          "subHeadline": "Это сообщение увидят респонденты после закрытия формы",
+          "title": "Заголовок сообщения",
+          "description": "Описание сообщения"
+        }
+      },
+      "translations": {
+        "title": "Переводы",
+        "primaryLanguage": {
+          "headline": "Основной язык",
+          "subHeadline": "Выберите основной язык стандартных кнопок, ошибок проверки и другого неизменённого текста формы"
+        },
+        "translations": {
+          "headline": "Переводы",
+          "subHeadline": "Автоматически переводите вопросы формы с помощью <a>OpenAI ChatGPT</a>",
+          "placeholder": "Выберите языки"
+        },
+        "languageSwitcher": {
+          "headline": "Переключатель языка",
+          "subHeadline": "Показывать внизу формы меню выбора языка"
+        }
+      },
+      "emailNotification": {
+        "title": "Уведомления по почте",
+        "self": {
+          "headline": "Уведомлять меня",
+          "subHeadline": "Получать письмо при заполнении формы"
+        },
+        "respondent": {
+          "headline": "Уведомлять респондентов",
+          "subHeadline": "Отправлять респондентам письмо с заданным текстом после отправки формы"
+        },
+        "recipients": {
+          "headline": "Дополнительные получатели",
+          "subHeadline": "Отправлять ответы на эти адреса, даже если у получателей нет аккаунта HeyForm, по одному адресу в строке, не более {{max}}",
+          "placeholder": "name@example.com",
+          "invalid": "{{email}} - неверный адрес электронной почты",
+          "tooMany": "Добавьте не более {{max}} получателей"
+        },
+        "replyToRespondent": {
+          "headline": "Отвечать респонденту",
+          "subHeadline": "Ответ на письмо с уведомлением будет отправлен на первый корректный адрес электронной почты, указанный респондентом в форме"
+        },
+        "subjectRespondent": {
+          "headline": "Имя респондента в теме",
+          "subHeadline": "Добавлять в тему письма имя респондента из первого ответа с полным именем или коротким текстом"
+        },
+        "skipOwner": {
+          "headline": "Не отправлять мне копию",
+          "subHeadline": "Не отправлять вам копию, если заданы дополнительные получатели, иначе вы получите письмо"
+        }
+      },
+      "protection": {
+        "title": "Защита",
+        "password": {
+          "headline": "Защита паролем",
+          "subHeadline": "Защитите форму общим паролем"
+        },
+        "bot": {
+          "headline": "Защита от ботов",
+          "subHeadline": "Включите CAPTCHA для защиты от автоматических отправок"
+        },
+        "antiSpam": {
+          "headline": "Защита от спама",
+          "subHeadline": "Включите фильтрацию спама"
+        }
+      }
+    },
+    "builder": {
+      "title": "Редактор",
+      "navbar": {
+        "syncing": "Сохранение изменений...",
+        "translating": "Перевод..."
+      },
+      "question": {
+        "menuTip": "Дублировать, удалить и другие действия",
+        "title": "Вопрос",
+        "answer": "Ответ",
+        "recommended": "Рекомендуемые",
+        "welcome": "Начальный экран",
+        "thankYou": "Завершающий экран",
+        "multipleChoice": "Выбор варианта",
+        "phoneNumber": "Телефон",
+        "shortText": "Короткий текст",
+        "longText": "Длинный текст",
+        "questionGroup": "Группа вопросов",
+        "statement": "Информационный блок",
+        "pictureChoice": "Выбор изображения",
+        "yesNo": "Да/Нет",
+        "email": "Электронная почта",
+        "fullName": "Полное имя",
+        "opinionScale": "Шкала оценки",
+        "dateTime": "Дата и время",
+        "dateRange": "Диапазон дат",
+        "fileUpload": "Загрузка файла",
+        "address": "Адрес",
+        "country": "Страна",
+        "legalTerms": "Правовые условия",
+        "signature": "Подпись",
+        "website": "Сайт",
+        "choiceMatrix": "Матрица выбора",
+        "inputTable": "Таблица ввода",
+        "submitDate": "Дата отправки",
+        "ipAddress": "IP-адрес",
+        "language": "Язык",
+        "hiddenFields": "Скрытые поля",
+        "contactInfo": "Контактные данные",
+        "choices": "Варианты",
+        "text": "Текст",
+        "number": "Число",
+        "rating": "Рейтинг",
+        "data": "Данные",
+        "formStructure": "Структура формы",
+        "legalConsent": "Условия и согласия",
+        "date": "Дата",
+        "payment": "Оплата",
+        "string": "Строка"
+      },
+      "mention": {
+        "mention": "Вставить ответ на вопрос",
+        "hiddenfield": "Вставить скрытое поле",
+        "variable": "Вставить переменную",
+        "emptyState": "Ничего не найдено"
+      },
+      "sidebar": {
+        "questions": "Вопросы",
+        "addQuestion": "Добавить вопрос",
+        "collapseQuestions": "Свернуть вопросы",
+        "expandQuestions": "Развернуть вопросы",
+        "hideSettings": "Скрыть панель настроек",
+        "showSettings": "Показать панель настроек",
+        "endings": "Завершения",
+        "addEndingTip": "Добавьте завершающий экран, можно создать несколько и настроить логику их показа"
+      },
+      "compose": {
+        "question": "Введите вопрос",
+        "description": "Добавьте описание (необязательно)",
+        "pasteLink": "Вставьте или введите ссылку",
+        "choicePlaceholder": "Вариант",
+        "otherChoice": "Другое",
+        "addChoice": "Добавить вариант",
+        "dateRangeTo": "по",
+        "addRow": "Добавить строку",
+        "rowPlaceholder": "Строка {{index}}",
+        "removeMatrixLabel": "Удалить {{label}}",
+        "addColumn": "Добавить столбец",
+        "columnPlaceholder": "Столбец {{index}}"
+      },
+      "settings": {
+        "title": "Настройки",
+        "required": "Обязательный",
+        "dateFormat": "Формат даты",
+        "timeField": "Поле времени",
+        "multipleSelection": "Множественный выбор",
+        "randomize": "Случайный порядок",
+        "allowOther": "Вариант «Другое»",
+        "requireOtherText": "Требовать текст для «Другое»",
+        "total": "Всего",
+        "labels": "Подписи",
+        "leftLabel": "Подпись слева",
+        "centerLabel": "Подпись по центру",
+        "rightLabel": "Подпись справа",
+        "defaultCountry": "Страна по умолчанию",
+        "buttonText": "Текст кнопки",
+        "redirect": "Перенаправление после заполнения",
+        "discardSubmission": "Не сохранять ответы",
+        "discardSubmissionDescription": "Ответы с таким завершением не сохраняются и не учитываются в лимите, уведомления, вебхуки и интеграции не запускаются",
+        "discardSubmissionFirstEnding": "Это первое завершение, поэтому все пути без перехода к другому завершению также закончатся здесь без сохранения ответов",
+        "shape": "Фигура",
+        "star": "Звезда",
+        "heart": "Сердце",
+        "crown": "Корона",
+        "happy": "Смайлик",
+        "thumb_up": "Палец вверх",
+        "layout": "Компоновка",
+        "brightness": "Яркость",
+        "questionType": {
+          "headline": "Изменить тип вопроса?",
+          "subHeadline": "У разных типов вопросов разная структура ответов, при переключении часть ответов может быть потеряна\nЭкспортируйте ответы перед изменением"
+        },
+        "payment": {
+          "title": "Оплата",
+          "headline": "Подключить Stripe",
+          "subHeadline": "<div>Принимайте платежи на банковский счёт через Stripe</div><div>На бесплатном тарифе HeyForm взимает <a>комиссию 5% дополнительно к комиссии Stripe</a></div><div>Чтобы убрать комиссию HeyForm 5%, перейдите на <button>HeyForm Premium</button></div>",
+          "stripeAccount": "Аккаунт Stripe",
+          "revoke": "Отозвать",
+          "price": "Цена",
+          "currency": "Валюта",
+          "eur": "EUR - евро",
+          "gbp": "GBP - фунт стерлингов",
+          "usd": "USD - доллар США",
+          "aud": "AUD - австралийский доллар",
+          "cad": "CAD - канадский доллар",
+          "chf": "CHF - швейцарский франк",
+          "nok": "NOK - норвежская крона",
+          "sek": "SEK - шведская крона",
+          "dkk": "DKK - датская крона",
+          "mxn": "MXN - мексиканское песо",
+          "nzd": "NZD - новозеландский доллар",
+          "brl": "BRL - бразильский реал"
+        },
+        "multipleChoice": {
+          "unlimited": "Без ограничений",
+          "exactNumber": "Точное число",
+          "range": "Диапазон",
+          "badge": {
+            "title": "Обозначение",
+            "letter": "Буква",
+            "number": "Число"
+          },
+          "verticalAlignment": "Вертикальное выравнивание",
+          "limit": {
+            "title": "Лимит ответов на вариант",
+            "description": "Оставьте пустым, чтобы не ограничивать, после достижения лимита вариант станет недоступен для новых ответов",
+            "option": "Вариант {{index}}"
+          }
+        }
+      },
+      "design": {
+        "title": "Дизайн",
+        "theme": {
+          "title": "Тема",
+          "success": "Тема обновлена",
+          "failed": "Не удалось обновить тему"
+        },
+        "customize": {
+          "title": "Настроить",
+          "systemFonts": "Системные шрифты",
+          "question": "Вопросы",
+          "answer": "Ответы",
+          "buttons": "Кнопки",
+          "buttonText": "Текст кнопки",
+          "background": "Фон",
+          "backgroundImage": "Фоновое изображение",
+          "brightness": "Яркость",
+          "customCSS": "Свой CSS"
+        }
+      },
+      "logic": {
+        "title": "Логика",
+        "hiddenFields": {
+          "menuTip": "Редактировать, удалить и другие действия",
+          "headline": "Скрытые поля",
+          "subHeadline": "Скрытые поля передают дополнительные данные, не отображая их респондентам",
+          "addHiddenField": "Добавить скрытое поле",
+          "updateHiddenField": "Обновить скрытое поле",
+          "emptyState": "Скрытые поля передают дополнительные данные формы <a>Подробнее <icon /></a>",
+          "name": "Имя"
+        },
+        "variable": {
+          "headline": "Переменные",
+          "subHeadline": "Переменная хранит вычисляемое значение на основе ответов, например баллы викторины",
+          "addVariable": "Добавить переменную",
+          "updateVariable": "Обновить переменную",
+          "emptyState": "Переменные вычисляют значения на основе ответов <a>Подробнее <icon /></a>",
+          "type": "Тип",
+          "name": "Имя",
+          "defaultValue": "Значение по умолчанию"
+        },
+        "rule": {
+          "headline": "Правила",
+          "bulkEdit": {
+            "headline": "Массовое редактирование",
+            "subHeadline": "Измените логику нескольких вопросов одновременно"
+          },
+          "removeAll": "Удалить всё",
+          "when": "Когда",
+          "then": "Тогда",
+          "deleteRule": "Удалить правило",
+          "emptyState": "Логика меняет поведение формы в зависимости от ответов <a>Подробнее <icon /></a>",
+          "singleRule": "Настроено 1 правило",
+          "multipleRules": "Настроено {{count}} правил",
+          "redirect": "Перенаправление после заполнения",
+          "required": "Задайте правило логики",
+          "addRule": "Добавить правило",
+          "ruleCount_one": "Настроено 1 правило",
+          "ruleCount_other": "Настроено {{count}} правила",
+          "is": "Равно",
+          "isNot": "Не равно",
+          "contains": "Содержит",
+          "doesNotContain": "Не содержит",
+          "startsWith": "Начинается с",
+          "endsWith": "Заканчивается на",
+          "equal": "=",
+          "notEqual": "!=",
+          "greaterThan": ">",
+          "lessThan": "<",
+          "greaterOrEqualThan": ">=",
+          "lessOrEqualThan": "<=",
+          "isBefore": "До",
+          "isAfter": "После",
+          "isEmpty": "Пусто",
+          "isNotEmpty": "Не пусто",
+          "addition": "Прибавить (+)",
+          "subtraction": "Вычесть (-)",
+          "multiplication": "Умножить (×)",
+          "division": "Разделить (÷)",
+          "assignment": "Присвоить (=)",
+          "navigate": "Перейти к",
+          "calculate": "Вычислить",
+          "ruleCount_few": "Настроено {{count}} правила",
+          "ruleCount_many": "Настроено {{count}} правил"
+        },
+        "nextQuestion": {
+          "label": "Следующий вопрос",
+          "formOrder": "Следующий по порядку",
+          "untitled": "Вопрос без названия",
+          "description": "Используется, если ни одно условие перехода не выполнено, выберите «Следующий по порядку» для обычной последовательности"
+        },
+        "branching": {
+          "label": "Переход по ответу",
+          "description": "Задайте переход для каждого варианта ответа, вопрос станет обязательным",
+          "incompatible": "Для перехода по ответу отключите множественный выбор",
+          "destinationPlaceholder": "Выберите следующий вопрос",
+          "destinationRequired": "Укажите, куда ведёт этот ответ",
+          "untitledOption": "Вариант {{index}}",
+          "droppedRules_one": "1 правило перехода не соответствует отдельному варианту и будет удалено при сохранении",
+          "droppedRules_other": "{{count}} правила перехода не соответствуют отдельным вариантам и будут удалены при сохранении",
+          "incomplete": "Не для всех ответов заданы переходы",
+          "requiredLocked": "Обязательно при переходах по ответу",
+          "settingLocked": "Недоступно при переходах по ответу",
+          "publishError": "Для вопроса «{{title}}» настроены переходы по ответу, он должен быть обязательным, с одиночным выбором и переходом для каждого варианта, завершите настройку в разделе логики",
+          "droppedRules_few": "{{count}} правила перехода не соответствуют отдельным вариантам и будут удалены при сохранении",
+          "droppedRules_many": "{{count}} правил перехода не соответствуют отдельным вариантам и будут удалены при сохранении"
+        }
+      },
+      "preview": {
+        "title": "Предпросмотр",
+        "desktop": "Компьютер",
+        "mobile": "Телефон"
+      },
+      "views": {
+        "questions": "Вопросы",
+        "logic": "Логика",
+        "translations": "Переводы"
+      },
+      "translations": {
+        "title": "Переводы",
+        "assignLanguage": "Назначить язык",
+        "setPrimaryLanguage": "Задайте основной язык",
+        "selectLanguage": "Выберите язык",
+        "addLanguage": "Добавить язык",
+        "removeLanguage": "Удалить {{language}}",
+        "autoTranslate": "Перевести автоматически",
+        "autoTranslateStarted": "Переводим пустые ячейки на всех языках",
+        "preview": "Предпросмотр",
+        "importExport": "Импорт и экспорт",
+        "export": "Экспорт в CSV",
+        "import": "Импорт CSV",
+        "importDone": "Импортировано переводов: {{count}}",
+        "importNothing": "Файл не содержит изменений переводов",
+        "importSkipped": "Пропущено строк без соответствующего текста в форме: {{count}}",
+        "languageMenu": "Настройки языка {{language}}",
+        "importInvalid": "Используйте экспортированный файл как шаблон: сначала столбец Key, затем столбцы языков с заголовками вида Русский (ru), начиная с исходного языка",
+        "original": "Оригинал",
+        "emptyHeadline": "Переведите форму",
+        "emptySubHeadline": "Добавьте язык и переведите текст вручную или автоматически, для показа нужного языка добавьте к ссылке ?lang= и код языка, например ?lang=ru",
+        "noTexts": "В форме пока нет текста для перевода",
+        "placeholder": "Добавьте перевод",
+        "outdated": "Устарел",
+        "outdatedTip": "Перевод текста «{{text}}», пока вы его не обновите, форма показывает оригинал",
+        "untranslated": "Осталось перевести: {{count}}",
+        "closedMessage": "Сообщение закрытой формы",
+        "untitled": "Без названия",
+        "keys": {
+          "title": "Заголовок",
+          "description": "Описание",
+          "buttonText": "Текст кнопки",
+          "leftLabel": "Подпись слева",
+          "centerLabel": "Подпись по центру",
+          "rightLabel": "Подпись справа",
+          "choices": "Вариант",
+          "matrixRows": "Строка",
+          "matrixColumns": "Столбец",
+          "tableColumns": "Столбец",
+          "closedFormTitle": "Заголовок",
+          "closedFormDescription": "Описание"
+        }
+      }
+    },
+    "suspend": {
+      "headline": "Форма приостановлена",
+      "subHeadline": "Свяжитесь с нами, если у вас есть вопросы о приостановке формы",
+      "contactUs": "Связаться с нами"
+    },
+    "metadata_few": "{{count}} ответа · Изменено {{date}}",
+    "metadata_many": "{{count}} ответов · Изменено {{date}}",
+    "metadata2_few": "{{count}} ответа · Осталось {{date}}",
+    "metadata2_many": "{{count}} ответов · Осталось {{date}}",
+    "metadata3_few": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_many": "<span>{{status}}</span> · $t(form.metadata)"
+  },
+  "template": {
+    "use": {
+      "title": "Шаблон",
+      "workspace": "Рабочее пространство",
+      "createWorkspace": "Создать рабочее пространство",
+      "project": "Проект",
+      "createProject": "Создать проект",
+      "submit": "Использовать этот шаблон"
+    }
+  },
+  "apiAccess": {
+    "account": "Аккаунт",
+    "keys": "Ключи API",
+    "description": "См <a>документацию REST API</a>",
+    "create": "Создать ключ API",
+    "name": "Название ключа",
+    "workspaceAccess": "Доступ к рабочим пространствам",
+    "all": "Все рабочие пространства",
+    "allHint": "Включает текущие и будущие рабочие пространства, в которых вы участвуете",
+    "selected": "Только выбранные рабочие пространства",
+    "selectedHint": "Выберите хотя бы одно рабочее пространство, в котором вы участвуете",
+    "noWorkspaces": "Вы пока не состоите ни в одном рабочем пространстве",
+    "chooseWorkspaces": "Выберите рабочие пространства",
+    "removeWorkspace": "Удалить {{name}}",
+    "permissions": "Разрешения",
+    "permissionAvailability": "Можно выбрать только разрешения, доступные вам во всех выбранных рабочих пространствах",
+    "permissionCount": "Выбрано {{count}} из {{total}}",
+    "expiration": "Срок действия",
+    "lifetime": {
+      "1m": "1 месяц",
+      "1y": "1 год",
+      "custom": "Своя дата",
+      "never": "Бессрочно"
+    },
+    "expiresOn": "Дата истечения",
+    "expiresOnHint": "Действует до конца этой даты по UTC",
+    "expiresAt": "Истекает {{date}} UTC",
+    "expired": "Истёк",
+    "createError": "Не удалось создать ключ API, проверьте срок действия и доступ к рабочим пространствам, затем повторите попытку",
+    "loadError": "Не удалось загрузить настройки доступа к API",
+    "retry": "Повторить",
+    "copyHint": "Скопируйте ключ сейчас, он показывается только один раз",
+    "newKey": "Новый ключ API",
+    "done": "Готово",
+    "empty": "У вас пока нет ключей API",
+    "accessSummary": "{{workspaces}}, {{permissions}}",
+    "workspaceCount_one": "{{count}} рабочее пространство",
+    "workspaceCount_other": "{{count}} рабочих пространства",
+    "scopeCount_one": "{{count}} разрешение",
+    "scopeCount_other": "{{count}} разрешения",
+    "revoked": "Отозван",
+    "actions": "Управление {{name}}",
+    "edit": "Изменить доступ",
+    "editError": "Не удалось сохранить доступ, проверьте права в рабочих пространствах и повторите попытку",
+    "delete": "Удалить",
+    "deleteTitle": "Удалить ключ API?",
+    "deleteHint": "Запросы с ключом {{name}} немедленно перестанут работать",
+    "deleteError": "Не удалось удалить ключ API",
+    "regenerate": "Заменить ключ",
+    "regenerateTitle": "Заменить ключ API?",
+    "regenerateHint": "Текущий ключ {{name}} немедленно перестанет работать, срок действия, разрешения и доступ к рабочим пространствам сохранятся",
+    "regenerateError": "Не удалось заменить ключ API",
+    "groups": {
+      "workspaces": "Рабочие пространства",
+      "users": "Пользователи",
+      "projects": "Проекты",
+      "forms": "Формы",
+      "members": "Участники",
+      "submissions": "Ответы",
+      "webhooks": "Вебхуки"
+    },
+    "scopes": {
+      "workspaces:read": "Просмотр рабочих пространств",
+      "workspaces:write": "Изменение настроек рабочих пространств",
+      "users:read": "Просмотр пользователей рабочих пространств",
+      "projects:read": "Просмотр проектов",
+      "projects:write": "Создание и переименование проектов",
+      "forms:read": "Просмотр форм",
+      "forms:write": "Создание, изменение и публикация форм",
+      "members:read": "Просмотр участников рабочих пространств",
+      "members:write": "Приглашение и удаление участников рабочих пространств",
+      "submissions:read": "Просмотр ответов",
+      "submissions:write": "Изменение и архивирование ответов"
+    },
+    "workspaceCount_few": "{{count}} рабочих пространства",
+    "workspaceCount_many": "{{count}} рабочих пространств",
+    "scopeCount_few": "{{count}} разрешения",
+    "scopeCount_many": "{{count}} разрешений"
+  },
+  "user": {
+    "headline": "Настройки",
+    "subHeadline": "Настройки аккаунта применяются ко всем вашим рабочим пространствам",
+    "avatar": {
+      "headline": "Аватар",
+      "subHeadline": "По умолчанию используется Gravatar, здесь можно загрузить свой аватар"
+    },
+    "name": "Ваше имя",
+    "managedBy": "Управляется через {{provider}}, изменения появятся при следующем входе",
+    "email": {
+      "headline": "Электронная почта",
+      "subHeadline": "Мы отправим вам письмо с шестизначным кодом подтверждения",
+      "label": "Электронная почта",
+      "invalid": "Неверный адрес электронной почты",
+      "code": {
+        "label": "Введите код, отправленный на <strong>{{email}}</strong>",
+        "required": "Введите код подтверждения"
+      },
+      "button": "Изменить электронную почту"
+    },
+    "password": {
+      "headline": "Пароль",
+      "subHeadline": "Мы отправим вам письмо с шестизначным кодом подтверждения",
+      "button": "Изменить пароль"
+    },
+    "deletion": {
+      "headline": "Удалить аккаунт",
+      "subHeadline": "Ваш аккаунт и рабочие пространства, где вы единственный владелец, будут удалены навсегда",
+      "tip": "Действие необратимо, рабочие пространства, где вы единственный владелец, будут удалены вместе с формами и ответами, из остальных пространств вы будете исключены",
+      "code": {
+        "label": "Введите код удаления, отправленный на <strong>{{email}}</strong>",
+        "required": "Введите код подтверждения"
+      },
+      "sentSuccess": "Код подтверждения удаления отправлен",
+      "sentFailed": "Не удалось отправить код подтверждения удаления",
+      "button": "Удалить мой аккаунт",
+      "scheduled": {
+        "title": "Удаление аккаунта запланировано",
+        "description": "Все данные аккаунта, включая рабочие пространства, проекты, формы и ответы, будут удалены навсегда в течение {{remainingTime}} ч после запроса\nЕсли это ошибка, отмените удаление аккаунта",
+        "cancel": "Отменить удаление"
+      }
+    }
+  }
+}
