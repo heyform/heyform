@@ -1555,7 +1555,6 @@ export const PUBLIC_FORM_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
-        ipLimitByDevice
         enableProgress
         enableQuestionList
         enableNavigationArrows

@@ -1262,8 +1262,8 @@
           "hours": "Ore"
         },
         "limitIP": {
-          "headline": "Limita la frequenza di invio per lo stesso indirizzo IP",
-          "subHeadline": "Imposta qui se vuoi limitare il numero di volte che un utente può inviare il modulo dallo stesso IP in un determinato periodo.",
+          "headline": "Limita la frequenza di invio di ogni partecipante",
+          "subHeadline": "Limita quante volte lo stesso indirizzo IP, o lo stesso dispositivo se conti i dispositivi, può inviare il modulo in un periodo.",
           "times": "volte",
           "inEvery": "ogni",
           "byDevice": {

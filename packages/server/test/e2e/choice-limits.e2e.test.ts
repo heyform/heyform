@@ -12,7 +12,8 @@ import {
   SUBMISSIONS_GQL,
   TEAMS_GQL,
   UPDATE_FORM_GQL,
-  UPDATE_FORM_SCHEMAS_GQL
+  UPDATE_FORM_SCHEMAS_GQL,
+  VERIFY_FORM_PASSWORD_GQL
 } from './helpers/gql'
 import { uniqueName } from './helpers/random'
 import { defineSuite } from './helpers/runner'
@@ -22,14 +23,23 @@ export function build(baseUrl: string) {
   let owner: E2EClient
   let formId: string
 
-  async function submit(choiceId: string) {
-    const respondent = new E2EClient({ baseUrl })
+  async function submit(
+    choiceId: string,
+    respondent = new E2EClient({ baseUrl }),
+    passwordToken?: string
+  ) {
     const openToken = await respondent.gqlOk<string>('openForm', OPEN_FORM_GQL, {
       input: { formId }
     })
 
     return respondent.gql('completeSubmission', COMPLETE_SUBMISSION_GQL, {
-      input: { formId, openToken, hiddenFields: [], answers: { workshop: { value: [choiceId] } } }
+      input: {
+        formId,
+        openToken,
+        passwordToken,
+        hiddenFields: [],
+        answers: { workshop: { value: [choiceId] } }
+      }
     })
   }
 
@@ -110,6 +120,41 @@ export function build(baseUrl: string) {
     const other = await submit('b')
     assert.ok(!other.errors?.length, JSON.stringify(other.errors))
     assert.strictEqual(await total(), 3)
+  })
+
+  test('a device that has used up its limit is rejected', async () => {
+    const device = new E2EClient({ baseUrl })
+    for (let i = 0; i < 2; i++) {
+      const result = await submit('b', device)
+      assert.ok(!result.errors?.length, JSON.stringify(result.errors))
+    }
+
+    const third = await submit('b', device)
+    assert.ok(third.errors.length > 0)
+    assert.match(third.errors[0].message, /submission quota limits/)
+    assert.strictEqual(await total(), 5)
+  })
+
+  test('a password token works only on the device that entered the password', async () => {
+    await owner.gqlOk('updateForm', UPDATE_FORM_GQL, {
+      input: { formId, requirePassword: true, password: 'open sesame' }
+    })
+    const device = new E2EClient({ baseUrl })
+    const passwordToken = await device.gqlOk<string>(
+      'verifyFormPassword',
+      VERIFY_FORM_PASSWORD_GQL,
+      {
+        input: { formId, password: 'open sesame' }
+      }
+    )
+
+    const other = await submit('b', new E2EClient({ baseUrl }), passwordToken)
+    assert.ok(other.errors.length > 0)
+    assert.match(other.errors[0].message, /Invalid form password token/)
+
+    const same = await submit('b', device, passwordToken)
+    assert.ok(!same.errors?.length, JSON.stringify(same.errors))
+    assert.strictEqual(await total(), 6)
   })
 
   return suite

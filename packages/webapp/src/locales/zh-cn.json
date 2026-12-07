@@ -1340,8 +1340,8 @@
           "hours": "小时"
         },
         "limitIP": {
-          "headline": "限制同一 IP 地址的提交频率",
-          "subHeadline": "如果您希望限制同一 IP 地址在一段时间内的提交次数，可以在此设置。",
+          "headline": "限制每位填写者的提交频率",
+          "subHeadline": "限制同一 IP 地址（若按设备计数，则为同一设备）在一段时间内的提交次数。",
           "times": "次数",
           "inEvery": "每隔",
           "byDevice": {

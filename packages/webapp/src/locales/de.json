@@ -1204,8 +1204,8 @@
           "hours": "Stunden"
         },
         "limitIP": {
-          "headline": "Häufigkeit der Einreichungen für dieselbe IP-Adresse begrenzen",
-          "subHeadline": "Sie können es hier einstellen, wenn Sie die Anzahl der Einreichungen von derselben IP-Adresse in einem Zeitraum begrenzen möchten.",
+          "headline": "Begrenzen, wie oft jede Person einreichen kann",
+          "subHeadline": "Begrenzt, wie oft dieselbe IP-Adresse oder, wenn Sie Geräte zählen, dasselbe Gerät in einem Zeitraum einreichen kann.",
           "times": "Zeiten",
           "inEvery": "in jeder",
           "byDevice": {

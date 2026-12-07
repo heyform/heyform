@@ -1343,8 +1343,8 @@
           "hours": "Hours"
         },
         "limitIP": {
-          "headline": "Limit the frequency of submitting for same IP address",
-          "subHeadline": "You can set it here if you want to limit the number of submitting times from a same IP address in a period.",
+          "headline": "Limit how often each respondent can submit",
+          "subHeadline": "Limit how many times the same IP address, or the same device if you count devices, can submit in a period.",
           "times": "times",
           "inEvery": "in every",
           "byDevice": {
