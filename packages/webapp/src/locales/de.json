@@ -1208,10 +1208,14 @@
           "hours": "Stunden"
         },
         "limitIP": {
-          "headline": "Häufigkeit der Einreichungen für dieselbe IP-Adresse begrenzen",
-          "subHeadline": "Sie können es hier einstellen, wenn Sie die Anzahl der Einreichungen von derselben IP-Adresse in einem Zeitraum begrenzen möchten.",
+          "headline": "Begrenzen, wie oft jede Person einreichen kann",
+          "subHeadline": "Begrenzt, wie oft dieselbe IP-Adresse oder, wenn Sie Geräte zählen, dasselbe Gerät in einem Zeitraum einreichen kann.",
           "times": "Zeiten",
-          "inEvery": "in jeder"
+          "inEvery": "in jeder",
+          "byDevice": {
+            "headline": "Geräte statt IP-Adressen zählen",
+            "subHeadline": "Personen im selben Netzwerk, z. B. im WLAN einer Veranstaltung, können dann jeweils einzeln teilnehmen. Das Löschen der Browserdaten oder ein privates Fenster setzt das Limit zurück."
+          }
         },
         "displayIpAddress": {
           "headline": "IP-Adressen der Teilnehmer anzeigen",
@@ -1541,10 +1545,8 @@
         "importDone": "Importierte Übersetzungen: {{count}}",
         "importNothing": "Die Datei ändert keine Übersetzungen",
         "importSkipped": "Übersprungene Zeilen, die zu keinem Text in diesem Formular passen: {{count}}",
-        "default": "Standard",
-        "setDefault": "Als Standard festlegen",
         "languageMenu": "Optionen für {{language}}",
-        "importInvalid": "Verwende eine Spalte pro Sprache mit Überschriften wie English (en-us). Die Ausgangssprache steht zuerst. Nutze die exportierte Datei als Vorlage.",
+        "importInvalid": "Nutze die exportierte Datei als Vorlage: zuerst die Spalte Key, dann eine Spalte pro Sprache mit Überschriften wie English (en-us), beginnend mit der Ausgangssprache.",
         "original": "Original",
         "emptyHeadline": "Übersetzen Sie Ihr Formular",
         "emptySubHeadline": "Fügen Sie eine Sprache hinzu und schreiben Sie jede Übersetzung selbst oder ergänzen Sie den Rest mit „Automatisch übersetzen“. Befragte sehen eine Sprache, wenn der Formularlink mit ?lang= und ihrem Code endet, z. B. ?lang=fr.",

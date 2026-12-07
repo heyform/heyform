@@ -176,7 +176,7 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
   function handleLocaleChange(locale: string) {
     localeRef.current = locale
 
-    replaceFormLanguageInURL(locale, form.settings)
+    replaceFormLanguageInURL(locale)
   }
 
   async function handleSubmit(values: Any, partialSubmission?: boolean, stripe?: Any) {

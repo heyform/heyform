@@ -1204,10 +1204,14 @@
           "hours": "Godziny"
         },
         "limitIP": {
-          "headline": "Ogranicz częstotliwość przesyłania dla tego samego adresu IP",
-          "subHeadline": "Możesz to ustawić tutaj, jeśli chcesz ograniczyć liczbę przesłań z tego samego adresu IP w danym okresie.",
+          "headline": "Ogranicz, jak często każdy respondent może przesyłać",
+          "subHeadline": "Ogranicza, ile razy ten sam adres IP lub, jeśli liczysz urządzenia, to samo urządzenie może przesłać formularz w danym okresie.",
           "times": "razy",
-          "inEvery": "w każdym"
+          "inEvery": "w każdym",
+          "byDevice": {
+            "headline": "Licz urządzenia zamiast adresów IP",
+            "subHeadline": "Osoby w tej samej sieci, np. Wi-Fi na wydarzeniu, mogą wtedy przesłać zgłoszenie każda z osobna. Wyczyszczenie danych przeglądarki lub użycie okna prywatnego resetuje limit."
+          }
         },
         "displayIpAddress": {
           "headline": "Pokazuj adresy IP respondentów",
@@ -1537,10 +1541,8 @@
         "importDone": "Zaimportowane tłumaczenia: {{count}}",
         "importNothing": "Plik nie zmienia żadnych tłumaczeń",
         "importSkipped": "Pominięte wiersze, które nie pasują do żadnego tekstu w tym formularzu: {{count}}",
-        "default": "Domyślny",
-        "setDefault": "Ustaw jako domyślny",
         "languageMenu": "Opcje języka {{language}}",
-        "importInvalid": "Użyj jednej kolumny na język i nagłówków w formacie English (en-us). Zacznij od języka źródłowego i użyj wyeksportowanego pliku jako wzoru.",
+        "importInvalid": "Użyj wyeksportowanego pliku jako wzoru: najpierw kolumna Key, potem jedna kolumna na język z nagłówkami w formacie English (en-us), zaczynając od języka źródłowego.",
         "original": "Oryginał",
         "emptyHeadline": "Przetłumacz formularz",
         "emptySubHeadline": "Dodaj język, a następnie napisz każde tłumaczenie samodzielnie lub uzupełnij resztę funkcją Przetłumacz automatycznie. Respondenci widzą dany język, gdy link do formularza kończy się na ?lang= i kod języka, np. ?lang=fr.",

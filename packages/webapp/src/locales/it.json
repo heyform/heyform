@@ -1266,10 +1266,14 @@
           "hours": "Ore"
         },
         "limitIP": {
-          "headline": "Limita la frequenza di invio per lo stesso indirizzo IP",
-          "subHeadline": "Imposta qui se vuoi limitare il numero di volte che un utente può inviare il modulo dallo stesso IP in un determinato periodo.",
+          "headline": "Limita la frequenza di invio di ogni partecipante",
+          "subHeadline": "Limita quante volte lo stesso indirizzo IP, o lo stesso dispositivo se conti i dispositivi, può inviare il modulo in un periodo.",
           "times": "volte",
-          "inEvery": "ogni"
+          "inEvery": "ogni",
+          "byDevice": {
+            "headline": "Conta i dispositivi invece degli indirizzi IP",
+            "subHeadline": "Le persone sulla stessa rete, come il Wi-Fi di un evento, possono così inviare ciascuna la propria risposta. Cancellare i dati del browser o usare una finestra privata azzera il limite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostra gli indirizzi IP dei partecipanti",
@@ -1599,10 +1603,8 @@
         "importDone": "Traduzioni importate: {{count}}",
         "importNothing": "Il file non modifica nessuna traduzione",
         "importSkipped": "Righe saltate perché non corrispondono a nessun testo di questo modulo: {{count}}",
-        "default": "Predefinita",
-        "setDefault": "Imposta come predefinita",
         "languageMenu": "Opzioni per {{language}}",
-        "importInvalid": "Usa una colonna per lingua con intestazioni come English (en-us). Inizia dalla lingua originale e usa il file esportato come modello.",
+        "importInvalid": "Usa il file esportato come modello: prima la colonna Key, poi una colonna per lingua con intestazioni come English (en-us), a partire dalla lingua originale.",
         "original": "Originale",
         "emptyHeadline": "Traduci il tuo modulo",
         "emptySubHeadline": "Aggiungi una lingua, poi scrivi ogni traduzione tu stesso o completa il resto con Traduci automaticamente. I partecipanti vedono una lingua quando il link del modulo termina con ?lang= e il suo codice, ad esempio ?lang=fr.",

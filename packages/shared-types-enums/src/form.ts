@@ -36,6 +36,7 @@ export interface FormSettings {
   enableIpLimit?: boolean
   ipLimitCount?: number
   ipLimitTime?: number
+  ipLimitByDevice?: boolean
   displayIpAddress?: boolean
   enableProgress?: boolean
 
@@ -50,8 +51,6 @@ export interface FormSettings {
   locale?: string
   // Language the author confirmed for the form's original text.
   sourceLanguage?: string
-  // Initial respondent language, when different from the source.
-  defaultLanguage?: string
   languages?: string[]
   // Lets respondents pick one of the form's languages from the form's header
   enableLanguageSwitcher?: boolean

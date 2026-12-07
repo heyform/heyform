@@ -346,7 +346,6 @@ export class FormService {
           ...pickObject(form?.settings || {}, [
             'locale',
             'sourceLanguage',
-            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -377,7 +376,6 @@ export class FormService {
           ...pickObject(form?.settings || {}, [
             'locale',
             'sourceLanguage',
-            'defaultLanguage',
             'enableClosedMessage',
             'closedFormTitle',
             'closedFormDescription'
@@ -418,7 +416,6 @@ export class FormService {
       'openLinksInNewTab',
       'locale',
       'sourceLanguage',
-      'defaultLanguage',
       'enableClosedMessage',
       'closedFormTitle',
       'closedFormDescription'

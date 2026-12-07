@@ -1271,10 +1271,14 @@
           "hours": "Horas"
         },
         "limitIP": {
-          "headline": "Limitar la frecuencia de envío desde la misma dirección IP",
-          "subHeadline": "Puedes definirlo aquí si quieres limitar el número de envíos desde una misma dirección IP en un periodo.",
+          "headline": "Limitar con qué frecuencia puede enviar cada encuestado",
+          "subHeadline": "Limita cuántas veces puede enviar una misma dirección IP, o un mismo dispositivo si cuentas dispositivos, en un periodo.",
           "times": "veces",
-          "inEvery": "cada"
+          "inEvery": "cada",
+          "byDevice": {
+            "headline": "Contar dispositivos en lugar de direcciones IP",
+            "subHeadline": "Así, cada persona de una misma red, como el wifi de un evento, puede enviar su respuesta. Borrar los datos del navegador o usar una ventana privada restablece el límite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostrar las direcciones IP de los encuestados",
@@ -1606,10 +1610,8 @@
         "importDone": "Traducciones importadas: {{count}}",
         "importNothing": "El archivo no cambia ninguna traducción",
         "importSkipped": "Filas omitidas porque no coinciden con ningún texto de este formulario: {{count}}",
-        "default": "Predeterminado",
-        "setDefault": "Establecer como predeterminado",
         "languageMenu": "Opciones de {{language}}",
-        "importInvalid": "Usa una columna por idioma con encabezados como English (en-us). Empieza por el idioma original y usa el archivo exportado como plantilla.",
+        "importInvalid": "Usa el archivo exportado como plantilla: primero la columna Key y después una columna por idioma con encabezados como English (en-us), empezando por el idioma original.",
         "original": "Original",
         "emptyHeadline": "Traduce tu formulario",
         "emptySubHeadline": "Añade un idioma y escribe cada traducción tú mismo o completa el resto con Traducir automáticamente. Los encuestados ven un idioma cuando el enlace del formulario termina en ?lang= y su código, por ejemplo ?lang=fr.",

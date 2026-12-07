@@ -6,8 +6,9 @@ import {
   SubmissionStatusEnum,
   Variable
 } from '@heyform-inc/shared-types-enums'
-import { BadRequestException, Headers, HttpStatus, UseGuards } from '@nestjs/common'
+import { BadRequestException, HttpStatus, UseGuards } from '@nestjs/common'
 
+import { GraphqlAnonymousId } from '@decorator'
 import { DISABLE_SUBMISSION_IP } from '@environments'
 import { CompleteSubmissionInput, CompleteSubmissionType } from '@graphql'
 import { EndpointAnonymousIdGuard } from '@guard'
@@ -58,7 +59,7 @@ export class CompleteSubmissionResolver {
   @Mutation(returns => CompleteSubmissionType)
   async completeSubmission(
     @GqlClient() client: ClientInfo,
-    @Headers('x-anonymous-id') anonymousId: string,
+    @GraphqlAnonymousId() anonymousId: string,
     @Args('input') input: CompleteSubmissionInput
   ): Promise<CompleteSubmissionType> {
     const form = await this.formService.findById(input.formId)
@@ -165,10 +166,14 @@ export class CompleteSubmissionResolver {
       form.settings.enableIpLimit &&
       helper.isValid(form.settings.ipLimitCount) &&
       form.settings.ipLimitCount > 0
+    // Respondents behind the same NAT share an IP, so the limit can count browsers instead.
+    const limitKey = form.settings.ipLimitByDevice
+      ? `device:${anonymousId.slice(0, 64)}`
+      : client.ip
 
     // checkIp() counts the submission, so it runs only once the response is going to be stored
     if (isIpLimited) {
-      await this.submissionIpLimitService.checkIp(form, client.ip)
+      await this.submissionIpLimitService.checkIp(form, limitKey)
     }
 
     let category = SubmissionCategoryEnum.INBOX
@@ -257,7 +262,7 @@ export class CompleteSubmissionResolver {
       // Nothing was stored, so the attempt must not use up the IP limit: a respondent told
       // that an option is full can still pick another one
       if (isIpLimited) {
-        await this.submissionIpLimitService.releaseIp(form, client.ip)
+        await this.submissionIpLimitService.releaseIp(form, limitKey)
       }
 
       throw err

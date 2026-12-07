@@ -4,6 +4,7 @@ import { test, vi } from 'vitest'
 import {
   getFormLanguage,
   getInitialFormLanguage,
+  getLinkedFormLanguage,
   getRequestedLanguage,
   replaceFormLanguageInURL
 } from '../src/pages/form/Render/utils/brower-language'
@@ -37,42 +38,66 @@ test('?lang= picks the primary language or a translation, and ignores the rest',
   assert.strictEqual(getRequestedLanguage('fr', 'en'), undefined)
   assert.strictEqual(getRequestedLanguage('en-GB', 'en'), 'en')
   assert.strictEqual(getRequestedLanguage('fr', undefined, ['fr']), 'fr')
+  // Chinese script and region tags map to Simplified or Traditional
+  for (const code of ['zh-Hans', 'zh-Hans-CN', 'zh-Hans-HK', 'zh-SG']) {
+    assert.strictEqual(getRequestedLanguage(code, 'en', translations), 'zh-cn')
+  }
+  for (const code of ['zh-Hant', 'zh-Hant-TW', 'zh-HK', 'zh-MO']) {
+    assert.strictEqual(getRequestedLanguage(code, 'en', translations), 'zh-tw')
+  }
+  assert.strictEqual(getRequestedLanguage('zh-HK', 'en', ['zh-cn']), undefined)
 })
 
-test('respondent and preview language overrides take precedence over an available default', () => {
-  const settings = { locale: 'en', languages: ['fr', 'de'], defaultLanguage: 'fr' }
-  assert.strictEqual(getInitialFormLanguage(settings), 'fr')
-  assert.strictEqual(getInitialFormLanguage(settings, 'en-US'), 'en')
-  assert.strictEqual(getInitialFormLanguage(settings, 'de'), 'de')
-  assert.strictEqual(getInitialFormLanguage(settings, 'ja'), 'fr')
-  assert.strictEqual(getInitialFormLanguage({ ...settings, languages: ['de'] }), 'en')
-  assert.strictEqual(getInitialFormLanguage({ locale: 'de' }), 'de')
+test('?lang= wins, then the first browser language the form has, then the source', () => {
+  const settings = { locale: 'en', languages: ['fr', 'de'] }
+  assert.strictEqual(getInitialFormLanguage(settings, undefined, []), 'en')
+  assert.strictEqual(getInitialFormLanguage(settings, undefined, ['fr-FR', 'en']), 'fr')
+  assert.strictEqual(getInitialFormLanguage(settings, undefined, ['ja', 'de-CH', 'fr']), 'de')
+  assert.strictEqual(getInitialFormLanguage(settings, undefined, ['ja']), 'en')
+  assert.strictEqual(getInitialFormLanguage(settings, 'en-US', ['fr']), 'en')
+  assert.strictEqual(getInitialFormLanguage(settings, 'de', ['fr']), 'de')
+  assert.strictEqual(getInitialFormLanguage(settings, 'ja', ['fr']), 'fr')
+  assert.strictEqual(getInitialFormLanguage({ locale: 'de' }, undefined, ['fr']), 'de')
+  assert.strictEqual(getInitialFormLanguage(undefined, undefined, []), 'en')
+  // English (UK) is its own language, and other English variants use the US one
+  const english = { locale: 'en', languages: ['en-gb'] }
+  assert.strictEqual(getInitialFormLanguage(english, undefined, ['en-GB']), 'en-gb')
+  assert.strictEqual(getInitialFormLanguage(english, undefined, ['en-AU']), 'en')
   const withEnglish = { sourceLanguage: 'zh-cn', locale: 'en', languages: ['en'] }
-  assert.strictEqual(getInitialFormLanguage(withEnglish), 'zh-cn')
-  assert.strictEqual(getInitialFormLanguage(withEnglish, 'en-US'), 'en')
-  assert.strictEqual(getInitialFormLanguage({ ...withEnglish, defaultLanguage: 'en' }), 'en')
+  assert.strictEqual(getInitialFormLanguage(withEnglish, undefined, []), 'zh-cn')
+  assert.strictEqual(getInitialFormLanguage(withEnglish, undefined, ['zh-CN', 'en']), 'zh-cn')
+  assert.strictEqual(getInitialFormLanguage(withEnglish, undefined, ['en-US']), 'en')
+  assert.strictEqual(getInitialFormLanguage(withEnglish, 'en-US', ['zh']), 'en')
 })
 
-test('switching back to Default removes only lang from the public form URL', () => {
-  const location = new URL('https://example.com/form/Hfwghi1k?ref=email#question')
+test('a picked or linked language stays in the URL, even when it is the browser language', () => {
+  const location = new URL('https://example.com/form/Hfwghi1k?ref=email&lang=FR#question')
   const state = { id: 'form' }
   const replaceState = vi.fn((_state, _title, url: URL) => {
     location.href = url.href
   })
   vi.stubGlobal('window', { location, history: { state, replaceState } })
   try {
-    const settings = { sourceLanguage: 'zh-cn', languages: ['en', 'fr'], defaultLanguage: 'fr' }
-    replaceFormLanguageInURL('en', settings)
-    assert.strictEqual(location.search, '?ref=email&lang=en')
-    replaceFormLanguageInURL('zh-cn', settings)
+    const settings = { sourceLanguage: 'zh-cn', languages: ['en', 'fr'] }
+    assert.strictEqual(getInitialFormLanguage(settings, undefined, ['fr-FR']), 'fr')
+    // A French browser opening a French link keeps it, so the link can be shared as it is
+    replaceFormLanguageInURL(getLinkedFormLanguage(settings, 'FR'))
+    assert.strictEqual(location.search, '?ref=email&lang=fr')
+    replaceFormLanguageInURL('zh-cn')
     assert.strictEqual(location.search, '?ref=email&lang=zh-cn')
-    replaceFormLanguageInURL('fr', settings)
+    // A language the form doesn't have is removed
+    replaceFormLanguageInURL(getLinkedFormLanguage(settings, 'de'))
     assert.strictEqual(location.href, 'https://example.com/form/Hfwghi1k?ref=email#question')
-    assert.strictEqual(getInitialFormLanguage(settings), 'fr')
     assert.strictEqual(replaceState.mock.lastCall?.[0], state)
   } finally {
     vi.unstubAllGlobals()
   }
+})
+
+test('a form saved without a language list still opens', () => {
+  const settings = { locale: 'en', languages: null } as any
+  assert.strictEqual(getInitialFormLanguage(settings, 'fr', ['en-US']), 'en')
+  assert.strictEqual(getLinkedFormLanguage(settings, 'en'), 'en')
 })
 
 test('form language, branding query and metadata restoration', () => {

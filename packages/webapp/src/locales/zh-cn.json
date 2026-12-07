@@ -1344,10 +1344,14 @@
           "hours": "小时"
         },
         "limitIP": {
-          "headline": "限制同一 IP 地址的提交频率",
-          "subHeadline": "如果您希望限制同一 IP 地址在一段时间内的提交次数，可以在此设置。",
+          "headline": "限制每位填写者的提交频率",
+          "subHeadline": "限制同一 IP 地址（若按设备计数，则为同一设备）在一段时间内的提交次数。",
           "times": "次数",
-          "inEvery": "每隔"
+          "inEvery": "每隔",
+          "byDevice": {
+            "headline": "按设备而非 IP 地址计数",
+            "subHeadline": "这样，同一网络（例如活动现场的 Wi-Fi）中的每个人都可以提交。清除浏览器数据或使用无痕窗口会重置该限制。"
+          }
         },
         "displayIpAddress": {
           "headline": "显示填写者的 IP 地址",
@@ -1701,10 +1705,8 @@
         "importDone": "已导入的翻译：{{count}}",
         "importNothing": "该文件没有更改任何翻译",
         "importSkipped": "因与此表单中的文本不匹配而跳过的行：{{count}}",
-        "default": "默认",
-        "setDefault": "设为默认语言",
         "languageMenu": "{{language}}选项",
-        "importInvalid": "每种语言占一列，表头格式为 English (en-us)。第一列为原文语言，请参照导出的 CSV 文件。",
+        "importInvalid": "请参照导出的 CSV 文件：第一列为 Key，之后每种语言占一列，表头格式为 English (en-us)，从原文语言开始。",
         "original": "原文",
         "emptyHeadline": "翻译你的表单",
         "emptySubHeadline": "添加一种语言，然后自己撰写每条翻译，或用自动翻译补全其余内容。表单链接以 ?lang= 加语言代码结尾（例如 ?lang=fr）时，填写者会看到该语言。",

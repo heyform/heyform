@@ -524,11 +524,6 @@ export class UpdateFormInput extends FormDetailInput {
   @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
   sourceLanguage?: string
 
-  @Field({ nullable: true })
-  @IsOptional()
-  @IsString()
-  defaultLanguage?: string
-
   @Field(type => [String], { nullable: true })
   @IsOptional()
   @IsArray()
@@ -572,6 +567,10 @@ export class UpdateFormInput extends FormDetailInput {
   @Field({ nullable: true })
   @IsOptional()
   ipLimitTime?: number
+
+  @Field({ nullable: true })
+  @IsOptional()
+  ipLimitByDevice?: boolean
 
   @Field({ nullable: true })
   @IsOptional()
@@ -1096,6 +1095,9 @@ export class FormSettingType {
   ipLimitTime?: number
 
   @Field({ nullable: true })
+  ipLimitByDevice?: boolean
+
+  @Field({ nullable: true })
   displayIpAddress?: boolean
 
   @Field({ nullable: true })
@@ -1118,9 +1120,6 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   sourceLanguage?: string
-
-  @Field({ nullable: true })
-  defaultLanguage?: string
 
   @Field(type => [String], { nullable: true, defaultValue: [] })
   languages?: string[]

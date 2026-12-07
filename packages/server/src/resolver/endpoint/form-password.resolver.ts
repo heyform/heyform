@@ -1,10 +1,6 @@
-import {
-  BadRequestException,
-  Headers,
-  InternalServerErrorException,
-  UseGuards
-} from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, UseGuards } from '@nestjs/common'
 
+import { GraphqlAnonymousId } from '@decorator'
 import { BCRYPT_SALT, FORM_ENCRYPTION_KEY } from '@environments'
 import { VerifyPasswordInput } from '@graphql'
 import { EndpointAnonymousIdGuard } from '@guard'
@@ -20,7 +16,7 @@ export class FormPasswordResolver {
 
   @Query(returns => String)
   async verifyFormPassword(
-    @Headers('x-anonymous-id') anonymousId: string,
+    @GraphqlAnonymousId() anonymousId: string,
     @Args('input') input: VerifyPasswordInput
   ): Promise<string> {
     const form = await this.formService.findById(input.formId)

@@ -566,28 +566,22 @@ export function getTranslationTargetLanguages(settings: FormSettings | undefined
   return normalizeTranslationLanguages(settings?.languages).filter(language => language !== source)
 }
 
-export function getDefaultContentLanguage(settings: FormSettings | undefined): string {
-  const language = settings?.defaultLanguage
-  return getTranslationTargetLanguages(settings).includes(language)
-    ? language
-    : getSourceLanguage(settings)
-}
-
 export function getLanguageSettingUpdates(
   settings: FormSettings | undefined,
-  input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages' | 'defaultLanguage'>
+  input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages'>
 ) {
   const updates: {
     'settings.sourceLanguage'?: string
-    'settings.defaultLanguage'?: string
     'settings.languages'?: string[]
     $pull?: { 'settings.languages': { $in: string[] } }
   } = {}
-  const configurationChanged =
-    input.sourceLanguage !== undefined ||
-    input.languages !== undefined ||
-    input.locale !== undefined
-  if (!configurationChanged && input.defaultLanguage === undefined) return updates
+  if (
+    input.sourceLanguage === undefined &&
+    input.languages === undefined &&
+    input.locale === undefined
+  ) {
+    return updates
+  }
 
   const sourceLanguage = input.sourceLanguage ?? settings?.sourceLanguage
   const source = getSourceLanguage({ sourceLanguage, locale: input.locale || settings?.locale })
@@ -614,19 +608,6 @@ export function getLanguageSettingUpdates(
       language => typeof language === 'string' && normalizeLanguageCode(language) === source
     )
     updates.$pull = { 'settings.languages': { $in: duplicates } }
-  }
-
-  if (input.defaultLanguage !== undefined) {
-    const language = input.defaultLanguage ?? source
-    if (language !== source && !targets.includes(language)) {
-      throw new BadRequestException('Default language must be one of the form languages')
-    }
-    updates['settings.defaultLanguage'] = language
-  } else if (settings?.defaultLanguage && configurationChanged) {
-    const previous = settings.defaultLanguage
-    // A legacy default can name a translation whose code also matched the old UI locale.
-    const next = configured.includes(previous) && targets.includes(previous) ? previous : source
-    if (previous !== next) updates['settings.defaultLanguage'] = next
   }
   return updates
 }

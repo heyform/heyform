@@ -465,6 +465,12 @@ export const OPEN_FORM_GQL = /* GraphQL */ `
   }
 `
 
+export const VERIFY_FORM_PASSWORD_GQL = /* GraphQL */ `
+  query verifyFormPassword($input: VerifyPasswordInput!) {
+    verifyFormPassword(input: $input)
+  }
+`
+
 export const COMPLETE_SUBMISSION_GQL = /* GraphQL */ `
   mutation completeSubmission($input: CompleteSubmissionInput!) {
     completeSubmission(input: $input) {

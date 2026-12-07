@@ -1208,10 +1208,14 @@
           "hours": "Heures"
         },
         "limitIP": {
-          "headline": "Limiter la fréquence des soumissions pour une même adresse IP",
-          "subHeadline": "Vous pouvez le définir ici si vous souhaitez limiter le nombre de fois qu'une même adresse IP peut soumettre dans une période.",
+          "headline": "Limiter la fréquence des soumissions de chaque répondant",
+          "subHeadline": "Limite le nombre de soumissions d'une même adresse IP, ou d'un même appareil si vous comptez les appareils, sur une période.",
           "times": "fois",
-          "inEvery": "dans chaque"
+          "inEvery": "dans chaque",
+          "byDevice": {
+            "headline": "Compter les appareils plutôt que les adresses IP",
+            "subHeadline": "Les personnes d'un même réseau, comme le Wi-Fi d'un événement, peuvent alors chacune répondre. Effacer les données du navigateur ou utiliser une fenêtre privée réinitialise la limite."
+          }
         },
         "displayIpAddress": {
           "headline": "Afficher les adresses IP des répondants",
@@ -1546,10 +1550,8 @@
         "importDone": "Traductions importées : {{count}}",
         "importNothing": "Le fichier ne modifie aucune traduction",
         "importSkipped": "Lignes ignorées car elles ne correspondent à aucun texte de ce formulaire : {{count}}",
-        "default": "Par défaut",
-        "setDefault": "Définir par défaut",
         "languageMenu": "Options pour {{language}}",
-        "importInvalid": "Utilisez une colonne par langue avec des en-têtes comme English (en-us). Placez la langue source en premier et utilisez le fichier exporté comme modèle.",
+        "importInvalid": "Utilisez le fichier exporté comme modèle : d'abord la colonne Key, puis une colonne par langue avec des en-têtes comme English (en-us), en commençant par la langue source.",
         "original": "Original",
         "emptyHeadline": "Traduisez votre formulaire",
         "emptySubHeadline": "Ajoutez une langue, puis écrivez chaque traduction vous-même ou complétez le reste avec Traduire automatiquement. Les répondants voient une langue quand le lien du formulaire se termine par ?lang= et son code, par exemple ?lang=fr.",
