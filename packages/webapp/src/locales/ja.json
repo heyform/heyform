@@ -1533,8 +1533,6 @@
         "importDone": "インポートした翻訳: {{count}}",
         "importNothing": "このファイルで変わる翻訳はありません",
         "importSkipped": "このフォームのテキストに一致しないためスキップした行: {{count}}",
-        "default": "デフォルト",
-        "setDefault": "デフォルトに設定",
         "languageMenu": "{{language}}のオプション",
         "importInvalid": "エクスポートしたファイルをひな形として使用してください。最初の列は Key、続いて言語ごとの列を English (en-us) の形式の見出しで並べ、原文の言語から始めます。",
         "original": "元のテキスト",

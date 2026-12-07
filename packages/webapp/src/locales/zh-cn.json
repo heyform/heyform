@@ -1697,8 +1697,6 @@
         "importDone": "已导入的翻译：{{count}}",
         "importNothing": "该文件没有更改任何翻译",
         "importSkipped": "因与此表单中的文本不匹配而跳过的行：{{count}}",
-        "default": "默认",
-        "setDefault": "设为默认语言",
         "languageMenu": "{{language}}选项",
         "importInvalid": "请参照导出的 CSV 文件：第一列为 Key，之后每种语言占一列，表头格式为 English (en-us)，从原文语言开始。",
         "original": "原文",

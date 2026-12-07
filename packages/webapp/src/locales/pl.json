@@ -1533,8 +1533,6 @@
         "importDone": "Zaimportowane tłumaczenia: {{count}}",
         "importNothing": "Plik nie zmienia żadnych tłumaczeń",
         "importSkipped": "Pominięte wiersze, które nie pasują do żadnego tekstu w tym formularzu: {{count}}",
-        "default": "Domyślny",
-        "setDefault": "Ustaw jako domyślny",
         "languageMenu": "Opcje języka {{language}}",
         "importInvalid": "Użyj wyeksportowanego pliku jako wzoru: najpierw kolumna Key, potem jedna kolumna na język z nagłówkami w formacie English (en-us), zaczynając od języka źródłowego.",
         "original": "Oryginał",

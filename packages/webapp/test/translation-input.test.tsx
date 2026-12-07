@@ -70,7 +70,6 @@ test('the original is read-only and a translation set as default can still be ed
           title: language === 'en' ? 'English (US)' : 'French',
           sections
         }))}
-        defaultLanguage="fr"
         updatingLanguages={false}
         onLanguageAction={vi.fn()}
         onCellFocus={onCellFocus}

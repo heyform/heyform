@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react'
 import {
   getFormLanguage,
   getInitialFormLanguage,
+  getLinkedFormLanguage,
   replaceFormLanguageInURL
 } from './utils/brower-language'
 import { setFormMetadata } from './utils/metadata'
@@ -38,7 +39,8 @@ export default function FormRender() {
     setForm(result)
     const language = getFormLanguage(LANGUAGES, getInitialFormLanguage(result.settings, query.lang))
     setLocale(language)
-    if (query.lang) replaceFormLanguageInURL(language, result.settings)
+    // A language the form doesn't have is dropped from the link; one it has keeps its own code
+    if (query.lang) replaceFormLanguageInURL(getLinkedFormLanguage(result.settings, query.lang))
 
     return true
   }

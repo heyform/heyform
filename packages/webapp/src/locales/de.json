@@ -1537,8 +1537,6 @@
         "importDone": "Importierte Übersetzungen: {{count}}",
         "importNothing": "Die Datei ändert keine Übersetzungen",
         "importSkipped": "Übersprungene Zeilen, die zu keinem Text in diesem Formular passen: {{count}}",
-        "default": "Standard",
-        "setDefault": "Als Standard festlegen",
         "languageMenu": "Optionen für {{language}}",
         "importInvalid": "Nutze die exportierte Datei als Vorlage: zuerst die Spalte Key, dann eine Spalte pro Sprache mit Überschriften wie English (en-us), beginnend mit der Ausgangssprache.",
         "original": "Original",

@@ -1595,8 +1595,6 @@
         "importDone": "Traduzioni importate: {{count}}",
         "importNothing": "Il file non modifica nessuna traduzione",
         "importSkipped": "Righe saltate perché non corrispondono a nessun testo di questo modulo: {{count}}",
-        "default": "Predefinita",
-        "setDefault": "Imposta come predefinita",
         "languageMenu": "Opzioni per {{language}}",
         "importInvalid": "Usa il file esportato come modello: prima la colonna Key, poi una colonna per lingua con intestazioni come English (en-us), a partire dalla lingua originale.",
         "original": "Originale",
