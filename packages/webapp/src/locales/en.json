@@ -1317,6 +1317,10 @@
           "headline": "Navigation arrows",
           "subHeadline": "You can enable it to let respondents navigate between questions."
         },
+        "autoAdvance": {
+          "headline": "Auto-advance",
+          "subHeadline": "Move on as soon as a respondent picks an answer to a single-choice, yes/no, rating or similar question, without a Next button."
+        },
         "openLinksInNewTab": {
           "headline": "Open external links in a new tab",
           "subHeadline": "When enabled, links in your questions open in a new browser tab instead of inside the embedded form, avoiding blocked or broken pages when the form is embedded on another site."

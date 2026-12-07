@@ -412,6 +412,7 @@ export class FormService {
       'enableProgress',
       'enableQuestionList',
       'enableNavigationArrows',
+      'enableAutoAdvance',
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',

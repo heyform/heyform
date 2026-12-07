@@ -58,6 +58,8 @@ export interface FormSettings {
   // Question navigation
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
+  // Choosing a single answer moves on without a Next button
+  enableAutoAdvance?: boolean
 
   // Links
   openLinksInNewTab?: boolean
