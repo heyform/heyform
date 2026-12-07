@@ -101,5 +101,16 @@ export function build(baseUrl: string) {
     assert.match(third.errors[0].message, /submission quota limits/)
   })
 
+  test('devices behind one IP can be limited separately', async () => {
+    await owner.gqlOk('updateForm', UPDATE_FORM_GQL, {
+      input: { formId, ipLimitByDevice: true }
+    })
+
+    // The IP has used up its limit, but this is another device
+    const other = await submit('b')
+    assert.ok(!other.errors?.length, JSON.stringify(other.errors))
+    assert.strictEqual(await total(), 3)
+  })
+
   return suite
 }

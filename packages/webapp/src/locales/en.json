@@ -1346,7 +1346,11 @@
           "headline": "Limit the frequency of submitting for same IP address",
           "subHeadline": "You can set it here if you want to limit the number of submitting times from a same IP address in a period.",
           "times": "times",
-          "inEvery": "in every"
+          "inEvery": "in every",
+          "byDevice": {
+            "headline": "Count devices instead of IP addresses",
+            "subHeadline": "People on the same network, such as a venue's Wi-Fi, can then each submit. Clearing browser data or using a private window resets the limit."
+          }
         },
         "displayIpAddress": {
           "headline": "Show respondents' IP addresses",

@@ -365,6 +365,7 @@ export class RestApiService {
       'generatePseudonymId',
       'enableQuotaLimit',
       'enableIpLimit',
+      'ipLimitByDevice',
       'displayIpAddress',
       'enableProgress',
       'enableQuestionList',

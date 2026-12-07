@@ -1207,7 +1207,11 @@
           "headline": "Limiter la fréquence des soumissions pour une même adresse IP",
           "subHeadline": "Vous pouvez le définir ici si vous souhaitez limiter le nombre de fois qu'une même adresse IP peut soumettre dans une période.",
           "times": "fois",
-          "inEvery": "dans chaque"
+          "inEvery": "dans chaque",
+          "byDevice": {
+            "headline": "Compter les appareils plutôt que les adresses IP",
+            "subHeadline": "Les personnes d'un même réseau, comme le Wi-Fi d'un événement, peuvent alors chacune répondre. Effacer les données du navigateur ou utiliser une fenêtre privée réinitialise la limite."
+          }
         },
         "displayIpAddress": {
           "headline": "Afficher les adresses IP des répondants",

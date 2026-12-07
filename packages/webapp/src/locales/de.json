@@ -1207,7 +1207,11 @@
           "headline": "Häufigkeit der Einreichungen für dieselbe IP-Adresse begrenzen",
           "subHeadline": "Sie können es hier einstellen, wenn Sie die Anzahl der Einreichungen von derselben IP-Adresse in einem Zeitraum begrenzen möchten.",
           "times": "Zeiten",
-          "inEvery": "in jeder"
+          "inEvery": "in jeder",
+          "byDevice": {
+            "headline": "Geräte statt IP-Adressen zählen",
+            "subHeadline": "Personen im selben Netzwerk, z. B. im WLAN einer Veranstaltung, können dann jeweils einzeln teilnehmen. Das Löschen der Browserdaten oder ein privates Fenster setzt das Limit zurück."
+          }
         },
         "displayIpAddress": {
           "headline": "IP-Adressen der Teilnehmer anzeigen",

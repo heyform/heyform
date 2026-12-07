@@ -36,6 +36,7 @@ export interface FormSettings {
   enableIpLimit?: boolean
   ipLimitCount?: number
   ipLimitTime?: number
+  ipLimitByDevice?: boolean
   displayIpAddress?: boolean
   enableProgress?: boolean
 

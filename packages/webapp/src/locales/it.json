@@ -1265,7 +1265,11 @@
           "headline": "Limita la frequenza di invio per lo stesso indirizzo IP",
           "subHeadline": "Imposta qui se vuoi limitare il numero di volte che un utente può inviare il modulo dallo stesso IP in un determinato periodo.",
           "times": "volte",
-          "inEvery": "ogni"
+          "inEvery": "ogni",
+          "byDevice": {
+            "headline": "Conta i dispositivi invece degli indirizzi IP",
+            "subHeadline": "Le persone sulla stessa rete, come il Wi-Fi di un evento, possono così inviare ciascuna la propria risposta. Cancellare i dati del browser o usare una finestra privata azzera il limite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostra gli indirizzi IP dei partecipanti",
