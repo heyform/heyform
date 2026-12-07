@@ -1204,8 +1204,8 @@
           "hours": "Heures"
         },
         "limitIP": {
-          "headline": "Limiter la fréquence des soumissions pour une même adresse IP",
-          "subHeadline": "Vous pouvez le définir ici si vous souhaitez limiter le nombre de fois qu'une même adresse IP peut soumettre dans une période.",
+          "headline": "Limiter la fréquence des soumissions de chaque répondant",
+          "subHeadline": "Limite le nombre de soumissions d'une même adresse IP, ou d'un même appareil si vous comptez les appareils, sur une période.",
           "times": "fois",
           "inEvery": "dans chaque",
           "byDevice": {

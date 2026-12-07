@@ -1200,8 +1200,8 @@
           "hours": "Godziny"
         },
         "limitIP": {
-          "headline": "Ogranicz częstotliwość przesyłania dla tego samego adresu IP",
-          "subHeadline": "Możesz to ustawić tutaj, jeśli chcesz ograniczyć liczbę przesłań z tego samego adresu IP w danym okresie.",
+          "headline": "Ogranicz, jak często każdy respondent może przesyłać",
+          "subHeadline": "Ogranicza, ile razy ten sam adres IP lub, jeśli liczysz urządzenia, to samo urządzenie może przesłać formularz w danym okresie.",
           "times": "razy",
           "inEvery": "w każdym",
           "byDevice": {

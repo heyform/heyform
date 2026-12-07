@@ -1262,8 +1262,8 @@
           "hours": "Horas"
         },
         "limitIP": {
-          "headline": "Limite a frequência de envio para o mesmo endereço IP",
-          "subHeadline": "Você pode configurá-lo aqui se quiser limitar o número de envios de um mesmo endereço IP em um período.",
+          "headline": "Limite a frequência de envio de cada respondente",
+          "subHeadline": "Limita quantas vezes o mesmo endereço IP, ou o mesmo dispositivo se você contar dispositivos, pode enviar em um período.",
           "times": "vezes",
           "inEvery": "em cada",
           "byDevice": {
