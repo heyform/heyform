@@ -11,7 +11,6 @@ import type { TranslationCSVColumn } from './csv'
 
 interface TranslationTableProps {
   columns: Array<TranslationCSVColumn & { title: string }>
-  defaultLanguage: string
   updatingLanguages: boolean
   onLanguageAction: (action: string, language: string) => void
   onCellFocus: (language: string, fieldId: string) => void
@@ -20,7 +19,6 @@ interface TranslationTableProps {
 
 export function TranslationTable({
   columns,
-  defaultLanguage,
   updatingLanguages,
   onLanguageAction,
   onCellFocus,
@@ -57,16 +55,8 @@ export function TranslationTable({
                   >
                     {title}
                   </span>
-                  {language === defaultLanguage && (
-                    <span className="text-secondary text-xs font-normal">
-                      {t<string>('form.builder.translations.default')}
-                    </span>
-                  )}
                   <Dropdown
                     options={[
-                      ...(language !== defaultLanguage
-                        ? [{ value: 'default', label: t('form.builder.translations.setDefault') }]
-                        : []),
                       language === source.language
                         ? { value: 'assign', label: t('form.builder.translations.assignLanguage') }
                         : {

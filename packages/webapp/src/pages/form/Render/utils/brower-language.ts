@@ -29,22 +29,46 @@ export function getFormLanguage(languages: string[], formLocale?: string) {
   return locale && languages.includes(locale) ? locale : getPreferredLanguage(languages, 'en')
 }
 
-export function getInitialFormLanguage(settings?: FormSettings, requested?: unknown) {
-  const { sourceLanguage, locale, defaultLanguage, languages } = settings || {}
-  const source = normalizeCode(sourceLanguage || locale)
-  const override = getRequestedLanguage(requested, source || 'en', languages || [])
-  if (override) return override
-
-  return defaultLanguage && languages?.includes(defaultLanguage) ? defaultLanguage : source
+function getSourceLanguage(settings?: FormSettings): string {
+  return normalizeCode(settings?.sourceLanguage || settings?.locale) || 'en'
 }
 
-export function replaceFormLanguageInURL(language: string, settings?: FormSettings) {
+// A `?lang=` naming a language the form has, as the form's code for it
+export function getLinkedFormLanguage(settings?: FormSettings, requested?: unknown) {
+  return getRequestedLanguage(requested, getSourceLanguage(settings), settings?.languages || [])
+}
+
+// The respondent's preferred languages, most preferred first
+function getBrowserLanguages(): string[] {
+  const { languages, language } = window.navigator
+  return languages?.length ? [...languages] : language ? [language] : []
+}
+
+// A `?lang=` the form has wins. Without one, the form opens in the first of the respondent's
+// browser languages that it has, and otherwise in its source language.
+export function getInitialFormLanguage(
+  settings?: FormSettings,
+  requested?: unknown,
+  browserLanguages: string[] = getBrowserLanguages()
+): string {
+  const source = getSourceLanguage(settings)
+
+  for (const code of [requested, ...browserLanguages]) {
+    const language = getRequestedLanguage(code, source, settings?.languages || [])
+    if (language) return language
+  }
+  return source
+}
+
+// Puts a language in the link, or removes it when there's none. A language stays in the link
+// once it's asked for or picked, even the browser's own, so a shared link opens in it for
+// everyone.
+export function replaceFormLanguageInURL(language?: string) {
   const url = new URL(window.location.href)
-  if (language === getInitialFormLanguage(settings)) {
-    if (!url.searchParams.has('lang')) return
-    url.searchParams.delete('lang')
-  } else {
+  if (language) {
     url.searchParams.set('lang', language)
+  } else {
+    url.searchParams.delete('lang')
   }
   if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url)
 }

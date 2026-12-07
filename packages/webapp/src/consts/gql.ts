@@ -163,7 +163,6 @@ export const WORKSPACE_RECENT_FORMS_GQL = gql`
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -450,7 +449,6 @@ export const FORMS_GQL = gql`
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -541,7 +539,6 @@ export const FORM_SUMMARY_GQL = gql`
         displayIpAddress
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -603,7 +600,6 @@ export const FORM_DETAIL_GQL = gql`
         notificationSkipOwner
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -1567,7 +1563,6 @@ export const PUBLIC_FORM_GQL = gql`
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
