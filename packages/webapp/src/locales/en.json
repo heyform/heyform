@@ -1709,7 +1709,7 @@
         "default": "Default",
         "setDefault": "Set as default",
         "languageMenu": "Options for {{language}}",
-        "importInvalid": "Use one column per language with headers like English (en-us). Start with the source language and use the exported file as a template.",
+        "importInvalid": "Use the exported file as a template: the Key column first, then one column per language with headers like English (en-us), starting with the source language.",
         "original": "Original",
         "emptyHeadline": "Translate your form",
         "emptySubHeadline": "Add a language, then write each translation yourself or fill in the rest with Auto translate. Respondents see a language when the form link ends with ?lang= and its code, such as ?lang=fr.",

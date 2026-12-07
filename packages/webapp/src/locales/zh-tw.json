@@ -1550,7 +1550,7 @@
         "default": "預設",
         "setDefault": "設為預設語言",
         "languageMenu": "{{language}}選項",
-        "importInvalid": "每種語言占一欄，欄名格式為 English (en-us)。第一欄為原文語言，請參照匯出的 CSV 檔案。",
+        "importInvalid": "請參照匯出的 CSV 檔案：第一欄為 Key，之後每種語言占一欄，欄名格式為 English (en-us)，從原文語言開始。",
         "original": "原文",
         "emptyHeadline": "翻譯你的表單",
         "emptySubHeadline": "新增一種語言，然後自己撰寫每則翻譯，或用自動翻譯補齊其餘內容。表單連結以 ?lang= 加語言代碼結尾（例如 ?lang=fr）時，填寫者會看到該語言。",
