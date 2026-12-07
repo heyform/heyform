@@ -46,7 +46,7 @@ function choice(id: string, allowOther = false): FormField {
 
 const name: FormField = { id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Name' }
 
-async function mount(fields: FormField[], alwaysShowNextButton = false) {
+async function mount(fields: FormField[], alwaysShowNextButton = false, leaving?: FormField) {
   const initialState: IState = {
     instanceId: 'test',
     formId: 'auto-advance-test',
@@ -57,7 +57,7 @@ async function mount(fields: FormField[], alwaysShowNextButton = false) {
     jumpFieldIds: [],
     logics: [],
     values: {},
-    scrollIndex: 0,
+    scrollIndex: leaving ? fields.indexOf(leaving) + 1 : 0,
     isScrollNextDisabled: false,
     alwaysShowNextButton,
     query: {},
@@ -81,6 +81,7 @@ async function mount(fields: FormField[], alwaysShowNextButton = false) {
         {current.kind === FieldKindEnum.SHORT_TEXT && (
           <ShortText key={current.id} field={current} />
         )}
+        {leaving && <MultipleChoice field={leaving} transitionState="leaving" />}
       </StoreContext.Provider>
     )
   }
@@ -177,4 +178,19 @@ test('with the Next button always shown, choosing an answer stays put', async ()
   await wait(0)
 
   expect(question()).toBe('name')
+})
+
+test('a shortcut key moves on from the question on screen, not the one sliding out', async () => {
+  const fruit = choice('fruit')
+
+  await mount([fruit, choice('veg'), name], false, fruit)
+  expect(question()).toBe('veg')
+
+  await act(async () => {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true }))
+  })
+  await wait(1200)
+
+  expect(question()).toBe('name')
+  expect(values()).toEqual({ veg: { value: ['veg-b'] } })
 })

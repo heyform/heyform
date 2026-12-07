@@ -52,6 +52,10 @@ export const Form: FC<FormProps> = ({
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string>()
   const autoSubmitTimer = useRef<ReturnType<typeof setTimeout>>()
+  // A question sliding out after the respondent moved on still hears its choice shortcuts, so
+  // only the question on screen moves the form on
+  const isActiveRef = useRef(false)
+  isActiveRef.current = state.fields[state.scrollIndex!]?.id === field.id
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),
@@ -244,7 +248,11 @@ export const Form: FC<FormProps> = ({
     // changes their answer quickly moves on by one question
     clearTimeout(autoSubmitTimer.current)
 
-    if (autoSubmit && (!shouldAutoSubmit || shouldAutoSubmit(changes, values))) {
+    if (
+      autoSubmit &&
+      isActiveRef.current &&
+      (!shouldAutoSubmit || shouldAutoSubmit(changes, values))
+    ) {
       if (isLastBlock) {
         const value = getValues ? getValues(changes) : changes
 
@@ -259,7 +267,11 @@ export const Form: FC<FormProps> = ({
           })
         }
       } else {
-        autoSubmitTimer.current = setTimeout(() => form.submit(), 500)
+        autoSubmitTimer.current = setTimeout(() => {
+          if (isActiveRef.current) {
+            form.submit()
+          }
+        }, 500)
       }
 
       return
