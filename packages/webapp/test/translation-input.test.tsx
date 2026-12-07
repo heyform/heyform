@@ -52,7 +52,7 @@ async function wait(ms: number) {
   })
 }
 
-test('the original is read-only and a translation set as default can still be edited', async () => {
+test('the original is read-only and a translation can still be edited', async () => {
   const onCellFocus = vi.fn()
   const onSave = vi.fn(async () => true)
   const sections = [

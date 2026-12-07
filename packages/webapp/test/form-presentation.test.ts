@@ -38,6 +38,14 @@ test('?lang= picks the primary language or a translation, and ignores the rest',
   assert.strictEqual(getRequestedLanguage('fr', 'en'), undefined)
   assert.strictEqual(getRequestedLanguage('en-GB', 'en'), 'en')
   assert.strictEqual(getRequestedLanguage('fr', undefined, ['fr']), 'fr')
+  // Chinese script and region tags map to Simplified or Traditional
+  for (const code of ['zh-Hans', 'zh-Hans-CN', 'zh-Hans-HK', 'zh-SG']) {
+    assert.strictEqual(getRequestedLanguage(code, 'en', translations), 'zh-cn')
+  }
+  for (const code of ['zh-Hant', 'zh-Hant-TW', 'zh-HK', 'zh-MO']) {
+    assert.strictEqual(getRequestedLanguage(code, 'en', translations), 'zh-tw')
+  }
+  assert.strictEqual(getRequestedLanguage('zh-HK', 'en', ['zh-cn']), undefined)
 })
 
 test('?lang= wins, then the first browser language the form has, then the source', () => {
