@@ -4,6 +4,13 @@ function normalizeCode(code?: string) {
   return code?.toLowerCase().replace(/_/g, '-')
 }
 
+// Browsers name Chinese by script (zh-Hans, zh-Hant-TW) or by region (zh-HK, zh-SG). Forms
+// have zh-cn for Simplified and zh-tw for Traditional.
+function normalizeChinese(code?: string) {
+  if (!code?.startsWith('zh-')) return code
+  return /^zh-(hant|hk|mo|tw)(-|$)/.test(code) ? 'zh-tw' : 'zh-cn'
+}
+
 export function getPreferredLanguage(languages: string[], fallback: string) {
   const browserLanguage = normalizeCode(window.navigator.language)
 
@@ -80,7 +87,7 @@ export function getRequestedLanguage(
   translationLanguages: string[] = []
 ): string | undefined {
   const value = Array.isArray(requested) ? requested[0] : requested
-  const code = typeof value === 'string' ? normalizeCode(value.trim()) : undefined
+  const code = typeof value === 'string' ? normalizeChinese(normalizeCode(value.trim())) : undefined
 
   if (!code) return
 
