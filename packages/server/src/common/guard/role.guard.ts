@@ -2,9 +2,11 @@ import { BadRequestException, CanActivate, ExecutionContext, Injectable } from '
 import { Reflector } from '@nestjs/core'
 
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, TeamRoleEnum, getTeamOwnerIds, isTeamOwner } from '@model'
+import { TeamRoleEnum, getTeamOwnerIds, isTeamOwner } from '@model'
 import { GqlExecutionContext } from '@nestjs/graphql'
 import { FormService, TeamService } from '@service'
+
+import type { Team } from '../../repository/team/team.repository'
 
 export enum RoleGuardScopeEnum {
   team,
@@ -58,7 +60,7 @@ export class RoleGuard implements CanActivate {
     const roles = this.reflector.get<TeamRoleEnum[]>('roles', context.getHandler())
 
     let teamId = args.input.teamId
-    let team: TeamModel = null
+    let team: Team = null
 
     if (scope === RoleGuardScopeEnum.form) {
       const formId = args.input.formId

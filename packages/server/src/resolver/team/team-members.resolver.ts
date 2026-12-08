@@ -6,6 +6,8 @@ import { Args, Query, Resolver } from '@nestjs/graphql'
 import { TeamService, UserService } from '@service'
 import { Logger, gravatar } from '@utils'
 
+import type { User as UserType } from '../../repository/user/user.repository'
+
 @Resolver()
 @Auth()
 export class TeamMembersResolver {
@@ -22,7 +24,7 @@ export class TeamMembersResolver {
     @User() user: UserModel,
     @Team() team: TeamModel,
     @Args('input') input: TeamDetailInput
-  ): Promise<UserModel[]> {
+  ): Promise<UserType[]> {
     this.logger.log('teamMembers: loading workspace memberships')
     const members = await this.teamService.findMembersInTeam(input.teamId)
 

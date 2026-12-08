@@ -10,7 +10,8 @@ import { FieldInfo, parseAsync } from 'json2csv'
 
 import { choiceMatrixAnswers, htmlUtils, parsePlainAnswer } from '@heyform-inc/answer-utils'
 import { helper, unixDate } from '@heyform-inc/utils'
-import { SubmissionModel } from '@model'
+
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 
 const FIELD_ID_KEY = '#'
 const PSEUDONYM_ID_KEY = 'Pseudonym ID'

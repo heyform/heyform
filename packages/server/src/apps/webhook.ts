@@ -2,9 +2,10 @@ import { createHmac } from 'crypto'
 import got from 'got'
 
 import { integrationSecrets } from '../service/integration-secrets'
-import type { FormModel, SubmissionModel } from '@model'
+import type { FormModel } from '@model'
 import { assertSafeOutboundRequest, assertSafeOutboundUrl, isSubmissionIpVisible } from '@utils'
 
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 import { defineApp } from './types'
 
 export const WEBHOOK_MAX_RESPONSE_BYTES = 64 * 1024

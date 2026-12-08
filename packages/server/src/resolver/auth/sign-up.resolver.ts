@@ -11,11 +11,13 @@ import {
 import { SignUpInput } from '@graphql'
 import { DeviceIdGuard } from '@guard'
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, TeamRoleEnum, UserActivityKindEnum } from '@model'
+import { TeamRoleEnum, UserActivityKindEnum } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AuthService, MailService, ProjectService, TeamService, UserService } from '@service'
 import { ClientInfo, GqlClient, gravatar, isDuplicateEmailError, passwordHash } from '@utils'
 import { isDisposableEmail } from '@utils'
+
+import type { Team } from '../../repository/team/team.repository'
 
 const EMAIL_TAKEN = 'The email address already exist'
 
@@ -131,7 +133,7 @@ export class SignUpResolver {
     return true
   }
 
-  private async findInvitation(input: SignUpInput): Promise<TeamModel | null> {
+  private async findInvitation(input: SignUpInput): Promise<Team | null> {
     const hasTeamId = helper.isValid(input.teamId)
     const hasInviteCode = helper.isValid(input.inviteCode)
 
