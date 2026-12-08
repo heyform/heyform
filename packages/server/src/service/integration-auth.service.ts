@@ -8,9 +8,7 @@ import { IntegrationService } from './integration.service'
 import { RedisService } from './redis.service'
 import { APP_HOMEPAGE_URL } from '@environments'
 import {
-  IntegrationConnectionModel,
   IntegrationConnectionStatusEnum,
-  IntegrationModel,
   IntegrationStatusEnum,
   TeamModel,
   isTeamOwner
@@ -20,6 +18,10 @@ import { Logger, mapToObject } from '@utils'
 import { ConfiguredOAuth2Provider } from '../apps/oauth2-providers'
 import { AppDefinition, AppError, AppRunAuth } from '../apps/types'
 import { toDuplicateKeyError } from '../database/duplicate-key-error'
+import type {
+  Integration,
+  IntegrationConnection
+} from '../repository/integration/integration.repository'
 import { IntegrationSecrets } from './integration-secrets'
 
 export const INTEGRATION_OAUTH_CALLBACK_PATH = '/api/integrations/oauth/callback'
@@ -129,7 +131,7 @@ export class IntegrationAuthService {
 
   // --- API keys ---------------------------------------------------------------
 
-  encryptApiKey(apiKey: string): Pick<IntegrationModel, 'apiKey' | 'apiKeyHint'> {
+  encryptApiKey(apiKey: string): Pick<Integration, 'apiKey' | 'apiKeyHint'> {
     return {
       apiKey: this.secrets.encrypt(apiKey),
       apiKeyHint: maskApiKey(apiKey)
@@ -399,16 +401,13 @@ export class IntegrationAuthService {
   // --- Team connections ---------------------------------------------------------
 
   // Whether the account has granted everything the app asks for
-  coversScopes(app: AppDefinition, connection: IntegrationConnectionModel): boolean {
+  coversScopes(app: AppDefinition, connection: IntegrationConnection): boolean {
     const requested = app.auth.type === 'oauth2' ? app.auth.scopes : []
     return requested.every(scope => (connection.scopes ?? []).includes(scope))
   }
 
   // The team's connections the app's provider can use
-  async findTeamConnections(
-    app: AppDefinition,
-    teamId: string
-  ): Promise<IntegrationConnectionModel[]> {
+  async findTeamConnections(app: AppDefinition, teamId: string): Promise<IntegrationConnection[]> {
     const provider = this.requireProvider(app)
     return this.connectionService.findAllInTeam(teamId, provider.id)
   }
@@ -422,7 +421,7 @@ export class IntegrationAuthService {
     app: AppDefinition,
     teamId: string,
     connectionId?: string
-  ): Promise<IntegrationConnectionModel> {
+  ): Promise<IntegrationConnection> {
     const provider = this.requireProvider(app)
     const connection = connectionId ? await this.connectionService.findById(connectionId) : null
 
@@ -446,7 +445,7 @@ export class IntegrationAuthService {
    * connected again. Only the member who connected it or the team owner can.
    */
   async disconnectConnection(
-    connection: IntegrationConnectionModel,
+    connection: IntegrationConnection,
     userId: string,
     team: Pick<TeamModel, 'id' | 'ownerId' | 'ownerIds'>
   ): Promise<void> {
@@ -483,8 +482,6 @@ export class IntegrationAuthService {
       }
     )
 
-    await this.integrationService.detachConnection(connection.id)
-
     if (!provider?.revokeUrl || !token) {
       return
     }
@@ -504,7 +501,7 @@ export class IntegrationAuthService {
    */
   private async revoke(
     provider: ConfiguredOAuth2Provider,
-    connection: IntegrationConnectionModel,
+    connection: IntegrationConnection,
     token: string,
     isRefreshToken: boolean
   ) {
@@ -541,7 +538,7 @@ export class IntegrationAuthService {
    * The `auth` value handed to the app's run(). Throws IntegrationAuthError
    * when retrying can't help.
    */
-  async getRunAuth(app: AppDefinition, integration: IntegrationModel): Promise<AppRunAuth> {
+  async getRunAuth(app: AppDefinition, integration: Integration): Promise<AppRunAuth> {
     return this.withRunAuth(app, integration, async auth => auth)
   }
 
@@ -552,7 +549,7 @@ export class IntegrationAuthService {
    */
   async withRunAuth<T>(
     app: AppDefinition,
-    integration: IntegrationModel,
+    integration: Integration,
     fn: (auth: AppRunAuth) => Promise<T>
   ): Promise<T> {
     // An install problem, not the form owner's: no reconnecting can fix it
@@ -585,8 +582,8 @@ export class IntegrationAuthService {
     app: AppDefinition,
     credentials: {
       apiKey?: string
-      integration?: IntegrationModel | null
-      connection?: IntegrationConnectionModel
+      integration?: Integration | null
+      connection?: IntegrationConnection
     },
     fn: (auth: AppRunAuth) => Promise<T>
   ): Promise<T> {
@@ -653,7 +650,7 @@ export class IntegrationAuthService {
    */
   async withAccessToken<T>(
     provider: ConfiguredOAuth2Provider,
-    connection: IntegrationConnectionModel,
+    connection: IntegrationConnection,
     fn: (auth: AppRunAuth) => Promise<T>
   ): Promise<T> {
     const accessToken = await this.getConnectionAccessToken(provider, connection)
@@ -672,7 +669,7 @@ export class IntegrationAuthService {
     }
   }
 
-  private async readApiKey(integration: IntegrationModel): Promise<string> {
+  private async readApiKey(integration: Integration): Promise<string> {
     if (!integration.apiKey) {
       throw new IntegrationAuthError('No API key is saved for this integration')
     }
@@ -697,7 +694,7 @@ export class IntegrationAuthService {
    * the connection and every active integration using it are marked as
    * needing reconnection.
    */
-  async getAccessToken(app: AppDefinition, integration: IntegrationModel): Promise<string> {
+  async getAccessToken(app: AppDefinition, integration: Integration): Promise<string> {
     const { provider, connection } = await this.findRunConnection(app, integration)
     return this.getConnectionAccessToken(provider, connection)
   }
@@ -705,8 +702,8 @@ export class IntegrationAuthService {
   // The integration's connection, if deliveries can use it
   private async findRunConnection(
     app: AppDefinition,
-    integration: IntegrationModel
-  ): Promise<{ provider: ConfiguredOAuth2Provider; connection: IntegrationConnectionModel }> {
+    integration: Integration
+  ): Promise<{ provider: ConfiguredOAuth2Provider; connection: IntegrationConnection }> {
     const provider = this.appService.findOAuth2Provider(app)
 
     if (!provider) {
@@ -739,7 +736,7 @@ export class IntegrationAuthService {
    */
   async getConnectionAccessToken(
     provider: ConfiguredOAuth2Provider,
-    connection: IntegrationConnectionModel,
+    connection: IntegrationConnection,
     rejectedToken?: string
   ): Promise<string> {
     const tokens = this.readTokens(connection)
@@ -851,7 +848,7 @@ export class IntegrationAuthService {
    * unless the account was connected again since its tokens were read.
    */
   private async connectionNeedsReconnect(
-    connection: IntegrationConnectionModel,
+    connection: IntegrationConnection,
     reason: string
   ): Promise<never> {
     if (
@@ -869,7 +866,7 @@ export class IntegrationAuthService {
   }
 
   private async needsReconnect(
-    integration: IntegrationModel,
+    integration: Integration,
     reason: string,
     action = 'Reconnect the account to resume deliveries.'
   ): Promise<never> {
@@ -883,7 +880,7 @@ export class IntegrationAuthService {
 
   // --- Tokens -----------------------------------------------------------------
 
-  private hasConfig(integration: IntegrationModel): boolean {
+  private hasConfig(integration: Integration): boolean {
     return Object.keys(mapToObject(integration.config) ?? {}).length > 0
   }
 
@@ -921,7 +918,7 @@ export class IntegrationAuthService {
   }
 
   // Undefined when the tokens can't be decrypted, e.g. after the key changed
-  private readTokens(record: IntegrationConnectionModel): StoredTokens | undefined {
+  private readTokens(record: IntegrationConnection): StoredTokens | undefined {
     const stored = mapToObject(record.tokens) ?? {}
 
     try {

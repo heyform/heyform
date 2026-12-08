@@ -14,6 +14,7 @@ import { isTeamOwner } from '@model'
 import { ProjectService, TeamService } from '@service'
 
 import { isValidEntityId } from '../database/entity-id'
+import type { StoredApiKey } from '../repository/api-key/api-key.repository'
 
 export type { ApiKeyScope } from '../model/api-key.model'
 export { ApiKey, ApiKeySchema, API_KEY_SCOPES } from '../model/api-key.model'
@@ -42,7 +43,7 @@ export interface WorkspaceApiAccess {
 
 export const hashApiKey = (value: string) => createHash('sha256').update(value).digest('hex')
 
-function keyDetails(key: ApiKey) {
+function keyDetails(key: StoredApiKey) {
   const {
     id,
     name,
@@ -247,7 +248,7 @@ export class ApiKeyService {
     return this.keys.findActiveByHash(hashApiKey(token))
   }
 
-  async allowedWorkspaces(key: ApiKey): Promise<Map<string, WorkspaceApiAccess>> {
+  async allowedWorkspaces(key: StoredApiKey): Promise<Map<string, WorkspaceApiAccess>> {
     const workspaces = await this.workspaceAccess(key.ownerId)
     return new Map(
       workspaces

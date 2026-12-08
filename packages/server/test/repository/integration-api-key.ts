@@ -1,0 +1,261 @@
+import mongoose from 'mongoose'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Pool } from 'pg'
+import 'reflect-metadata'
+
+import { UidResolver } from '../../src/database/uid-resolver'
+import { ApiKeySchema } from '../../src/model/api-key.model'
+import { ExpireIntegrationRecordsSchedule } from '../../src/schedule/expire-integration-records.schedule'
+import { IntegrationService } from '../../src/service/integration.service'
+import { DATABASE_URL, MONGO_URI } from '@environments'
+import {
+  IntegrationConnectionSchema,
+  IntegrationRecordSchema,
+  IntegrationSchema,
+  IntegrationRecordStatusEnum as RecordStatus,
+  IntegrationStatusEnum as Status
+} from '@model'
+
+import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import { openPostgres } from '../../src/database/postgres'
+import { forms, projects, submissions, teams, users } from '../../src/database/schema'
+import { ApiKeyRepository, NewApiKey } from '../../src/repository/api-key/api-key.repository'
+import { MongoApiKeyRepository } from '../../src/repository/api-key/mongo-api-key.repository'
+import { PgApiKeyRepository } from '../../src/repository/api-key/pg-api-key.repository'
+import {
+  ConnectionRepository,
+  IntegrationRepository
+} from '../../src/repository/integration/integration.repository'
+import { MongoConnectionRepository } from '../../src/repository/integration/mongo-connection.repository'
+import { MongoIntegrationRepository } from '../../src/repository/integration/mongo-integration.repository'
+import { PgConnectionRepository } from '../../src/repository/integration/pg-connection.repository'
+import { PgIntegrationRepository } from '../../src/repository/integration/pg-integration.repository'
+
+async function contract(
+  integrations: IntegrationRepository,
+  connections: ConnectionRepository,
+  keys: ApiKeyRepository,
+  ownerId: string,
+  teamId: string,
+  formId: string,
+  submissionId: string,
+  pg: boolean
+) {
+  const account = { teamId, provider: 'provider', accountId: 'account', createdBy: ownerId }
+  assert.equal(await connections.findById('invalid'), null)
+  const conn = await connections.create(account)
+  await assert.rejects(connections.create(account), DuplicateKeyError)
+  assert.equal((await connections.findAccount(teamId, 'provider', 'account')).id, conn)
+  assert.deepEqual(await connections.findAllInTeam(teamId, 'other'), [])
+  assert.equal((await connections.findAllInTeam(teamId))[0].createdBy, ownerId)
+  assert.equal(await connections.accountConnectedElsewhere('provider', 'account', conn), false)
+  assert.equal(await connections.accountConnectedElsewhere('provider', 'account', 'invalid'), true)
+  const wins = await Promise.all([1, 2].map(n => connections.updateTokens(conn, 0, { n })))
+  assert.equal(wins.filter(Boolean).length, 1)
+  assert.equal(await connections.markNeedsReconnect(conn, 0, 'stale'), false)
+  assert.equal(await connections.markNeedsReconnect(conn, 1, 'reason'), true)
+  await connections.reconnect(conn, { tokens: { accessToken: 'new' } })
+  assert.ok((await connections.findById(conn)).statusReason == null)
+  assert.deepEqual(await connections.listTokens(), [
+    { id: conn, tokenVersion: 2, tokens: { accessToken: 'new' } }
+  ])
+  assert.equal(await integrations.findById('invalid'), null)
+  const item = { formId, appId: 'demo', connectionId: conn, apiKey: 'old' }
+  const id = await integrations.create(item)
+  await assert.rejects(integrations.create(item), DuplicateKeyError)
+  assert.equal((await integrations.findById(id)).formId, formId)
+  assert.deepEqual(await integrations.findInForm(formId, ['other']), [])
+  assert.equal((await integrations.findInForm(formId, ['demo'], [Status.ACTIVE]))[0].id, id)
+  assert.deepEqual(await integrations.listApiKeys(), [{ id, apiKey: 'old' }])
+  assert.equal(await integrations.replaceApiKey(id, 'stale', 'new'), false)
+  assert.equal(await integrations.replaceApiKey(id, 'old', 'new'), true)
+  assert.equal((await integrations.findByConnections(['invalid', conn]))[0].id, id)
+  await integrations.markConnectionNeedsReconnect(conn)
+  assert.equal((await integrations.findById(id)).status, Status.NEEDS_RECONNECT)
+  assert.ok(await integrations.update(id, { status: Status.ACTIVE }))
+  await integrations.detachConnection(conn)
+  const detached = await integrations.findById(id)
+  assert.equal(detached.status, Status.NEEDS_RECONNECT)
+  assert.ok(detached.connectionId == null)
+  await integrations.update(id, { status: Status.ACTIVE, connectionId: conn })
+  assert.equal(await connections.delete(conn), true)
+  const disconnected = await integrations.findById(id)
+  assert.equal(disconnected.status, Status.NEEDS_RECONNECT)
+  assert.ok(disconnected.connectionId == null)
+  assert.equal(await connections.delete(conn), false)
+  const record = {
+    formId,
+    appId: 'demo',
+    integrationId: id,
+    submissionId,
+    attempt: 0,
+    maxAttempts: 1,
+    status: RecordStatus.WAITING
+  }
+  await integrations.addRecord(record)
+  await assert.rejects(integrations.addRecord(record), DuplicateKeyError)
+  assert.equal(await integrations.countWaiting(id, submissionId), 0)
+  assert.equal(await integrations.countWaiting(id), 1)
+  const [waiting] = await integrations.listWaiting(id)
+  const claims = await Promise.all([1, 2].map(() => integrations.claimWaiting(waiting.id)))
+  assert.equal(claims.filter(Boolean).length, 1)
+  assert.equal(claims.find(Boolean).formId, formId)
+  await integrations.restoreWaiting(claims.find(Boolean))
+  const [restored] = await integrations.listWaiting(id)
+  assert.equal(restored.id, waiting.id)
+  assert.deepEqual(restored.createdAt, waiting.createdAt)
+  await integrations.addRecord({ ...record, status: RecordStatus.FAILED })
+  const [recent] = await integrations.recentRecords(id, 1)
+  assert.equal(recent.status, RecordStatus.FAILED)
+  // The production schedule passes a cutoff exactly thirty days before the sweep.
+  let cutoff: Date
+  const service = new IntegrationService(integrations, undefined, undefined, undefined)
+  const original = service.expireRecords.bind(service)
+  service.expireRecords = async date => {
+    cutoff = date
+    await original(date)
+  }
+  const start = Date.now()
+  await new ExpireIntegrationRecordsSchedule(service).expire()
+  const age = 30 * 86400000
+  assert.ok(cutoff.getTime() >= start - age && cutoff.getTime() <= Date.now() - age)
+  assert.equal((await integrations.recentRecords(id, 10)).length, 2)
+  await integrations.expireRecords(new Date(Date.now() + 10000))
+  assert.equal((await integrations.recentRecords(id, 10)).length, pg ? 1 : 2)
+  assert.equal(await integrations.countWaiting(id), 1)
+  assert.ok(await integrations.delete(formId, 'demo'))
+  assert.deepEqual(await integrations.recentRecords(id, 10), [])
+  assert.equal(await integrations.delete(formId, 'demo'), false)
+  const key: NewApiKey = {
+    ownerId,
+    name: 'key',
+    scopes: ['forms:read'],
+    workspaceAccess: 'selected',
+    workspaceIds: [teamId],
+    tokenHash: 'hash'
+  }
+  const first = await keys.create(key)
+  await assert.rejects(keys.create(key), DuplicateKeyError)
+  const second = await keys.create({
+    ...key,
+    tokenHash: 'expired',
+    expiresAt: 1,
+    createdAt: new Date(Date.now() + 1000)
+  })
+  assert.deepEqual(
+    (await keys.listOwned(ownerId)).map(row => row.id),
+    [second.id, first.id]
+  )
+  assert.equal(await keys.findActiveByHash('expired'), null)
+  assert.equal(await keys.findActiveOwned(ownerId, 'invalid'), null)
+  assert.equal((await keys.findActiveOwned(ownerId, first.id)).tokenHash, 'hash')
+  assert.deepEqual((await keys.findActiveByHash('hash')).workspaceIds, [teamId])
+  assert.equal(await keys.updateActive(ownerId, first.id, { tokenHash: 'new' }, 'wrong'), null)
+  const rotations = await Promise.all(
+    ['a', 'b'].map(tokenHash => keys.updateActive(ownerId, first.id, { tokenHash }, 'hash'))
+  )
+  assert.equal(rotations.filter(Boolean).length, 1)
+  assert.equal(await keys.findActiveByHash('hash'), null)
+  if (pg) {
+    await assert.rejects(
+      keys.updateActive(ownerId, first.id, { workspaceIds: ['missing'], name: 'rolled back' })
+    )
+    assert.equal((await keys.findActiveOwned(ownerId, first.id)).name, 'key')
+    assert.deepEqual((await keys.findActiveOwned(ownerId, first.id)).workspaceIds, [teamId])
+  }
+  assert.deepEqual(
+    (await keys.updateActive(ownerId, first.id, { workspaceAccess: 'all', workspaceIds: [] }))
+      .workspaceIds,
+    []
+  )
+  assert.equal((await keys.deleteOwned(ownerId, first.id)).deletedCount, 1)
+  assert.equal((await keys.deleteOwned(ownerId, first.id)).deletedCount, 0)
+  assert.equal((await keys.deleteOwned(ownerId, second.id)).deletedCount, 1)
+}
+
+export async function runIntegrationApiKeyContracts() {
+  const name = 'repo_b5_' + randomUUID().replace(/-/g, '')
+  const mongo = await mongoose
+    .createConnection(MONGO_URI || 'mongodb://127.0.0.1:27017', {
+      dbName: name,
+      serverSelectionTimeoutMS: 5000
+    })
+    .asPromise()
+  try {
+    const items = mongo.model('Integration', IntegrationSchema),
+      records = mongo.model('Record', IntegrationRecordSchema),
+      connections = mongo.model('Connection', IntegrationConnectionSchema),
+      keys = mongo.model('ApiKey', ApiKeySchema)
+    await Promise.all([items.init(), records.init(), connections.init(), keys.init()])
+    const integrations = new MongoIntegrationRepository(items, records)
+    await contract(
+      integrations,
+      new MongoConnectionRepository(connections, integrations),
+      new MongoApiKeyRepository(keys),
+      'owner',
+      'team',
+      'form',
+      'submission',
+      false
+    )
+  } finally {
+    try {
+      await mongo.dropDatabase()
+    } finally {
+      await mongo.close()
+    }
+  }
+  const url = new URL(DATABASE_URL || 'postgresql://heyform:heyform@localhost:5432/heyform')
+  const admin = new Pool({ connectionString: url.href })
+  try {
+    await admin.query('CREATE DATABASE ' + name)
+    try {
+      url.pathname = '/' + name
+      const pool = new Pool({ connectionString: url.href })
+      try {
+        const db = await openPostgres(pool),
+          uids = new UidResolver(db)
+        const [owner] = await db.insert(users).values({ name: 'Owner' }).returning()
+        const [team] = await db
+          .insert(teams)
+          .values({ ownerId: owner.id, name: 'Team' })
+          .returning()
+        const [project] = await db
+          .insert(projects)
+          .values({ ownerId: owner.id, teamId: team.id, name: 'Project' })
+          .returning()
+        const [form] = await db
+          .insert(forms)
+          .values({ memberId: owner.id, teamId: team.id, projectId: project.id })
+          .returning()
+        const [submission] = await db
+          .insert(submissions)
+          .values({ formId: form.id, title: 'Submission' })
+          .returning()
+        await contract(
+          new PgIntegrationRepository(db, uids),
+          new PgConnectionRepository(db, uids),
+          new PgApiKeyRepository(db),
+          String(owner.id),
+          team.uid,
+          form.uid,
+          String(submission.id),
+          true
+        )
+      } finally {
+        await pool.end()
+      }
+    } finally {
+      await admin.query('DROP DATABASE ' + name)
+    }
+  } finally {
+    await admin.end()
+  }
+  console.log('Integration and API key contracts passed on MongoDB and PostgreSQL')
+}
+if (require.main === module)
+  runIntegrationApiKeyContracts().catch(error => {
+    console.error(error)
+    process.exitCode = 1
+  })
