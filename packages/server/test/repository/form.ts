@@ -235,7 +235,7 @@ export async function runFormContracts() {
     await admin.query('CREATE DATABASE ' + name)
     try {
       url.pathname = '/' + name
-      const pool = new Pool({ connectionString: url.href })
+      const pool = new Pool({ connectionString: url.href, statement_timeout: 5000 })
       try {
         const db = await openPostgres(pool),
           uids = new UidResolver(db)
@@ -257,7 +257,18 @@ export async function runFormContracts() {
           memberId: String(owner.id)
         })
         const formId = await uids.resolve('forms', id)
-        await db.insert(formAnalytics).values({ formId, totalVisits: 2 })
+        const start = new Date()
+        start.setHours(0, 0, 0, 0)
+        const lock = await pool.connect()
+        try {
+          await lock.query('BEGIN')
+          await lock.query('SELECT id FROM forms WHERE id = $1 FOR KEY SHARE', [formId])
+          await Promise.all(Array.from({ length: 16 }, () => analytics.incrementVisits(id, start)))
+          assert.equal(await analytics.averageVisits(id, start, new Date(Date.now() + 1000)), 16)
+        } finally {
+          await lock.query('ROLLBACK')
+          lock.release()
+        }
         const [submission] = await db
           .insert(submissions)
           .values({ formId, title: 'response' })

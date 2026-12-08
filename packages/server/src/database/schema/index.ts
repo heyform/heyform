@@ -6,6 +6,7 @@ import {
   index,
   integer,
   jsonb,
+  date as pgDate,
   pgTable,
   text,
   timestamp,
@@ -127,10 +128,10 @@ export const teamOwners = pgTable(
   {
     id: id(),
     teamId: bigint('team_id', { mode: 'bigint' })
-      .references(() => teams.id)
+      .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
     userId: bigint('user_id', { mode: 'bigint' })
-      .references(() => users.id)
+      .references(() => users.id, { onDelete: 'cascade' })
       .notNull()
   },
   t => [
@@ -144,10 +145,10 @@ export const teamMembers = pgTable(
   {
     id: id(),
     teamId: bigint('team_id', { mode: 'bigint' })
-      .references(() => teams.id)
+      .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
     memberId: bigint('member_id', { mode: 'bigint' })
-      .references(() => users.id)
+      .references(() => users.id, { onDelete: 'cascade' })
       .notNull(),
     role: integer('role').notNull(),
     lastSeenAt: bigint('last_seen_at', { mode: 'number' }).default(0)
@@ -163,7 +164,7 @@ export const teamInvitations = pgTable(
   {
     id: id(),
     teamId: bigint('team_id', { mode: 'bigint' })
-      .references(() => teams.id)
+      .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
     email: text('email').notNull(),
     expireAt: bigint('expire_at', { mode: 'number' }).notNull(),
@@ -194,10 +195,10 @@ export const projectMembers = pgTable(
   {
     id: id(),
     projectId: bigint('project_id', { mode: 'bigint' })
-      .references(() => projects.id)
+      .references(() => projects.id, { onDelete: 'cascade' })
       .notNull(),
     memberId: bigint('member_id', { mode: 'bigint' })
-      .references(() => users.id)
+      .references(() => users.id, { onDelete: 'cascade' })
       .notNull()
   },
   t => [
@@ -255,7 +256,7 @@ export const brandKits = pgTable(
   {
     id: id(),
     teamId: bigint('team_id', { mode: 'bigint' })
-      .references(() => teams.id)
+      .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
     logo: text('logo'),
     theme: jsonb('theme').$type<FormTheme>()
@@ -268,12 +269,13 @@ export const formAnalytics = pgTable(
   {
     id: id(),
     formId: bigint('form_id', { mode: 'bigint' })
-      .references(() => forms.id)
+      .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
+    day: pgDate('day').notNull(),
     totalVisits: bigint('total_visits', { mode: 'number' }).notNull(),
     ...timestamps()
   },
-  t => [index('form_analytics_form_id_idx').on(t.formId)]
+  t => [uniqueIndex('form_analytics_form_id_day_uq').on(t.formId, t.day)]
 )
 
 export const formReports = pgTable(
@@ -281,7 +283,7 @@ export const formReports = pgTable(
   {
     id: id(),
     formId: bigint('form_id', { mode: 'bigint' })
-      .references(() => forms.id)
+      .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
     responses: jsonb('responses').default([]),
     ...timestamps()
@@ -314,7 +316,8 @@ export const submissions = pgTable(
     uniqueIndex('submissions_form_id_pseudonym_id_uq')
       .on(t.formId, t.pseudonymId)
       .where(sql`${t.pseudonymId} is not null`),
-    index('submissions_form_id_idx').on(t.formId)
+    index('submissions_form_id_status_id_idx').on(t.formId, t.status, t.id.desc()),
+    index('submissions_form_id_start_at_idx').on(t.formId, t.startAt)
   ]
 )
 
@@ -323,10 +326,10 @@ export const submissionAnswers = pgTable(
   {
     id: id(),
     submissionId: bigint('submission_id', { mode: 'bigint' })
-      .references(() => submissions.id)
+      .references(() => submissions.id, { onDelete: 'cascade' })
       .notNull(),
     formId: bigint('form_id', { mode: 'bigint' })
-      .references(() => forms.id)
+      .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
     fieldId: text('field_id').notNull(),
     kind: text('kind').notNull(),
@@ -334,7 +337,6 @@ export const submissionAnswers = pgTable(
   },
   t => [
     index('submission_answers_form_id_field_id_idx').on(t.formId, t.fieldId),
-    index('submission_answers_value_idx').using('gin', t.value),
     index('submission_answers_submission_id_idx').on(t.submissionId)
   ]
 )
@@ -344,7 +346,7 @@ export const submissionIpLimits = pgTable(
   {
     id: id(),
     formId: bigint('form_id', { mode: 'bigint' })
-      .references(() => forms.id)
+      .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
     ip: text('ip').notNull(),
     count: integer('count').notNull(),
@@ -363,7 +365,7 @@ export const thirdPartyOauths = pgTable(
     id: id(),
     appId: text('app_id').notNull(),
     openId: text('open_id').notNull(),
-    scope: text('scope').default(''),
+    scope: text('scope').notNull().default(''),
     user: jsonb('user'),
     tokens: jsonb('tokens'),
     ...timestamps()
@@ -433,14 +435,14 @@ export const integrationRecords = pgTable(
   {
     id: id(),
     formId: bigint('form_id', { mode: 'bigint' })
-      .references(() => forms.id)
+      .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
     appId: text('app_id').notNull(),
     integrationId: bigint('integration_id', { mode: 'bigint' })
-      .references(() => integrations.id)
+      .references(() => integrations.id, { onDelete: 'cascade' })
       .notNull(),
     submissionId: bigint('submission_id', { mode: 'bigint' })
-      .references(() => submissions.id)
+      .references(() => submissions.id, { onDelete: 'cascade' })
       .notNull(),
     status: integer('status').notNull(),
     attempt: integer('attempt').notNull(),
@@ -493,10 +495,10 @@ export const apiKeyWorkspaces = pgTable(
   {
     id: id(),
     apiKeyId: bigint('api_key_id', { mode: 'bigint' })
-      .references(() => apiKeys.id)
+      .references(() => apiKeys.id, { onDelete: 'cascade' })
       .notNull(),
     workspaceId: bigint('workspace_id', { mode: 'bigint' })
-      .references(() => teams.id)
+      .references(() => teams.id, { onDelete: 'cascade' })
       .notNull()
   },
   t => [

@@ -4,8 +4,8 @@
  * INTEGRATION_ENCRYPTION_KEY, so the previous key can be removed. Run it with
  * the same environment as the server, after restarting it with both keys:
  *
- *   node dist/src/cli/reencrypt-integration-secrets.js   (built server, e.g. Docker)
- *   pnpm integrations:reencrypt                         (source checkout)
+ *   node dist/cli/reencrypt-integration-secrets.js   (Docker)
+ *   pnpm integrations:reencrypt                      (source checkout)
  */
 import { Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
@@ -20,7 +20,7 @@ import {
   IntegrationRepository
 } from '../repository/integration/integration.repository'
 
-@Module({ imports: [DatabaseModule, IntegrationModule] })
+@Module({ imports: [DatabaseModule.register({ runMigrations: false }), IntegrationModule] })
 class ReencryptionModule {}
 
 async function main() {
