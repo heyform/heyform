@@ -85,9 +85,16 @@ async function contract(
   await repo.update([id], {
     settings: { active: true },
     removeLanguages: ['fr'],
-    themeSettings: { favicon: 'icon' },
+    themeSettings: { theme: { fontFamily: 'Inter' }, logo: 'logo' },
     revokeStripe: true
   })
+  await repo.update([id], {
+    settings: { password: undefined },
+    themeSettings: { theme: undefined, logo: null }
+  })
+  const theme = (await repo.findById(id)).themeSettings
+  assert.deepEqual(theme.theme, { fontFamily: 'Inter' })
+  assert.equal(theme.logo, null)
   const settings = (await repo.findById(id)).settings
   assert.deepEqual(settings, { active: true, languages: ['it'], password: 'new' })
   assert.equal((await repo.list({ recentFirst: true, limit: 1 }))[0].id, id)

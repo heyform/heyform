@@ -107,7 +107,9 @@ export class PgApiKeyRepository extends ApiKeyRepository {
         )
         const [row] = await tx.select({ id: keys.id }).from(keys).where(where).for('update')
         if (!row) return null
-        if (Object.keys(values).length) await tx.update(keys).set(values).where(eq(keys.id, row.id))
+        if (Object.values(values).some(value => value !== undefined)) {
+          await tx.update(keys).set(values).where(eq(keys.id, row.id))
+        }
         if (workspaceIds) await this.writeWorkspaces(tx, row.id, workspaceIds)
         return (await this.read(tx, eq(keys.id, row.id)))[0]
       })

@@ -2,7 +2,15 @@ import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 
-import { ThirdPartyOauthModel, UserActivityModel, UserModel, UserSocialAccountModel } from '@model'
+import { ApiKey, ApiKeySchema } from '../../model/api-key.model'
+import {
+  IntegrationModel,
+  IntegrationSchema,
+  ThirdPartyOauthModel,
+  UserActivityModel,
+  UserModel,
+  UserSocialAccountModel
+} from '@model'
 
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { isValidEntityId } from '../../database/entity-id'
@@ -93,6 +101,7 @@ export class MongoUserRepository extends UserRepository {
 
   async delete(id: string) {
     if (!valid(id)) return false
+    await this.users.db.model(ApiKey.name, ApiKeySchema).deleteMany({ ownerId: id })
     await this.activities.deleteMany({ userId: id })
     await this.accounts.deleteMany({ userId: id })
     return (await this.users.deleteOne({ _id: id })).deletedCount > 0
@@ -179,7 +188,7 @@ export class MongoThirdPartyOauthRepository extends ThirdPartyOauthRepository {
 
   async create(data: NewOauth): Promise<string> {
     try {
-      return (await this.oauths.create(data)).id
+      return (await this.oauths.create({ ...data, scope: data.scope ?? '' })).id
     } catch (error) {
       throw toDuplicateKeyError(error) ?? error
     }
@@ -188,7 +197,12 @@ export class MongoThirdPartyOauthRepository extends ThirdPartyOauthRepository {
   async update(id: string, changes: Partial<NewOauth>) {
     if (!valid(id)) return true
     try {
-      return (await this.oauths.updateOne({ _id: id }, changes)).acknowledged
+      return (
+        await this.oauths.updateOne(
+          { _id: id },
+          { ...changes, scope: changes.scope === null ? '' : changes.scope }
+        )
+      ).acknowledged
     } catch (error) {
       throw toDuplicateKeyError(error) ?? error
     }
@@ -203,9 +217,11 @@ export class MongoThirdPartyOauthRepository extends ThirdPartyOauthRepository {
     try {
       return (
         await this.oauths.findOneAndUpdate(
-          { appId, openId, scope },
-          { $set: changes },
-          { upsert: true, new: true }
+          // Older grants can store a null or missing scope. Prefer the canonical
+          // grant when both forms exist, keeping existing integration IDs valid.
+          { appId, openId, scope: scope || { $in: ['', null] } },
+          { $set: { ...changes, scope: scope ?? '' } },
+          { upsert: true, new: true, sort: { scope: -1 } }
         )
       ).id
     } catch (error) {
@@ -214,6 +230,10 @@ export class MongoThirdPartyOauthRepository extends ThirdPartyOauthRepository {
   }
 
   async delete(id: string) {
-    return valid(id) && (await this.oauths.deleteOne({ _id: id })).deletedCount > 0
+    if (!valid(id)) return false
+    await this.oauths.db
+      .model(IntegrationModel.name, IntegrationSchema)
+      .updateMany({ thirdPartyOauthId: id }, { $set: { thirdPartyOauthId: null } })
+    return (await this.oauths.deleteOne({ _id: id })).deletedCount > 0
   }
 }
