@@ -72,6 +72,12 @@ export const INTEGRATION_ENCRYPTION_KEY_PREVIOUS: string | undefined =
 // Bcrypt
 export const BCRYPT_SALT: number = +process.env.BCRYPT_SALT || 10
 
+const driver = process.env.DB_DRIVER ?? 'mongo'
+if (driver !== 'mongo' && driver !== 'postgres')
+  throw new Error('DB_DRIVER must be mongo or postgres')
+export const DB_DRIVER: 'mongo' | 'postgres' = driver
+export const DATABASE_URL = process.env.DATABASE_URL
+
 // Mongo
 export const MONGO_URI: string = process.env.MONGO_URI
 export const MONGO_USER: string = process.env.MONGO_USER

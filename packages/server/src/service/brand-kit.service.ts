@@ -1,42 +1,28 @@
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
-import { BrandKitModel } from '@model'
+import {
+  BrandKitRepository,
+  BrandKitSettings,
+  NewBrandKit
+} from '../repository/brand-kit/brand-kit.repository'
 
 @Injectable()
 export class BrandKitService {
-  constructor(
-    @InjectModel(BrandKitModel.name)
-    private readonly brandKitModel: Model<BrandKitModel>
-  ) {}
+  constructor(private readonly kits: BrandKitRepository) {}
 
-  public async findByTeamId(teamId: string) {
-    return this.brandKitModel.findOne({
-      teamId
-    })
+  findByTeamId(teamId: string) {
+    return this.kits.findByTeamId(teamId)
   }
 
-  public async findAllInTeams(teamIds: string[]) {
-    return this.brandKitModel.find({
-      teamId: {
-        $in: teamIds
-      }
-    })
+  findAllInTeams(teamIds: string[]) {
+    return this.kits.findAllInTeams(teamIds)
   }
 
-  public async create(brandKit: BrandKitModel | any): Promise<string> {
-    const result = await this.brandKitModel.create(brandKit)
-    return result.id
+  create(brandKit: NewBrandKit) {
+    return this.kits.create(brandKit)
   }
 
-  public async update(teamId: string, updates: Record<string, any>): Promise<boolean> {
-    const result = await this.brandKitModel.updateOne(
-      {
-        teamId
-      },
-      updates
-    )
-    return result.acknowledged
+  update(teamId: string, updates: BrandKitSettings) {
+    return this.kits.update(teamId, updates)
   }
 }

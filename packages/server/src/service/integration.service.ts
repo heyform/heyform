@@ -16,6 +16,7 @@ import {
 import { Logger, mapToObject } from '@utils'
 
 import { AppDefinition } from '../apps/types'
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
 
 // Longest error message kept on a delivery record
 const RECORD_ERROR_MAX_LENGTH = 500
@@ -303,7 +304,7 @@ export class IntegrationService {
       )
     } catch (err: any) {
       // Two concurrent upserts: the other one recorded it
-      if (err?.code !== 11000) {
+      if (!toDuplicateKeyError(err)) {
         throw err
       }
     }

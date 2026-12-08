@@ -13,6 +13,8 @@ import { date, helper, nanoidCustomAlphabet } from '@heyform-inc/utils'
 import { SubmissionModel, clearFormAnalyticCache } from '@model'
 import { ChoiceLimit, getUpdateQuery } from '@utils'
 
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
+
 const { isValid } = helper
 const PSEUDONYM_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const PSEUDONYM_ID_LENGTH = 8
@@ -23,24 +25,8 @@ export function generatePseudonymId(): string {
   return `${value.slice(0, 4)}-${value.slice(4)}`
 }
 
-interface MongoDuplicateError {
-  code?: number
-  keyPattern?: Record<string, unknown>
-  keyValue?: Record<string, unknown>
-}
-
 function isPseudonymIdCollision(error: unknown): boolean {
-  if (!error || typeof error !== 'object') {
-    return false
-  }
-
-  const { code, keyPattern, keyValue } = error as MongoDuplicateError
-
-  return (
-    code === 11000 &&
-    (keyPattern?.pseudonymId === 1 ||
-      Object.prototype.hasOwnProperty.call(keyValue || {}, 'pseudonymId'))
-  )
+  return toDuplicateKeyError(error)?.fields.includes('pseudonymId') ?? false
 }
 
 interface FindSubmissionOptions {

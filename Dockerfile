@@ -88,6 +88,7 @@ COPY --from=build $APP_PATH/packages/shared-types-enums/dist $APP_PATH/packages/
 COPY --from=build $APP_PATH/packages/answer-utils/package.json $APP_PATH/packages/answer-utils/package.json
 COPY --from=build $APP_PATH/packages/answer-utils/dist $APP_PATH/packages/answer-utils/dist
 
+COPY --from=build $APP_PATH/packages/server/drizzle $APP_PATH/packages/server/drizzle
 COPY --from=build $APP_PATH/packages/server/dist $APP_PATH/packages/server/dist
 COPY --from=build $APP_PATH/packages/server/resources $APP_PATH/packages/server/resources
 COPY --from=build $APP_PATH/packages/server/static $APP_PATH/packages/server/static
