@@ -15,6 +15,7 @@ import {
 } from '@nestjs/common'
 import { MongooseModule } from '@nestjs/mongoose'
 
+import { ApiKeyStore } from '../service/api-key-store.service'
 import { AccountApiKeysController, AccountApiKeysGuard } from './account-api-keys.controller'
 import { ApiKey, ApiKeySchema, ApiKeyService } from './api-key.service'
 import { McpController } from './mcp.controller'
@@ -217,7 +218,14 @@ export class RestApiModule {
         MongooseModule.forFeature([{ name: ApiKey.name, schema: ApiKeySchema }])
       ],
       controllers: [RestApiController, AccountApiKeysController, McpController],
-      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
+      providers: [
+        ApiKeyStore,
+        RestApiService,
+        ApiKeyService,
+        RestApiKeyGuard,
+        AccountApiKeysGuard,
+        AuthGuard
+      ]
     }
   }
 }

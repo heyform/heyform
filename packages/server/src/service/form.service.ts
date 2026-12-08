@@ -13,11 +13,17 @@ import { getFormTranslationSource, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import { FormModel } from '@model'
 import {
+  ConditionalTranslationWrite,
+  TranslatedString,
+  applyTranslationPathResets,
   createConditionalTranslationWriter,
   getClosedFormTranslations,
   getLatestFormFields,
+  getOutdatedTranslationUpdates,
   getPendingTranslations,
   getPublicTranslations,
+  getTranslationChanges,
+  getTranslationPathResets,
   getTranslationTargetLanguages,
   isMissingTranslation,
   literalSearchRegex,
@@ -33,6 +39,10 @@ interface UpdateFiledOptions {
   formId: string
   fieldId: string
   updates: Record<string, any>
+}
+
+function translationPath(language: string, path: string[]) {
+  return ['translations', language, ...path].join('.')
 }
 
 @Injectable()
@@ -220,6 +230,104 @@ export class FormService {
       updates
     )
     return result.acknowledged
+  }
+
+  updateSettings(
+    formId: string,
+    settings: Partial<FormModel['settings']>,
+    name?: string,
+    removeLanguages?: string[]
+  ) {
+    const updates: Record<string, any> = Object.fromEntries(
+      Object.entries(settings).map(([key, value]) => [`settings.${key}`, value])
+    )
+    if (name !== undefined) updates.name = name
+    if (removeLanguages) updates.$pull = { 'settings.languages': { $in: removeLanguages } }
+    return this.update(formId, updates)
+  }
+
+  updateThemeSettings(formId: string, settings: Partial<FormModel['themeSettings']>) {
+    return this.update(
+      formId,
+      Object.fromEntries(
+        Object.entries(settings).map(([key, value]) => [`themeSettings.${key}`, value])
+      )
+    )
+  }
+
+  moveToTrash(formId: string | string[], retentionAt?: number) {
+    const updates = {
+      'settings.active': false,
+      status: FormStatusEnum.TRASH,
+      ...(retentionAt === undefined ? {} : { retentionAt })
+    }
+    return Array.isArray(formId) ? this.updateMany(formId, updates) : this.update(formId, updates)
+  }
+
+  restoreFromTrash(formId: string) {
+    return this.update(formId, {
+      retentionAt: -1,
+      status: FormStatusEnum.NORMAL,
+      'settings.active': false
+    })
+  }
+
+  revokeStripeAccount(formId: string) {
+    return this.update(formId, { $unset: { stripeAccount: 1 } })
+  }
+
+  publish(
+    formId: string,
+    form: FormModel,
+    draft: Pick<FormModel, 'fields' | 'logics' | 'version' | 'fieldsUpdatedAt'>
+  ) {
+    const outdated = getOutdatedTranslationUpdates(
+      form.fields,
+      draft.fields,
+      mapToObject(form.translations)
+    )
+    return this.update(formId, {
+      ...draft,
+      draftLogics: draft.logics,
+      _drafts: JSON.stringify(draft.fields),
+      ...(!form.publishedAt ? { publishedAt: draft.fieldsUpdatedAt } : {}),
+      'settings.active': true,
+      ...Object.fromEntries(
+        outdated.map(({ language, path, value }) => [translationPath(language, path), value])
+      )
+    })
+  }
+
+  async saveTranslations(
+    formId: string,
+    language: string,
+    existing: Record<string, unknown> | undefined,
+    strings: TranslatedString[]
+  ) {
+    const resets = getTranslationPathResets(existing, strings)
+    for (const { path, value } of resets) {
+      const key = translationPath(language, path)
+      await this.update(formId, { [key]: {} }, { [key]: value })
+    }
+    const changes = getTranslationChanges(applyTranslationPathResets(existing, resets), strings)
+    return this.update(
+      formId,
+      Object.fromEntries(changes.map(({ path, value }) => [translationPath(language, path), value]))
+    )
+  }
+
+  applyTranslationWrite(formId: string, language: string, write: ConditionalTranslationWrite) {
+    const conditions: Record<string, unknown> = { _id: formId }
+    const updates: Record<string, unknown> = {}
+    const comparisons = []
+    for (const { path, value, expected } of write) {
+      const key = translationPath(language, path)
+      updates[key] = value
+      if (expected === undefined) conditions[key] = { $exists: false }
+      else comparisons.push({ $eq: [`$${key}`, { $literal: expected }] })
+    }
+    if (comparisons.length) conditions.$expr = { $and: comparisons }
+    return this.formModel.updateOne(conditions, updates)
   }
 
   public async migrateLegacyPassword(
@@ -491,7 +599,7 @@ export class FormService {
     await this.reserveTranslations(form.teamId, userId, languages)
     const client = new OpenAI({ apiKey: OPENAI_API_KEY, baseURL: OPENAI_BASE_URL })
     for (const { language, cells } of pending) {
-      const createWrite = createConditionalTranslationWriter(language, translations[language])
+      const createWrite = createConditionalTranslationWriter(translations[language])
       const results = streamTranslationCells(client, language, cells, signal)
       for await (const { id, value, ...cell } of results) {
         signal.throwIfAborted()
@@ -499,10 +607,7 @@ export class FormService {
         if (isMissingTranslation(cell.key, stored)) throw new Error('Empty translated text')
         const write = createWrite({ ...cell, id, value: stored })
         if (!write) throw new Error('Invalid translation path')
-        const result = await this.formModel.updateOne(
-          { _id: formId, ...write.conditions },
-          write.updates
-        )
+        const result = await this.applyTranslationWrite(formId, language, write)
         if (!result.acknowledged) throw new Error('Translation write was not acknowledged')
         signal.throwIfAborted()
         if (result.matchedCount) {

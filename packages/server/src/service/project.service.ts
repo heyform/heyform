@@ -51,21 +51,21 @@ export class ProjectService {
     }
   }
 
-  async findOne(conditions: any) {
-    return this.projectModel.findOne(conditions)
+  async findInTeam(id: string, teamId: string) {
+    return this.projectModel.findOne({ _id: id, teamId })
   }
 
   async findById(id: string): Promise<ProjectModel | null> {
     return this.projectModel.findById(id)
   }
 
-  async findByIds(ids: string[], conditions?: Record<string, any>): Promise<ProjectModel[]> {
+  async findByIdsInTeam(ids: string[], teamId: string): Promise<ProjectModel[]> {
     return this.projectModel
       .find({
         _id: {
           $in: ids
         },
-        ...conditions
+        teamId
       })
       .sort({
         createdAt: -1

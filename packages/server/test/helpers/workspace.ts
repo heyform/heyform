@@ -4,6 +4,7 @@ import 'reflect-metadata'
 
 import { PermissionGuard, PermissionScopeEnum } from '../../src/common/guard/permission.guard'
 import { TeamRoleEnum } from '../../src/model'
+import { FormService } from '../../src/service/form.service'
 import { ProjectService } from '../../src/service/project.service'
 import { TeamService } from '../../src/service/team.service'
 
@@ -212,16 +213,12 @@ export function createWorkspaceStore() {
         .map(toDocument),
     findDefaultInTeam: async (teamId: string) =>
       toDocument(projects.find(row => row.teamId === teamId)),
-    findOne: async (conditions: Row) =>
-      toDocument(
-        projects.find(row => row.id === conditions._id && row.teamId === conditions.teamId)
-      ),
+    findInTeam: async (id: string, teamId: string) =>
+      toDocument(projects.find(row => row.id === id && row.teamId === teamId)),
     findById: async (id: string) => toDocument(projects.find(row => row.id === id)),
-    findByIds: async (ids: string[], conditions: Row = {}) =>
+    findByIdsInTeam: async (ids: string[], teamId: string) =>
       projects
-        .filter(
-          row => ids.includes(row.id) && (!conditions.teamId || row.teamId === conditions.teamId)
-        )
+        .filter(row => ids.includes(row.id) && row.teamId === teamId)
         .reverse()
         .map(toDocument),
     create: async (project: Row) => {
@@ -295,6 +292,9 @@ export function createWorkspaceStore() {
   }
 
   const formService = {
+    moveToTrash: FormService.prototype.moveToTrash,
+    updateSettings: FormService.prototype.updateSettings,
+    publish: FormService.prototype.publish,
     findById: async (id: string) => toDocument(forms.find(row => row.id === id)),
     findAll: async (projectId: string | string[], status: FormStatusEnum, keyword?: string) =>
       forms

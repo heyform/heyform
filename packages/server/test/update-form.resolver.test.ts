@@ -20,6 +20,7 @@ function createResolver() {
 
   let reserved: { teamId: string; userId: string } | undefined
   const formService = {
+    updateSettings: FormService.prototype.updateSettings,
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true
@@ -214,6 +215,7 @@ async function testSavesTheAutoAdvanceSetting() {
         status: FormStatusEnum.NORMAL,
         settings: {}
       }),
+      updateSettings: FormService.prototype.updateSettings,
       update: async (_id, changes) => writes.push(changes)
     } as any,
     null
@@ -308,6 +310,7 @@ async function testRestApiSetsSourceLanguage() {
     null,
     {
       findById: async () => form,
+      updateSettings: FormService.prototype.updateSettings,
       update: async (_id, changes) => writes.push(changes)
     } as any,
     null

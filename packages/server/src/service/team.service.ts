@@ -40,7 +40,29 @@ export class TeamService {
     })
   }
 
-  async findAllBy(conditions: Record<string, any>): Promise<TeamModel[]> {
+  findByIds(ids: string[]) {
+    return this.findAllBy({ _id: { $in: ids } })
+  }
+
+  findWithExpiredInviteCodes() {
+    return this.findAllBy({
+      $or: [
+        {
+          inviteCodeExpireAt: {
+            $lte: timestamp(),
+            $gte: 0
+          }
+        },
+        {
+          inviteCodeExpireAt: {
+            $exists: false
+          }
+        }
+      ]
+    })
+  }
+
+  private async findAllBy(conditions: Record<string, any>): Promise<TeamModel[]> {
     return this.teamModel.find(conditions)
   }
 

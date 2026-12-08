@@ -14,8 +14,6 @@ export class FormArchiveResolver {
     if (!input.allowArchive) {
     }
 
-    return await this.formService.update(input.formId, {
-      'settings.allowArchive': input.allowArchive
-    })
+    return await this.formService.updateSettings(input.formId, { allowArchive: input.allowArchive })
   }
 }
