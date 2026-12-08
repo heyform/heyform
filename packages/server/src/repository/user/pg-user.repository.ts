@@ -4,7 +4,19 @@ import { and, eq, gt, inArray, lte, sql } from 'drizzle-orm'
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { thirdPartyOauths, userActivities, userSocialAccounts, users } from '../../database/schema'
+import {
+  apiKeyWorkspaces,
+  apiKeys,
+  forms,
+  integrationConnections,
+  projectMembers,
+  projects,
+  teamMembers,
+  thirdPartyOauths,
+  userActivities,
+  userSocialAccounts,
+  users
+} from '../../database/schema'
 import {
   NewOauth,
   NewSocialAccount,
@@ -109,6 +121,17 @@ export class PgUserRepository extends UserRepository {
         .where(eq(users.id, key))
         .for('update')
       if (!user) return false
+      const ownedKeys = tx.select({ id: apiKeys.id }).from(apiKeys).where(eq(apiKeys.ownerId, key))
+      await tx.delete(apiKeyWorkspaces).where(inArray(apiKeyWorkspaces.apiKeyId, ownedKeys))
+      await tx.delete(apiKeys).where(eq(apiKeys.ownerId, key))
+      await tx.delete(projectMembers).where(eq(projectMembers.memberId, key))
+      await tx.delete(teamMembers).where(eq(teamMembers.memberId, key))
+      await tx.update(forms).set({ memberId: null }).where(eq(forms.memberId, key))
+      await tx.update(projects).set({ ownerId: null }).where(eq(projects.ownerId, key))
+      await tx
+        .update(integrationConnections)
+        .set({ createdBy: null })
+        .where(eq(integrationConnections.createdBy, key))
       await tx.delete(userActivities).where(eq(userActivities.userId, key))
       await tx.delete(userSocialAccounts).where(eq(userSocialAccounts.userId, key))
       await tx.delete(users).where(eq(users.id, key))

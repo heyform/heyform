@@ -18,7 +18,15 @@ import {
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
 import { openPostgres } from '../../src/database/postgres'
-import { forms, projects, submissionAnswers, teams, users } from '../../src/database/schema'
+import {
+  forms,
+  integrationRecords,
+  integrations,
+  projects,
+  submissionAnswers,
+  teams,
+  users
+} from '../../src/database/schema'
 import { MongoSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/mongo-submission-ip-limit.repository'
 import { PgSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/pg-submission-ip-limit.repository'
 import { SubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/submission-ip-limit.repository'
@@ -150,7 +158,7 @@ export async function submissionContract(
   assert.equal(await ips.deleteInForms([formId]), true)
 }
 
-async function run() {
+export async function runSubmissionContracts() {
   const name = 'submission_' + randomUUID().replace(/-/g, '')
   const client = new Redis(REDIS_PORT, REDIS_HOST)
   const redis = new RedisService(client)
@@ -223,6 +231,21 @@ async function run() {
             'two'
           ])
           assert.equal((await db.select().from(submissionAnswers)).length, 4)
+          const [integration] = await db
+            .insert(integrations)
+            .values({ formId: form.id, appId: 'test' })
+            .returning()
+          await db.insert(integrationRecords).values({
+            formId: form.id,
+            integrationId: integration.id,
+            submissionId: BigInt(row.id),
+            appId: 'test',
+            status: 0,
+            attempt: 1,
+            maxAttempts: 1
+          })
+          await repo.deleteByIds(form.uid, [row.id])
+          assert.deepEqual(await db.select().from(integrationRecords), [])
           await repo.deleteAll(form.uid)
           assert.deepEqual(await db.select().from(submissionAnswers), [])
         } finally {
@@ -239,7 +262,7 @@ async function run() {
   }
 }
 if (require.main === module)
-  run().catch(error => {
+  runSubmissionContracts().catch(error => {
     console.error(error)
     process.exitCode = 1
   })

@@ -4,7 +4,7 @@ import { Auth, Project, ProjectGuard, Team, User } from '@decorator'
 import { DeleteProjectInput } from '@graphql'
 import { ProjectModel, TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { AuthService, FormService, MailService, ProjectService, SubmissionService } from '@service'
+import { AuthService, FormService, MailService, ProjectService } from '@service'
 
 @Resolver()
 @Auth()
@@ -13,7 +13,6 @@ export class DeleteProjectResolver {
     private readonly authService: AuthService,
     private readonly projectService: ProjectService,
     private readonly formService: FormService,
-    private readonly submissionService: SubmissionService,
     private readonly mailService: MailService
   ) {}
 
@@ -53,7 +52,6 @@ export class DeleteProjectResolver {
 
     if (formIds.length > 0) {
       await this.formService.moveToTrash(formIds)
-      await this.submissionService.deleteAll(formIds)
       await this.formService.delete(formIds)
     }
 

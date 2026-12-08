@@ -10,7 +10,18 @@ import { ConditionalTranslationWrite } from '@utils'
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { formAnalytics, formReports, forms, projects, teams } from '../../database/schema'
+import {
+  formAnalytics,
+  formReports,
+  forms,
+  integrationRecords,
+  integrations,
+  projects,
+  submissionAnswers,
+  submissionIpLimits,
+  submissions,
+  teams
+} from '../../database/schema'
 import { Form, FormData, FormFilter, FormPatch, FormRepository, NewForm } from './form.repository'
 import { isUid, uidIn } from './pg-uid'
 
@@ -33,7 +44,7 @@ function domain({
     id: uid,
     teamId,
     projectId,
-    memberId: String(memberId),
+    memberId: memberId?.toString() ?? '',
     _drafts: raw,
     fields,
     drafts,
@@ -179,6 +190,9 @@ export class PgFormRepository extends FormRepository {
         .where(uidIn(forms.uid, ids))
         .orderBy(forms.id)
         .for('update')
+      if (patch.values?.status === FormStatusEnum.NORMAL && !rows.length) {
+        throw new NotFoundException('Form not found')
+      }
       for (const row of rows) {
         const changes = { ...values }
         if (patch.settings || patch.removeLanguages) {
@@ -246,6 +260,11 @@ export class PgFormRepository extends FormRepository {
         .for('update')
       const keys = rows.map(row => row.id)
       if (keys.length) {
+        await tx.delete(integrationRecords).where(inArray(integrationRecords.formId, keys))
+        await tx.delete(integrations).where(inArray(integrations.formId, keys))
+        await tx.delete(submissionAnswers).where(inArray(submissionAnswers.formId, keys))
+        await tx.delete(submissions).where(inArray(submissions.formId, keys))
+        await tx.delete(submissionIpLimits).where(inArray(submissionIpLimits.formId, keys))
         await tx.delete(formAnalytics).where(inArray(formAnalytics.formId, keys))
         await tx.delete(formReports).where(inArray(formReports.formId, keys))
         await tx.delete(forms).where(inArray(forms.id, keys))

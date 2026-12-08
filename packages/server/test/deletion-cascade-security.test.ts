@@ -126,11 +126,6 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
       }
     } as any,
     {
-      deleteAll: async () => {
-        events.push('delete submissions')
-      }
-    } as any,
-    {
       isConfigured: () => true,
       projectDeletionAlert: () => {
         events.push('send alert')
@@ -149,7 +144,6 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
     'verification',
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete project members',
     'delete project',
@@ -213,11 +207,6 @@ async function testProjectDeletionUsesNameWithoutSmtp() {
         throw new Error('forms must not be deleted when none exist')
       }
     } as any,
-    {
-      deleteAll: async () => {
-        throw new Error('submissions must not be deleted when no forms exist')
-      }
-    } as any,
     mailService as any
   )
 
@@ -275,11 +264,6 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
       }
     } as any,
     {
-      deleteAll: async () => {
-        events.push('delete submissions')
-      }
-    } as any,
-    {
       teamDeletionAlert: () => {
         events.push('send alert')
       }
@@ -296,7 +280,6 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
     'verification',
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete workspace members',
     'delete workspace',
@@ -367,11 +350,6 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
       }
     } as any,
     {
-      deleteAll: async () => {
-        events.push('delete submissions')
-      }
-    } as any,
-    {
       accountDeletionAlert: async () => {
         events.push('send alert')
       }
@@ -383,7 +361,6 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
   assert.deepStrictEqual(events, [
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete workspace members',
     'delete workspace',

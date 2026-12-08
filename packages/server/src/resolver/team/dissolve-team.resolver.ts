@@ -4,7 +4,7 @@ import { Auth, Team, TeamGuard, User } from '@decorator'
 import { DissolveTeamInput } from '@graphql'
 import { TeamModel, UserModel, isTeamOwner } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { AuthService, FormService, MailService, SubmissionService, TeamService } from '@service'
+import { AuthService, FormService, MailService, TeamService } from '@service'
 
 @Resolver()
 @Auth()
@@ -13,7 +13,6 @@ export class DissolveTeamResolver {
     private readonly authService: AuthService,
     private readonly teamService: TeamService,
     private readonly formService: FormService,
-    private readonly submissionService: SubmissionService,
     private readonly mailService: MailService
   ) {}
 
@@ -42,7 +41,6 @@ export class DissolveTeamResolver {
 
       if (formIds.length > 0) {
         await this.formService.moveToTrash(formIds)
-        await this.submissionService.deleteAll(formIds)
         await this.formService.delete(formIds)
       }
 

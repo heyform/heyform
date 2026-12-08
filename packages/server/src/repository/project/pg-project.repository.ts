@@ -30,7 +30,7 @@ export class PgProjectRepository extends ProjectRepository {
         teamId: teams.uid,
         name: projects.name,
         icon: projects.icon,
-        ownerId: sql<string>`${projects.ownerId}::text`,
+        ownerId: sql<string>`coalesce(${projects.ownerId}::text, '')`,
         avatar: projects.avatar,
         createdAt: projects.createdAt,
         updatedAt: projects.updatedAt

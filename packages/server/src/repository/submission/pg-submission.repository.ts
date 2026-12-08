@@ -13,7 +13,12 @@ import { ChoiceLimit } from '@utils'
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { submissionAnswers as a, forms, submissions as s } from '../../database/schema'
+import {
+  submissionAnswers as a,
+  forms,
+  integrationRecords,
+  submissions as s
+} from '../../database/schema'
 import {
   AnswerGroup,
   FindSubmissionOptions,
@@ -294,6 +299,7 @@ export class PgSubmissionRepository extends SubmissionRepository {
       const keys = selected.map(row => row.id)
       for (let offset = 0; offset < keys.length; offset += 1000) {
         const batch = keys.slice(offset, offset + 1000)
+        await tx.delete(integrationRecords).where(inArray(integrationRecords.submissionId, batch))
         await tx.delete(a).where(inArray(a.submissionId, batch))
         await tx.delete(s).where(inArray(s.id, batch))
       }
