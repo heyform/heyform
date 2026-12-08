@@ -320,6 +320,14 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
       delete: async () => {
         events.push('delete workspace')
       },
+      projectService: {
+        findAllInTeam: async () => [{ id: 'joined_project' }],
+        deleteMemberInProjects: async (ids: string[], member: string) => {
+          assert.deepEqual(ids, ['joined_project'])
+          assert.equal(member, 'user_1')
+          events.push('leave joined projects')
+        }
+      },
       removeAccountFromTeam: TeamService.prototype.removeAccountFromTeam,
       withMembershipLock: async (_teamId: string, run: () => Promise<void>) => run(),
       findById: async (id: string) => ({
@@ -365,6 +373,7 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
     'delete forms',
     'delete workspace members',
     'delete workspace',
+    'leave joined projects',
     'leave joined workspace',
     'delete social logins',
     'delete user',

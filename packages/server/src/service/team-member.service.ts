@@ -23,7 +23,11 @@ export class TeamMemberService {
   ) {}
 
   // Emails the workspace invite link to recipients who are not members yet.
-  async invite(team: TeamModel, user: UserModel, submittedEmails: string[]): Promise<string[]> {
+  async invite(
+    team: Pick<TeamModel, 'id' | 'name' | 'inviteCode'>,
+    user: UserModel,
+    submittedEmails: string[]
+  ): Promise<string[]> {
     let exists: string[] = []
     const members = await this.teamService.findMembersInTeam(team.id)
 
