@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common'
 import { and, avg, between, eq, inArray, sql } from 'drizzle-orm'
 
 import { UidResolver } from '../../database/uid-resolver'
+import { date } from '@heyform-inc/utils'
 
 import { PG_DB, PgDatabase } from '../../database/postgres'
 import { formAnalytics, forms } from '../../database/schema'
@@ -23,30 +24,27 @@ export class PgFormAnalyticRepository extends FormAnalyticRepository {
     const [row] = await this.db
       .select({ value: avg(formAnalytics.totalVisits) })
       .from(formAnalytics)
-      .where(and(eq(formAnalytics.formId, id), between(formAnalytics.createdAt, start, end)))
+      .where(
+        and(
+          eq(formAnalytics.formId, id),
+          between(
+            formAnalytics.day,
+            date(start).format('YYYY-MM-DD'),
+            date(end).format('YYYY-MM-DD')
+          ),
+          between(formAnalytics.createdAt, start, end)
+        )
+      )
     return Number(row.value ?? 0)
   }
 
-  async incrementVisits(formId: string, start: Date, end: Date) {
-    await this.db.transaction(async tx => {
-      const [form] = await tx
-        .select({ id: forms.id })
-        .from(forms)
-        .where(uidIn(forms.uid, [formId]))
-        .for('update')
-      if (!form) return
-      const [row] = await tx
-        .select({ id: formAnalytics.id })
-        .from(formAnalytics)
-        .where(and(eq(formAnalytics.formId, form.id), between(formAnalytics.createdAt, start, end)))
-        .limit(1)
-      if (row)
-        await tx
-          .update(formAnalytics)
-          .set({ totalVisits: sql`${formAnalytics.totalVisits}+1` })
-          .where(eq(formAnalytics.id, row.id))
-      else await tx.insert(formAnalytics).values({ formId: form.id, totalVisits: 1 })
-    })
+  async incrementVisits(formId: string, start: Date) {
+    const day = date(start).format('YYYY-MM-DD')
+    await this.db.execute(sql`
+      insert into ${formAnalytics} (form_id, day, total_visits)
+      select ${forms.id}, ${day}::date, 1 from ${forms} where ${uidIn(forms.uid, [formId])}
+      on conflict (form_id, day) do update set total_visits = ${formAnalytics.totalVisits} + 1
+    `)
   }
 
   async delete(formIds: string[]) {

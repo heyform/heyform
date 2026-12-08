@@ -1,12 +1,12 @@
-import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
+import { Controller, Get, Inject, Res } from '@nestjs/common'
 import { getConnectionToken } from '@nestjs/mongoose'
-import { sql } from 'drizzle-orm'
+import type { Response } from 'express'
 import type { Connection } from 'mongoose'
 
 import { DATABASE_DIALECT } from '@environments'
 import { RedisService } from '@service'
 
-import { PG_DB, PgDatabase } from '../database/postgres'
+import { PostgresPool } from '../database/database.module'
 
 interface HealthResponse {
   status: 'ok' | 'down'
@@ -27,8 +27,8 @@ interface ReadinessResponse extends HealthResponse {
 export class HealthController {
   constructor(
     private readonly redisService: RedisService,
-    @Inject(DATABASE_DIALECT === 'postgres' ? PG_DB : getConnectionToken())
-    private readonly database: Connection | PgDatabase
+    @Inject(DATABASE_DIALECT === 'postgres' ? PostgresPool : getConnectionToken())
+    private readonly database: Connection | PostgresPool
   ) {}
 
   @Get('/health')
@@ -42,13 +42,14 @@ export class HealthController {
   }
 
   @Get('/health/ready')
-  async ready(): Promise<ReadinessResponse> {
+  async ready(@Res({ passthrough: true }) res: Response): Promise<ReadinessResponse> {
     let database: 'up' | 'down' = 'down'
     let redis: 'up' | 'down' = 'down'
 
     try {
       if (DATABASE_DIALECT === 'postgres') {
-        await (this.database as PgDatabase).execute(sql`select 1`)
+        const probe = { text: 'SELECT 1', query_timeout: 3000 }
+        await (this.database as PostgresPool).query(probe)
         database = 'up'
       } else if ((this.database as Connection).readyState === 1) {
         database = 'up'
@@ -74,7 +75,7 @@ export class HealthController {
     }
 
     if (response.status !== 'ok') {
-      throw new ServiceUnavailableException(response)
+      res.status(503)
     }
 
     return response

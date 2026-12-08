@@ -6,6 +6,8 @@ import { ProjectModel, TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AuthService, FormService, MailService, ProjectService } from '@service'
 
+import { rethrowDeletionError } from '../../database/deletion-error'
+
 @Resolver()
 @Auth()
 export class DeleteProjectResolver {
@@ -47,17 +49,20 @@ export class DeleteProjectResolver {
       throw new BadRequestException('The project name does not match')
     }
 
-    const forms = await this.formService.findAllInProject(project.id)
-    const formIds = forms.map(form => form.id)
+    try {
+      const forms = await this.formService.findAllInProject(project.id)
+      const formIds = forms.map(form => form.id)
 
-    if (formIds.length > 0) {
-      await this.formService.moveToTrash(formIds)
-      await this.formService.delete(formIds)
+      if (formIds.length > 0) {
+        await this.formService.moveToTrash(formIds)
+        await this.formService.delete(formIds)
+      }
+
+      await this.projectService.deleteAllMemberInProject(project.id)
+      await this.projectService.delete(project.id)
+    } catch (error) {
+      rethrowDeletionError(error)
     }
-
-    await this.projectService.deleteAllMemberInProject(project.id)
-    await this.projectService.delete(project.id)
-
     if (isEmailConfirmation) {
       this.mailService.projectDeletionAlert(
         user.email,

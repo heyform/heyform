@@ -67,7 +67,7 @@ class ResolverModule {}
     RedisModule.forRootAsync({
       useClass: RedisService
     }),
-    DatabaseModule,
+    DatabaseModule.register(),
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useClass: GraphqlService

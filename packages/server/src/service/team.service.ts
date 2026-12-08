@@ -6,6 +6,7 @@ import { INVITE_CODE_EXPIRE_DAYS } from '@environments'
 import { date, hs, nanoid, timestamp } from '@heyform-inc/utils'
 import { getTeamOwnerIds, isTeamOwner } from '@model'
 
+import { rethrowDeletionError } from '../database/deletion-error'
 import {
   NewTeam,
   NewTeamMember,
@@ -116,9 +117,13 @@ export class TeamService {
   }
 
   public async delete(id: string): Promise<boolean> {
-    const projects = await this.projectService.findAllInTeam(id)
-    for (const project of projects) await this.projectService.delete(project.id)
-    return this.repo.delete(id)
+    try {
+      const projects = await this.projectService.findAllInTeam(id)
+      for (const project of projects) await this.projectService.delete(project.id)
+      return await this.repo.delete(id)
+    } catch (error) {
+      rethrowDeletionError(error)
+    }
   }
 
   public async findMemberById(teamId: string, memberId: string) {

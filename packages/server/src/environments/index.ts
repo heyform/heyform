@@ -72,7 +72,7 @@ export const INTEGRATION_ENCRYPTION_KEY_PREVIOUS: string | undefined =
 // Bcrypt
 export const BCRYPT_SALT: number = +process.env.BCRYPT_SALT || 10
 
-const dialect = process.env.DATABASE_DIALECT ?? 'mongo'
+const dialect = process.env.DATABASE_DIALECT?.trim() || 'mongo'
 if (dialect !== 'mongo' && dialect !== 'postgres')
   throw new Error('DATABASE_DIALECT must be mongo or postgres')
 export const DATABASE_DIALECT: 'mongo' | 'postgres' = dialect
