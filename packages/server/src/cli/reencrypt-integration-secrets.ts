@@ -7,26 +7,37 @@
  *   node dist/src/cli/reencrypt-integration-secrets.js   (built server, e.g. Docker)
  *   pnpm integrations:reencrypt                         (source checkout)
  */
-import mongoose from 'mongoose'
+import { Module } from '@nestjs/common'
+import { NestFactory } from '@nestjs/core'
 
-import { MongoService } from '../config/mongo'
-import { IntegrationConnectionSchema } from '../model/integration-connection.model'
-import { IntegrationSchema } from '../model/integration.model'
 import { reencryptIntegrationSecrets } from '../service/integration-secrets'
+import { DB_DRIVER } from '@environments'
+
+import { DatabaseModule } from '../database/database.module'
+import { IntegrationModule } from '../repository/integration/integration.module'
+import {
+  ConnectionRepository,
+  IntegrationRepository
+} from '../repository/integration/integration.repository'
+
+@Module({ imports: [DatabaseModule, IntegrationModule] })
+class ReencryptionModule {}
 
 async function main() {
-  const { uri, ...options } = (await new MongoService().createMongooseOptions()) as any
-  // Only reads and updates documents; the server builds the indexes
-  const connection = await mongoose
-    .createConnection(uri, { ...options, autoIndex: false })
-    .asPromise()
-
+  // The running server owns collection and index creation.
+  if (DB_DRIVER === 'mongo') {
+    const { default: mongoose } = await import('mongoose')
+    mongoose.set('autoCreate', false)
+    mongoose.set('autoIndex', false)
+  }
+  const context = await NestFactory.createApplicationContext(ReencryptionModule, {
+    logger: ['error', 'warn']
+  })
   try {
     const result = await reencryptIntegrationSecrets({
-      connectionModel: connection.model('IntegrationConnectionModel', IntegrationConnectionSchema),
-      integrationModel: connection.model('IntegrationModel', IntegrationSchema)
+      connections: context.get(ConnectionRepository),
+      integrations: context.get(IntegrationRepository)
     })
-
     process.stdout.write(
       `Re-encrypted ${result.reencrypted}, skipped ${result.skipped} that changed meanwhile, ` +
         `${result.unreadable} readable with neither key (they need reconnecting).\n`
@@ -38,7 +49,7 @@ async function main() {
       process.stdout.write('Run it again to check that nothing is left on the previous key.\n')
     }
   } finally {
-    await connection.close()
+    await context.close()
   }
 }
 

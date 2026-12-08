@@ -164,15 +164,18 @@ async function testProcessResultDistinguishesSkippedJobs() {
 function createService() {
   const created: any[] = []
   const deleted: any[] = []
-  const recordModel = {
-    create: async (doc: any) => created.push(doc),
-    deleteMany: async (filter: any) => deleted.push(filter)
-  }
-  const integrationModel = {
-    deleteOne: async () => ({ deletedCount: 1 })
-  }
-  const service = new IntegrationService(integrationModel, recordModel, {}, {}, {})
-
+  const service = new IntegrationService(
+    {
+      addRecord: async doc => created.push(doc),
+      delete: async (formId, appId) => {
+        deleted.push({ formId, appId })
+        return true
+      }
+    },
+    {},
+    {},
+    {}
+  )
   return { service, created, deleted }
 }
 
@@ -196,25 +199,23 @@ async function testAddRecordShortensLongErrors() {
 
 async function testOnlyTheCurrentIntegrationsRecordsAreListed() {
   const queries: any[] = []
-  const chain = (filter: any) => {
-    queries.push(filter)
-    return { sort: () => ({ limit: async () => [] }) }
-  }
   let current: any = { id: 'integration_2' }
   const service = new IntegrationService(
-    { findOne: async () => current },
-    { find: chain },
+    {
+      findInForm: async () => (current ? [current] : []),
+      recentRecords: async (id, limit) => {
+        queries.push([id, limit])
+        return []
+      }
+    },
     {},
     {},
     {}
   )
-
   await service.findRecords('form_1', 'webhook', 20)
   // Records left by a deleted integration_1 (e.g. a job that finished after
   // the delete) are not included
-  assert.deepStrictEqual(queries, [
-    { formId: 'form_1', appId: 'webhook', integrationId: 'integration_2' }
-  ])
+  assert.deepStrictEqual(queries, [['integration_2', 20]])
 
   current = null
   assert.deepStrictEqual(await service.findRecords('form_1', 'webhook', 20), [])
@@ -234,62 +235,41 @@ const { WAITING } = IntegrationRecordStatusEnum
 const NEEDS_RECONNECT = IntegrationStatusEnum.NEEDS_RECONNECT
 const ACTIVE = IntegrationStatusEnum.ACTIVE
 
-// An in-memory IntegrationRecordModel with the queries the service uses
-function createRecordModel() {
+// Waiting records shared by concurrent service calls.
+function createRecordStore() {
   let nextId = 1
   let clock = Date.parse('2026-10-23T10:00:00.000Z')
   const docs: any[] = []
-  const matches = (doc: any, filter: Record<string, any>) =>
-    Object.entries(filter).every(([key, value]) =>
-      value && typeof value === 'object' && '$ne' in value
-        ? doc[key] !== value.$ne
-        : doc[key] === value
-    )
-  const insert = (fields: any) => {
-    const doc = { _id: `record_${nextId++}`, createdAt: new Date(clock++), ...fields }
-    docs.push(doc)
-    return doc
-  }
-  const sorted = (filter: any, spec: Record<string, number>) => {
-    const direction = spec.createdAt ?? 1
-    const result = docs
-      .filter(doc => matches(doc, filter))
-      .sort((a, b) => direction * (a.createdAt - b.createdAt))
-    return Object.assign(Promise.resolve(result), {
-      limit: async (n: number) => result.slice(0, n)
-    })
-  }
-
+  const waiting = (id: string) =>
+    docs.filter(row => row.integrationId === id && row.status === WAITING)
   return {
     docs,
-    create: async (fields: any) => insert(fields),
-    countDocuments: async (filter: any) => docs.filter(doc => matches(doc, filter)).length,
-    updateOne: async (filter: any, update: any, options: any) => {
-      if (docs.some(doc => matches(doc, filter))) {
-        return { matchedCount: 1 }
-      }
-      if (options?.upsert) {
-        insert({ ...filter, ...update.$setOnInsert })
-      }
-      return { matchedCount: 0 }
+    async addRecord(fields) {
+      if (
+        fields.status === WAITING &&
+        waiting(fields.integrationId).some(row => row.submissionId === fields.submissionId)
+      )
+        throw Object.assign(new Error(), { code: 11000 })
+      docs.push({ id: String(nextId++), createdAt: new Date(clock++), ...fields })
     },
-    find: (filter: any) => ({ sort: (spec: any) => sorted(filter, spec) }),
-    // Atomic, as in MongoDB: only one caller gets the document
-    findOneAndDelete: (filter: any) => ({
-      lean: async () => {
-        const index = docs.findIndex(doc => matches(doc, filter))
-        return index < 0 ? null : docs.splice(index, 1)[0]
-      }
-    }),
-    deleteMany: async (filter: any) => {
+    async countWaiting(id, except) {
+      return waiting(id).filter(row => row.submissionId !== except).length
+    },
+    async listWaiting(id) {
+      return waiting(id).sort((a, b) => a.createdAt - b.createdAt)
+    },
+    async claimWaiting(id) {
+      const index = docs.findIndex(row => row.id === id && row.status === WAITING)
+      return index < 0 ? null : docs.splice(index, 1)[0]
+    },
+    async restoreWaiting(doc) {
+      docs.push(doc)
+    },
+    async delete(formId, appId) {
       for (let i = docs.length - 1; i >= 0; i--) {
-        if (matches(docs[i], filter)) docs.splice(i, 1)
+        if (docs[i].formId === formId && docs[i].appId === appId) docs.splice(i, 1)
       }
-    },
-    collection: {
-      insertOne: async (doc: any) => {
-        docs.push(doc)
-      }
+      return true
     }
   }
 }
@@ -335,7 +315,7 @@ function createBullQueue() {
 const queuedApp = { id: 'webhook', queue: { attempts: 4 }, run: async () => undefined }
 
 function createWaitingService(status = NEEDS_RECONNECT) {
-  const recordModel = createRecordModel()
+  const recordStore = createRecordStore()
   const bull = createBullQueue()
   const integration: any = {
     id: 'integration_1',
@@ -343,17 +323,14 @@ function createWaitingService(status = NEEDS_RECONNECT) {
     appId: 'webhook',
     status
   }
-  const integrationModel = {
+  const integrationStore = {
     findById: async (id: string) => (id === integration.id ? integration : null),
-    find: async (filter: any) =>
-      filter.formId === integration.formId && filter.status.$in.includes(integration.status)
-        ? [integration]
-        : []
+    findInForm: async (formId, apps, statuses) =>
+      formId === integration.formId && statuses.includes(integration.status) ? [integration] : []
   }
   const notifications: any[] = []
   const service = new IntegrationService(
-    integrationModel,
-    recordModel,
+    { ...integrationStore, ...recordStore },
     { findById: (id: string) => (id === 'webhook' ? queuedApp : undefined) },
     bull,
     { add: (data: any) => notifications.push(data) }
@@ -362,9 +339,9 @@ function createWaitingService(status = NEEDS_RECONNECT) {
   ;(service as any).logger = { error: (message: string) => logged.push(message) }
 
   const waitingIds = () =>
-    recordModel.docs.filter(doc => doc.status === WAITING).map(doc => doc.submissionId)
+    recordStore.docs.filter(doc => doc.status === WAITING).map(doc => doc.submissionId)
 
-  return { service, recordModel, bull, integration, logged, waitingIds }
+  return { service, recordStore, bull, integration, logged, waitingIds }
 }
 
 function waitingInput(submissionId: string, extra: Record<string, any> = {}) {
@@ -372,7 +349,7 @@ function waitingInput(submissionId: string, extra: Record<string, any> = {}) {
 }
 
 async function testSubmissionsWaitWhileTheIntegrationNeedsReconnecting() {
-  const { service, bull, recordModel, waitingIds } = createWaitingService()
+  const { service, bull, recordStore, waitingIds } = createWaitingService()
 
   await service.addQueue({ id: 'form_1', settings: {} }, 'submission_1')
   await service.addQueue({ id: 'form_1', settings: {} }, 'submission_2')
@@ -380,7 +357,7 @@ async function testSubmissionsWaitWhileTheIntegrationNeedsReconnecting() {
   assert.deepStrictEqual(bull.added, [], 'not queued')
   assert.deepStrictEqual(waitingIds(), ['submission_1', 'submission_2'])
   assert.deepStrictEqual(
-    [recordModel.docs[0].attempt, recordModel.docs[0].maxAttempts, recordModel.docs[0].willRetry],
+    [recordStore.docs[0].attempt, recordStore.docs[0].maxAttempts, recordStore.docs[0].willRetry],
     [0, 1, false]
   )
   assert.strictEqual(await service.countWaiting('integration_1'), 2)
@@ -401,7 +378,7 @@ async function testActiveIntegrationsGetOneJobPerSubmission() {
 }
 
 async function testASubmissionWaitsOnce() {
-  const { service, recordModel } = createWaitingService()
+  const { service, recordStore } = createWaitingService()
 
   assert.strictEqual(
     await service.holdForReconnect(
@@ -411,18 +388,18 @@ async function testASubmissionWaitsOnce() {
   )
   await service.holdForReconnect(waitingInput('submission_1', { error: 'again' }))
 
-  assert.strictEqual(recordModel.docs.length, 1)
-  assert.strictEqual(recordModel.docs[0].attempt, 2)
-  assert.strictEqual(recordModel.docs[0].maxAttempts, 3)
-  assert.strictEqual(recordModel.docs[0].error.length, 500, 'shortened like other errors')
+  assert.strictEqual(recordStore.docs.length, 1)
+  assert.strictEqual(recordStore.docs[0].attempt, 2)
+  assert.strictEqual(recordStore.docs[0].maxAttempts, 3)
+  assert.strictEqual(recordStore.docs[0].error.length, 500, 'shortened like other errors')
 }
 
 async function testWaitingIsCapped() {
-  const { service, recordModel, waitingIds } = createWaitingService()
+  const { service, recordStore, waitingIds } = createWaitingService()
 
   for (let i = 0; i < MAX_WAITING_RECORDS; i++) {
-    recordModel.docs.push({
-      _id: `old_${i}`,
+    recordStore.docs.push({
+      id: `old_${i}`,
       integrationId: 'integration_1',
       submissionId: `old_${i}`,
       status: WAITING,
@@ -433,7 +410,7 @@ async function testWaitingIsCapped() {
   assert.strictEqual(await service.holdForReconnect(waitingInput('submission_new')), false)
   assert.strictEqual(waitingIds().length, MAX_WAITING_RECORDS)
 
-  const failed = recordModel.docs.find(doc => doc.submissionId === 'submission_new')
+  const failed = recordStore.docs.find(doc => doc.submissionId === 'submission_new')
   assert.strictEqual(failed.status, FAILED)
   assert.strictEqual(failed.willRetry, false)
   assert.match(failed.error, /1000 submissions are already waiting/)
@@ -495,17 +472,17 @@ async function testResendDoesNotDuplicateAQueuedJob() {
 }
 
 async function testResendFailureKeepsTheSubmissionWaiting() {
-  const { service, bull, integration, logged, waitingIds, recordModel } = createWaitingService()
+  const { service, bull, integration, logged, waitingIds, recordStore } = createWaitingService()
 
   await service.holdForReconnect(waitingInput('submission_1'))
   await service.holdForReconnect(waitingInput('submission_2'))
-  const createdAt = recordModel.docs[0].createdAt
+  const createdAt = recordStore.docs[0].createdAt
 
   bull.failAdd = true
   assert.strictEqual(await service.resendWaiting(integration), 0, 'never throws')
   assert.deepStrictEqual(waitingIds().sort(), ['submission_1', 'submission_2'])
   assert.strictEqual(
-    recordModel.docs.find(doc => doc.submissionId === 'submission_1').createdAt,
+    recordStore.docs.find(doc => doc.submissionId === 'submission_1').createdAt,
     createdAt,
     'keeps its place in line'
   )
@@ -653,11 +630,11 @@ async function testResendWaitsForTheJobThatIsFailing() {
 }
 
 async function testAnAlreadyWaitingSubmissionIsNotCapped() {
-  const { service, recordModel } = createWaitingService()
+  const { service, recordStore } = createWaitingService()
 
   for (let i = 0; i < MAX_WAITING_RECORDS - 1; i++) {
-    recordModel.docs.push({
-      _id: `old_${i}`,
+    recordStore.docs.push({
+      id: `old_${i}`,
       integrationId: 'integration_1',
       submissionId: `old_${i}`,
       status: WAITING,
@@ -669,21 +646,20 @@ async function testAnAlreadyWaitingSubmissionIsNotCapped() {
   // At the cap now, but this one is already waiting
   assert.strictEqual(await service.holdForReconnect(waitingInput('submission_1')), true)
   assert.strictEqual(
-    recordModel.docs.filter(doc => doc.status === FAILED).length,
+    recordStore.docs.filter(doc => doc.status === FAILED).length,
     0,
     'no false failure'
   )
 }
 
 async function testDeletingDiscardsWaitingSubmissions() {
-  const { service, waitingIds, recordModel } = createWaitingService()
-  ;(service as any).integrationModel.deleteOne = async () => ({ deletedCount: 1 })
+  const { service, waitingIds, recordStore } = createWaitingService()
 
   await service.holdForReconnect(waitingInput('submission_1'))
   await service.delete('form_1', 'webhook')
 
   assert.deepStrictEqual(waitingIds(), [])
-  assert.strictEqual(recordModel.docs.length, 0)
+  assert.strictEqual(recordStore.docs.length, 0)
 }
 
 function testWaitingRecordsDoNotExpire() {
@@ -728,26 +704,21 @@ async function testFormIntegrationsReportWaitingCount() {
 // --- team connections ---------------------------------------------------------
 
 async function testAConnectionsIntegrationsWaitAndLetGo() {
-  const updates: any[] = []
+  const calls = []
   const service = new IntegrationService(
-    { updateMany: async (filter: any, update: any) => updates.push([filter, update]) },
-    {},
+    {
+      markConnectionNeedsReconnect: async id => calls.push(['mark', id]),
+      detachConnection: async id => calls.push(['detach', id])
+    },
     {},
     {},
     {}
   )
-
   await service.markConnectionNeedsReconnect('connection_1')
-  assert.deepStrictEqual(updates, [
-    [{ connectionId: 'connection_1', status: ACTIVE }, { status: NEEDS_RECONNECT }]
-  ])
-
-  // Disconnected: active ones wait, and none of them uses it any more
-  updates.length = 0
   await service.detachConnection('connection_1')
-  assert.deepStrictEqual(updates, [
-    [{ connectionId: 'connection_1', status: ACTIVE }, { status: NEEDS_RECONNECT }],
-    [{ connectionId: 'connection_1' }, { $unset: { connectionId: 1 } }]
+  assert.deepStrictEqual(calls, [
+    ['mark', 'connection_1'],
+    ['detach', 'connection_1']
   ])
 }
 

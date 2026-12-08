@@ -14,13 +14,14 @@ import {
   UseGuards
 } from '@nestjs/common'
 
-import { ApiKeyStore } from '../service/api-key-store.service'
 import { AccountApiKeysController, AccountApiKeysGuard } from './account-api-keys.controller'
 import { ApiKeyService } from './api-key.service'
 import { McpController } from './mcp.controller'
 import { ApiRequest, RestApiKeyGuard } from './rest-api-key.guard'
 import { RestApiService } from './rest-api.service'
 import { AuthGuard } from '@guard'
+
+import { ApiKeyModule } from '../repository/api-key/api-key.module'
 
 @Controller('api/v1')
 @UseGuards(RestApiKeyGuard)
@@ -212,16 +213,9 @@ export class RestApiModule {
   static register(serviceModule: Type<any>): DynamicModule {
     return {
       module: RestApiModule,
-      imports: [serviceModule],
+      imports: [serviceModule, ApiKeyModule],
       controllers: [RestApiController, AccountApiKeysController, McpController],
-      providers: [
-        ApiKeyStore,
-        RestApiService,
-        ApiKeyService,
-        RestApiKeyGuard,
-        AccountApiKeysGuard,
-        AuthGuard
-      ]
+      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
     }
   }
 }

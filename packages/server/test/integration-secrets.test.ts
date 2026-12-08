@@ -220,33 +220,30 @@ async function testAKeyNeitherKeyReadsNeedsReconnecting() {
 
 // --- re-encryption -------------------------------------------------------------
 
-function createModel(docs: any[]) {
-  const updates: any[] = []
-  const matches = (doc: any, filter: any) =>
-    Object.entries(filter).every(([key, value]: [string, any]) => {
-      if (value && typeof value === 'object' && '$exists' in value) {
-        return value.$exists ? doc[key] != null : doc[key] == null
-      }
-      return doc[key] === value
-    })
-
+function createRepository(docs: any[]) {
+  const updates = []
   return {
     docs,
     updates,
-    find: (filter: any) => ({ lean: async () => docs.filter(doc => matches(doc, filter)) }),
-    updateOne: async (filter: any, update: any) => {
-      updates.push(filter)
-      const doc = docs.find(row => matches(row, filter))
-
-      if (!doc) {
-        return { modifiedCount: 0 }
-      }
-
-      Object.assign(doc, update.$set)
-      if (update.$inc) {
-        doc.tokenVersion += update.$inc.tokenVersion
-      }
-      return { modifiedCount: 1 }
+    async listTokens() {
+      return docs.map(row => ({ ...row }))
+    },
+    async listApiKeys() {
+      return docs.filter(row => row.apiKey).map(row => ({ ...row }))
+    },
+    async updateTokens(id, tokenVersion, tokens) {
+      updates.push({ id, tokenVersion })
+      const row = docs.find(row => row.id === id && row.tokenVersion === tokenVersion)
+      if (!row) return false
+      Object.assign(row, { tokens, tokenVersion: tokenVersion + 1 })
+      return true
+    },
+    async replaceApiKey(id, previous, apiKey) {
+      updates.push({ id })
+      const row = docs.find(row => row.id === id && row.apiKey === previous)
+      if (!row) return false
+      row.apiKey = apiKey
+      return true
     }
   }
 }
@@ -254,9 +251,9 @@ function createModel(docs: any[]) {
 async function testReencryptionMovesEverythingToTheCurrentKey() {
   const old = new IntegrationSecrets(OLD_KEY)
   const current = new IntegrationSecrets(NEW_KEY, OLD_KEY)
-  const connections = createModel([
+  const connections = createRepository([
     {
-      _id: 'connection_old',
+      id: 'connection_old',
       tokenVersion: 4,
       tokens: new Map([
         ['accessToken', old.encrypt('access-1')],
@@ -266,7 +263,7 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
     },
     // Refreshed since the rotation: already on the current key
     {
-      _id: 'connection_new',
+      id: 'connection_new',
       tokenVersion: 1,
       tokens: {
         accessToken: current.encrypt('access-2'),
@@ -275,21 +272,18 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
     },
     // Encrypted with a key nobody kept
     {
-      _id: 'connection_lost',
+      id: 'connection_lost',
       tokenVersion: 0,
       tokens: { refreshToken: new IntegrationSecrets('lost').encrypt('refresh-3') }
     }
   ])
-  const integrations = createModel([
-    { _id: 'integration_old', apiKey: old.encrypt('api-key-1') },
-    { _id: 'integration_new', apiKey: current.encrypt('api-key-2') },
-    { _id: 'integration_none' }
+  const integrations = createRepository([
+    { id: 'integration_old', apiKey: old.encrypt('api-key-1') },
+    { id: 'integration_new', apiKey: current.encrypt('api-key-2') },
+    { id: 'integration_none' }
   ])
 
-  const result = await reencryptIntegrationSecrets(
-    { connectionModel: connections, integrationModel: integrations },
-    current
-  )
+  const result = await reencryptIntegrationSecrets({ connections, integrations }, current)
 
   assert.deepStrictEqual(result, { reencrypted: 2, skipped: 0, unreadable: 1 })
 
@@ -304,22 +298,19 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
   assert.strictEqual(moved.tokens.expiresAt, 1234)
   assert.strictEqual(moved.tokenVersion, 5)
   // Updates only apply to what was read
-  assert.deepStrictEqual(connections.updates, [{ _id: 'connection_old', tokenVersion: 4 }])
+  assert.deepStrictEqual(connections.updates, [{ id: 'connection_old', tokenVersion: 4 }])
   assert.strictEqual(
     new IntegrationSecrets(NEW_KEY).decrypt(integrations.docs[0].apiKey),
     'api-key-1'
   )
   assert.deepStrictEqual(
-    integrations.updates.map((filter: any) => filter._id),
+    integrations.updates.map((filter: any) => filter.id),
     ['integration_old']
   )
 
   // Running it again finds nothing left to move
   assert.deepStrictEqual(
-    await reencryptIntegrationSecrets(
-      { connectionModel: connections, integrationModel: integrations },
-      current
-    ),
+    await reencryptIntegrationSecrets({ connections, integrations }, current),
     { reencrypted: 0, skipped: 0, unreadable: 1 }
   )
 }
@@ -327,40 +318,33 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
 async function testReencryptionSkipsValuesThatChangedMeanwhile() {
   const old = new IntegrationSecrets(OLD_KEY)
   const current = new IntegrationSecrets(NEW_KEY, OLD_KEY)
-  const connections = createModel([
-    { _id: 'connection_1', tokenVersion: 2, tokens: { refreshToken: old.encrypt('r') } }
+  const connections = createRepository([
+    { id: 'connection_1', tokenVersion: 2, tokens: { refreshToken: old.encrypt('r') } }
   ])
-  const integrations = createModel([{ _id: 'integration_1', apiKey: old.encrypt('k') }])
+  const integrations = createRepository([{ id: 'integration_1', apiKey: old.encrypt('k') }])
   // A refresh and a key change land between the read and the write
-  const find = connections.find
-  connections.find = (filter: any) => ({
-    lean: async () => {
-      const rows = (await find(filter).lean()).map((row: any) => ({ ...row }))
-      connections.docs[0].tokenVersion = 3
-      return rows
-    }
-  })
-  const findIntegrations = integrations.find
-  integrations.find = (filter: any) => ({
-    lean: async () => {
-      const rows = (await findIntegrations(filter).lean()).map((row: any) => ({ ...row }))
-      integrations.docs[0].apiKey = current.encrypt('new-key')
-      return rows
-    }
-  })
+  const readTokens = connections.listTokens
+  connections.listTokens = async () => {
+    const rows = await readTokens()
+    connections.docs[0].tokenVersion = 3
+    return rows
+  }
+  const readKeys = integrations.listApiKeys
+  integrations.listApiKeys = async () => {
+    const rows = await readKeys()
+    integrations.docs[0].apiKey = current.encrypt('new-key')
+    return rows
+  }
 
   assert.deepStrictEqual(
-    await reencryptIntegrationSecrets(
-      { connectionModel: connections, integrationModel: integrations },
-      current
-    ),
+    await reencryptIntegrationSecrets({ connections, integrations }, current),
     { reencrypted: 0, skipped: 2, unreadable: 0 }
   )
   assert.strictEqual(current.decrypt(integrations.docs[0].apiKey), 'new-key', 'not overwritten')
 
   await assert.rejects(
     reencryptIntegrationSecrets(
-      { connectionModel: connections, integrationModel: integrations },
+      { connections, integrations },
       new IntegrationSecrets(undefined, OLD_KEY)
     ),
     /INTEGRATION_ENCRYPTION_KEY is not set/

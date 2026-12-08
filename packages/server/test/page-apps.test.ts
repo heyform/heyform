@@ -121,17 +121,14 @@ function testPageGetsOnlyTheSiteId() {
 
 function createService(apps: Record<string, any>, integrations: any[]) {
   const queries: any[] = []
-  const integrationModel: any = {
-    find: async (filter: any) => {
-      queries.push(filter)
+  const repo: any = {
+    findInForm: async (formId: string, apps?: string[], statuses?: number[]) => {
+      queries.push({ formId, apps, statuses })
       return integrations.filter(
         row =>
-          row.formId === filter.formId &&
-          (!filter.appId || filter.appId.$in.includes(row.appId)) &&
-          (filter.status === undefined ||
-            (filter.status.$in
-              ? filter.status.$in.includes(row.status)
-              : row.status === filter.status))
+          row.formId === formId &&
+          (!apps || apps.includes(row.appId)) &&
+          (!statuses || statuses.includes(row.status))
       )
     }
   }
@@ -140,7 +137,7 @@ function createService(apps: Record<string, any>, integrations: any[]) {
 
   const added: any[] = []
   const queue: any = { add: async (data: any) => added.push(data) }
-  const service = new IntegrationService(integrationModel, {} as any, appService, queue, {
+  const service = new IntegrationService(repo, appService, queue, {
     add: async () => undefined
   } as any)
 
@@ -189,7 +186,7 @@ async function testFindsPageConfigsOfActiveIntegrations() {
   assert.deepStrictEqual(await service.findPageConfigs('form-1'), {
     privatusanalytics: { siteId: 'pa_Z6RY7F45OA' }
   })
-  assert.deepStrictEqual(queries[0].appId, { $in: ['privatusanalytics', 'broken'] })
+  assert.deepStrictEqual(queries[0].apps, ['privatusanalytics', 'broken'])
 
   // Turned off
   assert.deepStrictEqual(await service.findPageConfigs('form-2'), {})
