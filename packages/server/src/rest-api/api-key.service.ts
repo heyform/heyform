@@ -5,30 +5,19 @@ import {
   Injectable,
   NotFoundException
 } from '@nestjs/common'
-import { InjectModel, Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
+import { InjectModel } from '@nestjs/mongoose'
 import { createHash } from 'crypto'
-import { Document, Model } from 'mongoose'
+import { Model } from 'mongoose'
 
+import { API_KEY_SCOPES, ApiKey, ApiKeyScope } from '../model/api-key.model'
 import { nanoid, timestamp } from '@heyform-inc/utils'
 import { isTeamOwner } from '@model'
 import { ProjectService, TeamService } from '@service'
 
-export const API_KEY_SCOPES = [
-  'workspaces:read',
-  'workspaces:write',
-  'users:read',
-  'projects:read',
-  'projects:write',
-  'forms:read',
-  'forms:write',
-  'members:read',
-  'members:write',
-  'submissions:read',
-  'submissions:write'
-] as const
+import { isValidEntityId } from '../database/entity-id'
 
-export type ApiKeyScope = (typeof API_KEY_SCOPES)[number]
-type WorkspaceAccess = 'all' | 'selected'
+export type { ApiKeyScope } from '../model/api-key.model'
+export { ApiKey, ApiKeySchema, API_KEY_SCOPES } from '../model/api-key.model'
 
 const workspaceScopes = new Set<ApiKeyScope>([
   'workspaces:read',
@@ -53,44 +42,6 @@ export interface WorkspaceApiAccess {
 }
 
 export const hashApiKey = (value: string) => createHash('sha256').update(value).digest('hex')
-
-@Schema({ collection: 'apikeys' })
-export class ApiKey extends Document {
-  @Prop({ required: true, index: true })
-  ownerId: string
-
-  @Prop({ required: true, unique: true, select: false })
-  tokenHash: string
-
-  @Prop({ type: String, default: null })
-  tokenPrefix: string | null
-
-  @Prop({ type: String, default: null })
-  tokenSuffix: string | null
-
-  @Prop({ required: true })
-  name: string
-
-  @Prop({ type: [String], required: true })
-  scopes: ApiKeyScope[]
-
-  @Prop({ type: String, enum: ['all', 'selected'], required: true })
-  workspaceAccess: WorkspaceAccess
-
-  @Prop({ type: [String], default: [] })
-  workspaceIds: string[]
-
-  @Prop({ type: Date, default: Date.now })
-  createdAt: Date
-
-  @Prop({ type: Number, default: null })
-  expiresAt: number | null
-
-  @Prop({ type: Date, default: null })
-  revokedAt: Date | null
-}
-
-export const ApiKeySchema = SchemaFactory.createForClass(ApiKey)
 
 function keyDetails(key: ApiKey) {
   const {
@@ -131,7 +82,7 @@ function generateToken() {
 }
 
 function ownedKey(ownerId: string, id: string) {
-  if (!/^[a-f0-9]{24}$/.test(id)) throw new NotFoundException()
+  if (!isValidEntityId(id)) throw new NotFoundException()
   return { _id: id, ownerId }
 }
 

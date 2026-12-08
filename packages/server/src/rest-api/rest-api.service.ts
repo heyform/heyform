@@ -51,6 +51,8 @@ import {
   mapToObject
 } from '@utils'
 
+import { isValidEntityId } from '../database/entity-id'
+
 function requireScope(
   principal: ApiPrincipal | undefined,
   scope: ApiKeyScope,
@@ -613,8 +615,7 @@ export class RestApiService {
   }
   async getSubmission(principal: ApiPrincipal, id: string, submissionId: string) {
     await this.submissionForm(principal, id, 'submissions:read')
-    if (!/^[a-fA-F0-9]{24}$/.test(submissionId))
-      throw new BadRequestException('Invalid submission ID')
+    if (!isValidEntityId(submissionId)) throw new BadRequestException('Invalid submission ID')
     const row = await this.submissions.findByFormId(id, submissionId)
     if (!row || row.status !== SubmissionStatusEnum.PUBLIC) throw new NotFoundException()
     return {
@@ -640,7 +641,7 @@ export class RestApiService {
     await this.submissionForm(principal, id, 'submissions:write')
     const category = body?.category
     if (
-      !/^[a-fA-F0-9]{24}$/.test(submissionId) ||
+      !isValidEntityId(submissionId) ||
       typeof category !== 'string' ||
       !Object.values(SubmissionCategoryEnum).includes(category as SubmissionCategoryEnum)
     )
@@ -659,8 +660,7 @@ export class RestApiService {
   }
   async editSubmissionAnswer(principal: ApiPrincipal, id: string, submissionId: string, body: any) {
     const form = await this.submissionForm(principal, id, 'submissions:write')
-    if (!/^[a-fA-F0-9]{24}$/.test(submissionId))
-      throw new BadRequestException('Invalid submission ID')
+    if (!isValidEntityId(submissionId)) throw new BadRequestException('Invalid submission ID')
     const row = await this.submissions.findByFormId(id, submissionId)
     if (!row || row.status !== SubmissionStatusEnum.PUBLIC) throw new NotFoundException()
     const rule = fieldsToValidateRules(flattenFields(form.fields, true)).find(

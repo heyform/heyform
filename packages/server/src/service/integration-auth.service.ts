@@ -19,6 +19,7 @@ import { Logger, mapToObject } from '@utils'
 
 import { ConfiguredOAuth2Provider } from '../apps/oauth2-providers'
 import { AppDefinition, AppError, AppRunAuth } from '../apps/types'
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
 import { IntegrationSecrets } from './integration-secrets'
 
 export const INTEGRATION_OAUTH_CALLBACK_PATH = '/api/integrations/oauth/callback'
@@ -291,7 +292,7 @@ export class IntegrationAuthService {
         })
       } catch (err: any) {
         // Someone else in the team connected the same account at that moment
-        if (err?.code !== 11000) {
+        if (!toDuplicateKeyError(err)) {
           throw err
         }
       }
