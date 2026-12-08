@@ -3,11 +3,11 @@ import assert from 'assert'
 import { FormService } from '../src/service/form.service'
 
 async function testLazyPasswordMigrationDoesNotOverwriteConcurrentChanges() {
-  const updates: Array<{ conditions: Record<string, any>; update: Record<string, any> }> = []
+  const updates: string[][] = []
   const model = {
-    updateOne: async (conditions: Record<string, any>, update: Record<string, any>) => {
-      updates.push({ conditions, update })
-      return { modifiedCount: 1 }
+    migrateLegacyPassword: async (...args: string[]) => {
+      updates.push(args)
+      return true
     }
   }
   const service = new FormService(model as any, {} as any, {} as any, {} as any)
@@ -19,11 +19,7 @@ async function testLazyPasswordMigrationDoesNotOverwriteConcurrentChanges() {
   )
 
   assert.strictEqual(updates.length, 1)
-  assert.deepStrictEqual(updates[0].conditions, {
-    _id: 'legacy_form',
-    'settings.password': 'legacy-secret'
-  })
-  assert.strictEqual(updates[0].update.$set['settings.password'], hashedPassword)
+  assert.deepStrictEqual(updates[0], ['legacy_form', 'legacy-secret', hashedPassword])
 }
 
 if (require.main === module) {

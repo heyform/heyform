@@ -1,9 +1,7 @@
 import { AnswerValue, FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { InjectQueue } from '@nestjs/bull'
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
 import { Queue } from 'bull'
-import { Model } from 'mongoose'
 
 import { FormService } from './form.service'
 import { RedisService } from './redis.service'
@@ -11,8 +9,10 @@ import { SubmissionService } from './submission.service'
 import { FORM_REPORT_RATE } from '@environments'
 import { OTHER_CHOICE_ID, flattenFields } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
-import { FormReportModel, FormReportResponse } from '@model'
+import { FormReportResponse } from '@model'
 import { OTHER_REPORT_FIELD_KINDS } from '@utils'
+
+import { FormReportRepository } from '../repository/form/form-report.repository'
 
 // An optional question the respondent skipped is stored as '' (or no choices), not left out.
 // It isn't an answer, so it mustn't count as a response or as a rating of 0.
@@ -27,8 +27,7 @@ function isAnswered(value: AnswerValue): boolean {
 @Injectable()
 export class FormReportService {
   constructor(
-    @InjectModel(FormReportModel.name)
-    private readonly formReportModel: Model<FormReportModel>,
+    private readonly repository: FormReportRepository,
     private readonly formService: FormService,
     private readonly redisService: RedisService,
     private readonly submissionService: SubmissionService,
@@ -36,10 +35,8 @@ export class FormReportService {
     private readonly formReportQueue: Queue
   ) {}
 
-  public async findById(formId: string): Promise<FormReportModel | null> {
-    return this.formReportModel.findOne({
-      formId
-    })
+  public async findById(formId: string) {
+    return this.repository.findByForm(formId)
   }
 
   public async addQueue(formId: string): Promise<void> {
@@ -159,18 +156,10 @@ export class FormReportService {
     }
   }
 
-  async create(data: FormReportModel | any): Promise<string | undefined> {
-    const result = await this.formReportModel.create(data)
-    return result.id
+  create(data: { formId: string; responses: FormReportResponse[] }) {
+    return this.repository.create(data)
   }
-
-  async update(id: string, updates: Record<string, any>): Promise<any> {
-    const result = await this.formReportModel.updateOne(
-      {
-        _id: id
-      },
-      updates
-    )
-    return result.acknowledged
+  update(id: string, { responses }: { responses: FormReportResponse[] }) {
+    return this.repository.update(id, responses)
   }
 }

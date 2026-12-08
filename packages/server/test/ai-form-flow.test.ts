@@ -7,6 +7,8 @@ import { UpdateFormSchemasResolver } from '../src/resolver/form/update-form-sche
 import { FormService } from '../src/service/form.service'
 import { htmlUtils } from '@heyform-inc/answer-utils'
 
+import { formWrites } from './repository/form-fixture'
+
 type Field = Record<string, any>
 
 const team = { id: 'team-1' } as any
@@ -24,6 +26,9 @@ function harness(content: string) {
   }
   const service = {
     publish: FormService.prototype.publish,
+    get forms() {
+      return formWrites(this)
+    },
     create: async (input: Field) => {
       creates.push(input)
       stored = { ...input, id: 'form-1' }

@@ -10,6 +10,7 @@ import {
 } from '../src/utils/notification-options'
 
 import { SubmissionNotificationQueue } from '../src/queue/submission-notification.queue'
+import { formWrites } from './repository/form-fixture'
 
 function answer(kind: string, value: unknown) {
   return { id: `${kind}_${Math.random()}`, title: kind, kind, value } as any
@@ -105,6 +106,9 @@ async function runUpdate(input: Record<string, any>) {
   let updates: Record<string, any> | undefined
   const formService = {
     updateSettings: FormService.prototype.updateSettings,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true

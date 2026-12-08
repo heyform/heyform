@@ -376,13 +376,9 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
     const calls: any[] = []
     const service = new FormService(
       {
-        deleteOne: async (query: any) => {
-          calls.push(['one', query])
-          return { deletedCount }
-        },
-        deleteMany: async (query: any) => {
-          calls.push(['many', query])
-          return { deletedCount }
+        deleteTrashed: async (ids: string[]) => {
+          calls.push(ids)
+          return (deletedCount ?? 0) > 0
         }
       } as any,
       {} as any,
@@ -393,10 +389,7 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
     const expected = (deletedCount ?? 0) > 0
     assert.strictEqual(await service.delete('form_1'), expected)
     assert.strictEqual(await service.delete(['form_1', 'form_2']), expected)
-    assert.deepStrictEqual(calls, [
-      ['one', { _id: 'form_1', status: FormStatusEnum.TRASH }],
-      ['many', { _id: { $in: ['form_1', 'form_2'] }, status: FormStatusEnum.TRASH }]
-    ])
+    assert.deepStrictEqual(calls, [['form_1'], ['form_1', 'form_2']])
   }
 }
 

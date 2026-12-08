@@ -8,15 +8,9 @@ function createService() {
   const queries: Record<string, any>[] = []
 
   const formModel = {
-    find: (conditions: Record<string, any>) => {
-      queries.push(conditions)
-
-      return {
-        sort: () => ({
-          limit: async () => [],
-          then: (resolve: (rows: any[]) => void) => resolve([])
-        })
-      }
+    list: async (filter: Record<string, any>) => {
+      queries.push(filter)
+      return []
     }
   }
 
@@ -49,9 +43,11 @@ async function testRecentFormsStayInsideTheCallersProjects() {
 
   assert.deepStrictEqual(queries, [
     {
-      teamId: 'team_1',
+      teamIds: ['team_1'],
+      recentFirst: true,
       status: FormStatusEnum.NORMAL,
-      projectId: { $in: ['project_1', 'project_2'] }
+      projectIds: ['project_1', 'project_2'],
+      limit: 20
     }
   ])
 }
@@ -63,9 +59,10 @@ async function testSearchStaysInsideTheCallersProjects() {
 
   assert.deepStrictEqual(queries, [
     {
-      teamId: 'team_1',
-      projectId: { $in: ['project_1'] },
-      name: /(?:)/i
+      teamIds: ['team_1'],
+      recentFirst: true,
+      projectIds: ['project_1'],
+      keyword: ''
     }
   ])
 }
@@ -80,7 +77,7 @@ async function testEveryQueryIsScopedToProjects() {
   assert.strictEqual(queries.length, 2)
 
   for (const conditions of queries) {
-    assert.deepStrictEqual(conditions.projectId, { $in: ['project_1'] })
+    assert.deepStrictEqual(conditions.projectIds, ['project_1'])
   }
 }
 

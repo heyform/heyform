@@ -1,0 +1,126 @@
+import { FormField, FormStatusEnum } from '@heyform-inc/shared-types-enums'
+import { Injectable } from '@nestjs/common'
+import { InjectModel } from '@nestjs/mongoose'
+import { Model } from 'mongoose'
+
+import { FormModel } from '@model'
+import { ConditionalTranslationWrite, getUpdateQuery, literalSearchRegex } from '@utils'
+
+import { toDuplicateKeyError } from '../../database/duplicate-key-error'
+import { Form, FormFilter, FormPatch, FormRepository, NewForm } from './form.repository'
+
+function domain(row: FormModel): Form {
+  const result = row.toObject({ virtuals: true, flattenMaps: true, versionKey: false })
+  delete result._id
+  return result
+}
+
+@Injectable()
+export class MongoFormRepository extends FormRepository {
+  constructor(@InjectModel(FormModel.name) private readonly forms: Model<FormModel>) {
+    super()
+  }
+
+  async findById(id: string, teamId?: string) {
+    const row = await this.forms.findOne({ _id: id, ...(teamId === undefined ? {} : { teamId }) })
+    return row ? domain(row) : null
+  }
+
+  async list(filter: FormFilter) {
+    const query: Record<string, unknown> = {}
+    if (filter.ids) query._id = { $in: filter.ids }
+    if (filter.teamIds) query.teamId = { $in: filter.teamIds }
+    if (filter.projectIds) query.projectId = { $in: filter.projectIds }
+    if (filter.status !== undefined) query.status = filter.status
+    if (filter.keyword !== undefined) query.name = literalSearchRegex(filter.keyword)
+    if (filter.expiredAt !== undefined) query.retentionAt = { $gt: 0, $lte: filter.expiredAt }
+    const rows = this.forms.find(query)
+    if (filter.recentFirst) rows.sort({ updatedAt: -1 })
+    if (filter.limit) rows.limit(filter.limit)
+    return (await rows).map(domain)
+  }
+
+  async count(teamId?: string) {
+    return this.forms.countDocuments(teamId === undefined ? {} : { teamId })
+  }
+
+  async counts(group: 'teamId' | 'projectId', ids: string[]) {
+    return this.forms.aggregate<{ _id: string; count: number }>([
+      { $match: { [group]: { $in: ids } } },
+      { $group: { _id: '$' + group, count: { $sum: 1 } } }
+    ])
+  }
+
+  async create({ id, ...data }: NewForm) {
+    try {
+      return (await this.forms.create({ ...data, _id: id })).id
+    } catch (error) {
+      throw toDuplicateKeyError(error) ?? error
+    }
+  }
+
+  async update(ids: string[], patch: FormPatch) {
+    const updates: Record<string, unknown> = { ...patch.values }
+    for (const key of ['settings', 'themeSettings'] as const) {
+      for (const [name, value] of Object.entries(patch[key] || {}))
+        updates[key + '.' + name] = value
+    }
+    if (patch.removeLanguages)
+      updates.$pull = { 'settings.languages': { $in: patch.removeLanguages } }
+    if (patch.revokeStripe) updates.$unset = { stripeAccount: 1 }
+    for (const { language, path, value } of patch.translations || [])
+      updates[['translations', language, ...path].join('.')] = value
+    return (await this.forms.updateMany({ _id: { $in: ids } }, updates)).acknowledged
+  }
+
+  async writeTranslations(id: string, language: string, changes: ConditionalTranslationWrite) {
+    const conditions: Record<string, unknown> = { _id: id }
+    const updates: Record<string, unknown> = {}
+    const comparisons = []
+    for (const { path, value, expected } of changes) {
+      const key = ['translations', language, ...path].join('.')
+      updates[key] = value
+      if (expected === undefined) conditions[key] = { $exists: false }
+      else comparisons.push({ $eq: ['$' + key, { $literal: expected }] })
+    }
+    if (comparisons.length) conditions.$expr = { $and: comparisons }
+    const { acknowledged, matchedCount } = await this.forms.updateOne(conditions, updates)
+    return { acknowledged, matchedCount }
+  }
+
+  async migrateLegacyPassword(id: string, oldPassword: string, password: string) {
+    return (
+      (
+        await this.forms.updateOne(
+          { _id: id, 'settings.password': oldPassword },
+          { $set: { 'settings.password': password } }
+        )
+      ).modifiedCount === 1
+    )
+  }
+
+  async deleteTrashed(ids: string[]) {
+    return (
+      (await this.forms.deleteMany({ _id: { $in: ids }, status: FormStatusEnum.TRASH }))
+        .deletedCount > 0
+    )
+  }
+
+  async createField(id: string, field: FormField) {
+    return (await this.forms.updateOne({ _id: id }, { $push: { fields: field } })).acknowledged
+  }
+
+  async updateField(id: string, fieldId: string, updates: Record<string, unknown>) {
+    return (
+      await this.forms.updateOne(
+        { _id: id, 'fields.id': fieldId },
+        { $set: getUpdateQuery(updates, 'fields.$') }
+      )
+    ).acknowledged
+  }
+
+  async deleteField(id: string, fieldId: string) {
+    return (await this.forms.updateOne({ _id: id }, { $pull: { fields: { id: fieldId } } }))
+      .acknowledged
+  }
+}

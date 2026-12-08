@@ -8,6 +8,8 @@ import { FormService } from '../../src/service/form.service'
 import { ProjectService } from '../../src/service/project.service'
 import { TeamService } from '../../src/service/team.service'
 
+import { formWrites } from '../repository/form-fixture'
+
 type Row = Record<string, any>
 
 const FAR_FUTURE = 4102444800 // 2100-01-01, in seconds
@@ -295,6 +297,9 @@ export function createWorkspaceStore() {
     moveToTrash: FormService.prototype.moveToTrash,
     updateSettings: FormService.prototype.updateSettings,
     publish: FormService.prototype.publish,
+    get forms() {
+      return formWrites(this)
+    },
     findById: async (id: string) => toDocument(forms.find(row => row.id === id)),
     findAll: async (projectId: string | string[], status: FormStatusEnum, keyword?: string) =>
       forms

@@ -14,10 +14,10 @@ async function generate(fields: any[], answers: any[][]) {
   let saved: any
   const service = new FormReportService(
     {
-      findOne: async () => null,
+      findByForm: async () => null,
       create: async (data: any) => {
         saved = data
-        return { id: 'report' }
+        return 'report'
       }
     } as any,
     { findById: async () => ({ fields }) } as any,

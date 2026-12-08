@@ -53,7 +53,7 @@ function submissionService(redis: any) {
 }
 
 function visitService(redis: any) {
-  const model = { findOne: async () => null, create: async () => ({}) }
+  const model = { incrementVisits: async () => {} }
   return new FormAnalyticService(model as any, {} as any, redis)
 }
 
