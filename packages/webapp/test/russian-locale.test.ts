@@ -32,22 +32,30 @@ function strings(value: unknown, path = ''): Record<string, string> {
 const tokens = (text: string) =>
   (text.match(/\{\{[^}]+\}\}|<\/?[a-z][^>]*>|\$t\([^)]+\)/gi) || []).sort()
 
-test('Russian covers the English dashboard and renderer without losing parameters or markup', () => {
-  for (const [english, russian] of [
-    [en, ru],
-    [locales.en.translation, locales.ru.translation]
-  ]) {
+// Russian plural forms may show {{count}} where English writes the number out
+const pluralTokens = (key: string, text: string) =>
+  tokens(text).filter(token => !(/_(zero|one|few|many|other)$/.test(key) && token === '{{count}}'))
+
+// The dashboard falls back to English for new strings, so only the renderer must be complete
+test('Russian keeps the parameters and markup of the English dashboard and renderer', () => {
+  for (const [english, russian, complete] of [
+    [en, ru, false],
+    [locales.en.translation, locales.ru.translation, true]
+  ] as const) {
     const source = strings(english)
     const translated = strings(russian)
 
-    for (const [key, text] of Object.entries(source)) {
-      expect(translated[key], key).toBeTruthy()
-      expect(tokens(translated[key]), key).toEqual(tokens(text))
+    if (complete) {
+      for (const key of Object.keys(source)) {
+        expect(translated[key], key).toBeTruthy()
+      }
     }
 
-    for (const key of Object.keys(translated).filter(key => !(key in source))) {
-      expect(key).toMatch(/_(few|many)$/)
-      expect(source[key.replace(/_(few|many)$/, '_other')], key).toBeDefined()
+    for (const [key, text] of Object.entries(translated)) {
+      const original = source[key] ?? source[key.replace(/_(few|many)$/, '_other')]
+
+      expect(original, key).toBeDefined()
+      expect(pluralTokens(key, text), key).toEqual(pluralTokens(key, original))
     }
   }
 })
@@ -87,6 +95,7 @@ test('Russian plural rules cover zero, one, few, many and fractional counts', as
   expect(i18n.t('members.invite.sentSuccess', { count: 2 })).toBe('Отправлено 2 приглашения')
   expect(i18n.t('apiAccess.workspaceCount', { count: 5 })).toBe('5 рабочих пространств')
   expect(i18n.t('form.builder.logic.rule.ruleCount', { count: 22 })).toBe('Настроено 22 правила')
+  expect(i18n.t('form.builder.logic.rule.ruleCount', { count: 21 })).toBe('Настроено 21 правило')
   expect(i18n.t('This field is required')).toBe('Заполните это поле')
   expect(i18n.t('Germany')).toBe('Германия')
   expect(i18n.t('Choose up to {{max}} choices', { max: 3 })).toBe('Выберите не более 3 вариантов')
