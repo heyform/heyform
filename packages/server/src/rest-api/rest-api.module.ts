@@ -14,6 +14,7 @@ import {
   UseGuards
 } from '@nestjs/common'
 
+import { ApiKeyStore } from '../service/api-key-store.service'
 import { AccountApiKeysController, AccountApiKeysGuard } from './account-api-keys.controller'
 import { ApiKeyService } from './api-key.service'
 import { McpController } from './mcp.controller'
@@ -213,7 +214,14 @@ export class RestApiModule {
       module: RestApiModule,
       imports: [serviceModule],
       controllers: [RestApiController, AccountApiKeysController, McpController],
-      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
+      providers: [
+        ApiKeyStore,
+        RestApiService,
+        ApiKeyService,
+        RestApiKeyGuard,
+        AccountApiKeysGuard,
+        AuthGuard
+      ]
     }
   }
 }

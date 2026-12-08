@@ -5,12 +5,11 @@ import {
   Injectable,
   NotFoundException
 } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
 import { createHash } from 'crypto'
-import { Model } from 'mongoose'
 
 import { API_KEY_SCOPES, ApiKey, ApiKeyScope } from '../model/api-key.model'
-import { nanoid, timestamp } from '@heyform-inc/utils'
+import { ApiKeyStore } from '../service/api-key-store.service'
+import { nanoid } from '@heyform-inc/utils'
 import { isTeamOwner } from '@model'
 import { ProjectService, TeamService } from '@service'
 
@@ -81,13 +80,8 @@ function generateToken() {
   }
 }
 
-function ownedKey(ownerId: string, id: string) {
+function validateKeyId(id: string) {
   if (!isValidEntityId(id)) throw new NotFoundException()
-  return { _id: id, ownerId }
-}
-
-function activeKey() {
-  return { revokedAt: null, $or: [{ expiresAt: null }, { expiresAt: { $gt: timestamp() } }] }
 }
 
 function expirationTimestamp(body: Record<string, unknown> | undefined, now: Date): number | null {
@@ -130,7 +124,7 @@ function isScope(scope: unknown): scope is ApiKeyScope {
 @Injectable()
 export class ApiKeyService {
   constructor(
-    @InjectModel(ApiKey.name) private readonly keys: Model<ApiKey>,
+    private readonly keys: ApiKeyStore,
     private readonly teams: TeamService,
     private readonly projects: ProjectService
   ) {}
@@ -159,7 +153,7 @@ export class ApiKeyService {
 
   async accountAccess(ownerId: string) {
     const [keys, workspaces] = await Promise.all([
-      this.keys.find({ ownerId }).sort({ createdAt: -1, _id: -1 }),
+      this.keys.listOwned(ownerId),
       this.workspaceAccess(ownerId)
     ])
 
@@ -199,7 +193,7 @@ export class ApiKeyService {
       scopes: [...new Set(scopes)],
       workspaceAccess,
       workspaceIds: [...ids]
-    }
+    } satisfies Pick<ApiKey, 'scopes' | 'workspaceAccess' | 'workspaceIds'>
   }
 
   async create(ownerId: string, body: Record<string, unknown> | undefined) {
@@ -224,40 +218,33 @@ export class ApiKeyService {
   }
 
   async update(ownerId: string, id: string, body: Record<string, unknown> | undefined) {
-    const filter = ownedKey(ownerId, id)
+    validateKeyId(id)
     const access = await this.validateAccess(ownerId, body)
-    const key = await this.keys.findOneAndUpdate(
-      { ...filter, ...activeKey() },
-      { $set: access },
-      { new: true }
-    )
+    const key = await this.keys.updateActive(ownerId, id, access)
     if (!key) throw new NotFoundException()
     return keyDetails(key)
   }
 
   async regenerate(ownerId: string, id: string) {
-    const filter = ownedKey(ownerId, id)
-    const current = await this.keys.findOne({ ...filter, ...activeKey() }).select('+tokenHash')
+    validateKeyId(id)
+    const current = await this.keys.findActiveOwned(ownerId, id)
     if (!current) throw new NotFoundException()
 
     const { token, ...credentials } = generateToken()
-    const key = await this.keys.findOneAndUpdate(
-      { ...filter, ...activeKey(), tokenHash: current.tokenHash },
-      { $set: credentials },
-      { new: true }
-    )
+    const key = await this.keys.updateActive(ownerId, id, credentials, current.tokenHash)
     if (!key) throw new ConflictException('API key changed. Refresh and try again.')
     return { ...keyDetails(key), token }
   }
 
   async delete(ownerId: string, id: string) {
-    const result = await this.keys.deleteOne(ownedKey(ownerId, id))
+    validateKeyId(id)
+    const result = await this.keys.deleteOwned(ownerId, id)
     if (!result.deletedCount) throw new NotFoundException()
     return { deleted: true }
   }
 
   findActive(token: string) {
-    return this.keys.findOne({ tokenHash: hashApiKey(token), ...activeKey() })
+    return this.keys.findActiveByHash(hashApiKey(token))
   }
 
   async allowedWorkspaces(key: ApiKey): Promise<Map<string, WorkspaceApiAccess>> {

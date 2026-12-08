@@ -1,4 +1,3 @@
-import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Project, ProjectGuard, Team, User } from '@decorator'
@@ -53,10 +52,7 @@ export class DeleteProjectResolver {
     const formIds = forms.map(form => form.id)
 
     if (formIds.length > 0) {
-      await this.formService.updateMany(formIds, {
-        'settings.active': false,
-        status: FormStatusEnum.TRASH
-      })
+      await this.formService.moveToTrash(formIds)
       await this.submissionService.deleteAll(formIds)
       await this.formService.delete(formIds)
     }

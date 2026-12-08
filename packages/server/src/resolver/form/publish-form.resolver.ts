@@ -11,9 +11,7 @@ import {
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
   assertValidFormNavigation,
-  getOutdatedTranslationUpdates,
   getTranslationTargetLanguages,
-  mapToObject,
   sanitizeFormDrafts
 } from '@utils'
 
@@ -50,25 +48,7 @@ export class PublishFormResolver {
     const logics = input.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
 
-    const updates: Record<string, any> = {
-      fields: drafts,
-      logics,
-      draftLogics: logics,
-      _drafts: JSON.stringify(drafts),
-      fieldsUpdatedAt: timestamp(),
-      version: input.version,
-      'settings.active': true
-    }
-
-    if (!form.publishedAt) {
-      updates.publishedAt = updates.fieldsUpdatedAt
-    }
-
-    Object.assign(
-      updates,
-      getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
-    )
-
+    const now = timestamp()
     const targets = getTranslationTargetLanguages(form.settings)
     const languages = targets.length
       ? await this.formService.reserveTranslations(team.id, user.id, targets)
@@ -80,7 +60,12 @@ export class PublishFormResolver {
       })
     }
 
-    const result = await this.formService.update(input.formId, updates)
+    const result = await this.formService.publish(input.formId, form, {
+      fields: drafts,
+      logics,
+      version: input.version,
+      fieldsUpdatedAt: now
+    })
 
     // Queued only after the new fields are saved, so the job translates what was just published.
     // The form is live by now and its outdated translations are cleared, so a queue failure

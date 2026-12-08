@@ -1,4 +1,3 @@
-import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { Process, Processor } from '@nestjs/bull'
 
 import {
@@ -43,10 +42,7 @@ export class DeleteUserAccountSchedule extends BaseQueue {
             const formIds = forms.map(form => form.id)
 
             if (formIds.length > 0) {
-              await this.formService.updateMany(formIds, {
-                'settings.active': false,
-                status: FormStatusEnum.TRASH
-              })
+              await this.formService.moveToTrash(formIds)
               await this.submissionService.deleteAll(formIds)
               await this.formService.delete(formIds)
             }

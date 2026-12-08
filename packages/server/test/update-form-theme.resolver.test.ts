@@ -5,7 +5,7 @@ import { UpdateFormThemeResolver } from '../src/resolver/form/update-form-theme.
 function createResolver() {
   let updateCalled = false
   const formService = {
-    update: async () => {
+    updateThemeSettings: async () => {
       updateCalled = true
       return true
     }

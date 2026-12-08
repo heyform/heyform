@@ -110,6 +110,7 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
         events.push('find forms')
         return [{ id: 'form_1' }, { id: 'form_2' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
       updateMany: async (formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(formIds, ['form_1', 'form_2'])
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
@@ -196,6 +197,7 @@ async function testProjectDeletionUsesNameWithoutSmtp() {
         events.push('find forms')
         return []
       },
+      moveToTrash: FormService.prototype.moveToTrash,
       updateMany: async () => {
         throw new Error('forms must not be updated when none exist')
       },
@@ -252,6 +254,7 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
         events.push('find forms')
         return [{ id: 'form_1' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
@@ -332,6 +335,7 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
         events.push('find forms')
         return [{ id: 'form_1' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
