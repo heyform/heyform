@@ -26,7 +26,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      - mongo
+      - ${DATABASE_DIALECT:-mongo}
       - keydb
     ports:
       - '9157:9157'
@@ -47,6 +47,7 @@ services:
       # The whole e2e suite runs from one IP and exceeds the default 1000 req/min
       APP_RATE_LIMIT: ${APP_RATE_LIMIT:-10000}
       MONGO_URI: mongodb://mongo:27017/heyform
+      DATABASE_DIALECT: ${DATABASE_DIALECT:-mongo}
       DATABASE_URL: postgresql://heyform:heyform@postgres:5432/heyform
       REDIS_HOST: keydb
       REDIS_PORT: 6379

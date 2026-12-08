@@ -212,7 +212,7 @@ async function testDeletingATrashedFormTakesItsSubmissions() {
   const { store, owner, teamId, projectId } = await setup()
   const trashedId = await store.addForm({ teamId, projectId, status: FormStatusEnum.TRASH })
   const otherId = await store.addForm({ teamId, projectId })
-  const resolver = new DeleteFormResolver(store.formService as any, store.submissionService as any)
+  const resolver = new DeleteFormResolver(store.formService as any)
 
   store.addSubmission(trashedId)
   store.addSubmission(trashedId)
@@ -236,7 +236,7 @@ async function testDeletingATrashedFormTakesItsSubmissions() {
 async function testDeletingALiveFormKeepsItsSubmissions() {
   const { store, owner, teamId, projectId } = await setup()
   const formId = await store.addForm({ teamId, projectId })
-  const resolver = new DeleteFormResolver(store.formService as any, store.submissionService as any)
+  const resolver = new DeleteFormResolver(store.formService as any)
 
   store.addSubmission(formId)
   store.addSubmission(formId)
@@ -262,18 +262,15 @@ async function testExpiredTrashIsDeletedWithItsSubmissions() {
     store.addSubmission(formId)
   }
 
-  const schedule = new DeleteFormInTrashSchedule(
-    {
-      ...store.formService,
-      // The real query: in the trash, with a retention date that has passed
-      findAllInTrash: async () =>
-        store.forms.filter(
-          form =>
-            form.status === FormStatusEnum.TRASH && form.retentionAt > 0 && form.retentionAt <= now
-        )
-    } as any,
-    store.submissionService as any
-  )
+  const schedule = new DeleteFormInTrashSchedule({
+    ...store.formService,
+    // The real query: in the trash, with a retention date that has passed
+    findAllInTrash: async () =>
+      store.forms.filter(
+        form =>
+          form.status === FormStatusEnum.TRASH && form.retentionAt > 0 && form.retentionAt <= now
+      )
+  } as any)
 
   await schedule.deleteFormInTrash()
 
@@ -325,14 +322,11 @@ async function testTrashCleanupKeepsSubmissionsOfAConcurrentlyRestoredForm() {
   store.addSubmission(restoredId)
   store.addSubmission(deletedId)
 
-  const schedule = new DeleteFormInTrashSchedule(
-    {
-      ...store.formService,
-      // Both were trashed during the scan; one was restored before deletion.
-      findAllInTrash: async () => [{ id: restoredId }, { id: deletedId }]
-    } as any,
-    store.submissionService as any
-  )
+  const schedule = new DeleteFormInTrashSchedule({
+    ...store.formService,
+    // Both were trashed during the scan; one was restored before deletion.
+    findAllInTrash: async () => [{ id: restoredId }, { id: deletedId }]
+  } as any)
 
   await schedule.deleteFormInTrash()
 
@@ -354,18 +348,15 @@ async function testFailedFormDeletionNeverDeletesSubmissions() {
       throw failure
     }
   }
-  const submissionService = {
-    deleteAll: async () => assert.fail('Submissions must survive a failed form deletion')
-  }
 
   await assert.rejects(
-    new DeleteFormResolver(formService as any, submissionService as any).deleteForm({
+    new DeleteFormResolver(formService as any).deleteForm({
       formId: 'expired'
     }),
     error => error === failure
   )
   await assert.rejects(
-    new DeleteFormInTrashSchedule(formService as any, submissionService as any).deleteFormInTrash(),
+    new DeleteFormInTrashSchedule(formService as any).deleteFormInTrash(),
     error => error === failure
   )
 }

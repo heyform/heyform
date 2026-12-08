@@ -1,5 +1,4 @@
 import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
-import { eq } from 'drizzle-orm'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -24,7 +23,11 @@ import {
   formAnalytics,
   formReports,
   forms,
+  integrationRecords,
+  integrations,
   projects,
+  submissionAnswers,
+  submissionIpLimits,
   submissions,
   teams,
   users
@@ -174,6 +177,10 @@ async function contract(
     [second]
   )
   assert.equal(await repo.deleteTrashed([second]), true)
+  await assert.rejects(
+    repo.update([second], { values: { status: FormStatusEnum.NORMAL } }),
+    /Form not found/
+  )
   return id
 }
 export async function runFormContracts() {
@@ -187,8 +194,10 @@ export async function runFormContracts() {
   try {
     const reports = conn.model(FormReportModel.name, FormReportSchema)
     await reports.init()
-    await contract(
-      new MongoFormRepository(conn.model(FormModel.name, FormSchema)),
+    const model = conn.model(FormModel.name, FormSchema)
+    const repo = new MongoFormRepository(model)
+    const id = await contract(
+      repo,
       new MongoFormReportRepository(reports),
       new MongoFormAnalyticRepository(conn.model(FormAnalyticModel.name, FormAnalyticSchema)),
       {
@@ -197,6 +206,21 @@ export async function runFormContracts() {
         memberId: new mongoose.Types.ObjectId().toHexString()
       }
     )
+    // Simulate a worker stopping after it has claimed the form.
+    await model.updateOne(
+      { _id: id },
+      { status: FormStatusEnum.TRASH, purgeStarted: true, retentionAt: 1 }
+    )
+    await assert.rejects(
+      repo.update([id], { values: { status: FormStatusEnum.NORMAL, retentionAt: -1 } }),
+      /Form not found/
+    )
+    assert.deepEqual(
+      (await repo.list({ status: FormStatusEnum.TRASH, expiredAt: 2 })).map(row => row.id),
+      [id]
+    )
+    assert.equal(await repo.deleteTrashed([id]), true)
+    assert.equal(await reports.countDocuments({ formId: id }), 0)
   } finally {
     try {
       await conn.dropDatabase()
@@ -233,19 +257,45 @@ export async function runFormContracts() {
           memberId: String(owner.id)
         })
         const formId = await uids.resolve('forms', id)
-        await repo.update([id], { values: { status: FormStatusEnum.TRASH } })
         await db.insert(formAnalytics).values({ formId, totalVisits: 2 })
-        await db.insert(submissions).values({ formId, title: 'blocks deletion' })
-        await assert.rejects(
-          repo.deleteTrashed([id]),
-          error => (error as any).cause?.code === '23503'
-        )
-        assert.ok(await reports.findByForm(id))
-        assert.equal((await db.select().from(formAnalytics)).length, 1)
-        await db.delete(submissions).where(eq(submissions.formId, formId))
+        const [submission] = await db
+          .insert(submissions)
+          .values({ formId, title: 'response' })
+          .returning()
+        const [integration] = await db
+          .insert(integrations)
+          .values({ formId, appId: 'webhook' })
+          .returning()
+        await db.insert(integrationRecords).values({
+          formId,
+          integrationId: integration.id,
+          submissionId: submission.id,
+          appId: 'webhook',
+          status: 1,
+          attempt: 1,
+          maxAttempts: 1
+        })
+        await db
+          .insert(submissionAnswers)
+          .values({ formId, submissionId: submission.id, fieldId: 'name', kind: 'short_text' })
+        await db
+          .insert(submissionIpLimits)
+          .values({ formId, ip: '127.0.0.1', count: 1, expiredAt: 100 })
+        assert.equal(await repo.deleteTrashed([id]), false)
+        assert.equal((await db.select().from(integrationRecords)).length, 1)
+        await repo.update([id], { values: { status: FormStatusEnum.TRASH } })
         assert.equal(await repo.deleteTrashed([id]), true)
         assert.equal(await uids.resolve('forms', id), null)
-        for (const table of [forms, formReports, formAnalytics])
+        for (const table of [
+          forms,
+          integrations,
+          integrationRecords,
+          submissions,
+          submissionAnswers,
+          submissionIpLimits,
+          formReports,
+          formAnalytics
+        ])
           assert.equal((await db.select().from(table)).length, 0)
       } finally {
         await pool.end()

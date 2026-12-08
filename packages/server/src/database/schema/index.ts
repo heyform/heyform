@@ -182,9 +182,7 @@ export const projects = pgTable(
       .notNull(),
     name: text('name').notNull(),
     icon: text('icon'),
-    ownerId: bigint('owner_id', { mode: 'bigint' })
-      .references(() => users.id)
-      .notNull(),
+    ownerId: bigint('owner_id', { mode: 'bigint' }).references(() => users.id),
     avatar: text('avatar'),
     ...timestamps()
   },
@@ -219,9 +217,7 @@ export const forms = pgTable(
     projectId: bigint('project_id', { mode: 'bigint' })
       .references(() => projects.id)
       .notNull(),
-    memberId: bigint('member_id', { mode: 'bigint' })
-      .references(() => users.id)
-      .notNull(),
+    memberId: bigint('member_id', { mode: 'bigint' }).references(() => users.id),
     name: text('name').notNull().default('Untitled'),
     description: text('description'),
     interactiveMode: integer('interactive_mode').notNull().default(1),
@@ -391,9 +387,7 @@ export const integrationConnections = pgTable(
     tokenVersion: integer('token_version').default(0),
     status: integer('status').notNull().default(1),
     statusReason: text('status_reason'),
-    createdBy: bigint('created_by', { mode: 'bigint' })
-      .references(() => users.id)
-      .notNull(),
+    createdBy: bigint('created_by', { mode: 'bigint' }).references(() => users.id),
     ...timestamps()
   },
   t => [

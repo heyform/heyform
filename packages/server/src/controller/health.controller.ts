@@ -1,8 +1,12 @@
-import { Controller, Get, ServiceUnavailableException } from '@nestjs/common'
-import { InjectConnection } from '@nestjs/mongoose'
-import { Connection } from 'mongoose'
+import { Controller, Get, Inject, ServiceUnavailableException } from '@nestjs/common'
+import { getConnectionToken } from '@nestjs/mongoose'
+import { sql } from 'drizzle-orm'
+import type { Connection } from 'mongoose'
 
+import { DATABASE_DIALECT } from '@environments'
 import { RedisService } from '@service'
+
+import { PG_DB, PgDatabase } from '../database/postgres'
 
 interface HealthResponse {
   status: 'ok' | 'down'
@@ -13,7 +17,8 @@ interface HealthResponse {
 
 interface ReadinessResponse extends HealthResponse {
   checks: {
-    mongo: 'up' | 'down'
+    mongo?: 'up' | 'down'
+    postgres?: 'up' | 'down'
     redis: 'up' | 'down'
   }
 }
@@ -22,7 +27,8 @@ interface ReadinessResponse extends HealthResponse {
 export class HealthController {
   constructor(
     private readonly redisService: RedisService,
-    @InjectConnection() private readonly mongoConnection: Connection
+    @Inject(DATABASE_DIALECT === 'postgres' ? PG_DB : getConnectionToken())
+    private readonly database: Connection | PgDatabase
   ) {}
 
   @Get('/health')
@@ -37,12 +43,17 @@ export class HealthController {
 
   @Get('/health/ready')
   async ready(): Promise<ReadinessResponse> {
-    let mongo: 'up' | 'down' = 'down'
+    let database: 'up' | 'down' = 'down'
     let redis: 'up' | 'down' = 'down'
 
-    if (this.mongoConnection.readyState === 1) {
-      mongo = 'up'
-    }
+    try {
+      if (DATABASE_DIALECT === 'postgres') {
+        await (this.database as PgDatabase).execute(sql`select 1`)
+        database = 'up'
+      } else if ((this.database as Connection).readyState === 1) {
+        database = 'up'
+      }
+    } catch (_) {}
 
     try {
       const pong = await this.redisService.ping()
@@ -52,12 +63,12 @@ export class HealthController {
     } catch (_) {}
 
     const response: ReadinessResponse = {
-      status: mongo === 'up' && redis === 'up' ? 'ok' : 'down',
+      status: database === 'up' && redis === 'up' ? 'ok' : 'down',
       service: 'heyform-server',
       timestamp: new Date().toISOString(),
       uptime: Math.floor(process.uptime()),
       checks: {
-        mongo,
+        [DATABASE_DIALECT]: database,
         redis
       }
     }

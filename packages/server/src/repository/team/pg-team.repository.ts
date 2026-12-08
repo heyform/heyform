@@ -6,7 +6,15 @@ import { UidResolver } from '../../database/uid-resolver'
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { teamInvitations, teamMembers, teamOwners, teams } from '../../database/schema'
+import {
+  apiKeyWorkspaces,
+  brandKits,
+  integrationConnections,
+  teamInvitations,
+  teamMembers,
+  teamOwners,
+  teams
+} from '../../database/schema'
 import { NewTeam, NewTeamMember, Team, TeamRepository, TeamSettings } from './team.repository'
 
 function userId(value: string) {
@@ -157,6 +165,9 @@ export class PgTeamRepository extends TeamRepository {
     const id = await this.uids.resolve('teams', uid)
     if (!id) return false
     const removed = await this.db.transaction(async tx => {
+      await tx.delete(brandKits).where(eq(brandKits.teamId, id))
+      await tx.delete(integrationConnections).where(eq(integrationConnections.teamId, id))
+      await tx.delete(apiKeyWorkspaces).where(eq(apiKeyWorkspaces.workspaceId, id))
       await tx.delete(teamInvitations).where(eq(teamInvitations.teamId, id))
       await tx.delete(teamMembers).where(eq(teamMembers.teamId, id))
       await tx.delete(teamOwners).where(eq(teamOwners.teamId, id))

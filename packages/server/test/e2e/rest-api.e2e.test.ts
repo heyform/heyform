@@ -671,9 +671,13 @@ export function build(baseUrl: string) {
         await rest('POST', '/forms/' + formId + '/move', token, 403, {
           targetProjectId: hiddenProject.id
         })
+        const missingSubmissionId =
+          process.env.DATABASE_DIALECT === 'postgres'
+            ? '9223372036854775807'
+            : '000000000000000000000001'
         await rest(
           'PATCH',
-          '/forms/' + formId + '/submissions/000000000000000000000001/category',
+          `/forms/${formId}/submissions/${missingSubmissionId}/category`,
           token,
           404,
           { category: 'archive' }

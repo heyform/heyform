@@ -8,7 +8,7 @@ import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 
 import { helper } from '@heyform-inc/utils'
-import { SubmissionModel } from '@model'
+import { IntegrationRecordModel, IntegrationRecordSchema, SubmissionModel } from '@model'
 import { ChoiceLimit, getUpdateQuery } from '@utils'
 
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
@@ -289,6 +289,9 @@ export class MongoSubmissionRepository extends SubmissionRepository {
       }
     }
 
+    await this.submissionModel.db
+      .model(IntegrationRecordModel.name, IntegrationRecordSchema)
+      .deleteMany({ formId, ...(submissionIds && { submissionId: conditions._id }) })
     const result = await this.submissionModel.deleteMany(conditions)
     return (result.deletedCount ?? 0) > 0
   }
@@ -304,6 +307,9 @@ export class MongoSubmissionRepository extends SubmissionRepository {
       }
     }
 
+    await this.submissionModel.db
+      .model(IntegrationRecordModel.name, IntegrationRecordSchema)
+      .deleteMany(conditions)
     const result = await this.submissionModel.deleteMany(conditions)
     return (result.deletedCount ?? 0) > 0
   }

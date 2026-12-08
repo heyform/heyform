@@ -16,6 +16,11 @@ import { teams, users } from '../../src/database/schema'
 import { BrandKitRepository } from '../../src/repository/brand-kit/brand-kit.repository'
 import { MongoBrandKitRepository } from '../../src/repository/brand-kit/mongo-brand-kit.repository'
 import { PgBrandKitRepository } from '../../src/repository/brand-kit/pg-brand-kit.repository'
+import { runFormContracts } from './form'
+import { runIntegrationApiKeyContracts } from './integration-api-key'
+import { runSubmissionContracts } from './submission'
+import { runTeamProjectRepositoryTests } from './team-project'
+import { mongoUserContract, pgUserContract } from './user'
 
 async function contract(repo: BrandKitRepository, teamId: string) {
   assert.equal(await repo.findByTeamId(teamId), null)
@@ -57,6 +62,7 @@ async function mongo(name: string) {
     })
     .asPromise()
   try {
+    await mongoUserContract(conn)
     const model = conn.model(BrandKitModel.name, BrandKitSchema)
     await contract(new MongoBrandKitRepository(model), 'testTeam')
     const accounts = conn.model(UserModel.name, UserSchema)
@@ -83,6 +89,7 @@ async function postgres(name: string) {
       const pool = new Pool({ connectionString: url.href })
       try {
         const db = await openPostgres(pool)
+        await pgUserContract(db)
         const uids = new UidResolver(db)
         assert.equal(await uids.resolve('teams', 'invalid!'), null)
         assert.equal(await uids.resolve('teams', 'missing'), null)
@@ -125,6 +132,10 @@ async function main() {
   const name = 'repo_' + randomUUID().replace(/-/g, '')
   await mongo(name)
   await postgres(name)
+  await runTeamProjectRepositoryTests()
+  await runFormContracts()
+  await runSubmissionContracts()
+  await runIntegrationApiKeyContracts()
   console.log('MongoDB and PostgreSQL repository contracts passed')
 }
 

@@ -333,6 +333,9 @@ export function createWorkspaceStore() {
       const kept = forms.filter(
         row => !(asArray(formId).includes(row.id) && row.status === FormStatusEnum.TRASH)
       )
+      for (const row of forms.filter(row => !kept.includes(row))) {
+        await submissionService.deleteAll(row.id)
+      }
       const deleted = kept.length < forms.length
 
       forms.splice(0, forms.length, ...kept)

@@ -1,8 +1,27 @@
+import { eq } from 'drizzle-orm'
+import { drizzle } from 'drizzle-orm/node-postgres'
 import mongoose from 'mongoose'
+import { Pool } from 'pg'
 
-/**
- * Direct Mongo access for setting up and inspecting E2E fixtures.
- */
+import { DATABASE_DIALECT } from '@environments'
+
+import { PgDatabase } from '../../../src/database/postgres'
+import * as schema from '../../../src/database/schema'
+import { PgUserRepository } from '../../../src/repository/user/pg-user.repository'
+
+async function withPostgres<T>(work: (db: PgDatabase) => Promise<T>) {
+  const pool = new Pool({
+    connectionString:
+      process.env.E2E_DATABASE_URL ||
+      process.env.DATABASE_URL ||
+      'postgresql://heyform:heyform@127.0.0.1:5433/heyform'
+  })
+  try {
+    return await work(drizzle(pool, { schema }))
+  } finally {
+    await pool.end()
+  }
+}
 
 interface ConnectOpts {
   mongoUri?: string
@@ -25,6 +44,20 @@ export interface SeedTeamMemberInput {
 }
 
 export async function seedTeamMember(input: SeedTeamMemberInput, opts: ConnectOpts = {}) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      const [team] = await db
+        .select({ id: schema.teams.id })
+        .from(schema.teams)
+        .where(eq(schema.teams.uid, input.teamId))
+      await db
+        .insert(schema.teamMembers)
+        .values({ teamId: team.id, memberId: BigInt(input.memberId), role: input.role })
+        .onConflictDoUpdate({
+          target: [schema.teamMembers.teamId, schema.teamMembers.memberId],
+          set: { role: input.role, lastSeenAt: 0 }
+        })
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     await connection.collection('teammembermodels').updateOne(
@@ -43,6 +76,17 @@ export async function seedProjectMember(
   input: { projectId: string; memberId: string },
   opts: ConnectOpts = {}
 ) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      const [project] = await db
+        .select({ id: schema.projects.id })
+        .from(schema.projects)
+        .where(eq(schema.projects.uid, input.projectId))
+      await db
+        .insert(schema.projectMembers)
+        .values({ projectId: project.id, memberId: BigInt(input.memberId) })
+        .onConflictDoNothing()
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     await connection
@@ -58,6 +102,14 @@ export async function seedProjectMember(
 }
 
 export async function readStoredApiKey(id: string, opts: ConnectOpts = {}) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      const [row] = await db
+        .select()
+        .from(schema.apiKeys)
+        .where(eq(schema.apiKeys.id, BigInt(id)))
+      return row ? { ...row, id: String(row.id), ownerId: String(row.ownerId) } : null
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     return await connection.collection('apikeys').findOne({ _id: new mongoose.Types.ObjectId(id) })
@@ -67,6 +119,15 @@ export async function readStoredApiKey(id: string, opts: ConnectOpts = {}) {
 }
 
 export async function setStoredApiKeyExpiry(id: string, expiresAt: number, opts: ConnectOpts = {}) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      return (
+        await db
+          .update(schema.apiKeys)
+          .set({ expiresAt })
+          .where(eq(schema.apiKeys.id, BigInt(id)))
+      ).rowCount
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     const result = await connection
@@ -79,6 +140,10 @@ export async function setStoredApiKeyExpiry(id: string, expiresAt: number, opts:
 }
 
 export async function deleteStoredUser(id: string, opts: ConnectOpts = {}) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      return Number(await new PgUserRepository(db).delete(id))
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     const result = await connection
@@ -95,6 +160,15 @@ export async function setStoredUserStatus(
   status: { isBlocked: boolean; isDeletionScheduled: boolean },
   opts: ConnectOpts = {}
 ) {
+  if (DATABASE_DIALECT === 'postgres')
+    return withPostgres(async db => {
+      return (
+        await db
+          .update(schema.users)
+          .set(status)
+          .where(eq(schema.users.id, BigInt(id)))
+      ).rowCount
+    })
   const connection = await mongoose.createConnection(resolveUri(opts)).asPromise()
   try {
     const result = await connection

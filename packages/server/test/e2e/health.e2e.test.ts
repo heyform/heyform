@@ -15,14 +15,14 @@ export function build(baseUrl: string) {
     assert.strictEqual(typeof res.body.uptime, 'number')
   })
 
-  test('GET /health/ready reports mongo + redis up', async () => {
+  test('GET /health/ready reports database + redis up', async () => {
     const res = await client.restGet<{
       status: string
-      checks: { mongo: string; redis: string }
+      checks: Record<string, string>
     }>('/health/ready')
     assert.strictEqual(res.status, 200, `body: ${res.text.slice(0, 200)}`)
     assert.strictEqual(res.body.status, 'ok')
-    assert.strictEqual(res.body.checks.mongo, 'up')
+    assert.strictEqual(res.body.checks[process.env.DATABASE_DIALECT || 'mongo'], 'up')
     assert.strictEqual(res.body.checks.redis, 'up')
   })
 

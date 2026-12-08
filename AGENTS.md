@@ -49,8 +49,10 @@ pnpm dev
 
 ```bash
 pnpm --filter ./packages/server test:unit
-# Requires MongoDB and PostgreSQL, using MONGO_URI and DATABASE_URL
+# Requires MongoDB, PostgreSQL (CREATEDB), and Redis
 pnpm --filter ./packages/server test:repository
+# With .env, SESSION_KEY and FORM_ENCRYPTION_KEY configured
+DATABASE_DIALECT=postgres pnpm --filter ./packages/server test:e2e:docker
 pnpm --filter ./packages/webapp test:unit
 pnpm lint
 ```

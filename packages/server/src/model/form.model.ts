@@ -85,6 +85,9 @@ export class FormModel extends Document {
   @Prop({ type: Object })
   stripeAccount?: StripeAccount
 
+  @Prop({ select: false })
+  purgeStarted?: boolean
+
   @Prop({ default: -1 })
   retentionAt?: number
 

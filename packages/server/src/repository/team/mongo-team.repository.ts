@@ -2,7 +2,16 @@ import { Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 
-import { TeamInvitationModel, TeamMemberModel, TeamModel } from '@model'
+import { ApiKey, ApiKeySchema } from '../../model/api-key.model'
+import {
+  BrandKitModel,
+  BrandKitSchema,
+  IntegrationConnectionModel,
+  IntegrationConnectionSchema,
+  TeamInvitationModel,
+  TeamMemberModel,
+  TeamModel
+} from '@model'
 
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { isValidEntityId } from '../../database/entity-id'
@@ -79,6 +88,14 @@ export class MongoTeamRepository extends TeamRepository {
     )
   }
   async delete(id: string) {
+    const db = this.teams.db
+    await db.model(BrandKitModel.name, BrandKitSchema).deleteMany({ teamId: id })
+    await db
+      .model(IntegrationConnectionModel.name, IntegrationConnectionSchema)
+      .deleteMany({ teamId: id })
+    await db
+      .model(ApiKey.name, ApiKeySchema)
+      .updateMany({ workspaceIds: id }, { $pull: { workspaceIds: id } })
     await this.relations.deleteMany({ teamId: id })
     await this.invitations.deleteMany({ teamId: id })
     return (await this.teams.deleteOne({ _id: id })).deletedCount > 0

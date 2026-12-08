@@ -18,7 +18,13 @@ import { parseUserAgent } from '@utils'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
 import { PgDatabase } from '../../src/database/postgres'
-import { teams, userActivities } from '../../src/database/schema'
+import {
+  forms,
+  integrationConnections,
+  projects,
+  teams,
+  userActivities
+} from '../../src/database/schema'
 import {
   MongoSocialAccountRepository,
   MongoThirdPartyOauthRepository,
@@ -194,7 +200,23 @@ export async function pgUserContract(db: PgDatabase) {
     userAgent: parseUserAgent('Mozilla/5.0')
   })
   await accounts.create({ kind: 'oidc', userId: owner, openId: 'rollback' })
-  await db.insert(teams).values({ name: 'Workspace', ownerId: BigInt(owner) })
+  const [team] = await db
+    .insert(teams)
+    .values({ name: 'Workspace', ownerId: BigInt(owner) })
+    .returning()
+  const departed = BigInt(await repo.create({ name: 'Departed member' }))
+  const [project] = await db
+    .insert(projects)
+    .values({ teamId: team.id, ownerId: departed, name: 'Shared' })
+    .returning()
+  await db.insert(forms).values({ teamId: team.id, projectId: project.id, memberId: departed })
+  await db
+    .insert(integrationConnections)
+    .values({ teamId: team.id, createdBy: departed, provider: 'test', accountId: 'shared' })
+  assert.equal(await repo.delete(String(departed)), true)
+  assert.equal((await db.select().from(projects))[0].ownerId, null)
+  assert.equal((await db.select().from(forms))[0].memberId, null)
+  assert.equal((await db.select().from(integrationConnections))[0].createdBy, null)
   await assert.rejects(repo.delete(owner))
   assert.equal(await count(owner), 1)
   assert.equal((await accounts.findByUserId(owner))?.openId, 'rollback')

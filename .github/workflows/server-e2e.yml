@@ -14,7 +14,11 @@ concurrency:
 
 jobs:
   e2e:
-    name: HTTP/GraphQL e2e suite
+    name: HTTP/GraphQL e2e (${{ matrix.dialect }})
+    strategy:
+      fail-fast: false
+      matrix:
+        dialect: [mongo, postgres]
     # Playwright 1.58.2 supports Ubuntu 24.04 for Chromium headless shell.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -27,6 +31,15 @@ jobs:
         image: percona/percona-server-mongodb:6.0
         ports:
           - 27017:27017
+
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: heyform
+          POSTGRES_PASSWORD: heyform
+          POSTGRES_DB: heyform_e2e
+        ports:
+          - 5432:5432
 
       keydb:
         image: eqalpha/keydb:latest
@@ -42,6 +55,8 @@ jobs:
       SESSION_KEY: ci-session-key-32-chars-aaaaaaaa
       FORM_ENCRYPTION_KEY: ci-form-encryption-key-32-chars-aa
       STRIPE_CONNECT_SECRET_KEY: whsec_ci_e2e
+      DATABASE_DIALECT: ${{ matrix.dialect }}
+      DATABASE_URL: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
       MONGO_URI: mongodb://127.0.0.1:27017/heyform_e2e
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: '6379'
@@ -72,6 +87,7 @@ jobs:
         run: pnpm build:shared
 
       - name: Run shared and frontend regression tests
+        if: matrix.dialect == 'mongo'
         run: |
           pnpm --filter ./packages/utils exec vitest run
           pnpm --filter ./packages/answer-utils exec vitest run
@@ -82,7 +98,12 @@ jobs:
         run: pnpm --filter ./packages/server type-check
 
       - name: Run server unit tests
+        if: matrix.dialect == 'mongo'
         run: pnpm --filter ./packages/server test:unit
+
+      - name: Run repository contracts
+        if: matrix.dialect == 'mongo'
+        run: pnpm --filter ./packages/server test:repository
 
       - name: Build server
         run: pnpm --filter ./packages/server build
@@ -98,9 +119,11 @@ jobs:
         run: pnpm --filter ./packages/server test:e2e
 
       - name: Install Chromium for browser tests
+        if: matrix.dialect == 'mongo'
         run: pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium
 
       - name: Run browser e2e tests
+        if: matrix.dialect == 'mongo'
         run: pnpm --filter ./packages/webapp test:browser
 
       - name: Server logs (on failure)

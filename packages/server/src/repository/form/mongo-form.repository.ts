@@ -1,9 +1,24 @@
 import { FormField, FormStatusEnum } from '@heyform-inc/shared-types-enums'
-import { Injectable } from '@nestjs/common'
+import { Injectable, NotFoundException } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 
-import { FormModel } from '@model'
+import { timestamp } from '@heyform-inc/utils'
+import {
+  FormAnalyticModel,
+  FormAnalyticSchema,
+  FormModel,
+  FormReportModel,
+  FormReportSchema,
+  IntegrationModel,
+  IntegrationRecordModel,
+  IntegrationRecordSchema,
+  IntegrationSchema,
+  SubmissionIpLimitModel,
+  SubmissionIpLimitSchema,
+  SubmissionModel,
+  SubmissionSchema
+} from '@model'
 import { ConditionalTranslationWrite, getUpdateQuery, literalSearchRegex } from '@utils'
 
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
@@ -70,7 +85,14 @@ export class MongoFormRepository extends FormRepository {
     if (patch.revokeStripe) updates.$unset = { stripeAccount: 1 }
     for (const { language, path, value } of patch.translations || [])
       updates[['translations', language, ...path].join('.')] = value
-    return (await this.forms.updateMany({ _id: { $in: ids } }, updates)).acknowledged
+    const result = await this.forms.updateMany(
+      { _id: { $in: ids }, purgeStarted: { $ne: true } },
+      updates
+    )
+    if (patch.values?.status === FormStatusEnum.NORMAL && result.matchedCount === 0) {
+      throw new NotFoundException('Form not found')
+    }
+    return result.acknowledged
   }
 
   async writeTranslations(id: string, language: string, changes: ConditionalTranslationWrite) {
@@ -100,10 +122,30 @@ export class MongoFormRepository extends FormRepository {
   }
 
   async deleteTrashed(ids: string[]) {
-    return (
-      (await this.forms.deleteMany({ _id: { $in: ids }, status: FormStatusEnum.TRASH }))
-        .deletedCount > 0
-    )
+    let deleted = false
+    for (const id of ids) {
+      // Standalone Mongo has no multi-document transactions. Claim the form before
+      // touching its children and leave it eligible for scheduled retry after a crash.
+      const claim = await this.forms.updateOne(
+        { _id: id, status: FormStatusEnum.TRASH },
+        { $set: { purgeStarted: true, retentionAt: timestamp() } }
+      )
+      if (!claim.matchedCount) continue
+      const db = this.forms.db
+      await db
+        .model(IntegrationRecordModel.name, IntegrationRecordSchema)
+        .deleteMany({ formId: id })
+      await db.model(IntegrationModel.name, IntegrationSchema).deleteMany({ formId: id })
+      await db.model(SubmissionModel.name, SubmissionSchema).deleteMany({ formId: id })
+      await db
+        .model(SubmissionIpLimitModel.name, SubmissionIpLimitSchema)
+        .deleteMany({ formId: id })
+      await db.model(FormAnalyticModel.name, FormAnalyticSchema).deleteMany({ formId: id })
+      await db.model(FormReportModel.name, FormReportSchema).deleteMany({ formId: id })
+      const result = await this.forms.deleteOne({ _id: id, purgeStarted: true })
+      if (result.deletedCount) deleted = true
+    }
+    return deleted
   }
 
   async createField(id: string, field: FormField) {

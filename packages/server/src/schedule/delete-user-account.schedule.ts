@@ -1,13 +1,6 @@
 import { Process, Processor } from '@nestjs/bull'
 
-import {
-  FormService,
-  MailService,
-  SocialLoginService,
-  SubmissionService,
-  TeamService,
-  UserService
-} from '@service'
+import { FormService, MailService, SocialLoginService, TeamService, UserService } from '@service'
 
 import { BaseQueue } from '../queue/base.queue'
 
@@ -18,7 +11,6 @@ export class DeleteUserAccountSchedule extends BaseQueue {
     private readonly socialLoginService: SocialLoginService,
     private readonly teamService: TeamService,
     private readonly formService: FormService,
-    private readonly submissionService: SubmissionService,
     private readonly mailService: MailService
   ) {
     super()
@@ -43,7 +35,6 @@ export class DeleteUserAccountSchedule extends BaseQueue {
 
             if (formIds.length > 0) {
               await this.formService.moveToTrash(formIds)
-              await this.submissionService.deleteAll(formIds)
               await this.formService.delete(formIds)
             }
 

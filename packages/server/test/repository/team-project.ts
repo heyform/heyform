@@ -1,6 +1,7 @@
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
 import { Pool } from 'pg'
 import 'reflect-metadata'
 
@@ -22,7 +23,13 @@ import {
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
 import { openPostgres } from '../../src/database/postgres'
-import { users } from '../../src/database/schema'
+import {
+  apiKeyWorkspaces,
+  apiKeys,
+  brandKits,
+  integrationConnections,
+  users
+} from '../../src/database/schema'
 import { MongoProjectRepository } from '../../src/repository/project/mongo-project.repository'
 import { PgProjectRepository } from '../../src/repository/project/pg-project.repository'
 import { ProjectRepository } from '../../src/repository/project/project.repository'
@@ -101,6 +108,8 @@ export async function teamProjectContract(
   assert.equal(await teams.deleteInvitation('invalid'), false)
   assert.equal(await teams.deleteInvitation(invite.id), true)
   const a = await projects.create({ teamId: id, name: 'a', ownerId: owner })
+  // Mongo's createdAt has millisecond precision. Exercise newest-first with distinct times.
+  await delay(2)
   const b = await projects.create({ teamId: id, name: 'b', ownerId: guest })
   assert.equal((await projects.findDefaultInTeam(id))?.id, a)
   assert.equal(await projects.findDefaultInTeam('missing'), null)
@@ -222,8 +231,27 @@ export async function runTeamProjectRepositoryTests() {
           DuplicateKeyError
         )
         assert.deepEqual((await teamRepo.findByIds([uid]))[0].ownerIds, retained.ownerIds)
+        const teamId = await uids.resolve('teams', uid)
+        await db.insert(brandKits).values({ teamId })
+        await db
+          .insert(integrationConnections)
+          .values({ teamId, createdBy: b.id, provider: 'test', accountId: 'test' })
+        const [key] = await db
+          .insert(apiKeys)
+          .values({
+            name: 'selected',
+            ownerId: b.id,
+            tokenHash: 'test',
+            scopes: [],
+            workspaceAccess: 'selected'
+          })
+          .returning()
+        await db.insert(apiKeyWorkspaces).values({ apiKeyId: key.id, workspaceId: teamId })
         await projectRepo.delete(project)
-        await teamRepo.delete(uid)
+        assert.equal(await teamRepo.delete(uid), true)
+        for (const table of [brandKits, integrationConnections, apiKeyWorkspaces])
+          assert.deepEqual(await db.select().from(table), [])
+        assert.equal((await db.select().from(apiKeys))[0].workspaceAccess, 'selected')
         await teamProjectContract(teamRepo, projectRepo, String(a.id), String(b.id))
       } finally {
         await pool.end()
