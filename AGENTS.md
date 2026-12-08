@@ -18,7 +18,7 @@ cp packages/webapp/.env.example packages/webapp/.env.local
 ```
 
 - Server: see the [configuration docs](https://docs.heyform.net/configuration) for values. The example's `MONGO_URI` and `REDIS_*` defaults match the development Docker services.
-- Set `DB_DRIVER=postgres` and `DATABASE_URL` to use the PostgreSQL repositories. The development Compose service listens on port 5432.
+- Set `DATABASE_DIALECT=postgres` and `DATABASE_URL` to use the PostgreSQL repositories. The development Compose service listens on port 5432.
 - Webapp: the example already sets the values needed locally:
   - `VITE_HOMEPAGE_URL=http://127.0.0.1:3000`
   - `VITE_COOKIE_DOMAIN=127.0.0.1`

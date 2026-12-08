@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { MongoTeamRepository } from './mongo-team.repository'
 import { PgTeamRepository } from './pg-team.repository'
@@ -10,7 +10,7 @@ import { TeamRepository } from './team.repository'
   providers: [
     {
       provide: TeamRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgTeamRepository : MongoTeamRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgTeamRepository : MongoTeamRepository
     }
   ],
   exports: [TeamRepository]

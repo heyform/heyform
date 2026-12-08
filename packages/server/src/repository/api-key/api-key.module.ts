@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { ApiKeyRepository } from './api-key.repository'
 import { MongoApiKeyRepository } from './mongo-api-key.repository'
@@ -10,7 +10,7 @@ import { PgApiKeyRepository } from './pg-api-key.repository'
   providers: [
     {
       provide: ApiKeyRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgApiKeyRepository : MongoApiKeyRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgApiKeyRepository : MongoApiKeyRepository
     }
   ],
   exports: [ApiKeyRepository]

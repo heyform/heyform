@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { ConnectionRepository, IntegrationRepository } from './integration.repository'
 import { MongoConnectionRepository } from './mongo-connection.repository'
@@ -12,11 +12,12 @@ import { PgIntegrationRepository } from './pg-integration.repository'
   providers: [
     {
       provide: IntegrationRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgIntegrationRepository : MongoIntegrationRepository
+      useClass:
+        DATABASE_DIALECT === 'postgres' ? PgIntegrationRepository : MongoIntegrationRepository
     },
     {
       provide: ConnectionRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgConnectionRepository : MongoConnectionRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgConnectionRepository : MongoConnectionRepository
     }
   ],
   exports: [IntegrationRepository, ConnectionRepository]

@@ -1,4 +1,4 @@
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 export function parsePgEntityId(id: string): bigint | null {
   if (typeof id !== 'string' || !/^[1-9]\d{0,18}$/.test(id)) return null
@@ -6,7 +6,7 @@ export function parsePgEntityId(id: string): bigint | null {
   return BigInt(id)
 }
 
-export function isValidEntityId(id: string, driver = DB_DRIVER): boolean {
+export function isValidEntityId(id: string, driver = DATABASE_DIALECT): boolean {
   return driver === 'postgres'
     ? parsePgEntityId(id) !== null
     : typeof id === 'string' && /^[\da-f]{24}$/i.test(id)

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import {
   MongoSocialAccountRepository,
@@ -25,20 +25,24 @@ import {
   providers: [
     {
       provide: UserRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgUserRepository : MongoUserRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgUserRepository : MongoUserRepository
     },
     {
       provide: SocialAccountRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgSocialAccountRepository : MongoSocialAccountRepository
+      useClass:
+        DATABASE_DIALECT === 'postgres' ? PgSocialAccountRepository : MongoSocialAccountRepository
     },
     {
       provide: UserActivityRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgUserActivityRepository : MongoUserActivityRepository
+      useClass:
+        DATABASE_DIALECT === 'postgres' ? PgUserActivityRepository : MongoUserActivityRepository
     },
     {
       provide: ThirdPartyOauthRepository,
       useClass:
-        DB_DRIVER === 'postgres' ? PgThirdPartyOauthRepository : MongoThirdPartyOauthRepository
+        DATABASE_DIALECT === 'postgres'
+          ? PgThirdPartyOauthRepository
+          : MongoThirdPartyOauthRepository
     }
   ],
   exports: [

@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { FormAnalyticRepository } from './form-analytic.repository'
 import { FormReportRepository } from './form-report.repository'
@@ -16,15 +16,16 @@ import { PgFormRepository } from './pg-form.repository'
   providers: [
     {
       provide: FormRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgFormRepository : MongoFormRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgFormRepository : MongoFormRepository
     },
     {
       provide: FormReportRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgFormReportRepository : MongoFormReportRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgFormReportRepository : MongoFormReportRepository
     },
     {
       provide: FormAnalyticRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgFormAnalyticRepository : MongoFormAnalyticRepository
+      useClass:
+        DATABASE_DIALECT === 'postgres' ? PgFormAnalyticRepository : MongoFormAnalyticRepository
     }
   ],
   exports: [FormRepository, FormReportRepository, FormAnalyticRepository]

@@ -11,7 +11,7 @@ import { Module } from '@nestjs/common'
 import { NestFactory } from '@nestjs/core'
 
 import { reencryptIntegrationSecrets } from '../service/integration-secrets'
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { DatabaseModule } from '../database/database.module'
 import { IntegrationModule } from '../repository/integration/integration.module'
@@ -25,7 +25,7 @@ class ReencryptionModule {}
 
 async function main() {
   // The running server owns collection and index creation.
-  if (DB_DRIVER === 'mongo') {
+  if (DATABASE_DIALECT === 'mongo') {
     const { default: mongoose } = await import('mongoose')
     mongoose.set('autoCreate', false)
     mongoose.set('autoIndex', false)

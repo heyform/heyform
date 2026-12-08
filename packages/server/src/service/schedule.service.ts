@@ -2,7 +2,7 @@ import { InjectQueue } from '@nestjs/bull'
 import { Injectable, OnApplicationBootstrap } from '@nestjs/common'
 import { Queue } from 'bull'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 @Injectable()
 export class ScheduleService implements OnApplicationBootstrap {
@@ -17,7 +17,7 @@ export class ScheduleService implements OnApplicationBootstrap {
     private readonly deleteUserAccountSchedule: Queue
   ) {}
   async onApplicationBootstrap(): Promise<any> {
-    if (DB_DRIVER === 'postgres')
+    if (DATABASE_DIALECT === 'postgres')
       await this.expireIntegrationRecords.add(null, { repeat: { cron: '0 0 * * * *' } })
     await Promise.all([
       this.deleteFormInTrashSchedule.add(null, {

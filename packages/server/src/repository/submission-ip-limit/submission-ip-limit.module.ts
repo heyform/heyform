@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { MongoSubmissionIpLimitRepository } from './mongo-submission-ip-limit.repository'
 import { PgSubmissionIpLimitRepository } from './pg-submission-ip-limit.repository'
@@ -11,7 +11,9 @@ import { SubmissionIpLimitRepository } from './submission-ip-limit.repository'
     {
       provide: SubmissionIpLimitRepository,
       useClass:
-        DB_DRIVER === 'postgres' ? PgSubmissionIpLimitRepository : MongoSubmissionIpLimitRepository
+        DATABASE_DIALECT === 'postgres'
+          ? PgSubmissionIpLimitRepository
+          : MongoSubmissionIpLimitRepository
     }
   ],
   exports: [SubmissionIpLimitRepository]

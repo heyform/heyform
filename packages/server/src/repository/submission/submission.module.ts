@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { MongoSubmissionRepository } from './mongo-submission.repository'
 import { PgSubmissionRepository } from './pg-submission.repository'
@@ -10,7 +10,7 @@ import { SubmissionRepository } from './submission.repository'
   providers: [
     {
       provide: SubmissionRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgSubmissionRepository : MongoSubmissionRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgSubmissionRepository : MongoSubmissionRepository
     }
   ],
   exports: [SubmissionRepository]

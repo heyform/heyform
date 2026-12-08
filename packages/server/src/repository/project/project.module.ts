@@ -1,6 +1,6 @@
 import { Module } from '@nestjs/common'
 
-import { DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT } from '@environments'
 
 import { MongoProjectRepository } from './mongo-project.repository'
 import { PgProjectRepository } from './pg-project.repository'
@@ -10,7 +10,7 @@ import { ProjectRepository } from './project.repository'
   providers: [
     {
       provide: ProjectRepository,
-      useClass: DB_DRIVER === 'postgres' ? PgProjectRepository : MongoProjectRepository
+      useClass: DATABASE_DIALECT === 'postgres' ? PgProjectRepository : MongoProjectRepository
     }
   ],
   exports: [ProjectRepository]

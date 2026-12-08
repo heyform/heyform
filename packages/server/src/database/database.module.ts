@@ -5,7 +5,7 @@ import { Pool } from 'pg'
 import { MongoService } from '../config/mongo'
 import { ModelModule } from '../model/module'
 import { UidResolver } from './uid-resolver'
-import { DATABASE_URL, DB_DRIVER } from '@environments'
+import { DATABASE_DIALECT, DATABASE_URL } from '@environments'
 
 import { PG_DB, openPostgres } from './postgres'
 
@@ -22,7 +22,7 @@ class PostgresPool extends Pool implements OnApplicationShutdown {
 
 @Global()
 @Module(
-  DB_DRIVER === 'mongo'
+  DATABASE_DIALECT === 'mongo'
     ? {
         imports: [MongooseModule.forRootAsync({ useClass: MongoService }), ModelModule],
         exports: [ModelModule]
