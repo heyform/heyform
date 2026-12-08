@@ -73,6 +73,9 @@ export function createWorkspaceStore() {
 
   const membershipLocks = new Map<string, Promise<unknown>>()
   const teamService = {
+    get projectService() {
+      return projectService
+    },
     changeOwnership: TeamService.prototype.changeOwnership,
     removeAccountFromTeam: TeamService.prototype.removeAccountFromTeam,
     deleteMember: TeamService.prototype.deleteMember,
@@ -87,16 +90,16 @@ export function createWorkspaceStore() {
         if (membershipLocks.get(teamId) === current) membershipLocks.delete(teamId)
       }
     },
-    teamModel: {
-      updateOne: async (filter: Row, updates: Row) => {
+    repo: {
+      replaceOwners: async (previous: Row, owners: string[]) => {
         const team = teams.find(
           row =>
-            row.id === filter._id &&
-            row.ownerId === filter.ownerId &&
-            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(filter.ownerIds)
+            row.id === previous.id &&
+            row.ownerId === previous.ownerId &&
+            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(previous.ownerIds ?? null)
         )
-        if (team) applyUpdates(team, updates.$set)
-        return { matchedCount: team ? 1 : 0 }
+        if (team) applyUpdates(team, { ownerId: owners[0], ownerIds: owners })
+        return !!team
       }
     },
     resetInviteCode: TeamService.prototype.resetInviteCode,
@@ -189,20 +192,15 @@ export function createWorkspaceStore() {
   const projectService = {
     createByNewTeam: ProjectService.prototype.createByNewTeam,
     findAccessibleInTeams: ProjectService.prototype.findAccessibleInTeams,
-    projectModel: {
-      find: (conditions: Row) => ({
-        sort: async () =>
-          projects
-            .filter(row =>
-              conditions.$or.some(
-                filter =>
-                  filter.teamId.$in.includes(row.teamId) &&
-                  (!filter._id || filter._id.$in.includes(row.id))
-              )
-            )
-            .reverse()
-            .map(toDocument)
-      })
+    repo: {
+      findAccessible: async (owned: string[], joined: string[], ids: string[]) =>
+        projects
+          .filter(
+            row =>
+              owned.includes(row.teamId) || (joined.includes(row.teamId) && ids.includes(row.id))
+          )
+          .reverse()
+          .map(toDocument)
     },
     addMemberToDefaultProject: ProjectService.prototype.addMemberToDefaultProject,
     // Newest first, as every listing in the real service sorts
