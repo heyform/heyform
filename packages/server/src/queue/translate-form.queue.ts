@@ -156,12 +156,8 @@ export class TranslateFormQueue extends BaseQueue {
     }
 
     // A translation saved since the form was read, by hand or by another job, is kept
-    for (const { updates, conditions } of getConditionalTranslationWrites(
-      language,
-      existing,
-      strings
-    )) {
-      await this.formService.update(formId, updates, conditions)
+    for (const write of getConditionalTranslationWrites(existing, strings)) {
+      await this.formService.applyTranslationWrite(formId, language, write)
     }
   }
 }

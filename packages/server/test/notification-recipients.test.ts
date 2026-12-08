@@ -1,6 +1,7 @@
 import assert from 'assert'
 
 import { UpdateFormResolver } from '../src/resolver/form/update-form.resolver'
+import { FormService } from '../src/service/form.service'
 import {
   MAX_NOTIFICATION_RECIPIENTS,
   normalizeNotificationRecipients,
@@ -8,6 +9,7 @@ import {
 } from '../src/utils/notification-recipients'
 
 import { SubmissionNotificationQueue } from '../src/queue/submission-notification.queue'
+import { formWrites } from './repository/form-fixture'
 
 // --- validation -------------------------------------------------------------
 
@@ -68,6 +70,10 @@ function testReadIsLenient() {
 async function runUpdate(input: Record<string, any>) {
   let updates: Record<string, any> | undefined
   const formService = {
+    updateSettings: FormService.prototype.updateSettings,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true

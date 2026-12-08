@@ -3,6 +3,17 @@ networks:
   mongo:
 
 services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: heyform
+      POSTGRES_PASSWORD: heyform
+      POSTGRES_DB: heyform
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
   mongo:
     image: percona/percona-server-mongodb:latest
     restart: always
@@ -23,5 +34,6 @@ services:
       - '6379:6379'
 
 volumes:
+  postgres_data:
   mongodb_data:
   redis_data:

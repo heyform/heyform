@@ -1,10 +1,24 @@
 version: '3.9'
 
 networks:
+  heyform-postgres:
   heyform-mongo:
   heyform-keydb:
 
 services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: heyform
+      POSTGRES_PASSWORD: heyform
+      POSTGRES_DB: heyform
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - heyform-postgres
+
   heyform:
     image: heyform-local:test
     build:
@@ -12,7 +26,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      - mongo
+      - ${DATABASE_DIALECT:-mongo}
       - keydb
     ports:
       - '9157:9157'
@@ -33,6 +47,8 @@ services:
       # The whole e2e suite runs from one IP and exceeds the default 1000 req/min
       APP_RATE_LIMIT: ${APP_RATE_LIMIT:-10000}
       MONGO_URI: mongodb://mongo:27017/heyform
+      DATABASE_DIALECT: ${DATABASE_DIALECT:-mongo}
+      DATABASE_URL: postgresql://heyform:heyform@postgres:5432/heyform
       REDIS_HOST: keydb
       REDIS_PORT: 6379
       SMTP_FROM: ${SMTP_FROM}
@@ -50,6 +66,7 @@ services:
     networks:
       - heyform-mongo
       - heyform-keydb
+      - heyform-postgres
 
   mongo:
     image: percona/percona-server-mongodb:latest
@@ -73,5 +90,6 @@ services:
       - heyform-keydb
 
 volumes:
+  postgres_data:
   mongodb_data:
   keydb_data:

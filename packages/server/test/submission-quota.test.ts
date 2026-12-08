@@ -3,6 +3,8 @@ import assert from 'assert'
 import { SubmissionSchema } from '../src/model/submission.model'
 import { SubmissionService, generatePseudonymId } from '../src/service/submission.service'
 
+import { DuplicateKeyError } from '../src/database/duplicate-key-error'
+
 function testPseudonymIdFormat() {
   for (let index = 0; index < 100; index += 1) {
     assert.match(generatePseudonymId(), /^[2-9A-HJ-NP-Z]{4}-[2-9A-HJ-NP-Z]{4}$/)
@@ -29,19 +31,15 @@ async function testPseudonymIdCollisionIsRetried() {
       attemptedIds.push(submission.pseudonymId)
 
       if (attemptedIds.length === 1) {
-        throw {
-          code: 11000,
-          keyPattern: { formId: 1, pseudonymId: 1 },
-          keyValue: { formId: submission.formId, pseudonymId: submission.pseudonymId }
-        }
+        throw new DuplicateKeyError(['formId', 'pseudonymId'])
       }
 
-      return { id: 'submission_1' }
+      return 'submission_1'
     }
   }
   const service = new SubmissionService(model as any, {} as any, {} as any)
   const result = await service.createWithPseudonymWithinQuota(
-    { formId: 'form_1' },
+    { formId: 'form_1', title: 'Test' },
     undefined,
     [],
     () => generatedIds.shift()!
@@ -57,12 +55,12 @@ async function testPseudonymIdCollisionIsRetried() {
 async function testConcurrentCreatesCannotExceedQuota() {
   const submissions: Array<Record<string, any>> = []
   const model = {
-    countDocuments: async ({ formId }: { formId: string }) =>
+    countAll: async ([formId]: string[]) =>
       submissions.filter(submission => submission.formId === formId).length,
     create: async (submission: Record<string, any>) => {
       await new Promise(resolve => setTimeout(resolve, 1))
       submissions.push(submission)
-      return { id: `submission_${submissions.length}` }
+      return `submission_${submissions.length}`
     }
   }
   let tail = Promise.resolve()
@@ -86,7 +84,7 @@ async function testConcurrentCreatesCannotExceedQuota() {
 
   const results = await Promise.allSettled(
     Array.from({ length: 20 }, (_, index) =>
-      service.createWithinQuota({ formId: 'form_1', value: index }, 5)
+      service.createWithinQuota({ formId: 'form_1', title: String(index) }, 5)
     )
   )
 

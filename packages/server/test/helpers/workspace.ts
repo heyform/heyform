@@ -4,8 +4,11 @@ import 'reflect-metadata'
 
 import { PermissionGuard, PermissionScopeEnum } from '../../src/common/guard/permission.guard'
 import { TeamRoleEnum } from '../../src/model'
+import { FormService } from '../../src/service/form.service'
 import { ProjectService } from '../../src/service/project.service'
 import { TeamService } from '../../src/service/team.service'
+
+import { formWrites } from '../repository/form-fixture'
 
 type Row = Record<string, any>
 
@@ -72,6 +75,9 @@ export function createWorkspaceStore() {
 
   const membershipLocks = new Map<string, Promise<unknown>>()
   const teamService = {
+    get projectService() {
+      return projectService
+    },
     changeOwnership: TeamService.prototype.changeOwnership,
     removeAccountFromTeam: TeamService.prototype.removeAccountFromTeam,
     deleteMember: TeamService.prototype.deleteMember,
@@ -86,16 +92,16 @@ export function createWorkspaceStore() {
         if (membershipLocks.get(teamId) === current) membershipLocks.delete(teamId)
       }
     },
-    teamModel: {
-      updateOne: async (filter: Row, updates: Row) => {
+    repo: {
+      replaceOwners: async (previous: Row, owners: string[]) => {
         const team = teams.find(
           row =>
-            row.id === filter._id &&
-            row.ownerId === filter.ownerId &&
-            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(filter.ownerIds)
+            row.id === previous.id &&
+            row.ownerId === previous.ownerId &&
+            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(previous.ownerIds ?? null)
         )
-        if (team) applyUpdates(team, updates.$set)
-        return { matchedCount: team ? 1 : 0 }
+        if (team) applyUpdates(team, { ownerId: owners[0], ownerIds: owners })
+        return !!team
       }
     },
     resetInviteCode: TeamService.prototype.resetInviteCode,
@@ -188,20 +194,15 @@ export function createWorkspaceStore() {
   const projectService = {
     createByNewTeam: ProjectService.prototype.createByNewTeam,
     findAccessibleInTeams: ProjectService.prototype.findAccessibleInTeams,
-    projectModel: {
-      find: (conditions: Row) => ({
-        sort: async () =>
-          projects
-            .filter(row =>
-              conditions.$or.some(
-                filter =>
-                  filter.teamId.$in.includes(row.teamId) &&
-                  (!filter._id || filter._id.$in.includes(row.id))
-              )
-            )
-            .reverse()
-            .map(toDocument)
-      })
+    repo: {
+      findAccessible: async (owned: string[], joined: string[], ids: string[]) =>
+        projects
+          .filter(
+            row =>
+              owned.includes(row.teamId) || (joined.includes(row.teamId) && ids.includes(row.id))
+          )
+          .reverse()
+          .map(toDocument)
     },
     addMemberToDefaultProject: ProjectService.prototype.addMemberToDefaultProject,
     // Newest first, as every listing in the real service sorts
@@ -212,16 +213,12 @@ export function createWorkspaceStore() {
         .map(toDocument),
     findDefaultInTeam: async (teamId: string) =>
       toDocument(projects.find(row => row.teamId === teamId)),
-    findOne: async (conditions: Row) =>
-      toDocument(
-        projects.find(row => row.id === conditions._id && row.teamId === conditions.teamId)
-      ),
+    findInTeam: async (id: string, teamId: string) =>
+      toDocument(projects.find(row => row.id === id && row.teamId === teamId)),
     findById: async (id: string) => toDocument(projects.find(row => row.id === id)),
-    findByIds: async (ids: string[], conditions: Row = {}) =>
+    findByIdsInTeam: async (ids: string[], teamId: string) =>
       projects
-        .filter(
-          row => ids.includes(row.id) && (!conditions.teamId || row.teamId === conditions.teamId)
-        )
+        .filter(row => ids.includes(row.id) && row.teamId === teamId)
         .reverse()
         .map(toDocument),
     create: async (project: Row) => {
@@ -295,6 +292,12 @@ export function createWorkspaceStore() {
   }
 
   const formService = {
+    moveToTrash: FormService.prototype.moveToTrash,
+    updateSettings: FormService.prototype.updateSettings,
+    publish: FormService.prototype.publish,
+    get forms() {
+      return formWrites(this)
+    },
     findById: async (id: string) => toDocument(forms.find(row => row.id === id)),
     findAll: async (projectId: string | string[], status: FormStatusEnum, keyword?: string) =>
       forms
@@ -330,6 +333,9 @@ export function createWorkspaceStore() {
       const kept = forms.filter(
         row => !(asArray(formId).includes(row.id) && row.status === FormStatusEnum.TRASH)
       )
+      for (const row of forms.filter(row => !kept.includes(row))) {
+        await submissionService.deleteAll(row.id)
+      }
       const deleted = kept.length < forms.length
 
       forms.splice(0, forms.length, ...kept)

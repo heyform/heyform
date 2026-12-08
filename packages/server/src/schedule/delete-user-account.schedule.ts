@@ -1,15 +1,8 @@
-import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { Process, Processor } from '@nestjs/bull'
 
-import {
-  FormService,
-  MailService,
-  SocialLoginService,
-  SubmissionService,
-  TeamService,
-  UserService
-} from '@service'
+import { FormService, MailService, SocialLoginService, TeamService, UserService } from '@service'
 
+import { rethrowDeletionError } from '../database/deletion-error'
 import { BaseQueue } from '../queue/base.queue'
 
 @Processor('DeleteUserAccountSchedule')
@@ -19,7 +12,6 @@ export class DeleteUserAccountSchedule extends BaseQueue {
     private readonly socialLoginService: SocialLoginService,
     private readonly teamService: TeamService,
     private readonly formService: FormService,
-    private readonly submissionService: SubmissionService,
     private readonly mailService: MailService
   ) {
     super()
@@ -38,27 +30,25 @@ export class DeleteUserAccountSchedule extends BaseQueue {
         for (const team of teams) {
           const teamId = team.id
 
-          await this.teamService.removeAccountFromTeam(teamId, userId, async () => {
-            const forms = await this.formService.findAllInTeam(teamId)
-            const formIds = forms.map(form => form.id)
+          await this.teamService
+            .removeAccountFromTeam(teamId, userId, async () => {
+              const forms = await this.formService.findAllInTeam(teamId)
+              const formIds = forms.map(form => form.id)
 
-            if (formIds.length > 0) {
-              await this.formService.updateMany(formIds, {
-                'settings.active': false,
-                status: FormStatusEnum.TRASH
-              })
-              await this.submissionService.deleteAll(formIds)
-              await this.formService.delete(formIds)
-            }
+              if (formIds.length > 0) {
+                await this.formService.moveToTrash(formIds)
+                await this.formService.delete(formIds)
+              }
 
-            await this.teamService.deleteAllMemberInTeam(teamId)
-            await this.teamService.delete(teamId)
-          })
+              await this.teamService.deleteAllMemberInTeam(teamId)
+              await this.teamService.delete(teamId)
+            })
+            .catch(rethrowDeletionError)
         }
 
         // Delete user's social login accounts before deleting the user itself.
         await this.socialLoginService.deleteByUserId(userId)
-        await this.userService.delete(userId)
+        await this.userService.delete(userId).catch(rethrowDeletionError)
 
         await this.mailService.accountDeletionAlert(user.email, user.lang)
       }

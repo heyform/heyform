@@ -1,0 +1,380 @@
+import {
+  Answer,
+  SubmissionCategoryEnum,
+  SubmissionStatusEnum
+} from '@heyform-inc/shared-types-enums'
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
+import { SQL, and, count, desc, eq, getTableColumns, gte, inArray, lte, sql } from 'drizzle-orm'
+
+import { UidResolver } from '../../database/uid-resolver'
+import { helper } from '@heyform-inc/utils'
+import { ChoiceLimit } from '@utils'
+
+import { toDuplicateKeyError } from '../../database/duplicate-key-error'
+import { parsePgEntityId } from '../../database/entity-id'
+import { PG_DB, PgDatabase } from '../../database/postgres'
+import {
+  submissionAnswers as a,
+  forms,
+  integrationRecords,
+  submissions as s
+} from '../../database/schema'
+import {
+  AnswerGroup,
+  FindSubmissionOptions,
+  NewSubmission,
+  Submission,
+  SubmissionRepository,
+  UpdateCategoryOptions
+} from './submission.repository'
+
+const publicRows = eq(s.status, SubmissionStatusEnum.PUBLIC)
+
+function ids(values: string[]) {
+  return values.map(parsePgEntityId).filter((id): id is bigint => id !== null)
+}
+
+function answerRows(submissionId: bigint, formId: bigint, answers: Answer[]) {
+  return answers.map(({ id: fieldId, kind, value }) => ({
+    submissionId,
+    formId,
+    fieldId,
+    kind,
+    value
+  }))
+}
+
+@Injectable()
+export class PgSubmissionRepository extends SubmissionRepository {
+  constructor(
+    @Inject(PG_DB) private readonly db: PgDatabase,
+    private readonly uids: UidResolver
+  ) {
+    super()
+  }
+
+  private forms(uids: string[]) {
+    return this.db.select({ id: forms.id }).from(forms).where(inArray(forms.uid, uids))
+  }
+
+  private async rows(where: SQL, page = 1, limit?: number, withIp = true): Promise<Submission[]> {
+    const { ip, ...columns } = getTableColumns(s)
+    const rows = await this.db
+      .select({ ...columns, ...(withIp && { ip }), formId: forms.uid })
+      .from(s)
+      .innerJoin(forms, eq(s.formId, forms.id))
+      .where(where)
+      .orderBy(desc(s.id))
+      .offset((page - 1) * (limit || 0))
+      .limit(limit || undefined)
+    return rows.map(row => ({
+      ...row,
+      id: String(row.id),
+      _id: String(row.id),
+      category: row.category as SubmissionCategoryEnum,
+      answers: (row.answers ?? []) as Answer[],
+      hiddenFields: (row.hiddenFields ?? []) as Submission['hiddenFields'],
+      variables: (row.variables ?? []) as Submission['variables'],
+      userAgent: (row.userAgent as Submission['userAgent']) ?? undefined,
+      pseudonymId: row.pseudonymId ?? undefined,
+      startAt: row.startAt ?? undefined,
+      endAt: row.endAt ?? undefined,
+      language: row.language ?? undefined
+    }))
+  }
+
+  async findById(id: string) {
+    const key = parsePgEntityId(id)
+    return key ? ((await this.rows(eq(s.id, key), 1, 1))[0] ?? null) : null
+  }
+  async findByFormId(formId: string, id: string) {
+    const key = parsePgEntityId(id)
+    return key
+      ? ((await this.rows(and(eq(s.id, key), eq(forms.uid, formId)), 1, 1))[0] ?? null)
+      : null
+  }
+  private publicFilter({ category, labelId }: FindSubmissionOptions) {
+    // Mongo retains the unknown labels filter. Schema-written records have no labels.
+    return and(
+      publicRows,
+      helper.isValid(category) ? eq(s.category, category) : undefined,
+      helper.isValid(labelId) ? sql`false` : undefined
+    )
+  }
+  findAll(options: FindSubmissionOptions) {
+    return this.rows(
+      and(eq(forms.uid, options.formId), this.publicFilter(options)),
+      options.page,
+      options.limit ?? 30,
+      options.withIp ?? false
+    )
+  }
+  async count(options: FindSubmissionOptions) {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(s)
+      .where(and(inArray(s.formId, this.forms([options.formId])), this.publicFilter(options)))
+    return row.n
+  }
+  async countAll(formIds: string[], createdSince?: Date) {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(s)
+      .where(
+        and(inArray(s.formId, this.forms(formIds)), createdSince && gte(s.createdAt, createdSince))
+      )
+    return row.n
+  }
+  countInForms(formIds: string[]) {
+    return this.db
+      .select({ _id: forms.uid, count: count() })
+      .from(s)
+      .innerJoin(forms, eq(s.formId, forms.id))
+      .where(inArray(forms.uid, formIds))
+      .groupBy(forms.uid)
+      .execute()
+  }
+  async create(submission: NewSubmission) {
+    const formId = await this.uids.resolve('forms', submission.formId)
+    if (!formId) throw new NotFoundException('Form not found')
+    const {
+      answers = [],
+      title,
+      category,
+      pseudonymId,
+      hiddenFields,
+      variables,
+      startAt,
+      endAt,
+      ip,
+      language,
+      userAgent,
+      status
+    } = submission
+    try {
+      return await this.db.transaction(async tx => {
+        const [row] = await tx
+          .insert(s)
+          .values({
+            formId,
+            answers,
+            title,
+            category,
+            pseudonymId,
+            hiddenFields,
+            variables,
+            startAt,
+            endAt,
+            ip,
+            language,
+            userAgent,
+            status
+          })
+          .returning({ id: s.id })
+        if (answers.length) await tx.insert(a).values(answerRows(row.id, formId, answers))
+        return String(row.id)
+      })
+    } catch (error) {
+      throw toDuplicateKeyError(error) ?? error
+    }
+  }
+  private matchesField(formId: string, fieldId: string, otherOnly: boolean) {
+    const matches = this.db
+      .select({ id: a.submissionId })
+      .from(a)
+      .where(
+        and(
+          inArray(a.formId, this.forms([formId])),
+          eq(a.fieldId, fieldId),
+          otherOnly
+            ? sql`jsonb_typeof(${a.value}->'other')='string' and ${a.value}->>'other' <> ''`
+            : undefined
+        )
+      )
+    return and(publicRows, inArray(s.id, matches))
+  }
+  async countAllWithFieldId(formId: string, fieldId: string, otherOnly = false) {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(s)
+      .where(this.matchesField(formId, fieldId, otherOnly))
+    return row.n
+  }
+  async findAllWithFieldId(
+    formId: string,
+    fieldId: string,
+    page = 1,
+    limit = 30,
+    otherOnly = false
+  ) {
+    const rows = await this.db
+      .select({ id: s.id, endAt: s.endAt, answers: s.answers })
+      .from(s)
+      .where(this.matchesField(formId, fieldId, otherOnly))
+      .orderBy(sql`${s.endAt} desc nulls last`, desc(s.id))
+      .offset((page - 1) * limit)
+      .limit(limit || undefined)
+    return rows.map(row => ({
+      id: String(row.id),
+      endAt: row.endAt,
+      answers: [
+        (row.answers as Answer[]).find(
+          answer =>
+            answer.id === fieldId &&
+            (!otherOnly || (typeof answer.value?.other === 'string' && answer.value.other !== ''))
+        )
+      ]
+    }))
+  }
+  async findAllGroupInFieldIds(formId: string, fieldIds: string[], limit = 10) {
+    const rows = await this.db
+      .select({
+        fieldId: a.fieldId,
+        submissionId: s.id,
+        kind: a.kind,
+        value: a.value,
+        endAt: s.endAt
+      })
+      .from(a)
+      .innerJoin(s, eq(s.id, a.submissionId))
+      .where(and(inArray(a.formId, this.forms([formId])), inArray(a.fieldId, fieldIds)))
+      .orderBy(sql`${s.endAt} desc nulls last`, desc(s.id), a.id)
+      .limit(limit * fieldIds.length)
+    const groups = new Map<string, AnswerGroup>()
+    for (const { fieldId, submissionId, kind, value, endAt } of rows) {
+      const group = groups.get(fieldId) ?? { _id: fieldId, answers: [] }
+      if (group.answers.length < limit)
+        group.answers.push({
+          submissionId: String(submissionId),
+          kind: kind as Answer['kind'],
+          value,
+          endAt
+        })
+      groups.set(fieldId, group)
+    }
+    return [...groups.values()]
+  }
+  async countByChoices(formId: string, limits: ChoiceLimit[]) {
+    if (!limits.length) return {}
+    const fields = [...new Set(limits.map(row => row.fieldId))]
+    const choices = [...new Set(limits.map(row => row.choiceId))]
+    const rows = await this.db.execute<{ field: string; choice: string; n: number }>(sql`
+ select ${a.fieldId} as field, choice, count(*)::int as n
+ from ${a} join ${s} on ${s.id}=${a.submissionId}
+ cross join lateral jsonb_array_elements_text(case when jsonb_typeof(${a.value}->'value')='array'
+ then ${a.value}->'value' else jsonb_build_array(${a.value}->'value') end) as picked(choice)
+ where ${inArray(a.formId, this.forms([formId]))} and ${s.category} <> ${SubmissionCategoryEnum.SPAM}
+ and ${inArray(a.fieldId, fields)} and ${inArray(sql`choice`, choices)} group by ${a.fieldId}, choice`)
+    return Object.fromEntries(rows.rows.map(r => [`${r.field}:${r.choice}`, r.n]))
+  }
+  private selection(formIds: string[], submissionIds?: string[]) {
+    return and(
+      inArray(s.formId, this.forms(formIds)),
+      submissionIds && inArray(s.id, ids(submissionIds))
+    )
+  }
+  async maskAsPrivate(formId: string, submissionIds?: string[]) {
+    const first = this.db
+      .select({ id: s.id })
+      .from(s)
+      .where(this.selection([formId], submissionIds))
+      .limit(1)
+    return (
+      (
+        await this.db
+          .update(s)
+          .set({ status: SubmissionStatusEnum.PRIVATE })
+          .where(inArray(s.id, first))
+      ).rowCount > 0
+    )
+  }
+  private remove(where: SQL) {
+    return this.db.transaction(async tx => {
+      const selected = await tx
+        .select({ id: s.id })
+        .from(s)
+        .where(where)
+        .orderBy(s.id)
+        .for('update')
+      const keys = selected.map(row => row.id)
+      for (let offset = 0; offset < keys.length; offset += 1000) {
+        const batch = keys.slice(offset, offset + 1000)
+        await tx.delete(integrationRecords).where(inArray(integrationRecords.submissionId, batch))
+        await tx.delete(a).where(inArray(a.submissionId, batch))
+        await tx.delete(s).where(inArray(s.id, batch))
+      }
+      return keys.length > 0
+    })
+  }
+  deleteByIds(formId: string, submissionIds?: string[]) {
+    return this.remove(this.selection([formId], submissionIds))
+  }
+  deleteAll(formId: string | string[]) {
+    return this.remove(this.selection([formId].flat()))
+  }
+  async updateCategory({ formId, submissionIds, category }: UpdateCategoryOptions) {
+    return (
+      (
+        await this.db
+          .update(s)
+          .set({ category })
+          .where(this.selection([formId], submissionIds))
+      ).rowCount > 0
+    )
+  }
+  findByIds(formId: string, submissionIds: string[]) {
+    return this.rows(and(publicRows, this.selection([formId], submissionIds)))
+  }
+
+  private async writeAnswer(submissionId: string, answer: Answer, append: boolean) {
+    const id = parsePgEntityId(submissionId)
+    if (!id) return false
+    return this.db.transaction(async tx => {
+      const [row] = await tx
+        .select({ formId: s.formId, answers: s.answers })
+        .from(s)
+        .where(eq(s.id, id))
+        .for('update')
+      if (!row) return false
+      const answers = (row.answers ?? []) as Answer[]
+      if (append) {
+        answers.push(answer)
+        await tx.insert(a).values(answerRows(id, row.formId, [answer]))
+      } else {
+        const current = answers.find(existing => existing.id === answer.id)
+        if (!current) return false
+        for (const key of ['kind', 'value', 'properties'] as const) {
+          if (answer[key] != null) current[key] = answer[key]
+        }
+        const first = tx
+          .select({ id: a.id })
+          .from(a)
+          .where(and(eq(a.submissionId, id), eq(a.fieldId, answer.id)))
+          .orderBy(a.id)
+          .limit(1)
+        await tx
+          .update(a)
+          .set({ kind: current.kind, value: current.value })
+          .where(inArray(a.id, first))
+      }
+      await tx.update(s).set({ answers }).where(eq(s.id, id))
+      return true
+    })
+  }
+  createAnswer(id: string, answer: Answer) {
+    return this.writeAnswer(id, answer, true)
+  }
+  updateAnswer(id: string, answer: Answer) {
+    return this.writeAnswer(id, answer, false)
+  }
+  async analytic(formId: string, startAt: number, endAt: number) {
+    const [row] = await this.db
+      .select({
+        avgAverageTime: sql<number>`avg(${s.endAt}-${s.startAt})`.mapWith(Number),
+        avgSubmissionCount: count()
+      })
+      .from(s)
+      .where(and(this.selection([formId]), gte(s.startAt, startAt), lte(s.endAt, endAt)))
+    return row.avgSubmissionCount ? [{ _id: null, ...row }] : []
+  }
+}

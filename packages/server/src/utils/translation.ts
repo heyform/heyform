@@ -234,41 +234,32 @@ export function getReturnedTranslations(
   return strings
 }
 
-// MongoDB updates that store each string's value and the text it translates, one path per
-// string so other strings saved meanwhile are left alone. MongoDB can't write through a value
-// that isn't an object (a translation cleared to null), so such a value is replaced whole.
-export function getTranslationWriteUpdates(
-  language: string,
+export interface TranslationChange {
+  path: string[]
+  value: unknown
+}
+
+export function getTranslationChanges(
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
-): Record<string, unknown> {
-  const base = `translations.${language}`
-  const updates: Record<string, unknown> = {}
-
+): TranslationChange[] {
+  const updates = new Map<string, TranslationChange>()
   function write(path: string[], value: unknown) {
     let node: unknown = existing
-
     for (let i = 0; i < path.length - 1; i++) {
       const next = isPlainObject(node) ? node[path[i]] : undefined
-
       if (next !== undefined && !isPlainObject(next)) {
-        const key = [base, ...path.slice(0, i + 1)].join('.')
-        const replacement = isPlainObject(updates[key]) ? updates[key] : {}
-        let target = replacement as Record<string, any>
-
-        path.slice(i + 1, -1).forEach(segment => {
-          target[segment] = isPlainObject(target[segment]) ? target[segment] : {}
-          target = target[segment]
-        })
-        target[path[path.length - 1]] = value
-        updates[key] = replacement
+        const parent = path.slice(0, i + 1)
+        const key = JSON.stringify(parent)
+        const current = updates.get(key)?.value
+        const replacement = isPlainObject(current) ? current : {}
+        setAt(replacement, path.slice(i + 1), value)
+        updates.set(key, { path: parent, value: replacement })
         return
       }
-
       node = next
     }
-
-    updates[[base, ...path].join('.')] = value
+    updates.set(JSON.stringify(path), { path, value })
   }
 
   strings.forEach(({ id, key, itemId, value, source }) => {
@@ -284,13 +275,12 @@ export function getTranslationWriteUpdates(
     }
   })
 
-  return updates
+  return [...updates.values()]
 }
 
-export interface ConditionalTranslationWrite {
-  updates: Record<string, unknown>
-  conditions: Record<string, unknown>
-}
+// All changes in one string are compared and saved together. An undefined expectation
+// requires the path to be absent.
+export type ConditionalTranslationWrite = Array<TranslationChange & { expected: unknown }>
 
 function valueAt(root: unknown, path: string[]): unknown {
   return path.reduce<unknown>(
@@ -311,47 +301,25 @@ function setAt(root: Record<string, any>, path: string[], value: unknown) {
 
 // Build guarded writes against a private snapshot so later strings can use the paths created
 // by earlier ones, including when an earlier write replaced a legacy null parent.
-export function createConditionalTranslationWriter(
-  language: string,
-  existing: Record<string, unknown> | undefined
-) {
-  const prefix = `translations.${language}.`
+export function createConditionalTranslationWriter(existing: Record<string, unknown> | undefined) {
   const snapshot: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
 
   return (string: TranslatedString): ConditionalTranslationWrite | undefined => {
-    const updates = getTranslationWriteUpdates(language, snapshot, [string])
-    const conditions: Record<string, unknown> = {}
-
-    const comparisons = []
-    Object.keys(updates).forEach(key => {
-      const value = valueAt(snapshot, key.slice(prefix.length).split('.'))
-      if (value === undefined) {
-        conditions[key] = { $exists: false }
-      } else {
-        // Query equality can also match an element inside an array. Compare the whole cell.
-        comparisons.push({ $eq: [`$${key}`, { $literal: value }] })
-      }
-    })
-
-    if (comparisons.length) conditions.$expr = { $and: comparisons }
-
-    if (Object.keys(updates).length < 1) {
-      return
+    const changes = getTranslationChanges(snapshot, [string])
+    if (!changes.length) return
+    const write = changes.map(change => ({ ...change, expected: valueAt(snapshot, change.path) }))
+    for (const { path, value } of changes) {
+      setAt(snapshot, path, JSON.parse(JSON.stringify(value)))
     }
-
-    Object.entries(updates).forEach(([key, value]) => {
-      setAt(snapshot, key.slice(prefix.length).split('.'), JSON.parse(JSON.stringify(value)))
-    })
-    return { updates, conditions }
+    return write
   }
 }
 
 export function getConditionalTranslationWrites(
-  language: string,
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
 ): ConditionalTranslationWrite[] {
-  const createWrite = createConditionalTranslationWriter(language, existing)
+  const createWrite = createConditionalTranslationWriter(existing)
   return strings.map(createWrite).filter((write): write is ConditionalTranslationWrite => !!write)
 }
 
@@ -363,7 +331,7 @@ export function getOutdatedTranslationUpdates(
   previousFields: FormField[] | undefined,
   nextFields: FormField[] | undefined,
   translations: Record<string, Record<string, unknown> | undefined> | undefined
-): Record<string, unknown> {
+) {
   const previous = getFormTranslationSource(previousFields)
   const next = getFormTranslationSource(nextFields)
   const changed: Array<{ id: string; key: string; itemId?: string }> = []
@@ -385,7 +353,7 @@ export function getOutdatedTranslationUpdates(
     })
   })
 
-  const updates: Record<string, unknown> = {}
+  const updates: Array<TranslationChange & { language: string }> = []
 
   Object.entries(translations || {}).forEach(([language, fields]) => {
     const strings: TranslatedString[] = changed
@@ -412,7 +380,8 @@ export function getOutdatedTranslationUpdates(
       })
       .map(string => ({ ...string, value: null, source: '' }))
 
-    Object.assign(updates, getTranslationWriteUpdates(language, fields, strings))
+    for (const change of getTranslationChanges(fields, strings))
+      updates.push({ ...change, language })
   })
 
   return updates
@@ -496,11 +465,10 @@ function isTranslated(value: unknown): boolean {
 // objects first, each with the value read, to write only while it is still there. Two saves at
 // once then both write their own strings instead of replacing each other's.
 export function getTranslationPathResets(
-  language: string,
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
-): Array<{ path: string; value: unknown }> {
-  const resets = new Map<string, unknown>()
+): TranslationChange[] {
+  const resets = new Map<string, TranslationChange>()
 
   strings.forEach(({ id, key, itemId }) => {
     const paths = [
@@ -515,7 +483,8 @@ export function getTranslationPathResets(
         const next = isPlainObject(node) ? node[path[i]] : undefined
 
         if (next !== undefined && !isPlainObject(next)) {
-          resets.set([`translations.${language}`, ...path.slice(0, i + 1)].join('.'), next)
+          const parent = path.slice(0, i + 1)
+          resets.set(JSON.stringify(parent), { path: parent, value: next })
           return
         }
 
@@ -524,20 +493,18 @@ export function getTranslationPathResets(
     })
   })
 
-  return Array.from(resets, ([path, value]) => ({ path, value }))
+  return [...resets.values()]
 }
 
 // The translations with the given resets applied, as they will be once those writes succeed
 export function applyTranslationPathResets(
-  language: string,
   existing: Record<string, unknown> | undefined,
-  resets: Array<{ path: string }>
+  resets: Array<{ path: string[] }>
 ): Record<string, unknown> {
   const result: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
-  const prefix = `translations.${language}.`
 
   resets.forEach(({ path }) => {
-    setAt(result, path.slice(prefix.length).split('.'), {})
+    setAt(result, path, {})
   })
 
   return result
@@ -571,9 +538,9 @@ export function getLanguageSettingUpdates(
   input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages'>
 ) {
   const updates: {
-    'settings.sourceLanguage'?: string
-    'settings.languages'?: string[]
-    $pull?: { 'settings.languages': { $in: string[] } }
+    sourceLanguage?: string
+    languages?: string[]
+    removeLanguages?: string[]
   } = {}
   if (
     input.sourceLanguage === undefined &&
@@ -594,20 +561,20 @@ export function getLanguageSettingUpdates(
     if (settings?.sourceLanguage && getTranslationTargetLanguages(settings).includes(source)) {
       throw new BadRequestException('Source language is already a translation target')
     }
-    updates['settings.sourceLanguage'] = source
+    updates.sourceLanguage = source
   }
 
   const languages =
     input.languages === undefined ? configured : normalizeTranslationLanguages(input.languages)
   const targets = languages.filter(language => language !== source)
   if (input.languages !== undefined) {
-    updates['settings.languages'] = targets
+    updates.languages = targets
   } else if (input.sourceLanguage !== undefined && configured.includes(source)) {
     // Confirming a former target keeps saved strings and concurrent additions to the list.
     const duplicates = settings.languages.filter(
       language => typeof language === 'string' && normalizeLanguageCode(language) === source
     )
-    updates.$pull = { 'settings.languages': { $in: duplicates } }
+    updates.removeLanguages = duplicates
   }
   return updates
 }

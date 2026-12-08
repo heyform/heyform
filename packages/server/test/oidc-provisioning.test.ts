@@ -28,9 +28,6 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
       Injectable: () => (target: unknown) => target
     }
   }
-  if (request === '@nestjs/mongoose') {
-    return { InjectModel: () => () => undefined }
-  }
   if (request === '@heyform-inc/utils') {
     return {
       helper: {
@@ -62,9 +59,6 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
       ...environment
     }
   }
-  if (request === '@model') {
-    return { UserSocialAccountModel: { name: 'UserSocialAccountModel' } }
-  }
   if (request === '@utils') {
     return {
       OIDC_LOGIN_KIND: 'oidc',
@@ -78,9 +72,6 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
   }
   if (request === './user.service' && parent?.filename?.endsWith('social-login.service.ts')) {
     return { UserService: class {} }
-  }
-  if (request === 'mongoose') {
-    return {}
   }
 
   return originalLoad.call(this, request, parent, isMain)
@@ -115,16 +106,18 @@ function createHarness(options: HarnessOptions = {}) {
   const userUpdates: Array<{ id: string; updates: Record<string, unknown> }> = []
   const socialQueries: Array<Record<string, unknown>> = []
   const users = options.users ?? []
-  const socialModel = {
-    findOne: async (query: Record<string, unknown>) => {
-      socialQueries.push({ ...query })
-      return options.existingSocialUserId ? { userId: options.existingSocialUserId } : null
-    },
+  const findAccount = (query: Record<string, unknown>) => {
+    socialQueries.push({ ...query })
+    return options.existingSocialUserId ? { userId: options.existingSocialUserId } : null
+  }
+  const socialRepository = {
+    findByOpenId: async (kind: string, openId: string) => findAccount({ kind, openId }),
+    findByUserId: async (userId: string, kind?: string) => findAccount({ userId, kind }),
     create: async (data: Record<string, unknown>) => {
       socialAccounts.push({ ...data })
-      return { id: 'social_account_1' }
+      return 'social_account_1'
     },
-    deleteOne: async () => ({ deletedCount: 0 })
+    deleteByUserId: async () => false
   }
   const userService = {
     findById: async (id: string) => users.find(user => user.id === id) ?? null,
@@ -148,7 +141,7 @@ function createHarness(options: HarnessOptions = {}) {
       return 'new_user_1'
     }
   }
-  const service = new SocialLoginService(socialModel as any, userService as any)
+  const service = new SocialLoginService(socialRepository as any, userService as any)
 
   return { service, socialAccounts, socialQueries, createdUsers, userUpdates }
 }

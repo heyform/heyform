@@ -13,8 +13,8 @@ const IP = '203.0.113.10'
 async function testIpLimitStoresTheIp() {
   const created: Record<string, any>[] = []
   const service = new SubmissionIpLimitService({
-    findOne: async () => null,
-    findOneAndUpdate: async () => null,
+    find: async () => null,
+    rekey: async () => null,
     create: async (data: Record<string, any>) => {
       created.push(data)
       return { id: 'limit_1' }
@@ -29,12 +29,12 @@ async function testIpLimitStoresTheIp() {
 async function testIpLimitRekeysACountKeptUnderTheHash() {
   const rekeys: Record<string, any>[] = []
   const service = new SubmissionIpLimitService({
-    findOne: async () => null,
-    findOneAndUpdate: async (filter: Record<string, any>, update: Record<string, any>) => {
-      rekeys.push({ filter, update })
+    find: async () => null,
+    rekey: async (_formId: string, previousIp: string, ip: string) => {
+      rekeys.push({ previousIp, ip })
       return { id: 'limit_1', count: 1, expiredAt: 0 }
     },
-    updateOne: async () => undefined,
+    update: async () => undefined,
     create: async () => {
       throw new Error('The existing count should be reused')
     }
@@ -45,8 +45,8 @@ async function testIpLimitRekeysACountKeptUnderTheHash() {
     () => service.checkIp({ id: 'form_1', settings: { ipLimitCount: 1 } }, IP),
     /no longer accepted/
   )
-  assert.notStrictEqual(rekeys[0].filter.ip, IP)
-  assert.strictEqual(rekeys[0].update.ip, IP)
+  assert.notStrictEqual(rekeys[0].previousIp, IP)
+  assert.strictEqual(rekeys[0].ip, IP)
 }
 
 async function run() {

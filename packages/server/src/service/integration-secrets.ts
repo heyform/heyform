@@ -1,6 +1,11 @@
 import { INTEGRATION_ENCRYPTION_KEY, INTEGRATION_ENCRYPTION_KEY_PREVIOUS } from '@environments'
 import { decryptSecret, encryptSecret, secretKeyId } from '@utils'
 
+import type {
+  ConnectionRepository,
+  IntegrationRepository
+} from '../repository/integration/integration.repository'
+
 // Neither key can decrypt the value, or it's not one of ours
 export class IntegrationSecretError extends Error {
   constructor(message: string) {
@@ -78,9 +83,9 @@ export interface ReencryptionResult {
   unreadable: number
 }
 
-interface ReencryptionModels {
-  connectionModel: { find(filter: any): any; updateOne(filter: any, update: any): any }
-  integrationModel: { find(filter: any): any; updateOne(filter: any, update: any): any }
+interface ReencryptionRepositories {
+  connections: Pick<ConnectionRepository, 'listTokens' | 'updateTokens'>
+  integrations: Pick<IntegrationRepository, 'listApiKeys' | 'replaceApiKey'>
 }
 
 /**
@@ -90,7 +95,7 @@ interface ReencryptionModels {
  * run while the server runs, and to run again.
  */
 export async function reencryptIntegrationSecrets(
-  { connectionModel, integrationModel }: ReencryptionModels,
+  { connections, integrations }: ReencryptionRepositories,
   secrets: IntegrationSecrets = integrationSecrets
 ): Promise<ReencryptionResult> {
   if (!secrets.isConfigured) {
@@ -99,7 +104,7 @@ export async function reencryptIntegrationSecrets(
 
   const result: ReencryptionResult = { reencrypted: 0, skipped: 0, unreadable: 0 }
 
-  for (const connection of await connectionModel.find({}).lean()) {
+  for (const connection of await connections.listTokens()) {
     const stored: Record<string, any> = mapEntries(connection.tokens)
     const fields = ['accessToken', 'refreshToken'].filter(
       field => stored[field] && !String(stored[field]).startsWith(`${secrets.currentKeyId}:`)
@@ -122,16 +127,15 @@ export async function reencryptIntegrationSecrets(
       continue
     }
 
-    const update = await connectionModel.updateOne(
-      { _id: connection._id, tokenVersion: connection.tokenVersion ?? 0 },
-      { $set: { tokens }, $inc: { tokenVersion: 1 } }
+    const update = await connections.updateTokens(
+      connection.id,
+      connection.tokenVersion ?? 0,
+      tokens
     )
-    result[update.modifiedCount > 0 ? 'reencrypted' : 'skipped']++
+    result[update ? 'reencrypted' : 'skipped']++
   }
 
-  for (const integration of await integrationModel
-    .find({ apiKey: { $exists: true, $ne: null } })
-    .lean()) {
+  for (const integration of await integrations.listApiKeys()) {
     if (String(integration.apiKey).startsWith(`${secrets.currentKeyId}:`)) {
       continue
     }
@@ -145,11 +149,8 @@ export async function reencryptIntegrationSecrets(
       continue
     }
 
-    const update = await integrationModel.updateOne(
-      { _id: integration._id, apiKey: integration.apiKey },
-      { $set: { apiKey } }
-    )
-    result[update.modifiedCount > 0 ? 'reencrypted' : 'skipped']++
+    const update = await integrations.replaceApiKey(integration.id, integration.apiKey, apiKey)
+    result[update ? 'reencrypted' : 'skipped']++
   }
 
   return result

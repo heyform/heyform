@@ -1,4 +1,6 @@
-import type { FormModel, SubmissionModel } from '@model'
+import type { FormModel } from '@model'
+
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 
 export interface AppSettingOption {
   label: string

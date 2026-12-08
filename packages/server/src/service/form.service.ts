@@ -1,9 +1,7 @@
 import { CaptchaKindEnum, FormField, FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { InjectQueue } from '@nestjs/bull'
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
 import { Queue } from 'bull'
-import { Model } from 'mongoose'
 import { OpenAI } from 'openai'
 
 import { RedisService } from './redis.service'
@@ -11,68 +9,81 @@ import { TeamService } from './team.service'
 import { GOOGLE_RECAPTCHA_KEY, OPENAI_API_KEY, OPENAI_BASE_URL } from '@environments'
 import { getFormTranslationSource, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
-import { FormModel } from '@model'
+import type { FormModel } from '@model'
 import {
+  ConditionalTranslationWrite,
+  TranslatedString,
+  applyTranslationPathResets,
   createConditionalTranslationWriter,
   getClosedFormTranslations,
   getLatestFormFields,
+  getOutdatedTranslationUpdates,
   getPendingTranslations,
   getPublicTranslations,
+  getTranslationChanges,
+  getTranslationPathResets,
   getTranslationTargetLanguages,
   isMissingTranslation,
-  literalSearchRegex,
   mapToObject,
   normalizeTranslationLanguages,
   toStoredTranslation
 } from '@utils'
-import { getUpdateQuery } from '@utils'
 
+import {
+  Form,
+  FormData,
+  FormFilter,
+  FormRepository,
+  NewForm
+} from '../repository/form/form.repository'
 import { streamTranslationCells, translationCells } from './translation-stream'
 
-interface UpdateFiledOptions {
+interface UpdateFieldOptions {
   formId: string
   fieldId: string
   updates: Record<string, any>
 }
 
+// Existing resolvers and guards use these accessors on service results.
+function serviceForm(form: Form) {
+  if (!form) return null
+  const value = { ...form, _id: form.id }
+  return Object.defineProperties(value, {
+    get: { value: (key: string) => value[key] },
+    toObject: { value: () => ({ ...value }) }
+  }) as Form & FormModel
+}
+
 @Injectable()
 export class FormService {
   constructor(
-    @InjectModel(FormModel.name)
-    private readonly formModel: Model<FormModel>,
+    private readonly forms: FormRepository,
     private readonly teamService: TeamService,
     @InjectQueue('TranslateFormQueue')
     private readonly translateFormQueue: Queue,
     private readonly redisService: RedisService
   ) {}
 
-  async findById(id: string): Promise<FormModel | null> {
-    return this.formModel.findById(id)
+  async findById(id: string) {
+    const form = await this.forms.findById(id)
+    return serviceForm(form)
   }
 
   async findByIdInTeam(id: string, teamId: string) {
-    return this.formModel.findOne({
-      _id: id,
-      teamId
-    })
+    const form = await this.forms.findById(id, teamId)
+    return serviceForm(form)
   }
 
-  async findAllInTeam(teamId: string | string[]): Promise<FormModel[]> {
-    const conditions: any = {
-      teamId
-    }
-
-    if (helper.isValidArray(teamId)) {
-      conditions.teamId = {
-        $in: teamId
-      }
-    }
-
-    return this.formModel.find(conditions)
+  private async list(filter: FormFilter) {
+    return (await this.forms.list(filter)).map(serviceForm)
   }
 
-  async findAllInProject(projectId: string): Promise<FormModel[]> {
-    return this.formModel.find({ projectId })
+  findAllInTeam(teamId: string | string[]) {
+    return this.list({ teamIds: [teamId].flat() })
+  }
+
+  findAllInProject(projectId: string) {
+    return this.list({ projectIds: [projectId] })
   }
 
   async findRecentInTeam(
@@ -80,239 +91,152 @@ export class FormService {
     projectIds: string[],
     limit = 10,
     status = FormStatusEnum.NORMAL
-  ): Promise<FormModel[]> {
-    // A member of the workspace who belongs to no project may see none of its forms. Matching on an
-    // empty `$in` would otherwise drop the filter and return every form in the team.
-    if (helper.isEmpty(projectIds)) {
-      return []
-    }
-
-    const conditions: Record<string, any> = {
-      teamId,
-      status,
-      projectId: {
-        $in: projectIds
-      }
-    }
-
-    return this.formModel
-      .find(conditions)
-      .sort({
-        updatedAt: -1
-      })
-      .limit(limit)
+  ) {
+    if (helper.isEmpty(projectIds)) return []
+    return this.list({ teamIds: [teamId], projectIds, limit, status, recentFirst: true })
   }
 
-  async searchInTeam(teamId: string, projectIds: string[], keyword: string): Promise<FormModel[]> {
-    // Same as findRecentInTeam: an empty project list must match nothing, not everything.
-    if (helper.isEmpty(projectIds)) {
-      return []
-    }
+  async searchInTeam(teamId: string, projectIds: string[], keyword: string) {
+    if (helper.isEmpty(projectIds)) return []
+    return this.list({ teamIds: [teamId], projectIds, keyword, recentFirst: true })
+  }
 
-    const conditions: Record<string, any> = {
-      teamId,
-      projectId: {
-        $in: projectIds
-      },
-      name: literalSearchRegex(keyword)
-    }
+  findAllInTrash() {
+    return this.list({ status: FormStatusEnum.TRASH, expiredAt: timestamp() })
+  }
 
-    return this.formModel.find(conditions).sort({
-      updatedAt: -1
+  findAll(projectId: string | string[], status: FormStatusEnum, keyword?: string) {
+    return this.list({ projectIds: [projectId].flat(), status, keyword, recentFirst: true })
+  }
+
+  findAllByIds(ids: string[]) {
+    return this.list({ ids })
+  }
+
+  countMaps(ids: string[]) {
+    return this.forms.counts('projectId', ids)
+  }
+
+  _internalCountAll() {
+    return this.forms.count()
+  }
+
+  countAll(teamId: string) {
+    return this.forms.count(teamId)
+  }
+
+  countAllInTeams(ids: string[]) {
+    return this.forms.counts('teamId', ids)
+  }
+
+  create({ _id, ...data }: NewForm & { _id?: string }) {
+    return this.forms.create({ ...data, id: data.id ?? _id })
+  }
+
+  update(id: string, values: Partial<FormData>) {
+    return this.forms.update([id], { values })
+  }
+
+  updateMany(ids: string[], values: Partial<FormData>) {
+    return this.forms.update(ids, { values })
+  }
+
+  updateSettings(
+    id: string,
+    settings: Partial<FormData['settings']>,
+    name?: string,
+    removeLanguages?: string[]
+  ) {
+    return this.forms.update([id], {
+      settings,
+      removeLanguages,
+      values: name === undefined ? {} : { name }
     })
   }
 
-  async findAllInTrash(): Promise<FormModel[]> {
-    return this.formModel.find({
-      retentionAt: {
-        $lte: timestamp(),
-        $gt: 0
-      },
-      status: FormStatusEnum.TRASH
+  updateThemeSettings(id: string, themeSettings: Partial<FormData['themeSettings']>) {
+    return this.forms.update([id], { themeSettings })
+  }
+
+  moveToTrash(id: string | string[], retentionAt?: number) {
+    return this.forms.update([id].flat(), {
+      settings: { active: false },
+      values: {
+        status: FormStatusEnum.TRASH,
+        ...(retentionAt === undefined ? {} : { retentionAt })
+      }
     })
   }
 
-  async findAll(
-    projectId: string | string[],
-    status: FormStatusEnum,
-    keyword?: string
-  ): Promise<FormModel[]> {
-    const conditions: any = {
-      projectId,
-      status
-    }
-
-    if (helper.isValidArray(projectId)) {
-      conditions.projectId = {
-        $in: projectId
-      }
-    }
-
-    if (keyword) {
-      conditions.name = literalSearchRegex(keyword)
-    }
-
-    return this.formModel.find(conditions).sort({
-      updatedAt: -1
+  restoreFromTrash(id: string) {
+    return this.forms.update([id], {
+      settings: { active: false },
+      values: { status: FormStatusEnum.NORMAL, retentionAt: -1 }
     })
   }
 
-  async findAllByIds(ids: string[]): Promise<FormModel[]> {
-    return this.formModel.find({ _id: { $in: ids } })
+  revokeStripeAccount(id: string) {
+    return this.forms.update([id], { revokeStripe: true })
   }
 
-  public async countMaps(projectIds: string[]): Promise<any> {
-    return this.formModel
-      .aggregate<FormModel>([
-        { $match: { projectId: { $in: projectIds } } },
-        { $group: { _id: `$projectId`, count: { $sum: 1 } } }
-      ])
-      .exec()
-  }
-
-  async _internalCountAll() {
-    return this.formModel.countDocuments({})
-  }
-
-  async countAll(teamId: string): Promise<number> {
-    return this.formModel.countDocuments({
-      teamId
+  publish(
+    id: string,
+    form: FormData,
+    draft: Pick<FormData, 'fields' | 'logics' | 'version' | 'fieldsUpdatedAt'>
+  ) {
+    return this.forms.update([id], {
+      values: {
+        ...draft,
+        draftLogics: draft.logics,
+        _drafts: JSON.stringify(draft.fields),
+        ...(!form.publishedAt ? { publishedAt: draft.fieldsUpdatedAt } : {})
+      },
+      settings: { active: true },
+      translations: getOutdatedTranslationUpdates(
+        form.fields,
+        draft.fields,
+        mapToObject(form.translations)
+      )
     })
   }
 
-  async countAllInTeams(teamIds: string[]): Promise<any> {
-    return this.formModel
-      .aggregate<FormModel>([
-        {
-          $match: {
-            teamId: {
-              $in: teamIds
-            }
-          }
-        },
-        {
-          $group: {
-            _id: `$teamId`,
-            count: {
-              $sum: 1
-            }
-          }
-        }
-      ])
-      .exec()
+  async saveTranslations(
+    id: string,
+    language: string,
+    existing: Record<string, unknown> | undefined,
+    strings: TranslatedString[]
+  ) {
+    const resets = getTranslationPathResets(existing, strings)
+    for (const { path, value } of resets)
+      await this.forms.writeTranslations(id, language, [{ path, value: {}, expected: value }])
+    const changes = getTranslationChanges(applyTranslationPathResets(existing, resets), strings)
+    return this.forms.update([id], {
+      translations: changes.map(change => ({ ...change, language }))
+    })
   }
 
-  public async create(form: FormModel | any): Promise<string> {
-    const result = await this.formModel.create(form)
-    return result.id
+  applyTranslationWrite(id: string, language: string, write: ConditionalTranslationWrite) {
+    return this.forms.writeTranslations(id, language, write)
   }
 
-  public async update(
-    formId: string,
-    updates: Record<string, any>,
-    conditions?: Record<string, any>
-  ): Promise<boolean> {
-    const result = await this.formModel.updateOne(
-      {
-        _id: formId,
-        ...conditions
-      },
-      updates
-    )
-    return result.acknowledged
+  migrateLegacyPassword(id: string, oldPassword: string, password: string) {
+    return this.forms.migrateLegacyPassword(id, oldPassword, password)
   }
 
-  public async migrateLegacyPassword(
-    formId: string,
-    legacyPassword: string,
-    hashedPassword: string
-  ): Promise<boolean> {
-    const result = await this.formModel.updateOne(
-      { _id: formId, 'settings.password': legacyPassword },
-      { $set: { 'settings.password': hashedPassword } }
-    )
-
-    return result.modifiedCount === 1
+  delete(id: string | string[]) {
+    return this.forms.deleteTrashed([id].flat())
   }
 
-  public async updateMany(formIds: string[], updates: Record<string, any>): Promise<boolean> {
-    const result = await this.formModel.updateMany(
-      {
-        _id: {
-          $in: formIds
-        }
-      },
-      updates
-    )
-    return result.acknowledged
+  createField(id: string, field: FormField) {
+    return this.forms.createField(id, field)
   }
 
-  public async delete(formId: string | string[]): Promise<boolean> {
-    let result: any
-
-    if (helper.isValidArray(formId)) {
-      result = await this.formModel.deleteMany({
-        _id: {
-          $in: formId as string[]
-        },
-        status: FormStatusEnum.TRASH
-      })
-    } else {
-      result = await this.formModel.deleteOne({
-        _id: formId as string,
-        status: FormStatusEnum.TRASH
-      })
-    }
-
-    return (result.deletedCount ?? 0) > 0
+  updateField({ formId, fieldId, updates }: UpdateFieldOptions) {
+    return this.forms.updateField(formId, fieldId, updates)
   }
 
-  public async createField(formId: string, field: FormField): Promise<boolean> {
-    const result = await this.formModel.updateOne(
-      {
-        _id: formId
-      },
-      {
-        $push: {
-          fields: field
-        }
-      }
-    )
-    return result.acknowledged
-  }
-
-  public async updateField({ formId, fieldId, updates }: UpdateFiledOptions): Promise<boolean> {
-    const result = await this.formModel.updateOne(
-      {
-        _id: formId,
-        'fields.id': fieldId
-      },
-      {
-        $set: getUpdateQuery(updates, 'fields.$')
-      }
-    )
-    return result.acknowledged
-  }
-
-  public async deleteField(formId: string, fieldId: string): Promise<boolean> {
-    const result = await this.formModel.updateOne(
-      {
-        _id: formId
-      },
-      {
-        $pull: {
-          fields: {
-            id: fieldId
-          }
-        }
-      },
-      {
-        // @ts-ignore
-        safe: true,
-        multi: true
-      }
-    )
-    return result.acknowledged
+  deleteField(id: string, fieldId: string) {
+    return this.forms.deleteField(id, fieldId)
   }
 
   async checkQuota(teamId: string, formLimit: number): Promise<boolean> {
@@ -386,8 +310,8 @@ export class FormService {
       }
     }
 
-    const masked: Record<string, any> = pickObject(form.toObject(), [
-      ['_id', 'id'],
+    const masked: Record<string, any> = pickObject(form, [
+      'id',
       'teamId',
       'projectId',
       'memberId',
@@ -491,7 +415,7 @@ export class FormService {
     await this.reserveTranslations(form.teamId, userId, languages)
     const client = new OpenAI({ apiKey: OPENAI_API_KEY, baseURL: OPENAI_BASE_URL })
     for (const { language, cells } of pending) {
-      const createWrite = createConditionalTranslationWriter(language, translations[language])
+      const createWrite = createConditionalTranslationWriter(translations[language])
       const results = streamTranslationCells(client, language, cells, signal)
       for await (const { id, value, ...cell } of results) {
         signal.throwIfAborted()
@@ -499,10 +423,7 @@ export class FormService {
         if (isMissingTranslation(cell.key, stored)) throw new Error('Empty translated text')
         const write = createWrite({ ...cell, id, value: stored })
         if (!write) throw new Error('Invalid translation path')
-        const result = await this.formModel.updateOne(
-          { _id: formId, ...write.conditions },
-          write.updates
-        )
+        const result = await this.applyTranslationWrite(formId, language, write)
         if (!result.acknowledged) throw new Error('Translation write was not acknowledged')
         signal.throwIfAborted()
         if (result.matchedCount) {

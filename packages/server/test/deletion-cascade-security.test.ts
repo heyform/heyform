@@ -10,6 +10,8 @@ import { DeleteUserAccountSchedule } from '../src/schedule/delete-user-account.s
 import { FormService } from '../src/service/form.service'
 import { TeamService } from '../src/service/team.service'
 
+import { formWrites } from './repository/form-fixture'
+
 const DISABLE_FORM_UPDATE = {
   'settings.active': false,
   status: FormStatusEnum.TRASH
@@ -73,7 +75,7 @@ async function testFindAllInProjectDoesNotExcludeActiveForms() {
   let conditions: Record<string, any> | undefined
   const formService = new FormService(
     {
-      find: async (value: Record<string, any>) => {
+      list: async (value: Record<string, any>) => {
         conditions = value
         return []
       }
@@ -85,7 +87,7 @@ async function testFindAllInProjectDoesNotExcludeActiveForms() {
 
   await formService.findAllInProject('project_1')
 
-  assert.deepStrictEqual(conditions, { projectId: 'project_1' })
+  assert.deepStrictEqual(conditions, { projectIds: ['project_1'] })
 }
 
 async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
@@ -110,6 +112,10 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
         events.push('find forms')
         return [{ id: 'form_1' }, { id: 'form_2' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(formIds, ['form_1', 'form_2'])
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
@@ -117,11 +123,6 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
       },
       delete: async () => {
         events.push('delete forms')
-      }
-    } as any,
-    {
-      deleteAll: async () => {
-        events.push('delete submissions')
       }
     } as any,
     {
@@ -143,7 +144,6 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
     'verification',
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete project members',
     'delete project',
@@ -196,16 +196,15 @@ async function testProjectDeletionUsesNameWithoutSmtp() {
         events.push('find forms')
         return []
       },
+      moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async () => {
         throw new Error('forms must not be updated when none exist')
       },
       delete: async () => {
         throw new Error('forms must not be deleted when none exist')
-      }
-    } as any,
-    {
-      deleteAll: async () => {
-        throw new Error('submissions must not be deleted when no forms exist')
       }
     } as any,
     mailService as any
@@ -252,17 +251,16 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
         events.push('find forms')
         return [{ id: 'form_1' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
       },
       delete: async () => {
         events.push('delete forms')
-      }
-    } as any,
-    {
-      deleteAll: async () => {
-        events.push('delete submissions')
       }
     } as any,
     {
@@ -282,7 +280,6 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
     'verification',
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete workspace members',
     'delete workspace',
@@ -317,6 +314,14 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
       delete: async () => {
         events.push('delete workspace')
       },
+      projectService: {
+        findAllInTeam: async () => [{ id: 'joined_project' }],
+        deleteMemberInProjects: async (ids: string[], member: string) => {
+          assert.deepEqual(ids, ['joined_project'])
+          assert.equal(member, 'user_1')
+          events.push('leave joined projects')
+        }
+      },
       removeAccountFromTeam: TeamService.prototype.removeAccountFromTeam,
       withMembershipLock: async (_teamId: string, run: () => Promise<void>) => run(),
       findById: async (id: string) => ({
@@ -332,17 +337,16 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
         events.push('find forms')
         return [{ id: 'form_1' }]
       },
+      moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
       },
       delete: async () => {
         events.push('delete forms')
-      }
-    } as any,
-    {
-      deleteAll: async () => {
-        events.push('delete submissions')
       }
     } as any,
     {
@@ -357,10 +361,10 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
   assert.deepStrictEqual(events, [
     'find forms',
     'disable forms',
-    'delete submissions',
     'delete forms',
     'delete workspace members',
     'delete workspace',
+    'leave joined projects',
     'leave joined workspace',
     'delete social logins',
     'delete user',

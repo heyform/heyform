@@ -23,7 +23,8 @@
     "migrate:seed": "node ./scripts/migrate-seed.js",
     "integrations:reencrypt": "ts-node --transpile-only -r tsconfig-paths/register src/cli/reencrypt-integration-secrets.ts",
     "prestart": "pnpm run migrate:seed",
-    "prebuild": "rimraf dist"
+    "prebuild": "rimraf dist",
+    "test:repository": "ts-node --transpile-only -r tsconfig-paths/register test/repository/run.ts"
   },
   "dependencies": {
     "@apollo/server": "4.13.0",
@@ -55,6 +56,7 @@
     "country-list": "2.2.0",
     "disposable-email-blocklist": "0.0.1",
     "dotenv": "16.4.5",
+    "drizzle-orm": "0.45.4",
     "express-rate-limit": "5.1.3",
     "fs-extra": "11.2.0",
     "google-auth-library": "6.0.6",
@@ -74,6 +76,7 @@
     "nodemailer": "6.9.9",
     "openai": "4.38.2",
     "openid-client": "6.8.7",
+    "pg": "8.23.1",
     "raw-body": "2.4.1",
     "reflect-metadata": "0.2.2",
     "rimraf": "3.0.2",
@@ -105,10 +108,12 @@
     "@types/nanoid": "2.1.0",
     "@types/node": "20.17.24",
     "@types/nodemailer": "6.4.0",
+    "@types/pg": "8.23.1",
     "@types/validator": "13.15.0",
     "@typescript-eslint/eslint-plugin": "4.0.1",
     "@typescript-eslint/parser": "4.0.1",
     "cross-env": "^7.0.3",
+    "drizzle-kit": "0.31.11",
     "eslint": "7.4.0",
     "eslint-config-prettier": "6.11.0",
     "eslint-plugin-prettier": "3.1.3",

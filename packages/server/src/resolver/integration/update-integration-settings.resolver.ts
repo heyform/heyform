@@ -4,17 +4,18 @@ import { validateAppConfig } from '../../apps/validate-config'
 import { Auth, Form, FormGuard } from '@decorator'
 import { UpdateIntegrationInput } from '@graphql'
 import { helper } from '@heyform-inc/utils'
-import { mapToObject } from '@utils'
 import {
   FormModel,
-  IntegrationConnectionModel,
   IntegrationConnectionStatusEnum,
   IntegrationModel,
   IntegrationStatusEnum
 } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AppService, IntegrationAuthService, IntegrationService } from '@service'
+import { mapToObject } from '@utils'
 import { GraphQLJSONObject } from 'graphql-type-json'
+
+import type { IntegrationConnection } from '../../repository/integration/integration.repository'
 
 @Resolver()
 @Auth()
@@ -53,7 +54,7 @@ export class UpdateIntegrationSettingsResolver {
       status: IntegrationStatusEnum.ACTIVE
     }
     let apiKey: string | undefined
-    let connection: IntegrationConnectionModel | undefined
+    let connection: IntegrationConnection | undefined
 
     if (app.auth.type === 'apiKey') {
       apiKey = input.apiKey?.trim()
