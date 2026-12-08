@@ -37,7 +37,10 @@ export class MongoFormRepository extends FormRepository {
   }
 
   async findById(id: string, teamId?: string) {
-    const row = await this.forms.findOne({ _id: id, ...(teamId === undefined ? {} : { teamId }) })
+    const row = await this.forms.findOne({
+      _id: { $eq: id },
+      ...(teamId === undefined ? {} : { teamId: { $eq: teamId } })
+    })
     return row ? domain(row) : null
   }
 

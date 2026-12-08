@@ -8,6 +8,9 @@ on:
   merge_group:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: server-e2e-${{ github.ref }}
   cancel-in-progress: true

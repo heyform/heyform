@@ -69,16 +69,16 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     withIp = false
   }: FindSubmissionOptions): Promise<Submission[]> {
     const conditions: Record<string, any> = {
-      formId,
+      formId: { $eq: formId },
       status: SubmissionStatusEnum.PUBLIC
     }
 
     if (helper.isValid(category)) {
-      conditions.category = category
+      conditions.category = { $eq: category }
     }
 
     if (helper.isValid(labelId)) {
-      conditions.labels = labelId
+      conditions.labels = { $eq: labelId }
     }
 
     const rows = await this.submissionModel
@@ -176,16 +176,16 @@ export class MongoSubmissionRepository extends SubmissionRepository {
 
   public async count({ formId, category, labelId }: FindSubmissionOptions): Promise<number> {
     const conditions: Record<string, any> = {
-      formId,
+      formId: { $eq: formId },
       status: SubmissionStatusEnum.PUBLIC
     }
 
     if (helper.isValid(category)) {
-      conditions.category = category
+      conditions.category = { $eq: category }
     }
 
     if (helper.isValid(labelId)) {
-      conditions.labels = labelId
+      conditions.labels = { $eq: labelId }
     }
     return this.submissionModel.countDocuments(conditions)
   }

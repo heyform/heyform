@@ -58,7 +58,10 @@ function domain({
 }
 
 // Rows are locked before editing JSON. Define own properties even for user-supplied field IDs.
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype'])
+
 function setPath(root: Record<string, any>, path: string[], value: unknown) {
+  if (path.some(key => UNSAFE_KEYS.has(key))) throw new Error('Invalid translation path')
   let node = root
   for (const key of path.slice(0, -1)) {
     if (!Object.prototype.hasOwnProperty.call(node, key))
