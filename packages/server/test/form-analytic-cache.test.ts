@@ -48,8 +48,8 @@ function memoryRedis() {
 const neverSettles = () => new Promise<never>(() => undefined)
 
 function submissionService(redis: any) {
-  const model = { create: async () => ({ id: 'submission_1' }) }
-  return new SubmissionService(model as any, {} as any, redis)
+  const repository = { create: async () => 'submission_1' }
+  return new SubmissionService(repository as any, {} as any, redis)
 }
 
 function visitService(redis: any) {
@@ -97,7 +97,10 @@ async function testVisitBumpsTheGeneration() {
 async function testSubmissionBumpsTheGeneration() {
   const redis = memoryRedis()
 
-  assert.strictEqual(await submissionService(redis).create({ formId: 'form_1' }), 'submission_1')
+  assert.strictEqual(
+    await submissionService(redis).create({ formId: 'form_1', title: 'Test' }),
+    'submission_1'
+  )
   assert.ok(await redis.get(formAnalyticGenerationKey('form_1')))
 }
 
@@ -115,7 +118,7 @@ async function testExpiredGenerationDoesNotReuseLiveCachedResults() {
     redis as any
   )
   const input = { formId: 'form_1', range: FormAnalyticRangeEnum.WEEK }
-  await submissionService(redis).create({ formId: input.formId })
+  await submissionService(redis).create({ formId: input.formId, title: 'Test' })
   const generation = await redis.get(formAnalyticGenerationKey(input.formId))
 
   // A dashboard query just before generation expiry creates a still-live cache entry.
@@ -126,7 +129,7 @@ async function testExpiredGenerationDoesNotReuseLiveCachedResults() {
   assert.ok(await redis.get(formAnalyticCacheKey(input.formId, input.range, generation!)))
 
   submissions = 2
-  await submissionService(redis).create({ formId: input.formId })
+  await submissionService(redis).create({ formId: input.formId, title: 'Test' })
   assert.strictEqual((await resolver.formAnalytic(input as any)).submissionCount.value, 2)
 }
 
@@ -137,13 +140,18 @@ async function testRedisErrorDoesNotFailTheSubmission() {
     }
   }
 
-  assert.strictEqual(await submissionService(redis).create({ formId: 'form_1' }), 'submission_1')
+  assert.strictEqual(
+    await submissionService(redis).create({ formId: 'form_1', title: 'Test' }),
+    'submission_1'
+  )
 }
 
 async function testUnresponsiveRedisDoesNotHoldTheSubmission() {
   const redis = { multi: neverSettles }
 
-  const id = await assertSettlesWithinBound(submissionService(redis).create({ formId: 'form_1' }))
+  const id = await assertSettlesWithinBound(
+    submissionService(redis).create({ formId: 'form_1', title: 'Test' })
+  )
 
   assert.strictEqual(id, 'submission_1')
 }
@@ -180,7 +188,7 @@ async function testLateWriteFromAnInFlightQueryIsNeverServed() {
   await new Promise(resolve => setImmediate(resolve))
 
   stored.submissions = 1
-  await submissionService(redis).create({ formId: 'form_1' })
+  await submissionService(redis).create({ formId: 'form_1', title: 'Test' })
 
   releaseFirstQuery()
   assert.strictEqual((await firstQuery).submissionCount.value, 0)
