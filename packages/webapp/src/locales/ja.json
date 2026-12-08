@@ -549,6 +549,7 @@
   },
   "workspace": {
     "notExist": "このワークスペースは存在しません。",
+    "noAccess": "このワークスペースへのアクセス権がありません。",
     "backHome": "HeyForm に戻る",
     "appearance": {
       "title": "外観",
@@ -630,6 +631,16 @@
       "subHeadline": "確認すると、このメンバーはこのワークスペースのデータにアクセスできなくなります。",
       "confirm": "削除"
     },
+    "grantOwner": {
+      "title": "オーナーにする",
+      "headline": "{{name}} をワークスペースのオーナーにしますか？",
+      "subHeadline": "すべてのプロジェクトや所有権の設定を含め、ワークスペースへのすべての権限が与えられます。"
+    },
+    "revokeOwner": {
+      "title": "オーナー権限を取り消す",
+      "headline": "{{name}} のオーナー権限を取り消しますか？",
+      "subHeadline": "ワークスペースのメンバーのままで、直接付与されたプロジェクトへのアクセス権もそのまま残ります。"
+    },
     "transfer": {
       "title": "所有権を移転する",
       "headline": "このワークスペースを {{name}} に移転してもよろしいですか？",
@@ -676,6 +687,20 @@
         "input": "あなたの回答をここに記入してください",
         "next": "次へ"
       }
+    },
+    "connectedAccounts": {
+      "title": "接続済みアカウント",
+      "description": "統合のために接続したアカウントです。ワークスペースの全員が、どのフォームでも使えます。",
+      "empty": "まだ接続されたアカウントはありません。フォームの統合から接続してください。",
+      "connectedBy": "{{name}} が接続",
+      "active": "接続済み",
+      "needsReconnect": "再接続が必要",
+      "forms_one": "{{count}} 件のフォームで使用中：{{names}}",
+      "forms_other": "{{count}} 件のフォームで使用中：{{names}}",
+      "unused": "どのフォームでも使われていません",
+      "disconnect": "接続を解除",
+      "disconnectHeadline": "{{account}} の接続を解除しますか？",
+      "disconnectDescription": "HeyForm はこのアカウントの使用をやめ、{{provider}} にアクセス権の取り消しを依頼します。このアカウントを使う統合は一時停止し、誰かが別のアカウントを選ぶか、このアカウントを接続し直すまで、提出データは送信を待ちます。"
     },
     "exportData": {
       "title": "データのエクスポート",
@@ -861,7 +886,8 @@
         "submission_other": "{{count}} 回の提出",
         "submission2_zero": "提出はありません · 平均 {{average}}",
         "submission2_one": "{{count}} 回の提出 · 平均 {{average}}",
-        "submission2_other": "{{count}} 回の提出 · 平均 {{average}}"
+        "submission2_other": "{{count}} 回の提出 · 平均 {{average}}",
+        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。"
       }
     },
     "submissions": {
@@ -1068,12 +1094,60 @@
           "headline": "データベース"
         }
       },
+      "auth": {
+        "apiKey": "API キー",
+        "apiKeySaved": "キーは保存済みです（{{hint}}）。そのまま使う場合は空欄にしてください。",
+        "connectDescription": "HeyForm が提出データを送れるように、{{name}} のアカウントを接続してください。",
+        "connectAccount": "{{name}} のアカウントを接続",
+        "reconnect": "再接続",
+        "reconnectAccount": "{{name}} のアカウントを再接続",
+        "needsReconnect": "{{name}} のアカウントの再接続が必要です。それまで送信は一時停止します。",
+        "accessDenied": "{{name}} のアカウントへのアクセスが許可されませんでした。",
+        "connectFailed": "{{name}} のアカウントに接続できませんでした。もう一度お試しください。",
+        "account": "アカウント",
+        "accountLabel": "{{email}}（{{name}} が接続）",
+        "accountNeedsReconnect": "{{label}} · 再接続が必要",
+        "accountMissingAccess": "{{label}} · まだ {{app}} へのアクセスを許可していません",
+        "connectAnother": "別の {{name}} アカウントを接続",
+        "accountShared": "アカウントはこのワークスペースの全員で共有されます。",
+        "accountsFailed": "ワークスペースのアカウントを読み込めませんでした。"
+      },
+      "records": {
+        "title": "最近の送信",
+        "empty": "まだ提出データは送信されていません。",
+        "succeeded": "送信済み",
+        "failed": "失敗",
+        "retrying": "再試行中",
+        "attempt": "{{maxAttempts}} 回中 {{attempt}} 回目",
+        "waiting": "待機中",
+        "waitingCount_one": "{{count}} 件の提出データが送信待ちです。",
+        "waitingCount_other": "{{count}} 件の提出データが送信待ちです。"
+      },
       "apps": {
         "webhook": {
           "description": "Webhook 連携を使うと、送信内容を受信後すぐに任意の URL へ送信できます。",
           "settings": {
             "endpointUrl": {
               "label": "エンドポイント URL"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "提出ごとに Google スプレッドシートに1行追加します。列は質問ごとに作られます。",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "新しいスプレッドシートを作成",
+              "description": "保存すると、接続した Google アカウントに、このフォームの名前のスプレッドシートが作成されます。"
+            },
+            "spreadsheet": {
+              "label": "スプレッドシートの URL",
+              "description": "接続したアカウントが編集できるスプレッドシートの URL または IDです。",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "シート",
+              "description": "1行目は列の見出しです。新しい質問を追加すると、HeyForm が見出しを1つ足します。",
+              "placeholder": "最初のシート"
             }
           }
         }
@@ -1185,6 +1259,10 @@
         "autoAdvance": {
           "headline": "自動で次へ",
           "subHeadline": "単一選択、はい/いいえ、評価などの質問では、回答を選ぶと「次へ」ボタンなしで次の質問に進みます。"
+        },
+        "openLinksInNewTab": {
+          "headline": "外部リンクを新しいタブで開く",
+          "subHeadline": "有効にすると、質問内のリンクは埋め込みフォームの中ではなく、ブラウザの新しいタブで開きます。フォームを他のサイトに埋め込んだときに、ページがブロックされたり表示が崩れたりするのを防げます。"
         }
       },
       "access": {
@@ -1321,6 +1399,7 @@
         "legalTerms": "法的条件",
         "signature": "署名",
         "website": "ウェブサイト",
+        "choiceMatrix": "選択肢マトリックス",
         "inputTable": "入力テーブル",
         "submitDate": "提出日",
         "ipAddress": "IP アドレス",
@@ -1358,6 +1437,9 @@
         "otherChoice": "その他",
         "addChoice": "選択肢を追加",
         "dateRangeTo": "から",
+        "addRow": "行を追加",
+        "rowPlaceholder": "行 {{index}}",
+        "removeMatrixLabel": "{{label}} を削除",
         "addColumn": "列を追加",
         "columnPlaceholder": "列 {{index}}"
       },
@@ -1369,6 +1451,7 @@
         "multipleSelection": "複数選択",
         "randomize": "ランダム化",
         "allowOther": "「その他」オプション",
+        "requireOtherText": "「その他」の入力を必須にする",
         "total": "合計",
         "labels": "ラベル",
         "leftLabel": "左ラベル",
@@ -1422,7 +1505,12 @@
             "letter": "文字",
             "number": "番号"
           },
-          "verticalAlignment": "垂直配置"
+          "verticalAlignment": "垂直配置",
+          "limit": {
+            "title": "選択肢ごとの回答数の上限",
+            "description": "空欄にすると上限はありません。上限に達した選択肢は、以降の提出では選べなくなります。",
+            "option": "選択肢 {{index}}"
+          }
         }
       },
       "design": {
@@ -1507,6 +1595,26 @@
           "navigate": "移動する",
           "calculate": "計算する",
           "emptyState": "ロジックは回答に応じてフォームが反応するようにします。 <a>詳細はこちら <icon /></a>"
+        },
+        "nextQuestion": {
+          "label": "次の質問",
+          "formOrder": "フォームの順で次へ",
+          "untitled": "無題の質問",
+          "description": "どの条件付きジャンプにも当てはまらないときに使われます。通常の順序に戻すには「フォームの順で次へ」を選んでください。"
+        },
+        "branching": {
+          "label": "回答で分岐",
+          "description": "回答ごとに、それぞれの質問へ進ませます。すべての回答に移動先が必要で、この質問は必須になります。",
+          "incompatible": "回答で分岐するには、複数選択をオフにしてください。",
+          "destinationPlaceholder": "移動先を選択",
+          "destinationRequired": "この回答の移動先を選択してください",
+          "untitledOption": "選択肢 {{index}}",
+          "droppedRules_one": "既存のジャンプのルール1件が1つの選択肢に対応しないため、保存時に削除されます。",
+          "droppedRules_other": "既存のジャンプのルール {{count}} 件が1つの選択肢に対応しないため、保存時に削除されます。",
+          "incomplete": "移動先が決まっていない回答があります",
+          "requiredLocked": "この質問が回答で分岐している間は必須です",
+          "settingLocked": "この質問が回答で分岐している間は使えません",
+          "publishError": "「{{title}}」は回答で分岐するため、必須・単一選択で、すべての回答に移動先が必要です。ロジックを開いて設定を完了してください。"
         }
       },
       "preview": {
@@ -1586,6 +1694,10 @@
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
     "template": {
       "headline": "テンプレート",
+      "emptyHeadline": "利用できるテンプレートがありません",
+      "emptyDescription": "JSON からフォームをインポートするか、戻ってゼロから作成できます。",
+      "loadError": "テンプレートを読み込めませんでした。このウィンドウを開き直して、もう一度お試しください。",
+      "importJson": "JSON からインポート",
       "categories": [
         "アンケート",
         "リードジェネレーション",
@@ -1653,6 +1765,7 @@
       "subHeadline": "デフォルトでは Gravatar が HeyForm のアバターとして使用されますが、ここでカスタムアバターをアップロードできます。"
     },
     "name": "あなたの名前",
+    "managedBy": "{{provider}} で管理されています。そちらでの変更は、次回のサインイン時に反映されます。",
     "email": {
       "headline": "メールアドレスを変更",
       "subHeadline": "6桁の確認コードをあなたのメールアドレスに送信します。",
@@ -1695,6 +1808,81 @@
       "project": "プロジェクト",
       "createProject": "プロジェクトを作成",
       "submit": "このテンプレートで開始"
+    }
+  },
+  "apiAccess": {
+    "account": "アカウント",
+    "keys": "API キー",
+    "description": "<a>REST API のドキュメント</a>をご覧ください。",
+    "create": "API キーを作成",
+    "name": "キーの名前",
+    "workspaceAccess": "ワークスペースへのアクセス",
+    "all": "すべてのワークスペース",
+    "allHint": "現在と今後、あなたが所属するワークスペースを含みます。",
+    "selected": "選択したワークスペースのみ",
+    "selectedHint": "所属するワークスペースを1つ以上選択してください。",
+    "noWorkspaces": "まだどのワークスペースにも所属していません。",
+    "chooseWorkspaces": "ワークスペースを選択",
+    "removeWorkspace": "{{name}} を外す",
+    "permissions": "権限",
+    "permissionAvailability": "選択したすべてのワークスペースで、あなたが持っている権限だけを選択できます。",
+    "permissionCount": "{{total}} 件中 {{count}} 件を選択",
+    "expiration": "有効期限",
+    "lifetime": {
+      "1m": "1か月",
+      "1y": "1年",
+      "custom": "日付を指定",
+      "never": "無期限"
+    },
+    "expiresOn": "有効期限の日付",
+    "expiresOnHint": "この日付（UTC）まで有効です。",
+    "expiresAt": "{{date}} UTC まで有効",
+    "expired": "期限切れ",
+    "createError": "API キーを作成できませんでした。有効期限とワークスペースへのアクセスを確認して、もう一度お試しください。",
+    "loadError": "API アクセスの設定を読み込めませんでした。",
+    "retry": "もう一度試す",
+    "copyHint": "このキーを今すぐコピーしてください。表示されるのはこの1回だけです。",
+    "newKey": "新しい API キー",
+    "done": "完了",
+    "empty": "API キーはありません。",
+    "accessSummary": "{{workspaces}}、{{permissions}}",
+    "workspaceCount_one": "ワークスペース {{count}} 件",
+    "workspaceCount_other": "ワークスペース {{count}} 件",
+    "scopeCount_one": "権限 {{count}} 件",
+    "scopeCount_other": "権限 {{count}} 件",
+    "revoked": "取り消し済み",
+    "actions": "{{name}} を管理",
+    "edit": "アクセスを編集",
+    "editError": "アクセスを保存できませんでした。ワークスペースの権限を確認して、もう一度お試しください。",
+    "delete": "削除",
+    "deleteTitle": "API キーを削除しますか？",
+    "deleteHint": "{{name}} を使うリクエストはすぐに使えなくなります。",
+    "deleteError": "API キーを削除できませんでした。",
+    "regenerate": "再発行",
+    "regenerateTitle": "API キーを再発行しますか？",
+    "regenerateHint": "{{name}} の今のキーはすぐに使えなくなります。有効期限・権限・ワークスペースへのアクセスはそのまま引き継がれます。",
+    "regenerateError": "API キーを再発行できませんでした。",
+    "groups": {
+      "workspaces": "ワークスペース",
+      "users": "ユーザー",
+      "projects": "プロジェクト",
+      "forms": "フォーム",
+      "members": "メンバー",
+      "submissions": "提出物",
+      "webhooks": "Webhook"
+    },
+    "scopes": {
+      "workspaces:read": "ワークスペースを表示",
+      "workspaces:write": "ワークスペースの設定を編集",
+      "users:read": "ワークスペースのユーザーを表示",
+      "projects:read": "プロジェクトを表示",
+      "projects:write": "プロジェクトの作成と名前の変更",
+      "forms:read": "フォームを表示",
+      "forms:write": "フォームの作成・編集・公開",
+      "members:read": "ワークスペースのメンバーを表示",
+      "members:write": "ワークスペースのメンバーの招待と削除",
+      "submissions:read": "提出物を表示",
+      "submissions:write": "提出物の編集とアーカイブ"
     }
   }
 }
