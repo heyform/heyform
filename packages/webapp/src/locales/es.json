@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Ruso"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "Alemán"

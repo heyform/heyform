@@ -40,6 +40,11 @@ export const LOCALE_OPTIONS = [
     translated: 'languages.pt-br.translated'
   },
   {
+    value: 'ru',
+    label: 'languages.ru.original',
+    translated: 'languages.ru.translated'
+  },
+  {
     value: 'zh-cn',
     label: 'languages.zh-cn.original',
     translated: 'languages.zh-cn.translated'
