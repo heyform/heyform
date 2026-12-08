@@ -5,7 +5,7 @@ import Big from 'big.js'
 import clsx from 'clsx'
 import type { FormProps as RCFormProps } from 'rc-field-form'
 import RCForm, { Field, useForm } from 'rc-field-form'
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react'
+import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   getEndingRouteFields,
@@ -26,6 +26,8 @@ interface FormProps extends RCFormProps {
   autoSubmit?: boolean
   isSubmitShow?: boolean
   hideSubmitIfErrorOccurred?: boolean
+  // Whether a change answers the question and moves on; every change does unless this says no
+  shouldAutoSubmit?: (changes: any, values: any) => boolean
   getValues?: (values: any) => any
   children?: ReactNode
 }
@@ -38,8 +40,10 @@ export const Form: FC<FormProps> = ({
   isSubmitShow: rawSubmitShow = true,
   validateTrigger: trigger,
   hideSubmitIfErrorOccurred = false,
+  shouldAutoSubmit,
   getValues,
   children,
+  onValuesChange,
   ...restProps
 }) => {
   const [form] = useForm<any>()
@@ -47,6 +51,11 @@ export const Form: FC<FormProps> = ({
   const { state, dispatch } = useStore()
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string>()
+  const autoSubmitTimer = useRef<ReturnType<typeof setTimeout>>()
+  // A question sliding out after the respondent moved on still hears its choice shortcuts, so
+  // only the question on screen moves the form on
+  const isActiveRef = useRef(false)
+  isActiveRef.current = state.fields[state.scrollIndex!]?.id === field.id
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),
@@ -77,6 +86,9 @@ export const Form: FC<FormProps> = ({
   }, [])
 
   async function handleFinish(formValue: any) {
+    // Submitting by hand replaces a submit still waiting from the last change
+    clearTimeout(autoSubmitTimer.current)
+
     const value = getValues ? getValues(formValue) : formValue
     const values = { ...state.values, [field.id]: value }
     // Dispatch updates the store on the next render. Resolve the route from this
@@ -230,9 +242,17 @@ export const Form: FC<FormProps> = ({
   }
 
   function handleValuesChange(changes: any, values: any) {
-    restProps.onValuesChange?.(changes, values)
+    onValuesChange?.(changes, values)
 
-    if (autoSubmit) {
+    // A newer change replaces a submit still waiting from an earlier one, so a respondent who
+    // changes their answer quickly moves on by one question
+    clearTimeout(autoSubmitTimer.current)
+
+    if (
+      autoSubmit &&
+      isActiveRef.current &&
+      (!shouldAutoSubmit || shouldAutoSubmit(changes, values))
+    ) {
       if (isLastBlock) {
         const value = getValues ? getValues(changes) : changes
 
@@ -247,7 +267,11 @@ export const Form: FC<FormProps> = ({
           })
         }
       } else {
-        setTimeout(() => form.submit(), 500)
+        autoSubmitTimer.current = setTimeout(() => {
+          if (isActiveRef.current) {
+            form.submit()
+          }
+        }, 500)
       }
 
       return
@@ -269,6 +293,8 @@ export const Form: FC<FormProps> = ({
       }
     })
   }
+
+  useEffect(() => () => clearTimeout(autoSubmitTimer.current), [])
 
   function handleSkip() {
     dispatch({ type: 'scrollNext' })

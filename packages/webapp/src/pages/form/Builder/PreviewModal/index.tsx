@@ -95,7 +95,7 @@ function PreviewComponent() {
                 query={{}}
                 locale={locale}
                 onLocaleChange={setRequestedLocale}
-                alwaysShowNextButton={true}
+                alwaysShowNextButton={!form?.settings?.enableAutoAdvance}
                 enableQuestionList={form?.settings?.enableQuestionList}
                 enableNavigationArrows={form?.settings?.enableNavigationArrows}
               />

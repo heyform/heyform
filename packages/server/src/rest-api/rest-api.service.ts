@@ -370,6 +370,7 @@ export class RestApiService {
       'enableProgress',
       'enableQuestionList',
       'enableNavigationArrows',
+      'enableAutoAdvance',
       'openLinksInNewTab',
       'enableClosedMessage',
       'allowArchive',

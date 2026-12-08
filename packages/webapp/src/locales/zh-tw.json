@@ -1191,6 +1191,10 @@
         "navigationArrows": {
           "headline": "導航箭頭",
           "subHeadline": "您可以啟用此功能，讓受訪者在問題之間導航。"
+        },
+        "autoAdvance": {
+          "headline": "自動前進",
+          "subHeadline": "在單選、是/否、評分等問題中，受訪者選擇答案後直接進入下一題，無需「下一步」按鈕。"
         }
       },
       "access": {

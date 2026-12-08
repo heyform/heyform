@@ -1243,6 +1243,10 @@
         "navigationArrows": {
           "headline": "Setas de navegação",
           "subHeadline": "Você pode ativá-lo para permitir que os participantes naveguem entre as perguntas."
+        },
+        "autoAdvance": {
+          "headline": "Avanço automático",
+          "subHeadline": "Passa para a próxima pergunta assim que o participante responde a uma pergunta de escolha única, sim/não, avaliação ou semelhante, sem o botão Próximo."
         }
       },
       "access": {

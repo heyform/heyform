@@ -1185,6 +1185,10 @@
         "navigationArrows": {
           "headline": "Flèches de navigation",
           "subHeadline": "Vous pouvez l'activer pour permettre aux répondants de naviguer entre les questions."
+        },
+        "autoAdvance": {
+          "headline": "Avance automatique",
+          "subHeadline": "Passe à la question suivante dès que le répondant répond à une question à choix unique, oui/non, de notation ou similaire, sans bouton Suivant."
         }
       },
       "access": {

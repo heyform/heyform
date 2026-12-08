@@ -591,6 +591,11 @@ export class UpdateFormInput extends FormDetailInput {
   @Field({ nullable: true })
   @IsOptional()
   @IsBoolean()
+  enableAutoAdvance?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
   enableLanguageSwitcher?: boolean
 
   @Field({ nullable: true })
@@ -1108,6 +1113,9 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   enableNavigationArrows?: boolean
+
+  @Field({ nullable: true })
+  enableAutoAdvance?: boolean
 
   @Field({ nullable: true })
   enableLanguageSwitcher?: boolean
