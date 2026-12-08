@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "俄语"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "德语"
@@ -1317,6 +1321,10 @@
         "navigationArrows": {
           "headline": "导航箭头",
           "subHeadline": "您可以启用此功能，让受访者在问题之间导航。"
+        },
+        "autoAdvance": {
+          "headline": "自动前进",
+          "subHeadline": "在单选、是/否、评分等问题中，受访者选择答案后直接进入下一题，无需“下一步”按钮。"
         },
         "openLinksInNewTab": {
           "headline": "在新标签页中打开外部链接",

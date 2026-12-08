@@ -62,6 +62,16 @@ export default function FormSettingsGeneral() {
 
         <Form.Item
           className="[&_[data-slot=content]]:pt-1.5"
+          name="enableAutoAdvance"
+          label={t('form.settings.general.autoAdvance.headline')}
+          description={t('form.settings.general.autoAdvance.subHeadline')}
+          isInline
+        >
+          <Switch />
+        </Form.Item>
+
+        <Form.Item
+          className="[&_[data-slot=content]]:pt-1.5"
           name="openLinksInNewTab"
           label={t('form.settings.general.openLinksInNewTab.headline')}
           description={t('form.settings.general.openLinksInNewTab.subHeadline')}

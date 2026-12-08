@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "ロシア語"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "ドイツ語"
@@ -1181,6 +1185,10 @@
         "navigationArrows": {
           "headline": "ナビゲーション矢印",
           "subHeadline": "この機能を有効にすると、回答者は質問間を移動できます。"
+        },
+        "autoAdvance": {
+          "headline": "自動で次へ",
+          "subHeadline": "単一選択、はい/いいえ、評価などの質問では、回答を選ぶと「次へ」ボタンなしで次の質問に進みます。"
         }
       },
       "access": {

@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Rosyjski"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "Niemiecki"
@@ -1181,6 +1185,10 @@
         "navigationArrows": {
           "headline": "Strzałki nawigacyjne",
           "subHeadline": "Możesz to włączyć, aby pozwolić respondentom nawigować między pytaniami."
+        },
+        "autoAdvance": {
+          "headline": "Automatyczne przejście",
+          "subHeadline": "Po odpowiedzi na pytanie jednokrotnego wyboru, tak/nie, ocenę lub podobne respondent od razu przechodzi dalej, bez przycisku Dalej."
         }
       },
       "access": {

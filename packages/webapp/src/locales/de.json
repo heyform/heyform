@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Russisch"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "Deutsch"
@@ -1181,6 +1185,10 @@
         "navigationArrows": {
           "headline": "Navigationspfeile",
           "subHeadline": "Sie können es aktivieren, um den Befragten die Navigation zwischen den Fragen zu ermöglichen."
+        },
+        "autoAdvance": {
+          "headline": "Automatisch weiter",
+          "subHeadline": "Bei Einfachauswahl-, Ja/Nein-, Bewertungs- und ähnlichen Fragen geht es nach der Antwort ohne Weiter-Schaltfläche direkt weiter."
         },
         "openLinksInNewTab": {
           "headline": "Externe Links in neuem Tab öffnen",

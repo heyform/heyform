@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Ruso"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "Alemán"
@@ -1244,6 +1248,10 @@
         "navigationArrows": {
           "headline": "Flechas de navegación",
           "subHeadline": "Puedes activarlas para que los encuestados se desplacen entre preguntas."
+        },
+        "autoAdvance": {
+          "headline": "Avance automático",
+          "subHeadline": "Pasa a la siguiente pregunta en cuanto el encuestado responde una pregunta de opción única, sí/no, valoración o similar, sin botón Siguiente."
         },
         "openLinksInNewTab": {
           "headline": "Abrir enlaces externos en una nueva pestaña",

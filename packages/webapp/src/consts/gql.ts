@@ -160,6 +160,7 @@ export const WORKSPACE_RECENT_FORMS_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
         openLinksInNewTab
         locale
         sourceLanguage
@@ -446,6 +447,7 @@ export const FORMS_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
         openLinksInNewTab
         locale
         sourceLanguage
@@ -591,6 +593,7 @@ export const FORM_DETAIL_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
         enableLanguageSwitcher
         openLinksInNewTab
         enableEmailNotification
@@ -1558,6 +1561,7 @@ export const PUBLIC_FORM_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
         enableLanguageSwitcher
         openLinksInNewTab
         locale

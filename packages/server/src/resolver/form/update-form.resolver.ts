@@ -49,6 +49,7 @@ export class UpdateFormResolver {
       ['enableProgress', 'settings.enableProgress'],
       ['enableQuestionList', 'settings.enableQuestionList'],
       ['enableNavigationArrows', 'settings.enableNavigationArrows'],
+      ['enableAutoAdvance', 'settings.enableAutoAdvance'],
       ['enableLanguageSwitcher', 'settings.enableLanguageSwitcher'],
       ['openLinksInNewTab', 'settings.openLinksInNewTab'],
       ['locale', 'settings.locale'],

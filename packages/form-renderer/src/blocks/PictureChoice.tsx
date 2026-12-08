@@ -31,6 +31,10 @@ export const PictureChoice: FC<BlockProps> = ({ field, ...restProps }) => {
     return helper.isValidArray(value?.value) || isOtherAnswered(field, value) ? value : undefined
   }
 
+  function isOptionChosen(_: any, { value }: any) {
+    return helper.isValidArray(value?.value)
+  }
+
   function handleValuesChange(_: any, { value }: any) {
     setIsOtherFilled(isOtherAnswered(field, value))
   }
@@ -50,7 +54,9 @@ export const PictureChoice: FC<BlockProps> = ({ field, ...restProps }) => {
           value: state.values[field.id]
         }}
         autoSubmit={!allowMultiple}
-        isSubmitShow={allowMultiple}
+        // Typing an "Other" answer waits for Next; only choosing an option moves on
+        shouldAutoSubmit={isOptionChosen}
+        isSubmitShow={allowMultiple || isOtherFilled}
         field={field}
         getValues={getValues}
         onValuesChange={handleValuesChange}

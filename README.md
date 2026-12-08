@@ -60,29 +60,9 @@ Choosing our hosted version not only saves a significant amount of time and reso
 
 Interested in self-hosting HeyForm on your server? Take a look at the [self-hosting installation instructions](https://docs.heyform.net/open-source/self-hosting).
 
+You can quickly deploy HeyForm on a supported hosting platform with one click. For details, see the [one-click deployment guide](https://docs.heyform.net/open-source/self-hosting#one-click-deployment).
+
 To connect a self-hosted identity provider such as Authelia, Authentik, or Keycloak, see the [generic OpenID Connect setup guide](https://docs.heyform.net/open-source/configuration/oidc).
-
-### One Click Deployment
-
-<a href="https://zeabur.com/templates/9YAUUO" style="margin-left:8px">
-	<img src="https://zeabur.com/button.svg" alt="Deploy on Zeabur" />
-</a>
-
-<a href="https://cloud.sealos.io/?openapp=system-template%3FtemplateName%3Dheyform" style="margin-left:16px">
-	<img src="https://cdn.jsdelivr.net/gh/labring-actions/templates@main/Deploy-on-Sealos.svg" alt="Deploy on Sealos" height="36" />
-</a>
-
-<a href="https://repocloud.io/details/?app_id=283" style="margin-left:24px">
-	<img src="https://d16t0pc4846x52.cloudfront.net/deploylobe.svg" alt="Deploy to RepoCloud" height="36" />
-</a>
-
-<a href="https://computenest.console.aliyun.com/service/instance/create/cn-hangzhou?type=user&ServiceId=service-a47e56f0ea9f460d8d33" style="margin-left:24px">
-	<img src="https://service-info-public.oss-cn-hangzhou.aliyuncs.com/computenest-en.svg" alt="Deploy on Alibaba Cloud" height="36" />
-</a>
-
-<a href="https://zop.dev/zopday/app/deploy?image=heyform/community-edition&port=9157" style="margin-left:24px">
-	<img src="https://zop.dev/deploytozopday-inkhard.svg" alt="Deploy on ZopDay" height="36" />
-</a>
 
 ## Local development
 

@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Russian"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "German"
@@ -1320,6 +1324,10 @@
         "navigationArrows": {
           "headline": "Navigation arrows",
           "subHeadline": "You can enable it to let respondents navigate between questions."
+        },
+        "autoAdvance": {
+          "headline": "Auto-advance",
+          "subHeadline": "Move on as soon as a respondent picks an answer to a single-choice, yes/no, rating or similar question, without a Next button."
         },
         "openLinksInNewTab": {
           "headline": "Open external links in a new tab",

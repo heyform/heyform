@@ -1,5 +1,9 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Russo"
+    },
     "de": {
       "original": "Deutsch",
       "translated": "Tedesco"
@@ -1243,6 +1247,10 @@
         "navigationArrows": {
           "headline": "Frecce di navigazione",
           "subHeadline": "Abilita questa opzione per consentire ai rispondenti di navigare tra le domande."
+        },
+        "autoAdvance": {
+          "headline": "Avanzamento automatico",
+          "subHeadline": "Passa alla domanda successiva appena il rispondente risponde a una domanda a scelta singola, sì/no, di valutazione o simile, senza il pulsante Avanti."
         }
       },
       "access": {

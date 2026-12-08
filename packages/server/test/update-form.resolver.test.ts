@@ -5,6 +5,7 @@ import { validateSync } from 'class-validator'
 
 import { UpdateFormResolver } from '../src/resolver/form/update-form.resolver'
 import { RestApiService } from '../src/rest-api/rest-api.service'
+import { FormService } from '../src/service/form.service'
 
 const { UpdateFormInput } = require('@graphql')
 
@@ -184,6 +185,66 @@ async function testSavesTheLanguageSwitcherSetting() {
   assert.strictEqual(getUpdates()?.['settings.enableLanguageSwitcher'], false)
 }
 
+async function testSavesTheAutoAdvanceSetting() {
+  const { resolver, getUpdates } = createResolver()
+
+  for (const enableAutoAdvance of [true, false]) {
+    await resolver.updateForm(
+      { settings: {} } as any,
+      TEST_USER as any,
+      {
+        formId: 'form_7',
+        enableAutoAdvance
+      } as any
+    )
+    assert.strictEqual(getUpdates()?.['settings.enableAutoAdvance'], enableAutoAdvance)
+  }
+
+  // The REST API takes the same setting, as a boolean only
+  const writes: Record<string, unknown>[] = []
+  const service = new RestApiService(
+    null,
+    null,
+    null,
+    null,
+    {
+      findById: async () => ({
+        teamId: 'team',
+        projectId: 'project',
+        status: FormStatusEnum.NORMAL,
+        settings: {}
+      }),
+      update: async (_id, changes) => writes.push(changes)
+    } as any,
+    null
+  )
+  const principal = {
+    scopes: ['forms:read', 'forms:write'],
+    workspaces: new Map([
+      ['team', { scopes: ['forms:read', 'forms:write'], projectIds: new Set(['project']) }]
+    ])
+  } as any
+
+  await service.updateSettings(principal, 'form', { enableAutoAdvance: true })
+  assert.deepStrictEqual(writes.pop(), { 'settings.enableAutoAdvance': true })
+
+  // Respondents' renderer reads it from the public form
+  const formService = new FormService(
+    {
+      findById: async () => ({
+        settings: { active: true, enableAutoAdvance: true },
+        fields: [],
+        toObject: () => ({})
+      })
+    } as any,
+    { findById: async () => ({}) } as any,
+    null,
+    null
+  )
+  const publicForm = await formService.findPublicForm('form_1')
+  assert.strictEqual(publicForm.settings.enableAutoAdvance, true)
+}
+
 async function testUpdatesSourceAndTargetLanguagesWithoutTranslating() {
   const input = Object.assign(new UpdateFormInput(), {
     sourceLanguage: 'fr',
@@ -287,6 +348,7 @@ async function run() {
   await testQueuesOnlyNewSupportedLanguages()
   await testHashesFormPasswordBeforePersistence()
   await testSavesTheLanguageSwitcherSetting()
+  await testSavesTheAutoAdvanceSetting()
 }
 
 if (require.main === module) {
