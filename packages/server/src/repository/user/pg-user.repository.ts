@@ -9,6 +9,7 @@ import {
   apiKeys,
   forms,
   integrationConnections,
+  integrations,
   projectMembers,
   projects,
   teamMembers,
@@ -259,6 +260,7 @@ export class PgThirdPartyOauthRepository extends ThirdPartyOauthRepository {
   }
 
   async findByAppAndOpenId(appId: string, openId: string) {
+    if (openId == null) return null
     const [row] = await this.db
       .select()
       .from(thirdPartyOauths)
@@ -271,7 +273,7 @@ export class PgThirdPartyOauthRepository extends ThirdPartyOauthRepository {
     try {
       const [row] = await this.db
         .insert(thirdPartyOauths)
-        .values(data)
+        .values({ ...data, scope: data.scope ?? '' })
         .returning({ id: thirdPartyOauths.id })
       return String(row.id)
     } catch (error) {
@@ -285,7 +287,11 @@ export class PgThirdPartyOauthRepository extends ThirdPartyOauthRepository {
     try {
       await this.db
         .update(thirdPartyOauths)
-        .set({ ...changes, updatedAt: new Date() })
+        .set({
+          ...changes,
+          scope: changes.scope === null ? '' : changes.scope,
+          updatedAt: new Date()
+        })
         .where(eq(thirdPartyOauths.id, key))
       return true
     } catch (error) {
@@ -301,7 +307,7 @@ export class PgThirdPartyOauthRepository extends ThirdPartyOauthRepository {
   ) {
     const [row] = await this.db
       .insert(thirdPartyOauths)
-      .values({ appId, openId, scope, ...changes })
+      .values({ appId, openId, scope: scope ?? '', ...changes })
       .onConflictDoUpdate({
         target: [thirdPartyOauths.appId, thirdPartyOauths.openId, thirdPartyOauths.scope],
         set: { ...changes, updatedAt: new Date() }
@@ -312,9 +318,13 @@ export class PgThirdPartyOauthRepository extends ThirdPartyOauthRepository {
 
   async delete(id: string) {
     const key = parsePgEntityId(id)
-    return (
-      key !== null &&
-      (await this.db.delete(thirdPartyOauths).where(eq(thirdPartyOauths.id, key))).rowCount > 0
-    )
+    if (key === null) return false
+    return this.db.transaction(async tx => {
+      await tx
+        .update(integrations)
+        .set({ thirdPartyOauthId: null })
+        .where(eq(integrations.thirdPartyOauthId, key))
+      return (await tx.delete(thirdPartyOauths).where(eq(thirdPartyOauths.id, key))).rowCount > 0
+    })
   }
 }

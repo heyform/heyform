@@ -11,10 +11,13 @@ import { IntegrationService } from '../../src/service/integration.service'
 import { DATABASE_URL, MONGO_URI } from '@environments'
 import {
   IntegrationConnectionSchema,
+  IntegrationModel,
   IntegrationRecordSchema,
   IntegrationSchema,
   IntegrationRecordStatusEnum as RecordStatus,
-  IntegrationStatusEnum as Status
+  IntegrationStatusEnum as Status,
+  ThirdPartyOauthModel,
+  ThirdPartyOauthSchema
 } from '@model'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
@@ -31,11 +34,15 @@ import { MongoConnectionRepository } from '../../src/repository/integration/mong
 import { MongoIntegrationRepository } from '../../src/repository/integration/mongo-integration.repository'
 import { PgConnectionRepository } from '../../src/repository/integration/pg-connection.repository'
 import { PgIntegrationRepository } from '../../src/repository/integration/pg-integration.repository'
+import { MongoThirdPartyOauthRepository } from '../../src/repository/user/mongo-user.repository'
+import { PgThirdPartyOauthRepository } from '../../src/repository/user/pg-user.repository'
+import { ThirdPartyOauthRepository } from '../../src/repository/user/user.repository'
 
 async function contract(
   integrations: IntegrationRepository,
   connections: ConnectionRepository,
   keys: ApiKeyRepository,
+  oauths: ThirdPartyOauthRepository,
   ownerId: string,
   teamId: string,
   formId: string,
@@ -61,7 +68,14 @@ async function contract(
     { id: conn, tokenVersion: 2, tokens: { accessToken: 'new' } }
   ])
   assert.equal(await integrations.findById('invalid'), null)
-  const item = { formId, appId: 'demo', connectionId: conn, apiKey: 'old' }
+  const grant = await oauths.create({ appId: 'demo', openId: 'subject', tokens: {} })
+  const item = {
+    thirdPartyOauthId: grant,
+    formId,
+    appId: 'demo',
+    connectionId: conn,
+    apiKey: 'old'
+  }
   const id = await integrations.create(item)
   await assert.rejects(integrations.create(item), DuplicateKeyError)
   assert.equal((await integrations.findById(id)).formId, formId)
@@ -71,6 +85,13 @@ async function contract(
   assert.equal(await integrations.replaceApiKey(id, 'stale', 'new'), false)
   assert.equal(await integrations.replaceApiKey(id, 'old', 'new'), true)
   assert.equal((await integrations.findByConnections(['invalid', conn]))[0].id, id)
+  assert.ok(await integrations.update(id, { connectionId: null, thirdPartyOauthId: null }))
+  const cleared = await integrations.findById(id)
+  assert.equal(cleared.connectionId, null)
+  assert.equal(cleared.thirdPartyOauthId, null)
+  await integrations.update(id, { connectionId: conn, thirdPartyOauthId: grant })
+  assert.ok(await oauths.delete(grant))
+  assert.equal((await integrations.findById(id)).thirdPartyOauthId, null)
   await integrations.markConnectionNeedsReconnect(conn)
   assert.equal((await integrations.findById(id)).status, Status.NEEDS_RECONNECT)
   assert.ok(await integrations.update(id, { status: Status.ACTIVE }))
@@ -152,6 +173,7 @@ async function contract(
   assert.equal((await keys.findActiveOwned(ownerId, first.id)).tokenHash, 'hash')
   assert.deepEqual((await keys.findActiveByHash('hash')).workspaceIds, [teamId])
   assert.equal(await keys.updateActive(ownerId, first.id, { tokenHash: 'new' }, 'wrong'), null)
+  assert.equal((await keys.updateActive(ownerId, first.id, { name: undefined })).name, key.name)
   const rotations = await Promise.all(
     ['a', 'b'].map(tokenHash => keys.updateActive(ownerId, first.id, { tokenHash }, 'hash'))
   )
@@ -183,7 +205,7 @@ export async function runIntegrationApiKeyContracts() {
     })
     .asPromise()
   try {
-    const items = mongo.model('Integration', IntegrationSchema),
+    const items = mongo.model(IntegrationModel.name, IntegrationSchema),
       records = mongo.model('Record', IntegrationRecordSchema),
       connections = mongo.model('Connection', IntegrationConnectionSchema),
       keys = mongo.model('ApiKey', ApiKeySchema)
@@ -193,6 +215,9 @@ export async function runIntegrationApiKeyContracts() {
       integrations,
       new MongoConnectionRepository(connections, integrations),
       new MongoApiKeyRepository(keys),
+      new MongoThirdPartyOauthRepository(
+        mongo.model(ThirdPartyOauthModel.name, ThirdPartyOauthSchema)
+      ),
       'owner',
       'team',
       'form',
@@ -237,6 +262,7 @@ export async function runIntegrationApiKeyContracts() {
           new PgIntegrationRepository(db, uids),
           new PgConnectionRepository(db, uids),
           new PgApiKeyRepository(db),
+          new PgThirdPartyOauthRepository(db),
           String(owner.id),
           team.uid,
           form.uid,

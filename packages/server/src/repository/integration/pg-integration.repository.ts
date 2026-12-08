@@ -37,11 +37,15 @@ function requiredId(id: string) {
   if (value === null) throw new NotFoundException()
   return value
 }
+function optionalId(id?: string | null) {
+  if (id === undefined) return undefined
+  return id === null ? null : requiredId(id)
+}
 function settings({ connectionId, thirdPartyOauthId, ...rest }: IntegrationSettings) {
   return {
     ...rest,
-    connectionId: connectionId === undefined ? undefined : requiredId(connectionId),
-    thirdPartyOauthId: thirdPartyOauthId === undefined ? undefined : requiredId(thirdPartyOauthId)
+    connectionId: optionalId(connectionId),
+    thirdPartyOauthId: optionalId(thirdPartyOauthId)
   }
 }
 const recordFields = {

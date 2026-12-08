@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm'
 import type { Connection } from 'mongoose'
 import assert from 'node:assert/strict'
 
+import { ApiKey, ApiKeySchema } from '../../src/model/api-key.model'
 import {
   ThirdPartyOauthModel,
   ThirdPartyOauthSchema,
@@ -25,6 +26,9 @@ import {
   teams,
   userActivities
 } from '../../src/database/schema'
+import { ApiKeyRepository } from '../../src/repository/api-key/api-key.repository'
+import { MongoApiKeyRepository } from '../../src/repository/api-key/mongo-api-key.repository'
+import { PgApiKeyRepository } from '../../src/repository/api-key/pg-api-key.repository'
 import {
   MongoSocialAccountRepository,
   MongoThirdPartyOauthRepository,
@@ -49,6 +53,7 @@ async function contract(
   activities: UserActivityRepository,
   accounts: SocialAccountRepository,
   oauths: ThirdPartyOauthRepository,
+  keys: ApiKeyRepository,
   activityCount: (userId: string) => Promise<number>
 ) {
   await users.ensureIndexes()
@@ -111,7 +116,16 @@ async function contract(
   assert.equal(await accounts.deleteByUserId(id), true)
   assert.equal(await accounts.findByUserId(id), null)
   await accounts.create(account)
+  await keys.create({
+    ownerId: id,
+    name: 'owned',
+    tokenHash: 'owned',
+    scopes: ['forms:read'],
+    workspaceAccess: 'all'
+  })
   assert.equal(await users.delete(id), true)
+  assert.deepEqual(await keys.listOwned(id), [])
+  assert.equal(await keys.findActiveByHash('owned'), null)
   assert.equal(await users.delete(id), false)
   assert.equal(await users.update(id, { name: 'missing' }), true)
   assert.equal(await accounts.findByUserId(id), null)
@@ -123,11 +137,18 @@ async function contract(
     tokens: { expiryDate: 10 },
     user: { name: 'Sam' }
   }
-  const oauthId = await oauths.create(data)
+  const oauthId = await oauths.create({ ...data, scope: null })
   assert.equal(typeof oauthId, 'string')
   assert.deepEqual(await oauths.findById(oauthId), { ...data, id: oauthId, scope: '' })
   assert.equal((await oauths.findByAppAndOpenId(data.appId, data.openId))?.id, oauthId)
   assert.equal(await oauths.findByAppAndOpenId(data.appId, 'missing'), null)
+  assert.equal(await oauths.findByAppAndOpenId(data.appId, null), null)
+  for (const scope of [undefined, null, '']) {
+    assert.equal(
+      await oauths.upsert(data.appId, data.openId, scope, { tokens: data.tokens }),
+      oauthId
+    )
+  }
   await assert.rejects(oauths.create(data), DuplicateKeyError)
   const second = await oauths.upsert(data.appId, data.openId, 'second', {
     tokens: { expiryDate: 0 }
@@ -160,11 +181,19 @@ export async function mongoUserContract(conn: Connection) {
   const oauths = conn.model(ThirdPartyOauthModel.name, ThirdPartyOauthSchema)
   await Promise.all([accounts.init(), oauths.init()])
   const repo = new MongoUserRepository(users, activities, accounts)
+  const oauthRepo = new MongoThirdPartyOauthRepository(oauths)
+  const legacyGrant = await oauths.create({ appId: 'legacy', openId: 'legacy', scope: null })
+  assert.equal(
+    await oauthRepo.upsert('legacy', 'legacy', undefined, { tokens: {} }),
+    legacyGrant.id
+  )
+  assert.equal((await oauthRepo.findById(legacyGrant.id)).scope, '')
   await contract(
     repo,
     new MongoUserActivityRepository(activities),
     new MongoSocialAccountRepository(accounts),
-    new MongoThirdPartyOauthRepository(oauths),
+    oauthRepo,
+    new MongoApiKeyRepository(conn.model(ApiKey.name, ApiKeySchema)),
     id => activities.countDocuments({ userId: id }).exec()
   )
   // Simulate a pre-index collection and verify the startup diagnostic.
@@ -190,7 +219,14 @@ export async function pgUserContract(db: PgDatabase) {
         .from(userActivities)
         .where(eq(userActivities.userId, BigInt(id)))
     ).length
-  await contract(repo, activities, accounts, new PgThirdPartyOauthRepository(db), count)
+  await contract(
+    repo,
+    activities,
+    accounts,
+    new PgThirdPartyOauthRepository(db),
+    new PgApiKeyRepository(db),
+    count
+  )
   const owner = await repo.create({ name: 'Owner' })
   await activities.record({
     userId: owner,

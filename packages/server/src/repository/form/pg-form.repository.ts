@@ -80,6 +80,10 @@ function setPath(root: Record<string, any>, path: string[], value: unknown) {
   })
 }
 
+function definedSettings(patch?: object) {
+  return Object.fromEntries(Object.entries(patch ?? {}).filter(([, value]) => value !== undefined))
+}
+
 function mergeField(target: Record<string, any>, updates: Record<string, unknown>) {
   for (const [key, value] of Object.entries(updates)) {
     if (value == null) continue
@@ -196,13 +200,19 @@ export class PgFormRepository extends FormRepository {
       for (const row of rows) {
         const changes = { ...values }
         if (patch.settings || patch.removeLanguages) {
-          const settings = { ...(row.settings as FormData['settings']), ...patch.settings }
+          const settings = {
+            ...(row.settings as FormData['settings']),
+            ...definedSettings(patch.settings)
+          }
           if (patch.removeLanguages && settings.languages)
             settings.languages = settings.languages.filter(l => !patch.removeLanguages.includes(l))
           changes.settings = settings
         }
         if (patch.themeSettings)
-          changes.themeSettings = { ...(row.themeSettings as object), ...patch.themeSettings }
+          changes.themeSettings = {
+            ...(row.themeSettings as object),
+            ...definedSettings(patch.themeSettings)
+          }
         if (patch.revokeStripe) changes.stripeAccount = null
         if (patch.translations?.length) {
           const translations = row.translations || {}
