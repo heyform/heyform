@@ -260,7 +260,10 @@ function createStores() {
       [...connections.values()].some(
         c => c.provider === providerId && c.accountId === accountId && c.id !== exceptId
       ),
-    delete: async (id: string) => connections.delete(id)
+    delete: async (id: string) => {
+      await integrationService.detachConnection(id)
+      return connections.delete(id)
+    }
   }
 
   const redisService = {
@@ -502,8 +505,8 @@ function testAppJobOptions() {
 async function testAddQueueAppliesAppOptions() {
   const queuedApp = { ...oauthApp, queue: { attempts: 6, timeout: 45000 } }
   const added: any[] = []
-  const integrationModel = {
-    find: async () => [
+  const integrations = {
+    findInForm: async () => [
       { id: 'integration_1', appId: 'fakeapp' },
       { id: 'integration_2', appId: 'webhook' },
       { id: 'integration_3', appId: 'removed' }
@@ -511,8 +514,7 @@ async function testAddQueueAppliesAppOptions() {
   }
   const queue = { add: (data: any, options: any) => added.push({ data, options }) }
   const service = new IntegrationService(
-    integrationModel,
-    {},
+    integrations,
     createAppService([queuedApp, webhook]),
     queue,
     { add: () => undefined }

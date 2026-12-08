@@ -8,10 +8,12 @@ import {
 import { Reflector } from '@nestjs/core'
 
 import { helper, timestamp } from '@heyform-inc/utils'
-import { ProjectModel, getTeamOwnerIds, isTeamOwner } from '@model'
+import { getTeamOwnerIds, isTeamOwner } from '@model'
 import { GqlExecutionContext } from '@nestjs/graphql'
 import { FormService, ProjectService, TeamService } from '@service'
 import { requestParser } from '@utils'
+
+import type { Project } from '../../repository/project/project.repository'
 
 export enum PermissionScopeEnum {
   team = 0,
@@ -70,7 +72,7 @@ export class PermissionGuard implements CanActivate {
       projectId = form.projectId
     }
 
-    let project: ProjectModel | undefined
+    let project: Project | undefined
     if (scope >= PermissionScopeEnum.project) {
       project = await this.projectService.findById(projectId)
 
@@ -100,7 +102,7 @@ export class PermissionGuard implements CanActivate {
       }
       req.project = {
         id: projectId,
-        ...project.toObject(),
+        ...project,
         isOwner: project.ownerId === user.id
       }
     }

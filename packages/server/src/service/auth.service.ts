@@ -1,6 +1,4 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { RedisService } from './redis.service'
 import {
@@ -21,24 +19,16 @@ import {
 import {
   helper,
   hs,
-  ms,
   isDateExpired,
+  ms,
   nanoid,
   parseNumber,
   random,
   timestamp
 } from '@heyform-inc/utils'
-import { UserActivityKindEnum, UserActivityModel } from '@model'
 import { aesDecryptObject, aesEncryptObject } from '@utils'
-import { UserAgent } from '@utils'
 
-interface UserActivity {
-  kind: UserActivityKindEnum
-  userId: string
-  deviceId: string
-  ip: string
-  userAgent: UserAgent
-}
+import { UserActivity, UserActivityRepository } from '../repository/user/user.repository'
 
 interface LoginOptions {
   res: any
@@ -68,8 +58,7 @@ export interface OAuthTransaction {
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectModel(UserActivityModel.name)
-    private readonly userActivityModel: Model<UserActivityModel>,
+    private readonly activities: UserActivityRepository,
     private readonly redisService: RedisService
   ) {}
 
@@ -296,8 +285,8 @@ export class AuthService {
     })
   }
 
-  async createUserActivity(userActivity: UserActivity): Promise<UserActivityModel> {
-    return this.userActivityModel.create(userActivity as any)
+  async createUserActivity(userActivity: UserActivity): Promise<void> {
+    return this.activities.record(userActivity)
   }
 
   async failRemaining(key: string, max: number): Promise<number> {

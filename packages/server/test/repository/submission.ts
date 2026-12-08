@@ -1,0 +1,268 @@
+import { FieldKindEnum, SubmissionCategoryEnum } from '@heyform-inc/shared-types-enums'
+import Redis from 'ioredis'
+import mongoose from 'mongoose'
+import assert from 'node:assert/strict'
+import { randomUUID } from 'node:crypto'
+import { Pool } from 'pg'
+
+import { UidResolver } from '../../src/database/uid-resolver'
+import { RedisService } from '../../src/service/redis.service'
+import { SubmissionService } from '../../src/service/submission.service'
+import { DATABASE_URL, MONGO_URI, REDIS_HOST, REDIS_PORT } from '@environments'
+import {
+  SubmissionIpLimitModel,
+  SubmissionIpLimitSchema,
+  SubmissionModel,
+  SubmissionSchema
+} from '@model'
+
+import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import { openPostgres } from '../../src/database/postgres'
+import {
+  forms,
+  integrationRecords,
+  integrations,
+  projects,
+  submissionAnswers,
+  teams,
+  users
+} from '../../src/database/schema'
+import { MongoSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/mongo-submission-ip-limit.repository'
+import { PgSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/pg-submission-ip-limit.repository'
+import { SubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/submission-ip-limit.repository'
+import { MongoSubmissionRepository } from '../../src/repository/submission/mongo-submission.repository'
+import { PgSubmissionRepository } from '../../src/repository/submission/pg-submission.repository'
+import { SubmissionRepository } from '../../src/repository/submission/submission.repository'
+
+const answer = {
+  id: 'field',
+  kind: FieldKindEnum.MULTIPLE_CHOICE,
+  title: 'Choice',
+  value: { value: ['a'] }
+}
+const limits = [{ fieldId: 'field', choiceId: 'a', label: 'A', limit: 2 }]
+
+export async function submissionContract(
+  repo: SubmissionRepository,
+  ips: SubmissionIpLimitRepository,
+  formId: string,
+  redis: RedisService
+) {
+  const data = { formId, title: 'Test', startAt: 1, endAt: 3, ip: '127.0.0.1', answers: [answer] }
+  const first = await repo.create({ ...data, pseudonymId: 'same' })
+  await assert.rejects(
+    repo.create({ ...data, pseudonymId: 'same' }),
+    error => error instanceof DuplicateKeyError && error.fields.includes('pseudonymId')
+  )
+  const second = await repo.create({
+    ...data,
+    endAt: 5,
+    answers: [{ ...answer, value: { value: ['b'], other: 'more' } }]
+  })
+  assert.equal((await repo.findById(first)).formId, formId)
+  assert.equal((await repo.findByFormId(formId, first)).id, first)
+  assert.equal(await repo.findByFormId('missing', first), null)
+  assert.equal(await repo.findById('invalid'), null)
+  assert.equal(await repo.findById('9223372036854775808'), null)
+  assert.equal((await repo.findAll({ formId, page: 2, limit: 1 }))[0].id, first)
+  assert.equal((await repo.findAll({ formId }))[0].id, second)
+  assert.equal((await repo.findAll({ formId }))[0].ip, undefined)
+  assert.equal((await repo.findAll({ formId, withIp: true }))[0].ip, data.ip)
+  assert.deepEqual(await repo.findAll({ formId, labelId: 'unknown' }), [])
+  assert.equal(await repo.count({ formId, labelId: 'unknown' }), 0)
+  assert.equal(await repo.count({ formId, labelId: '  ' }), 2)
+  assert.equal(await repo.count({ formId }), 2)
+  assert.equal(await repo.countAll([formId], new Date(Date.now() + 60_000)), 0)
+  assert.deepEqual(await repo.countInForms([formId]), [{ _id: formId, count: 2 }])
+  assert.deepEqual(await repo.analytic(formId, 1, 5), [
+    { _id: null, avgAverageTime: 3, avgSubmissionCount: 2 }
+  ])
+  assert.equal(await repo.countAllWithFieldId(formId, 'field', true), 1)
+  assert.deepEqual(
+    (await repo.findAllWithFieldId(formId, 'field', 1, 1, true))[0].answers[0].value,
+    { value: ['b'], other: 'more' }
+  )
+  assert.equal((await repo.findAllWithFieldId(formId, 'field', 2, 1))[0].id, first)
+  assert.equal(
+    (await repo.findAllGroupInFieldIds(formId, ['field'], 1))[0].answers[0].submissionId,
+    second
+  )
+  assert.deepEqual(await repo.findAllGroupInFieldIds(formId, []), [])
+  assert.deepEqual(await repo.countByChoices(formId, limits), { 'field:a': 1 })
+  assert.equal(
+    await repo.updateCategory({
+      formId,
+      submissionIds: [first],
+      category: SubmissionCategoryEnum.SPAM
+    }),
+    true
+  )
+  assert.deepEqual(await repo.countByChoices(formId, limits), {})
+  assert.deepEqual(
+    (await repo.findAll({ formId, category: SubmissionCategoryEnum.SPAM })).map(s => s.id),
+    [first]
+  )
+  assert.equal(
+    await repo.updateCategory({
+      formId: 'missing',
+      submissionIds: [first],
+      category: SubmissionCategoryEnum.INBOX
+    }),
+    false
+  )
+  assert.equal(await repo.maskAsPrivate(formId, [first]), true)
+  assert.deepEqual(
+    (await repo.findByIds(formId, [first, second, 'bad'])).map(row => row.id),
+    [second]
+  )
+  assert.equal(await repo.createAnswer(second, { ...answer, id: 'extra' }), true)
+  assert.equal(await repo.updateAnswer(second, { ...answer, value: { value: ['a'] } }), true)
+  assert.deepEqual(await repo.countByChoices(formId, limits), { 'field:a': 1 })
+  assert.equal(await repo.updateAnswer(second, { ...answer, id: 'missing' }), false)
+  assert.equal(await repo.updateAnswer('bad', answer), false)
+  assert.equal(await repo.deleteByIds(formId, []), false)
+  assert.equal(await repo.deleteByIds('missing', [second]), false)
+  assert.equal(await repo.deleteByIds(formId, [second]), true)
+  assert.deepEqual(await repo.countByChoices(formId, limits), {})
+  assert.equal(await repo.deleteAll([formId]), true)
+  assert.equal(await repo.deleteAll(formId), false)
+  const service = new SubmissionService(repo, undefined, redis)
+  const results = await Promise.allSettled(
+    Array.from({ length: 10 }, () => service.createWithinQuota(data, undefined, limits))
+  )
+  assert.equal(results.filter(r => r.status === 'fulfilled').length, 2)
+  for (const r of results)
+    if (r.status === 'rejected') assert.match(r.reason.message, /"A" is full/)
+  assert.deepEqual(await repo.countByChoices(formId, limits), { 'field:a': 2 })
+
+  const record = { formId, ip: 'old', count: 2, expiredAt: 0 }
+  const id = await ips.create(record)
+  await assert.rejects(
+    ips.create(record),
+    error => error instanceof DuplicateKeyError && error.fields.includes('ip')
+  )
+  assert.equal(await ips.find('missing', 'old'), null)
+  assert.deepEqual(await ips.find(formId, 'old'), { ...record, id })
+  assert.equal(await ips.rekey(formId, 'missing', 'new'), null)
+  assert.equal((await ips.rekey(formId, 'old', 'new')).ip, 'new')
+  assert.deepEqual(await ips.expired(100), [])
+  await ips.update(id, { count: 1, expiredAt: 100 })
+  await ips.update('invalid', { count: 8, expiredAt: 0 })
+  await ips.release(formId, 'new')
+  await ips.release(formId, 'new')
+  assert.deepEqual(await ips.expired(100), [{ id, formId, ip: 'new', count: 0, expiredAt: 100 }])
+  assert.equal(await ips.deleteByIds(['bad']), false)
+  assert.equal(await ips.deleteByIds([id]), true)
+  await ips.create(record)
+  assert.equal(await ips.deleteInForms(['missing']), false)
+  assert.equal(await ips.deleteInForms([formId]), true)
+}
+
+export async function runSubmissionContracts() {
+  const name = 'submission_' + randomUUID().replace(/-/g, '')
+  const client = new Redis(REDIS_PORT, REDIS_HOST)
+  const redis = new RedisService(client)
+  try {
+    const mongo = await mongoose
+      .createConnection(MONGO_URI || 'mongodb://127.0.0.1:27017', { dbName: name })
+      .asPromise()
+    try {
+      const model = mongo.model(SubmissionModel.name, SubmissionSchema)
+      const ips = mongo.model(SubmissionIpLimitModel.name, SubmissionIpLimitSchema)
+      await Promise.all([model.init(), ips.init()])
+      await submissionContract(
+        new MongoSubmissionRepository(model),
+        new MongoSubmissionIpLimitRepository(ips),
+        'mongoTest',
+        redis
+      )
+    } finally {
+      await mongo.dropDatabase()
+      await mongo.close()
+    }
+    const url = new URL(DATABASE_URL || 'postgresql://heyform:heyform@localhost:5432/heyform')
+    const admin = new Pool({ connectionString: url.href })
+    try {
+      await admin.query('CREATE DATABASE ' + name)
+      try {
+        url.pathname = '/' + name
+        const pool = new Pool({ connectionString: url.href })
+        try {
+          const db = await openPostgres(pool)
+          const [user] = await db.insert(users).values({ name: 'Owner' }).returning()
+          const [team] = await db
+            .insert(teams)
+            .values({ name: 'Team', ownerId: user.id })
+            .returning()
+          const [project] = await db
+            .insert(projects)
+            .values({ name: 'Project', teamId: team.id, ownerId: user.id })
+            .returning()
+          const [form] = await db
+            .insert(forms)
+            .values({ projectId: project.id, teamId: team.id, memberId: user.id })
+            .returning()
+          const uids = new UidResolver(db),
+            repo = new PgSubmissionRepository(db, uids)
+          await submissionContract(
+            repo,
+            new PgSubmissionIpLimitRepository(db, uids),
+            form.uid,
+            redis
+          )
+          const [row] = await repo.findAll({ formId: form.uid })
+          // A failed child insert must leave the parent and existing child rows consistent.
+          await assert.rejects(repo.createAnswer(row.id, { ...answer, kind: null }))
+          assert.deepEqual((await repo.findById(row.id)).answers, [answer])
+          assert.equal((await db.select().from(submissionAnswers)).length, 2)
+          const total = await repo.countAll([form.uid])
+          await assert.rejects(
+            repo.create({
+              formId: form.uid,
+              title: 'Invalid child',
+              answers: [{ ...answer, kind: null }]
+            })
+          )
+          assert.equal(await repo.countAll([form.uid]), total)
+          await Promise.all(['one', 'two'].map(id => repo.createAnswer(row.id, { ...answer, id })))
+          assert.deepEqual((await repo.findById(row.id)).answers.map(a => a.id).sort(), [
+            'field',
+            'one',
+            'two'
+          ])
+          assert.equal((await db.select().from(submissionAnswers)).length, 4)
+          const [integration] = await db
+            .insert(integrations)
+            .values({ formId: form.id, appId: 'test' })
+            .returning()
+          await db.insert(integrationRecords).values({
+            formId: form.id,
+            integrationId: integration.id,
+            submissionId: BigInt(row.id),
+            appId: 'test',
+            status: 0,
+            attempt: 1,
+            maxAttempts: 1
+          })
+          await repo.deleteByIds(form.uid, [row.id])
+          assert.deepEqual(await db.select().from(integrationRecords), [])
+          await repo.deleteAll(form.uid)
+          assert.deepEqual(await db.select().from(submissionAnswers), [])
+        } finally {
+          await pool.end()
+        }
+      } finally {
+        await admin.query('DROP DATABASE ' + name)
+      }
+    } finally {
+      await admin.end()
+    }
+  } finally {
+    await client.quit()
+  }
+}
+if (require.main === module)
+  runSubmissionContracts().catch(error => {
+    console.error(error)
+    process.exitCode = 1
+  })

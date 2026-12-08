@@ -34,8 +34,8 @@ function fixture() {
   const charges: any[] = []
   const model = {
     findById: async () => form,
-    updateOne: async (query, update) => {
-      writes.push({ query, update })
+    writeTranslations: async (_id, language, changes) => {
+      writes.push({ language, changes })
       return { acknowledged: true, matchedCount: 1 }
     }
   }
@@ -71,9 +71,9 @@ async function testIncrementalMatchedWrites() {
     return [delta('{"index":0,"value":" Mela "}\n', 'stop')]
   }) as any
 
-  const update = model.updateOne
-  model.updateOne = async (query, changes) => {
-    const result = await update(query, changes)
+  const update = model.writeTranslations
+  model.writeTranslations = async (id, language, changes) => {
+    const result = await update(id, language, changes)
     // The first choice was filled manually while the request was in flight.
     return { ...result, matchedCount: writes.length === 2 ? 0 : 1 }
   }
@@ -88,10 +88,10 @@ async function testIncrementalMatchedWrites() {
   })
   assert.strictEqual(readingSecond, false)
   assert.strictEqual(writes.length, 1)
-  assert.ok(Array.isArray(writes[0].update['translations.fr.q.title']))
-  assert.deepStrictEqual(writes[0].query.$expr.$and, [
-    { $eq: ['$translations.fr.q.title', { $literal: '<br>' }] }
-  ])
+  assert.equal(writes[0].language, 'fr')
+  assert.ok(Array.isArray(writes[0].changes[0].value))
+  assert.deepEqual(writes[0].changes[0].path, ['q', 'title'])
+  assert.equal(writes[0].changes[0].expected, '<br>')
   assert.deepStrictEqual((await stream.next()).value, {
     language: 'it',
     fieldId: 'q',

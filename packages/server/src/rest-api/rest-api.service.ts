@@ -46,10 +46,10 @@ import {
   Logger,
   assertSafeSpecialFieldAnswers,
   getLanguageSettingUpdates,
-  getOutdatedTranslationUpdates,
-  getTranslationTargetLanguages,
-  mapToObject
+  getTranslationTargetLanguages
 } from '@utils'
+
+import { isValidEntityId } from '../database/entity-id'
 
 function requireScope(
   principal: ApiPrincipal | undefined,
@@ -92,17 +92,16 @@ export class RestApiService {
   ) {}
   async workspaces(principal: ApiPrincipal) {
     requireScope(principal, 'workspaces:read')
-    const rows = await this.teams.findAllBy({
-      _id: { $in: [...principal.workspaces.keys()] }
-    })
+    const rows = await this.teams.findByIds([...principal.workspaces.keys()])
     return rows.filter(Boolean).map(t => ({ id: t.id, name: t.name, ownerId: t.ownerId }))
   }
   async listProjects(principal: ApiPrincipal, id: string) {
     requireScope(principal, 'projects:read', id)
     if (!(await this.teams.findById(identifier(id)))) throw new NotFoundException()
-    const projects = await this.projects.findByIds([...principal.workspaces.get(id).projectIds], {
-      teamId: id
-    })
+    const projects = await this.projects.findByIdsInTeam(
+      [...principal.workspaces.get(id).projectIds],
+      id
+    )
     return projects.map(p => ({
       id: p.id,
       name: p.name,
@@ -402,14 +401,14 @@ export class RestApiService {
       throw new BadRequestException('Settings required')
     const updates: Record<string, any> = {}
     for (const [key, value] of Object.entries(body)) {
-      if (booleans.includes(key) && typeof value === 'boolean') updates['settings.' + key] = value
+      if (booleans.includes(key) && typeof value === 'boolean') updates[key] = value
       else if (
         numbers.includes(key) &&
         typeof value === 'number' &&
         Number.isSafeInteger(value) &&
         value >= (['quotaLimit', 'ipLimitCount'].includes(key) ? 1 : 0)
       )
-        updates['settings.' + key] = value
+        updates[key] = value
       else if (strings.includes(key) && typeof value === 'string') {
         if (['redirectUrl', 'metaOGImageUrl'].includes(key)) {
           try {
@@ -418,20 +417,21 @@ export class RestApiService {
             throw new BadRequestException('Invalid URL')
           }
         }
-        updates['settings.' + key] = value
+        updates[key] = value
       } else if (
         key === 'password' &&
         typeof value === 'string' &&
         value.length >= 1 &&
         value.length <= 72
       )
-        updates['settings.password'] = await passwordHash(value, BCRYPT_SALT)
+        updates.password = await passwordHash(value, BCRYPT_SALT)
       else throw new BadRequestException('Invalid or unsupported setting: ' + key)
     }
-    Object.assign(updates, getLanguageSettingUpdates(form.settings, body))
-    if (body.requirePassword === true && !updates['settings.password'] && !form.settings?.password)
+    const { removeLanguages, ...languageUpdates } = getLanguageSettingUpdates(form.settings, body)
+    Object.assign(updates, languageUpdates)
+    if (body.requirePassword === true && !updates.password && !form.settings?.password)
       throw new BadRequestException('Password required')
-    await this.forms.update(id, updates)
+    await this.forms.updateSettings(id, updates, undefined, removeLanguages)
     return { id, updated: true }
   }
   async updateTheme(principal: ApiPrincipal, id: string, body: any) {
@@ -460,7 +460,7 @@ export class RestApiService {
       )
         throw new BadRequestException('Invalid theme property: ' + key)
     }
-    const updates: Record<string, any> = { 'themeSettings.theme': theme }
+    const updates: Record<string, any> = { theme }
     for (const key of ['logo', 'favicon']) {
       if (body[key] === undefined) continue
       if (body[key] !== null) {
@@ -474,18 +474,14 @@ export class RestApiService {
           throw new BadRequestException('Invalid image URL')
         }
       }
-      updates['themeSettings.' + key] = body[key]
+      updates[key] = body[key]
     }
-    await this.forms.update(id, updates)
+    await this.forms.updateThemeSettings(id, updates)
     return { id, updated: true }
   }
   async trashForm(principal: ApiPrincipal, id: string) {
     await this.editableForm(principal, id)
-    await this.forms.update(id, {
-      retentionAt: timestamp() + 30 * 86400,
-      'settings.active': false,
-      status: FormStatusEnum.TRASH
-    })
+    await this.forms.moveToTrash(id, timestamp() + 30 * 86400)
     return { id, trashed: true }
   }
   async restoreForm(principal: ApiPrincipal, id: string) {
@@ -493,11 +489,7 @@ export class RestApiService {
     if (!form) throw new NotFoundException()
     requireScope(principal, 'forms:write', form.teamId, form.projectId)
     if (form.status !== FormStatusEnum.TRASH) throw new ConflictException('Form is not in trash')
-    await this.forms.update(id, {
-      retentionAt: -1,
-      status: FormStatusEnum.NORMAL,
-      'settings.active': false
-    })
+    await this.forms.restoreFromTrash(id)
     return { id, restored: true }
   }
   async updateDrafts(principal: ApiPrincipal, id: string, body: any) {
@@ -543,20 +535,6 @@ export class RestApiService {
     const logics = body.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
     const now = timestamp()
-    const updates: Record<string, any> = {
-      fields: drafts,
-      logics,
-      draftLogics: logics,
-      _drafts: JSON.stringify(drafts),
-      fieldsUpdatedAt: now,
-      version: body.version,
-      'settings.active': true
-    }
-    if (!form.publishedAt) updates.publishedAt = now
-    Object.assign(
-      updates,
-      getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
-    )
     const user = await this.users.findById(principal.userId)
     if (!user) throw new NotFoundException()
     const targets = getTranslationTargetLanguages(form.settings)
@@ -564,7 +542,12 @@ export class RestApiService {
       ? await this.forms.reserveTranslations(form.teamId, user.id, targets)
       : []
     if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
-    await this.forms.update(id, updates)
+    await this.forms.publish(id, form, {
+      fields: drafts,
+      logics,
+      version: body.version,
+      fieldsUpdatedAt: now
+    })
     // Queued only after the new fields are saved, so the job translates what was just published.
     // The form is live by now and its outdated translations are cleared, so a queue failure
     // doesn't fail the publish.
@@ -577,14 +560,14 @@ export class RestApiService {
       id,
       active: true,
       version: body.version,
-      publishedAt: updates.publishedAt ?? form.publishedAt
+      publishedAt: form.publishedAt || now
     }
   }
   async unpublishForm(principal: ApiPrincipal, id: string) {
     const form = await this.forms.findById(identifier(id))
     if (!form) throw new NotFoundException()
     requireScope(principal, 'forms:write', form.teamId, form.projectId)
-    await this.forms.update(id, { 'settings.active': false })
+    await this.forms.updateSettings(id, { active: false })
     return { id, active: false }
   }
   async setFormAvailability(principal: ApiPrincipal, id: string, body: any) {
@@ -602,7 +585,7 @@ export class RestApiService {
       throw new BadRequestException('active must be a boolean')
     }
     if (body.active && !form.publishedAt) throw new ConflictException('Form has not been published')
-    await this.forms.update(id, { 'settings.active': body.active })
+    await this.forms.updateSettings(id, { active: body.active })
     return { id, active: body.active }
   }
   private async submissionForm(principal: ApiPrincipal, id: string, scope: ApiKeyScope) {
@@ -613,8 +596,7 @@ export class RestApiService {
   }
   async getSubmission(principal: ApiPrincipal, id: string, submissionId: string) {
     await this.submissionForm(principal, id, 'submissions:read')
-    if (!/^[a-fA-F0-9]{24}$/.test(submissionId))
-      throw new BadRequestException('Invalid submission ID')
+    if (!isValidEntityId(submissionId)) throw new BadRequestException('Invalid submission ID')
     const row = await this.submissions.findByFormId(id, submissionId)
     if (!row || row.status !== SubmissionStatusEnum.PUBLIC) throw new NotFoundException()
     return {
@@ -640,7 +622,7 @@ export class RestApiService {
     await this.submissionForm(principal, id, 'submissions:write')
     const category = body?.category
     if (
-      !/^[a-fA-F0-9]{24}$/.test(submissionId) ||
+      !isValidEntityId(submissionId) ||
       typeof category !== 'string' ||
       !Object.values(SubmissionCategoryEnum).includes(category as SubmissionCategoryEnum)
     )
@@ -659,8 +641,7 @@ export class RestApiService {
   }
   async editSubmissionAnswer(principal: ApiPrincipal, id: string, submissionId: string, body: any) {
     const form = await this.submissionForm(principal, id, 'submissions:write')
-    if (!/^[a-fA-F0-9]{24}$/.test(submissionId))
-      throw new BadRequestException('Invalid submission ID')
+    if (!isValidEntityId(submissionId)) throw new BadRequestException('Invalid submission ID')
     const row = await this.submissions.findByFormId(id, submissionId)
     if (!row || row.status !== SubmissionStatusEnum.PUBLIC) throw new NotFoundException()
     const rule = fieldsToValidateRules(flattenFields(form.fields, true)).find(

@@ -1,90 +1,59 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
+import { ProjectService } from './project.service'
 import { RedisService } from './redis.service'
 import { INVITE_CODE_EXPIRE_DAYS } from '@environments'
 import { date, hs, nanoid, timestamp } from '@heyform-inc/utils'
+import { getTeamOwnerIds, isTeamOwner } from '@model'
+
+import { rethrowDeletionError } from '../database/deletion-error'
 import {
-  FormModel,
-  TeamInvitationModel,
-  TeamMemberModel,
-  TeamModel,
-  getTeamOwnerIds,
-  isTeamOwner
-} from '@model'
+  NewTeam,
+  NewTeamMember,
+  Team,
+  TeamRepository,
+  TeamSettings
+} from '../repository/team/team.repository'
 
 @Injectable()
 export class TeamService {
   constructor(
-    @InjectModel(TeamModel.name) private readonly teamModel: Model<TeamModel>,
-    @InjectModel(TeamMemberModel.name)
-    private readonly teamMemberModel: Model<TeamMemberModel>,
-    @InjectModel(TeamInvitationModel.name)
-    private readonly teamInvitationModel: Model<TeamInvitationModel>,
+    private readonly repo: TeamRepository,
+    private readonly projectService: ProjectService,
     private readonly redisService: RedisService
   ) {}
 
-  async findById(id: string): Promise<TeamModel | null> {
-    return this.teamModel.findById(id)
+  async findById(id: string) {
+    return (await this.repo.findByIds([id]))[0] ?? null
   }
 
-  async findJoinableByInvite(teamId: string, inviteCode: string): Promise<TeamModel | null> {
-    return this.teamModel.findOne({
-      _id: teamId,
-      inviteCode,
-      allowJoinByInviteLink: true,
-      inviteCodeExpireAt: {
-        $gt: timestamp()
-      }
-    })
+  findJoinableByInvite(teamId: string, inviteCode: string) {
+    return this.repo.findJoinableByInvite(teamId, inviteCode, timestamp())
   }
 
-  async findAllBy(conditions: Record<string, any>): Promise<TeamModel[]> {
-    return this.teamModel.find(conditions)
+  findByIds(ids: string[]) {
+    return this.repo.findByIds(ids)
   }
 
-  async findAll(memberId: string): Promise<TeamModel[]> {
-    const members = await this.teamMemberModel.find({
-      memberId
-    })
-
-    return this.teamModel
-      .find({
-        _id: {
-          $in: members.map(member => member.teamId)
-        }
-      })
-      .sort({
-        name: 1
-      })
+  findWithExpiredInviteCodes() {
+    return this.repo.findWithExpiredInviteCodes(timestamp())
   }
 
-  async findAllForAccountDeletion(memberId: string): Promise<TeamModel[]> {
-    const teams = await this.findAll(memberId)
-    // Find sole-owner workspaces even if a previous deletion removed their memberships.
-    return this.teamModel.find({
-      $or: [
-        { _id: { $in: teams.map(team => team.id) } },
-        { ownerId: memberId },
-        { ownerIds: memberId }
-      ]
-    })
+  findAll(memberId: string) {
+    return this.repo.findForMember(memberId, false)
   }
 
-  public async create(team: TeamModel | any): Promise<string> {
-    const result = await this.teamModel.create(team)
-    return result.id
+  findAllForAccountDeletion(memberId: string) {
+    return this.repo.findForMember(memberId, true)
   }
 
-  public async update(id: string, updates: Record<string, any>): Promise<boolean> {
-    const result = await this.teamModel.updateOne(
-      {
-        _id: id
-      },
-      updates
-    )
-    return result.acknowledged
+  public create(team: NewTeam): Promise<string> {
+    return this.repo.create(team)
+  }
+
+  public async update(id: string, updates: TeamSettings): Promise<boolean> {
+    await this.repo.update([id], updates)
+    return true
   }
 
   // Serializes ownership changes with member removal and workspace deletion.
@@ -92,17 +61,12 @@ export class TeamService {
     return this.redisService.withLock(`workspace-membership:${teamId}`, '30s', callback)
   }
 
-  private async updateOwners(team: TeamModel, ownerIds: string[]): Promise<void> {
+  private async updateOwners(team: Team, ownerIds: string[]): Promise<void> {
     if (ownerIds.length === 0) {
       throw new BadRequestException('The workspace must have at least one owner')
     }
 
-    const result = await this.teamModel.updateOne(
-      { _id: team.id, ownerId: team.ownerId, ownerIds: team.ownerIds ?? null },
-      { $set: { ownerId: ownerIds[0], ownerIds } }
-    )
-
-    if (!result.matchedCount) {
+    if (!(await this.repo.replaceOwners(team, ownerIds))) {
       throw new ConflictException('Workspace ownership changed. Please try again.')
     }
   }
@@ -148,91 +112,54 @@ export class TeamService {
     })
   }
 
-  public async updateAll(ids: string[], updates: Record<string, any>): Promise<boolean> {
-    const result = await this.teamModel.updateMany(
-      {
-        _id: {
-          $in: ids
-        }
-      },
-      updates
-    )
-    return result.matchedCount > 0
+  public updateAll(ids: string[], updates: TeamSettings): Promise<boolean> {
+    return this.repo.update(ids, updates)
   }
 
   public async delete(id: string): Promise<boolean> {
-    const result = await this.teamModel.deleteOne({
-      _id: id
-    })
-    return (result.deletedCount ?? 0) > 0
+    try {
+      const projects = await this.projectService.findAllInTeam(id)
+      for (const project of projects) await this.projectService.delete(project.id)
+      return await this.repo.delete(id)
+    } catch (error) {
+      rethrowDeletionError(error)
+    }
   }
 
-  public async findMemberById(teamId: string, memberId: string): Promise<TeamMemberModel | null> {
-    return this.teamMemberModel.findOne({
-      teamId,
-      memberId
-    })
+  public async findMemberById(teamId: string, memberId: string) {
+    return (await this.repo.members([teamId], memberId))[0] ?? null
   }
 
-  public async findMembersInTeam(teamId: string): Promise<TeamMemberModel[]> {
-    return this.teamMemberModel.find({
-      teamId
-    })
+  public findMembersInTeam(teamId: string) {
+    return this.repo.members([teamId])
   }
 
-  public async findMemberRelationInTeams(
-    memberId: string,
-    teamIds: string[]
-  ): Promise<TeamMemberModel[]> {
-    return this.teamMemberModel.find({
-      teamId: {
-        $in: teamIds
-      },
-      memberId
-    })
+  public findMemberRelationInTeams(memberId: string, teamIds: string[]) {
+    return this.repo.members(teamIds, memberId)
   }
 
   public async memberCount(teamId: string): Promise<number> {
-    return this.teamMemberModel.countDocuments({
-      teamId
-    })
+    return (await this.repo.counts([teamId]))[0]?.count ?? 0
   }
 
-  public async membersInTeams(teamIds: string[]): Promise<any> {
-    return this.teamMemberModel
-      .find({
-        teamId: {
-          $in: teamIds
-        }
-      })
-      .sort({
-        _id: -1
-      })
+  public membersInTeams(teamIds: string[]) {
+    return this.repo.members(teamIds)
   }
 
-  public async memberCountMaps(teamIds: string[]): Promise<any> {
-    return this.teamMemberModel
-      .aggregate<FormModel>([
-        { $match: { teamId: { $in: teamIds } } },
-        { $group: { _id: `$teamId`, count: { $sum: 1 } } }
-      ])
-      .exec()
+  public async memberCountMaps(teamIds: string[]) {
+    return (await this.repo.counts(teamIds)).map(({ teamId, count }) => ({ _id: teamId, count }))
   }
 
-  public async createMember(member: TeamMemberModel | any): Promise<string> {
-    const result = await this.teamMemberModel.create(member)
-    return result.id
+  public createMember(member: NewTeamMember): Promise<string> {
+    return this.repo.createMember(member)
   }
 
-  public async updateMember(teamId: string, memberId: string, updates: any): Promise<any> {
-    const result = await this.teamMemberModel.updateOne(
-      {
-        teamId,
-        memberId
-      },
-      updates
-    )
-    return result.acknowledged
+  public updateMember(
+    teamId: string,
+    memberId: string,
+    updates: Partial<Pick<NewTeamMember, 'role' | 'lastSeenAt'>>
+  ) {
+    return this.repo.updateMember(teamId, memberId, updates)
   }
 
   async deleteMember(teamId: string, memberId: string, actorId = memberId): Promise<boolean> {
@@ -267,59 +194,37 @@ export class TeamService {
         await this.updateOwners(team, remainingOwners)
       }
 
+      const projects = await this.projectService.findAllInTeam(teamId)
+      await this.projectService.deleteMemberInProjects(
+        projects.map(project => project.id),
+        memberId
+      )
       await this.deleteMemberRecord(teamId, memberId)
     })
   }
 
-  private async deleteMemberRecord(teamId: string, memberId: string): Promise<boolean> {
-    const result = await this.teamMemberModel.deleteOne({
-      teamId,
-      memberId
-    })
-    return (result.deletedCount ?? 0) > 0
+  private deleteMemberRecord(teamId: string, memberId: string): Promise<boolean> {
+    return this.repo.deleteMembers(teamId, memberId)
   }
 
-  public async deleteAllMemberInTeam(teamId: string): Promise<boolean> {
-    const result = await this.teamMemberModel.deleteMany({
-      teamId
-    })
-    return (result.deletedCount ?? 0) > 0
+  public deleteAllMemberInTeam(teamId: string): Promise<boolean> {
+    return this.repo.deleteMembers(teamId)
   }
 
-  async findInvitations(teamId: string, emails?: string[]): Promise<TeamInvitationModel[]> {
-    const conditions: Record<string, any> = {
-      teamId
-    }
-
-    if (emails) {
-      conditions.email = {
-        $in: emails
-      }
-    }
-
-    return this.teamInvitationModel.find(conditions)
+  findInvitations(teamId: string, emails?: string[]) {
+    return this.repo.findInvitations(teamId, emails)
   }
 
-  async findInvitationById(invitationId: string): Promise<TeamInvitationModel | null> {
-    return this.teamInvitationModel.findById(invitationId)
+  findInvitationById(invitationId: string) {
+    return this.repo.findInvitationById(invitationId)
   }
 
-  async createInvitations(teamId: string, emails: string[]): Promise<any> {
-    const expireAt = timestamp() + hs('7d')
-
-    return this.teamInvitationModel.insertMany(
-      emails.map(email => ({
-        teamId,
-        email,
-        expireAt
-      }))
-    )
+  createInvitations(teamId: string, emails: string[]) {
+    return this.repo.createInvitations(teamId, emails, timestamp() + hs('7d'))
   }
 
-  public async deleteInvitation(invitationId: string): Promise<any> {
-    return this.teamInvitationModel.deleteOne({
-      _id: invitationId
-    })
+  public deleteInvitation(invitationId: string) {
+    return this.repo.deleteInvitation(invitationId)
   }
 
   public async resetInviteCode(teamId: string): Promise<void> {

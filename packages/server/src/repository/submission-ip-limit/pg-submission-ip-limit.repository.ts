@@ -1,0 +1,100 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
+import { and, eq, gt, inArray, lte, sql } from 'drizzle-orm'
+
+import { UidResolver } from '../../database/uid-resolver'
+
+import { toDuplicateKeyError } from '../../database/duplicate-key-error'
+import { parsePgEntityId } from '../../database/entity-id'
+import { PG_DB, PgDatabase } from '../../database/postgres'
+import { forms, submissionIpLimits as limits } from '../../database/schema'
+import { NewIpLimit, SubmissionIpLimitRepository } from './submission-ip-limit.repository'
+
+@Injectable()
+export class PgSubmissionIpLimitRepository extends SubmissionIpLimitRepository {
+  constructor(
+    @Inject(PG_DB) private readonly db: PgDatabase,
+    private readonly uids: UidResolver
+  ) {
+    super()
+  }
+  async find(formId: string, ip: string) {
+    const [row] = await this.db
+      .select({ id: limits.id, count: limits.count, expiredAt: limits.expiredAt })
+      .from(limits)
+      .innerJoin(forms, eq(forms.id, limits.formId))
+      .where(and(eq(forms.uid, formId), eq(limits.ip, ip)))
+    return row ? { ...row, id: String(row.id), formId, ip } : null
+  }
+  async rekey(formId: string, previousIp: string, ip: string) {
+    const key = await this.uids.resolve('forms', formId)
+    if (!key) return null
+    try {
+      const [row] = await this.db
+        .update(limits)
+        .set({ ip })
+        .where(and(eq(limits.formId, key), eq(limits.ip, previousIp)))
+        .returning({ id: limits.id, count: limits.count, expiredAt: limits.expiredAt })
+      return row ? { ...row, id: String(row.id), formId, ip } : null
+    } catch (error) {
+      throw toDuplicateKeyError(error) ?? error
+    }
+  }
+  async update(id: string, values: Pick<NewIpLimit, 'count' | 'expiredAt'>) {
+    const key = parsePgEntityId(id)
+    if (key) await this.db.update(limits).set(values).where(eq(limits.id, key))
+  }
+  async release(formId: string, ip: string) {
+    const key = await this.uids.resolve('forms', formId)
+    if (key)
+      await this.db
+        .update(limits)
+        .set({ count: sql`${limits.count}-1` })
+        .where(and(eq(limits.formId, key), eq(limits.ip, ip), gt(limits.count, 0)))
+  }
+  async expired(now: number) {
+    return this.db
+      .select({
+        id: sql<string>`${limits.id}`.mapWith(String),
+        formId: forms.uid,
+        ip: limits.ip,
+        count: limits.count,
+        expiredAt: limits.expiredAt
+      })
+      .from(limits)
+      .innerJoin(forms, eq(forms.id, limits.formId))
+      .where(and(gt(limits.expiredAt, 0), lte(limits.expiredAt, now)))
+  }
+  async create(data: NewIpLimit) {
+    const formId = await this.uids.resolve('forms', data.formId)
+    if (!formId) throw new NotFoundException('Form not found')
+    try {
+      return String(
+        (
+          await this.db
+            .insert(limits)
+            .values({ ...data, formId })
+            .returning({ id: limits.id })
+        )[0].id
+      )
+    } catch (error) {
+      throw toDuplicateKeyError(error) ?? error
+    }
+  }
+  async deleteByIds(ids: string[]) {
+    return (
+      (
+        await this.db.delete(limits).where(
+          inArray(
+            limits.id,
+            ids.map(parsePgEntityId).filter((id): id is bigint => id !== null)
+          )
+        )
+      ).rowCount > 0
+    )
+  }
+  async deleteInForms(formIds: string[]) {
+    const keys = this.db.select({ id: forms.id }).from(forms).where(inArray(forms.uid, formIds))
+    const result = await this.db.delete(limits).where(inArray(limits.formId, keys))
+    return result.rowCount > 0
+  }
+}

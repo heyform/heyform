@@ -13,6 +13,7 @@ import {
   APP_LISTEN_HOSTNAME,
   APP_LISTEN_PORT,
   APP_RATE_LIMIT,
+  DATABASE_DIALECT,
   STATIC_DIR,
   TRUST_PROXY,
   UPLOAD_DIR,
@@ -28,6 +29,8 @@ async function bootstrap() {
   const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     bodyParser: false
   })
+
+  if (DATABASE_DIALECT === 'postgres') app.enableShutdownHooks()
 
   // Apollo Server 4 expects req.body to be populated before the GraphQL middleware runs.
   app.use('/graphql', bodyParser.json({ limit: '1mb' }))

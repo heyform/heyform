@@ -1,5 +1,3 @@
-import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
-
 import { Auth, Form, FormGuard } from '@decorator'
 import { FormDetailInput } from '@graphql'
 import { date } from '@heyform-inc/utils'
@@ -18,10 +16,6 @@ export class MoveFormToTrashResolver {
     @Form() form: FormModel,
     @Args('input') input: FormDetailInput
   ): Promise<boolean> {
-    return this.formService.update(input.formId, {
-      retentionAt: date().add(30, 'day').unix(),
-      'settings.active': false,
-      status: FormStatusEnum.TRASH
-    })
+    return this.formService.moveToTrash(input.formId, date().add(30, 'day').unix())
   }
 }

@@ -1,10 +1,11 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import { Document } from 'mongoose'
 
-import { BrandKitModel } from './brand-kit.model'
 import { ProjectModel } from './project.model'
 import { INVITE_CODE_EXPIRE_DAYS } from '@environments'
 import { date, nanoid } from '@heyform-inc/utils'
+
+import type { BrandKit } from '../repository/brand-kit/brand-kit.repository'
 
 @Schema({
   timestamps: true
@@ -59,7 +60,7 @@ export class TeamModel extends Document {
   memberCount?: number
 
   // Team brand kits
-  brandKits?: BrandKitModel[]
+  brandKits?: BrandKit[]
 
   // If the user is team owner
   isOwner?: boolean

@@ -1,7 +1,5 @@
 import { SocialLoginTypeEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { UserService } from './user.service'
 import {
@@ -22,7 +20,6 @@ import {
   OIDC_SYNC_NAME
 } from '@environments'
 import { helper } from '@heyform-inc/utils'
-import { UserSocialAccountModel } from '@model'
 import {
   OIDC_LOGIN_KIND,
   OidcAuthorizationRequest,
@@ -34,6 +31,8 @@ import {
   googleUserInfo,
   isDuplicateEmailError
 } from '@utils'
+
+import { NewSocialAccount, SocialAccountRepository } from '../repository/user/user.repository'
 
 export type SocialLoginKind = SocialLoginTypeEnum | typeof OIDC_LOGIN_KIND
 
@@ -71,8 +70,7 @@ const oidcClient = new OidcSocialLogin({
 @Injectable()
 export class SocialLoginService {
   constructor(
-    @InjectModel(UserSocialAccountModel.name)
-    private readonly userSocialAccountModel: Model<UserSocialAccountModel>,
+    private readonly accounts: SocialAccountRepository,
     private readonly userService: UserService
   ) {}
 
@@ -143,32 +141,20 @@ export class SocialLoginService {
     }
   }
 
-  async findByOpenId(
-    kind: SocialLoginKind,
-    openId: string
-  ): Promise<UserSocialAccountModel | null> {
-    return this.userSocialAccountModel.findOne({
-      kind,
-      openId
-    })
+  findByOpenId(kind: SocialLoginKind, openId: string) {
+    return this.accounts.findByOpenId(kind, openId)
   }
 
-  public async deleteByUserId(userId: string): Promise<boolean> {
-    const result = await this.userSocialAccountModel.deleteOne({
-      userId
-    })
-    return (result.deletedCount ?? 0) > 0
+  deleteByUserId(userId: string) {
+    return this.accounts.deleteByUserId(userId)
   }
 
-  async create(data: UserSocialAccountModel | any): Promise<string | undefined> {
-    const result = await this.userSocialAccountModel.create(data)
-    return result.id
+  create(account: NewSocialAccount) {
+    return this.accounts.create(account)
   }
 
-  async findByUserId(userId: string): Promise<UserSocialAccountModel | null> {
-    return this.userSocialAccountModel.findOne({
-      userId
-    })
+  findByUserId(userId: string) {
+    return this.accounts.findByUserId(userId)
   }
 
   // Whether the identity provider owns this user's name (OIDC_SYNC_NAME). Once OIDC login is
@@ -178,10 +164,7 @@ export class SocialLoginService {
       return false
     }
 
-    const account = await this.userSocialAccountModel.findOne({
-      kind: OIDC_LOGIN_KIND,
-      userId
-    })
+    const account = await this.accounts.findByUserId(userId, OIDC_LOGIN_KIND)
 
     return helper.isValid(account)
   }

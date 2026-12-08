@@ -13,14 +13,15 @@ import {
   Type,
   UseGuards
 } from '@nestjs/common'
-import { MongooseModule } from '@nestjs/mongoose'
 
 import { AccountApiKeysController, AccountApiKeysGuard } from './account-api-keys.controller'
-import { ApiKey, ApiKeySchema, ApiKeyService } from './api-key.service'
+import { ApiKeyService } from './api-key.service'
 import { McpController } from './mcp.controller'
 import { ApiRequest, RestApiKeyGuard } from './rest-api-key.guard'
 import { RestApiService } from './rest-api.service'
 import { AuthGuard } from '@guard'
+
+import { ApiKeyModule } from '../repository/api-key/api-key.module'
 
 @Controller('api/v1')
 @UseGuards(RestApiKeyGuard)
@@ -212,10 +213,7 @@ export class RestApiModule {
   static register(serviceModule: Type<any>): DynamicModule {
     return {
       module: RestApiModule,
-      imports: [
-        serviceModule,
-        MongooseModule.forFeature([{ name: ApiKey.name, schema: ApiKeySchema }])
-      ],
+      imports: [serviceModule, ApiKeyModule],
       controllers: [RestApiController, AccountApiKeysController, McpController],
       providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
     }

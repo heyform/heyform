@@ -7,8 +7,10 @@ import { TeamService } from './team.service'
 import { UserService } from './user.service'
 import { APP_HOMEPAGE_URL } from '@environments'
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, UserModel } from '@model'
+import { TeamModel } from '@model'
 import { normalizeInvitationRecipients } from '@utils'
+
+import type { User } from '../repository/user/user.repository'
 
 const INVITATION_RECIPIENT_HOURLY_LIMIT = 100
 
@@ -23,7 +25,11 @@ export class TeamMemberService {
   ) {}
 
   // Emails the workspace invite link to recipients who are not members yet.
-  async invite(team: TeamModel, user: UserModel, submittedEmails: string[]): Promise<string[]> {
+  async invite(
+    team: Pick<TeamModel, 'id' | 'name' | 'inviteCode'>,
+    user: Pick<User, 'name' | 'email' | 'lang'> & { id?: string },
+    submittedEmails: string[]
+  ): Promise<string[]> {
     let exists: string[] = []
     const members = await this.teamService.findMembersInTeam(team.id)
 

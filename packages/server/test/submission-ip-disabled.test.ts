@@ -89,8 +89,8 @@ async function testSubmissionIsSavedWithoutTheIp() {
 async function testIpLimitStoresAHashOfTheIp() {
   const created: Record<string, any>[] = []
   const service = new SubmissionIpLimitService({
-    findOne: async () => null,
-    findOneAndUpdate: async () => null,
+    find: async () => null,
+    rekey: async () => null,
     create: async (data: Record<string, any>) => {
       created.push(data)
       return { id: 'limit_1' }
@@ -112,12 +112,12 @@ async function testIpLimitRekeysACountKeptUnderTheRawIp() {
   const rekeys: Record<string, any>[] = []
   const updates: Record<string, any>[] = []
   const service = new SubmissionIpLimitService({
-    findOne: async () => null,
-    findOneAndUpdate: async (filter: Record<string, any>, update: Record<string, any>) => {
-      rekeys.push({ filter, update })
+    find: async () => null,
+    rekey: async (_formId: string, previousIp: string, ip: string) => {
+      rekeys.push({ previousIp, ip })
       return { id: 'limit_1', count: 2, expiredAt: 0 }
     },
-    updateOne: async (_filter: unknown, update: Record<string, any>) => {
+    update: async (_filter: unknown, update: Record<string, any>) => {
       updates.push(update)
     },
     create: async () => {
@@ -128,9 +128,9 @@ async function testIpLimitRekeysACountKeptUnderTheRawIp() {
   await service.checkIp({ id: 'form_1', settings: { ipLimitCount: 5 } }, IP)
 
   // The count saved under the raw address now sits under its hash
-  assert.strictEqual(rekeys[0].filter.ip, IP)
-  assert.notStrictEqual(rekeys[0].update.ip, IP)
-  assert.ok(!rekeys[0].update.ip.includes('203.0.113'))
+  assert.strictEqual(rekeys[0].previousIp, IP)
+  assert.notStrictEqual(rekeys[0].ip, IP)
+  assert.ok(!rekeys[0].ip.includes('203.0.113'))
   assert.strictEqual(updates[0].count, 3)
 }
 
@@ -139,9 +139,9 @@ async function testIpLimitUsesACountAnotherSubmissionJustMoved() {
   const updates: Record<string, any>[] = []
   const service = new SubmissionIpLimitService({
     // Missing on the first lookup, there once the other submission has moved it
-    findOne: async () => (++lookups === 1 ? null : { id: 'limit_1', count: 1, expiredAt: 0 }),
-    findOneAndUpdate: async () => null,
-    updateOne: async (_filter: unknown, update: Record<string, any>) => {
+    find: async () => (++lookups === 1 ? null : { id: 'limit_1', count: 1, expiredAt: 0 }),
+    rekey: async () => null,
+    update: async (_filter: unknown, update: Record<string, any>) => {
       updates.push(update)
     },
     create: async () => {

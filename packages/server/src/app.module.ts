@@ -1,16 +1,13 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo'
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common'
-import { MongooseModule } from '@nestjs/mongoose'
 import { ThrottlerModule } from '@nestjs/throttler'
 import { RedisModule } from '@svtslv/nestjs-ioredis'
 
 import * as Controllers from './controller'
-import { RestApiModule } from './rest-api/rest-api.module'
-import { ModelModule } from './model/module'
 import * as Resolvers from './resolver'
 import { ScheduleModules, ScheduleProviders } from './schedule'
 import * as Services from './service'
-import { GraphqlService, MongoService, RedisService } from '@config'
+import { GraphqlService, RedisService } from '@config'
 import {
   AuthGuard,
   DeviceIdGuard,
@@ -25,10 +22,13 @@ import { GraphQLModule } from '@nestjs/graphql'
 import { ScheduleModule } from '@nestjs/schedule'
 import { LowerCaseScalar } from '@utils'
 
+import { DatabaseModule } from './database/database.module'
 import { QueueModules, QueueProviders } from './queue'
+import { RepositoryModule } from './repository/repository.module'
+import { RestApiModule } from './rest-api/rest-api.module'
 
 @Module({
-  imports: [...QueueModules, ...ScheduleModules, ScheduleModule.forRoot(), ModelModule],
+  imports: [...QueueModules, ...ScheduleModules, ScheduleModule.forRoot(), RepositoryModule],
   providers: [
     ...Object.values(QueueProviders),
     ...Object.values(ScheduleProviders),
@@ -67,9 +67,7 @@ class ResolverModule {}
     RedisModule.forRootAsync({
       useClass: RedisService
     }),
-    MongooseModule.forRootAsync({
-      useClass: MongoService
-    }),
+    DatabaseModule.register(),
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useClass: GraphqlService

@@ -1,9 +1,11 @@
 import { Auth, User } from '@decorator'
 import { TeamType } from '@graphql'
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, UserModel, getTeamOwnerIds, isTeamOwner } from '@model'
+import { UserModel, getTeamOwnerIds, isTeamOwner } from '@model'
 import { Query, Resolver } from '@nestjs/graphql'
 import { BrandKitService, FormService, ProjectService, TeamService } from '@service'
+
+import type { Team } from '../../repository/team/team.repository'
 
 @Resolver()
 @Auth()
@@ -16,7 +18,7 @@ export class TeamsResolver {
   ) {}
 
   @Query(returns => [TeamType])
-  async teams(@User() user: UserModel): Promise<TeamModel[]> {
+  async teams(@User() user: UserModel): Promise<Team[]> {
     const teams = await this.teamService.findAll(user.id)
 
     if (helper.isEmpty(teams)) {

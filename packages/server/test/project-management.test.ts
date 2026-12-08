@@ -282,10 +282,7 @@ async function testEmptyingTheTrashKeepsLiveFormsAndOtherProjects() {
     store.addSubmission(formId)
   }
 
-  const resolver = new EmptyProjectTrashResolver(
-    store.formService as any,
-    store.submissionService as any
-  )
+  const resolver = new EmptyProjectTrashResolver(store.formService as any)
 
   await store.inProject(owner, projectId)
   assert.strictEqual(await resolver.emptyProjectTrash({ projectId }), true)
