@@ -21,6 +21,7 @@ import {
 import { getFormTranslationSource } from '@heyform-inc/answer-utils'
 
 import { TranslateFormQueue, chunkTranslations } from '../src/queue/translate-form.queue'
+import { formWrites } from './repository/form-fixture'
 
 function testSourceIncludesQuestionsInsideGroups() {
   const fields: FormField[] = [
@@ -250,7 +251,7 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
   const complete = Completions.prototype.create
   const jobs: Array<{ data: any; options: any }> = []
   const charges: number[] = []
-  const writes: Array<{ updates: any; conditions: any }> = []
+  const writes: Array<{ language: string; changes: any[] }> = []
   const requests: any[] = []
   const filled = {
     title: ['Fruits'],
@@ -275,9 +276,9 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
   const service = new FormService(
     {
       findById: async () => form,
-      updateOne: async ({ _id, ...conditions }, updates) => {
-        assert.strictEqual(_id, 'form_1')
-        writes.push({ updates, conditions })
+      writeTranslations: async (id, language, changes) => {
+        assert.strictEqual(id, 'form_1')
+        writes.push({ language, changes })
         return { acknowledged: true, matchedCount: 1 }
       }
     } as any,
@@ -321,24 +322,27 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
       { fruit: { choices: { a: 'Apple' } } }
     ])
     assert.deepStrictEqual(
-      writes.map(write => Object.keys(write.updates)),
+      writes.map(({ language, changes }) => [
+        language,
+        changes.map(({ path, expected }) => [path, expected])
+      ]),
       [
-        ['translations.en.fruit.title', 'translations.en.fruit._source.title'],
-        ['translations.de.fruit.choices.a', 'translations.de.fruit._source.choices.a']
+        [
+          'en',
+          [
+            [['fruit', 'title'], blank],
+            [['fruit', '_source', 'title'], 'Old title']
+          ]
+        ],
+        [
+          'de',
+          [
+            [['fruit', 'choices', 'a'], ' '],
+            [['fruit', '_source', 'choices', 'a'], undefined]
+          ]
+        ]
       ]
     )
-    assert.deepStrictEqual(writes[0].conditions, {
-      $expr: {
-        $and: [
-          { $eq: ['$translations.en.fruit.title', { $literal: blank }] },
-          { $eq: ['$translations.en.fruit._source.title', { $literal: 'Old title' }] }
-        ]
-      }
-    })
-    assert.deepStrictEqual(writes[1].conditions, {
-      'translations.de.fruit._source.choices.a': { $exists: false },
-      $expr: { $and: [{ $eq: ['$translations.de.fruit.choices.a', { $literal: ' ' }] }] }
-    })
 
     form.translations.set('en', { fruit: filled }).set('de', { fruit: filled })
     assert.strictEqual(await translate(), false)
@@ -456,6 +460,9 @@ async function testHandTranslationsAreSavedWithTheirSource() {
   const updates: Record<string, any>[] = []
   const resolver = new FormTranslationsResolver({
     saveTranslations: FormService.prototype.saveTranslations,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_: string, u: Record<string, any>) => {
       updates.push(u)
       return true
@@ -635,6 +642,9 @@ async function testSavesIntoAClearedEntryKeepOtherStrings() {
   const calls: Array<{ updates: Record<string, any>; conditions?: Record<string, any> }> = []
   const resolver = new FormTranslationsResolver({
     saveTranslations: FormService.prototype.saveTranslations,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
       calls.push({ updates, conditions })
       return true
@@ -656,7 +666,7 @@ async function testSavesIntoAClearedEntryKeepOtherStrings() {
   assert.deepStrictEqual(calls, [
     {
       updates: { 'translations.fr.fruit': {} },
-      conditions: { 'translations.fr.fruit': null }
+      conditions: { $expr: { $and: [{ $eq: ['$translations.fr.fruit', { $literal: null }] }] } }
     },
     {
       updates: {

@@ -5,6 +5,8 @@ import { RevokeStripeAccountResolver } from '../src/resolver/payment/revoke-stri
 import { StripeAuthorizeUrlResolver } from '../src/resolver/payment/stripe-authorize-url.resolver'
 import { FormService } from '../src/service/form.service'
 
+import { formWrites } from './repository/form-fixture'
+
 const permissionError = /You don't have permission to connect a Stripe account/
 
 async function testStripeManagementRequiresWorkspaceOwner() {
@@ -44,6 +46,9 @@ async function testStripeManagementRequiresWorkspaceOwner() {
   )
   const revokeResolver = new RevokeStripeAccountResolver({
     revokeStripeAccount: FormService.prototype.revokeStripeAccount,
+    get forms() {
+      return formWrites(this)
+    },
     update: async () => {
       formUpdates += 1
       return true
@@ -85,6 +90,9 @@ async function testWorkspaceOwnerCanManageStripeDestination() {
   )
   const revokeResolver = new RevokeStripeAccountResolver({
     revokeStripeAccount: FormService.prototype.revokeStripeAccount,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_formId: string, update: Record<string, any>) => {
       unsetUpdate = update
       return true

@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { RedisService } from './redis.service'
 import { SubmissionService } from './submission.service'
 import { date, helper } from '@heyform-inc/utils'
-import { FormAnalyticModel, clearFormAnalyticCache } from '@model'
+import { clearFormAnalyticCache } from '@model'
+
+import { FormAnalyticRepository } from '../repository/form/form-analytic.repository'
 
 interface FormAnalyticOptions {
   formId: string
@@ -23,8 +23,7 @@ interface FormAnalyticResult {
 @Injectable()
 export class FormAnalyticService {
   constructor(
-    @InjectModel(FormAnalyticModel.name)
-    private readonly formAnalyticModel: Model<FormAnalyticModel>,
+    private readonly repository: FormAnalyticRepository,
     private readonly submissionService: SubmissionService,
     private readonly redisService: RedisService
   ) {}
@@ -62,78 +61,18 @@ export class FormAnalyticService {
   }
 
   public async getAverageTotalVisits(formId: string, startAt: Date, endAt: Date): Promise<number> {
-    const result = await this.formAnalyticModel.aggregate([
-      {
-        $match: {
-          formId,
-          createdAt: {
-            $gte: startAt,
-            $lte: endAt
-          }
-        }
-      },
-      {
-        $group: {
-          _id: null,
-          avgTotalVisits: { $avg: '$totalVisits' }
-        }
-      }
-    ])
-
-    return result[0]?.avgTotalVisits || 0
+    return this.repository.averageVisits(formId, startAt, endAt)
   }
-
-  public async updateTotalVisits(formId: string): Promise<void> {
-    const formAnalytic = await this.findFormAnalyticInToday(formId)
-
-    if (formAnalytic) {
-      await this.formAnalyticModel.updateOne(
-        {
-          _id: formAnalytic.id
-        },
-        {
-          $inc: {
-            totalVisits: 1
-          }
-        }
-      )
-    } else {
-      await this.formAnalyticModel.create({
-        formId,
-        totalVisits: 1
-      } as any)
-    }
-
+  async updateTotalVisits(formId: string) {
+    const now = date()
+    await this.repository.incrementVisits(
+      formId,
+      now.startOf('day').toDate(),
+      now.endOf('day').toDate()
+    )
     await clearFormAnalyticCache(this.redisService, formId)
   }
-
-  private async findFormAnalyticInToday(formId: string): Promise<FormAnalyticModel> {
-    const today = date()
-
-    return this.formAnalyticModel.findOne({
-      formId,
-      createdAt: {
-        $gte: today.startOf('day'),
-        $lte: today.endOf('day')
-      }
-    })
-  }
-
-  public async delete(formId: string | string[]): Promise<boolean> {
-    let result: any
-
-    if (helper.isValidArray(formId)) {
-      result = await this.formAnalyticModel.deleteMany({
-        formId: {
-          $in: formId as string[]
-        }
-      })
-    } else {
-      result = await this.formAnalyticModel.deleteOne({
-        formId: formId as string
-      })
-    }
-
-    return (result.deletedCount ?? 0) > 0
+  delete(formId: string | string[]) {
+    return this.repository.delete([formId].flat())
   }
 }

@@ -7,6 +7,8 @@ import { UpdateFormResolver } from '../src/resolver/form/update-form.resolver'
 import { RestApiService } from '../src/rest-api/rest-api.service'
 import { FormService } from '../src/service/form.service'
 
+import { formWrites } from './repository/form-fixture'
+
 const { UpdateFormInput } = require('@graphql')
 
 function createResolver() {
@@ -21,6 +23,9 @@ function createResolver() {
   let reserved: { teamId: string; userId: string } | undefined
   const formService = {
     updateSettings: FormService.prototype.updateSettings,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true
@@ -216,6 +221,9 @@ async function testSavesTheAutoAdvanceSetting() {
         settings: {}
       }),
       updateSettings: FormService.prototype.updateSettings,
+      get forms() {
+        return formWrites(this)
+      },
       update: async (_id, changes) => writes.push(changes)
     } as any,
     null
@@ -311,6 +319,9 @@ async function testRestApiSetsSourceLanguage() {
     {
       findById: async () => form,
       updateSettings: FormService.prototype.updateSettings,
+      get forms() {
+        return formWrites(this)
+      },
       update: async (_id, changes) => writes.push(changes)
     } as any,
     null

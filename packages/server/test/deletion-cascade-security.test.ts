@@ -10,6 +10,8 @@ import { DeleteUserAccountSchedule } from '../src/schedule/delete-user-account.s
 import { FormService } from '../src/service/form.service'
 import { TeamService } from '../src/service/team.service'
 
+import { formWrites } from './repository/form-fixture'
+
 const DISABLE_FORM_UPDATE = {
   'settings.active': false,
   status: FormStatusEnum.TRASH
@@ -73,7 +75,7 @@ async function testFindAllInProjectDoesNotExcludeActiveForms() {
   let conditions: Record<string, any> | undefined
   const formService = new FormService(
     {
-      find: async (value: Record<string, any>) => {
+      list: async (value: Record<string, any>) => {
         conditions = value
         return []
       }
@@ -85,7 +87,7 @@ async function testFindAllInProjectDoesNotExcludeActiveForms() {
 
   await formService.findAllInProject('project_1')
 
-  assert.deepStrictEqual(conditions, { projectId: 'project_1' })
+  assert.deepStrictEqual(conditions, { projectIds: ['project_1'] })
 }
 
 async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
@@ -111,6 +113,9 @@ async function testProjectDeletionDisablesAndPurgesFormsBeforeProject() {
         return [{ id: 'form_1' }, { id: 'form_2' }]
       },
       moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(formIds, ['form_1', 'form_2'])
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
@@ -198,6 +203,9 @@ async function testProjectDeletionUsesNameWithoutSmtp() {
         return []
       },
       moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async () => {
         throw new Error('forms must not be updated when none exist')
       },
@@ -255,6 +263,9 @@ async function testWorkspaceDeletionDisablesAndPurgesFormsBeforeWorkspace() {
         return [{ id: 'form_1' }]
       },
       moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
@@ -344,6 +355,9 @@ async function testAccountDeletionCleansOwnedWorkspaceBeforeUser() {
         return [{ id: 'form_1' }]
       },
       moveToTrash: FormService.prototype.moveToTrash,
+      get forms() {
+        return formWrites(this)
+      },
       updateMany: async (_formIds: string[], updates: Record<string, any>) => {
         assert.deepStrictEqual(updates, DISABLE_FORM_UPDATE)
         events.push('disable forms')
