@@ -1,9 +1,18 @@
 // @vitest-environment jsdom
-import { FieldKindEnum, type FormField } from '@heyform-inc/shared-types-enums'
+import {
+  ActionEnum,
+  ComparisonEnum,
+  FieldKindEnum,
+  type FormField,
+  type Logic
+} from '@heyform-inc/shared-types-enums'
+import * as Tooltip from '@radix-ui/react-tooltip'
 import { act, useReducer } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
+import { Country } from '../src/blocks/Country'
+import { FileUpload } from '../src/blocks/FileUpload'
 import { MultipleChoice } from '../src/blocks/MultipleChoice'
 import { ShortText } from '../src/blocks/ShortText'
 import { initI18n } from '../src/i18n'
@@ -46,7 +55,12 @@ function choice(id: string, allowOther = false): FormField {
 
 const name: FormField = { id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Name' }
 
-async function mount(fields: FormField[], alwaysShowNextButton = false, leaving?: FormField) {
+async function mount(
+  fields: FormField[],
+  alwaysShowNextButton = false,
+  leaving?: FormField,
+  extra: Partial<IState> = {}
+) {
   const initialState: IState = {
     instanceId: 'test',
     formId: 'auto-advance-test',
@@ -65,7 +79,8 @@ async function mount(fields: FormField[], alwaysShowNextButton = false, leaving?
     theme: {},
     questionCount: 0,
     percentage: 0,
-    passedFieldIds: []
+    passedFieldIds: [],
+    ...extra
   }
 
   function Respondent() {
@@ -74,14 +89,20 @@ async function mount(fields: FormField[], alwaysShowNextButton = false, leaving?
 
     return (
       <StoreContext.Provider value={{ state, dispatch }}>
-        <output data-question={current.id} data-values={JSON.stringify(state.values)} />
-        {current.kind === FieldKindEnum.MULTIPLE_CHOICE && (
-          <MultipleChoice key={current.id} field={current} />
-        )}
-        {current.kind === FieldKindEnum.SHORT_TEXT && (
-          <ShortText key={current.id} field={current} />
-        )}
-        {leaving && <MultipleChoice field={leaving} transitionState="leaving" />}
+        <Tooltip.Provider>
+          <output data-question={current.id} data-values={JSON.stringify(state.values)} />
+          {current.kind === FieldKindEnum.MULTIPLE_CHOICE && (
+            <MultipleChoice key={current.id} field={current} />
+          )}
+          {current.kind === FieldKindEnum.SHORT_TEXT && (
+            <ShortText key={current.id} field={current} />
+          )}
+          {current.kind === FieldKindEnum.COUNTRY && <Country key={current.id} field={current} />}
+          {current.kind === FieldKindEnum.FILE_UPLOAD && (
+            <FileUpload key={current.id} field={current} />
+          )}
+          {leaving && <MultipleChoice field={leaving} transitionState="leaving" />}
+        </Tooltip.Provider>
       </StoreContext.Provider>
     )
   }
@@ -193,4 +214,70 @@ test('a shortcut key moves on from the question on screen, not the one sliding o
 
   expect(question()).toBe('name')
   expect(values()).toEqual({ veg: { value: ['veg-b'] } })
+})
+
+test('an answer that jumps to an ending waits for Submit', async () => {
+  const onSubmit = vi.fn(async () => undefined)
+  const end: FormField = { id: 'end', kind: FieldKindEnum.THANK_YOU, title: 'End' }
+  const toEnd: Logic = {
+    fieldId: 'fruit',
+    payloads: [
+      {
+        id: 'fruit-end',
+        condition: { comparison: ComparisonEnum.IS, expected: 'fruit-b' },
+        action: { kind: ActionEnum.NAVIGATE, fieldId: 'end' }
+      }
+    ]
+  }
+
+  await mount([choice('fruit'), name], false, undefined, {
+    thankYouFields: [end],
+    logics: [toEnd],
+    jumpFieldIds: ['fruit'],
+    onSubmit
+  })
+
+  await click('Banana')
+  await wait(1200)
+
+  expect(onSubmit).not.toHaveBeenCalled()
+  expect(question()).toBe('fruit')
+
+  await act(async () => nextButton()!.click())
+  await wait(0)
+
+  expect(onSubmit).toHaveBeenCalledOnce()
+})
+
+test('clearing a country waits for a new one', async () => {
+  const country: FormField = { id: 'country', kind: FieldKindEnum.COUNTRY, title: 'Country' }
+
+  await mount([country, name], false, undefined, { values: { country: 'FR' } })
+
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button.heyform-select-clear')!.click()
+  )
+  await wait(1200)
+
+  expect(question()).toBe('country')
+})
+
+test('a file that is turned down waits for another', async () => {
+  const upload: FormField = { id: 'upload', kind: FieldKindEnum.FILE_UPLOAD, title: 'Upload' }
+
+  // Coming back to replace a file already chosen
+  await mount([upload, name], false, undefined, {
+    values: { upload: new File(['x'], 'photo.png', { type: 'image/png' }) }
+  })
+
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
+  const file = new File(['x'], 'setup.exe', { type: 'application/x-msdownload' })
+
+  await act(async () => {
+    Object.defineProperty(input, 'files', { value: [file] })
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+  })
+  await wait(1200)
+
+  expect(question()).toBe('upload')
 })

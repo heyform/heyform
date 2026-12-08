@@ -23,6 +23,8 @@ export const FileUpload: FC<BlockProps> = ({ field, ...restProps }) => {
           input: state.values[field.id]
         }}
         autoSubmit={true}
+        // A file that's turned down waits for another
+        shouldAutoSubmit={(_, values) => !!getValues(values)}
         field={field}
         getValues={getValues}
       >

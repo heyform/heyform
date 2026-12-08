@@ -85,14 +85,9 @@ export const Form: FC<FormProps> = ({
     return !field.validations?.required && field.kind !== 'statement' && field.kind !== 'group'
   }, [])
 
-  async function handleFinish(formValue: any) {
-    // Submitting by hand replaces a submit still waiting from the last change
-    clearTimeout(autoSubmitTimer.current)
-
-    const value = getValues ? getValues(formValue) : formValue
-    const values = { ...state.values, [field.id]: value }
-    // Dispatch updates the store on the next render. Resolve the route from this
-    // answer now so opening or closing a branch cannot use the previous route.
+  // Dispatch updates the store on the next render. Resolve the route from this
+  // answer now so opening or closing a branch cannot use the previous route.
+  function resolveRoute(values: any) {
     const { fields: routeFields } = applyLogicToFields(
       clone([...state.allFields, ...state.thankYouFields].filter(Boolean) as FormField[]),
       state.logics,
@@ -100,7 +95,17 @@ export const Form: FC<FormProps> = ({
       values
     )
     const routeIndex = routeFields.findIndex(f => f.id === field.id)
-    const isLastField = routeIndex >= routeFields.length - 1
+
+    return { routeFields, routeIndex, isLastField: routeIndex >= routeFields.length - 1 }
+  }
+
+  async function handleFinish(formValue: any) {
+    // Submitting by hand replaces a submit still waiting from the last change
+    clearTimeout(autoSubmitTimer.current)
+
+    const value = getValues ? getValues(formValue) : formValue
+    const values = { ...state.values, [field.id]: value }
+    const { routeFields, routeIndex, isLastField } = resolveRoute(values)
 
     if (helper.isValid(value) || Object.prototype.hasOwnProperty.call(state.values, field.id)) {
       dispatch({
@@ -253,9 +258,10 @@ export const Form: FC<FormProps> = ({
       isActiveRef.current &&
       (!shouldAutoSubmit || shouldAutoSubmit(changes, values))
     ) {
-      if (isLastBlock) {
-        const value = getValues ? getValues(changes) : changes
+      const value = getValues ? getValues(changes) : changes
 
+      // An answer that ends the form, by position or by a jump to an ending, waits for Submit
+      if (isLastBlock || resolveRoute({ ...state.values, [field.id]: value }).isLastField) {
         if (helper.isValid(value)) {
           dispatch({
             type: 'setValues',
