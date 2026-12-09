@@ -428,7 +428,7 @@
     "permanentlyDelete": "永久刪除",
     "previous": "上一步",
     "publish": "發佈",
-    "print": "Print",
+    "print": "列印",
     "revert": "還原",
     "refresh": "刷新數據",
     "rename": "重新命名",
@@ -535,20 +535,21 @@
     "subHeadline": "使用 {{name}} 將 HeyForm 與您喜歡的應用程式整合，例如聊天、電子郵件或簡訊。",
     "would": "{{name}} 希望能夠：",
     "scopes": [
-      "工作區讀取",
-      "檢索您 HeyForm 帳戶中所有工作區的數據",
-      "項目讀取",
-      "檢索您 HeyForm 工作區中所有項目的數據",
-      "表單讀取",
-      "檢索您 HeyForm 項目中所有表單的數據",
-      "提交讀取",
-      "檢索您收集的表單提交數據",
+      "讀取工作空間",
+      "檢視您在 HeyForm 中所有工作空間的資料",
+      "讀取專案",
+      "檢視 HeyForm 工作空間中的所有專案",
+      "讀取表單",
+      "檢視 HeyForm 專案中的所有表單",
+      "讀取提交紀錄",
+      "檢視您收集的表單提交資料",
       "讀取帳戶",
-      "檢索您的 HeyForm 帳戶資訊"
+      "檢視您的 HeyForm 帳戶資訊"
     ]
   },
   "workspace": {
-    "notExist": "該工作區不存在。",
+    "notExist": "該工作空間不存在。",
+    "noAccess": "您沒有此工作空間的存取權限。",
     "backHome": "返回 HeyForm",
     "appearance": {
       "title": "外觀",
@@ -557,9 +558,9 @@
       "dark": "黑暗模式"
     },
     "sidebar": {
-      "workspaces": "工作區",
+      "workspaces": "工作空間",
       "projects": "專案",
-      "noProjects": "您可以聯絡工作區擁有者將您添加到一個項目中，或您可以創建一個新項目。",
+      "noProjects": "您可以聯絡工作空間擁有者，請對方將您加入專案，也可以自行建立專案。",
       "search": "搜尋",
       "viewProfile": "查看資料",
       "accountSettings": "設定",
@@ -573,19 +574,19 @@
       "whatsNew": "新功能"
     },
     "creation": {
-      "title": "創建工作區",
-      "headline": "創建新工作區",
-      "subHeadline": "工作區是一個共享環境，成員可以在其中進行協作。創建工作區後，您可以邀請其他人加入。",
+      "title": "建立工作空間",
+      "headline": "建立新的工作空間",
+      "subHeadline": "成員可以在工作空間中協作。建立後，您就可以邀請其他人加入。",
       "name": {
-        "label": "工作區名稱",
-        "required": "工作區名稱不能為空"
+        "label": "工作空間名稱",
+        "required": "工作空間名稱不能為空"
       },
       "logo": "標誌 <span>($t(components.optional))</span>"
     },
     "invitation": {
       "title": "邀請",
-      "headline": "您已被邀請加入 <span1>{{owner}}</span1> 的工作區：<span2>{{name}}</span2>",
-      "subHeadline": "立即加入工作區並開始協作吧！",
+      "headline": "您已被邀請加入 <span1>{{owner}}</span1> 的工作空間：<span2>{{name}}</span2>",
+      "subHeadline": "立即加入工作空間並開始協作吧！",
       "join": "加入"
     }
   },
@@ -601,12 +602,12 @@
     "members": "成員",
     "storage": "儲存空間",
     "recentForms": "最近的表單",
-    "noForms": "工作區中沒有表單",
+    "noForms": "工作空間中沒有表單",
     "pickTemplate": "只需選擇一個模板或從空白表單開始。",
     "search": {
       "actions": "操作項目",
       "navigation": "導航",
-      "newWorkspace": "新工作區",
+      "newWorkspace": "新工作空間",
       "newProject": "新專案",
       "newForm": "新增表單",
       "forms": "表單列表",
@@ -626,8 +627,8 @@
     "menuTip": "轉移、刪除等...",
     "remove": {
       "title": "移除",
-      "headline": "您確定要把 {{name}} 從此工作區移除嗎？",
-      "subHeadline": "一旦確認，該成員將無法訪問此工作區的數據。",
+      "headline": "您確定要把 {{name}} 從此工作空間移除嗎？",
+      "subHeadline": "移除後，這位成員將無法再存取此工作空間的資料。",
       "confirm": "移除"
     },
     "grantOwner": {
@@ -642,20 +643,20 @@
     },
     "transfer": {
       "title": "轉移所有權",
-      "headline": "您確定要將此工作區轉移給 {{name}} 嗎？",
-      "subHeadline": "一旦確認轉移，您將不再是此工作區的所有者。",
+      "headline": "您確定要將此工作空間轉移給 {{name}} 嗎？",
+      "subHeadline": "移轉後，您將不再是此工作空間的擁有者。",
       "confirm": "轉移"
     },
     "leave": {
-      "title": "離開工作區",
-      "headline": "您確定要離開此工作區嗎？",
-      "subHeadline": "一旦確認離開，您將無法訪問此工作區的數據。",
+      "title": "離開工作空間",
+      "headline": "您確定要離開此工作空間嗎？",
+      "subHeadline": "離開後，您將無法再存取此工作空間的資料。",
       "confirm": "離開"
     },
     "invite": {
       "title": "邀請成員",
       "headline": "邀請成員",
-      "subHeadline": "通過電子郵件邀請您的隊友加入工作區。邀請有效期為7天。",
+      "subHeadline": "透過電子郵件邀請成員加入工作空間。邀請在 7 天內有效。",
       "addMore": "添加更多",
       "required": "電子郵件地址不能為空",
       "sentSuccess_one": "{{count}} 封邀請已發送",
@@ -664,7 +665,7 @@
     }
   },
   "settings": {
-    "title": "工作區設置",
+    "title": "工作空間設定",
     "branding": {
       "title": "品牌",
       "removeBrandingHeadline": "移除 HeyForm 品牌",
@@ -678,7 +679,7 @@
       "theme": "主題",
       "presetThemes": "預設主題",
       "brandKitHeadline": "品牌工具包",
-      "brandKitSubHeadline": "使用品牌工具包，無縫應用您工作區的視覺資產到您的表單上。上傳您的商標並創建一個工作區每位成員都能運用的主題。",
+      "brandKitSubHeadline": "上傳工作空間的標誌並建立佈景主題，所有成員都能將這些品牌元素套用到表單。",
       "brandKitPreview": {
         "number": "問題 1",
         "title": "您的名字是什麼？",
@@ -687,6 +688,20 @@
         "next": "下一步"
       }
     },
+    "connectedAccounts": {
+      "title": "已連結的帳號",
+      "description": "工作空間的所有成員都可以在任何表單的整合設定中使用這些帳號。",
+      "empty": "尚未連結任何帳號。請前往表單的整合設定連結帳號。",
+      "connectedBy": "由 {{name}} 連結",
+      "active": "已連結",
+      "needsReconnect": "需要重新連結",
+      "forms_one": "有 {{count}} 份表單使用此帳號：{{names}}",
+      "forms_other": "有 {{count}} 份表單使用此帳號：{{names}}",
+      "unused": "目前沒有表單使用此帳號",
+      "disconnect": "中斷連結",
+      "disconnectHeadline": "要中斷與 {{account}} 的連結嗎？",
+      "disconnectDescription": "HeyForm 將停止使用此帳號，並請 {{provider}} 撤銷授權。使用此帳號的整合服務將暫停傳送提交資料，直到有人選用其他帳號或重新連結此帳號。"
+    },
     "exportData": {
       "title": "匯出資料",
       "description": "通過電子郵件獲取包含所有表單和設定的文件。",
@@ -694,15 +709,15 @@
       "successTip": "當導出準備好後，您將收到包含下載鏈接的電子郵件。"
     },
     "deletion": {
-      "title": "刪除工作區",
-      "description": "刪除工作區將永久刪除所有表單和數據，請謹慎操作！",
-      "button": "刪除此工作區",
-      "headline": "驗證工作區刪除請求",
+      "title": "刪除工作空間",
+      "description": "刪除工作空間後，裡面的所有表單和資料都會永久刪除。",
+      "button": "刪除此工作空間",
+      "headline": "驗證工作空間刪除請求",
       "sentSuccess": "刪除驗證碼已發送",
       "sentFailed": "刪除驗證碼發送失敗",
-      "tip1": "如果您確定要繼續刪除工作區 <strong>{{name}}</strong>，請繼續操作。",
-      "tip2": "請注意，此操作不可逆，並將永久刪除與此工作區相關的所有數據。",
-      "tip3": "一旦您確認刪除工作區，將無法再訪問該工作區的數據。",
+      "tip1": "請確認您要刪除的工作空間是 <strong>{{name}}</strong>。",
+      "tip2": "此工作空間的所有資料都會永久刪除，無法復原。",
+      "tip3": "確認刪除後，您將無法再存取此工作空間的資料。",
       "code": {
         "label": "輸入發送到 <strong>{{email}}</strong> 的刪除驗證碼。",
         "required": "驗證碼不能為空"
@@ -712,7 +727,7 @@
       "title": "一般",
       "name": "名稱",
       "logo": "商標",
-      "pickLogo": "選擇一個適合您的工作區的商標。"
+      "pickLogo": "為工作空間選擇標誌。"
     },
     "form": {
       "exportImport": "匯出/匯入",
@@ -755,7 +770,7 @@
     "creation": {
       "title": "創建項目",
       "headline": "創建一個新項目",
-      "subHeadline": "項目是工作區內的子組，您可以添加成員以協作處理表單和集成。",
+      "subHeadline": "您可以在工作空間中依專案整理表單，邀請成員一起編輯表單及管理整合服務。",
       "name": {
         "label": "名稱",
         "required": "名稱不能為空"
@@ -871,7 +886,8 @@
         "submission_other": "{{count}} 次提交",
         "submission2_zero": "暫無提交 · 平均 {{average}}",
         "submission2_one": "{{count}} 次提交 · 平均 {{average}}",
-        "submission2_other": "{{count}} 次提交 · 平均 {{average}}"
+        "submission2_other": "{{count}} 次提交 · 平均 {{average}}",
+        "noOtherText": "選擇「其他」的人都沒有填寫說明。"
       }
     },
     "submissions": {
@@ -1078,12 +1094,60 @@
           "headline": "資料庫"
         }
       },
+      "auth": {
+        "apiKey": "API 金鑰",
+        "apiKeySaved": "已儲存金鑰（{{hint}}）。留空即可繼續使用。",
+        "connectDescription": "連結 {{name}} 帳號後，HeyForm 就能將提交資料傳送到該帳號。",
+        "connectAccount": "連結 {{name}} 帳號",
+        "reconnect": "重新連結",
+        "reconnectAccount": "重新連結 {{name}} 帳號",
+        "needsReconnect": "請重新連結 {{name}} 帳號。在此之前，系統會暫停傳送資料。",
+        "accessDenied": "未取得 {{name}} 帳號的存取授權。",
+        "connectFailed": "無法連結 {{name}} 帳號，請再試一次。",
+        "account": "帳號",
+        "accountLabel": "{{email}}（由 {{name}} 連結）",
+        "accountNeedsReconnect": "{{label}} · 需要重新連結",
+        "accountMissingAccess": "{{label}} · 尚未授權存取 {{app}}",
+        "connectAnother": "連結另一個 {{name}} 帳號",
+        "accountShared": "此工作空間的所有成員都能使用已連結的帳號。",
+        "accountsFailed": "無法載入此工作空間的帳號。"
+      },
+      "records": {
+        "title": "最近的傳送紀錄",
+        "empty": "尚未傳送任何提交資料。",
+        "succeeded": "已送達",
+        "failed": "傳送失敗",
+        "retrying": "正在重試",
+        "attempt": "第 {{attempt}} 次嘗試，最多 {{maxAttempts}} 次",
+        "waiting": "等待中",
+        "waitingCount_one": "有 {{count}} 筆提交資料等待傳送。",
+        "waitingCount_other": "有 {{count}} 筆提交資料等待傳送。"
+      },
       "apps": {
         "webhook": {
           "description": "透過 Webhook 整合，你可以在收到每次提交後立即將其傳送到任意 URL。",
           "settings": {
             "endpointUrl": {
               "label": "端點 URL"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "每收到一份回覆，就在 Google 試算表中新增一列，每道題目各佔一欄。",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "建立新的試算表",
+              "description": "儲存時，系統會在已連結的 Google 帳號中建立試算表，並以這份表單的名稱命名。"
+            },
+            "spreadsheet": {
+              "label": "試算表網址",
+              "description": "請輸入已連結帳號可編輯的試算表網址或 ID。",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "工作表",
+              "description": "第一列是欄位標題。每新增一道題目，HeyForm 就會加入對應的欄位標題。",
+              "placeholder": "第一張工作表"
             }
           }
         }
@@ -1195,6 +1259,10 @@
         "autoAdvance": {
           "headline": "自動前進",
           "subHeadline": "在單選、是/否、評分等問題中，受訪者選擇答案後直接進入下一題，無需「下一步」按鈕。"
+        },
+        "openLinksInNewTab": {
+          "headline": "在新分頁開啟外部連結",
+          "subHeadline": "啟用後，題目中的連結會在瀏覽器的新分頁開啟。將表單嵌入其他網站時，可避免連結頁面遭封鎖或無法正常顯示。"
         }
       },
       "access": {
@@ -1383,6 +1451,7 @@
         "multipleSelection": "多選",
         "randomize": "隨機化",
         "allowOther": "“其他”選項",
+        "requireOtherText": "選擇「其他」時必須填寫說明",
         "total": "總計",
         "labels": "標籤",
         "leftLabel": "左標籤",
@@ -1436,7 +1505,12 @@
             "letter": "字母",
             "number": "數字"
           },
-          "verticalAlignment": "垂直對齊"
+          "verticalAlignment": "垂直對齊",
+          "limit": {
+            "title": "每個選項的作答次數上限",
+            "description": "留空表示不限次數。某個選項達到上限後，後續填答者就無法再選取該項。",
+            "option": "選項 {{index}}"
+          }
         }
       },
       "design": {
@@ -1521,6 +1595,26 @@
           "navigate": "跳轉到",
           "calculate": "計算",
           "emptyState": "邏輯使表單能對回應做出反應。 <a>了解更多 <icon /></a>"
+        },
+        "nextQuestion": {
+          "label": "下一題",
+          "formOrder": "依表單順序進入下一題",
+          "untitled": "未命名的題目",
+          "description": "未符合任何跳題條件時，會進入這裡指定的題目。選擇「依表單順序進入下一題」即可恢復預設順序。"
+        },
+        "branching": {
+          "label": "依答案跳題",
+          "description": "為每個答案指定要前往的題目。所有答案都必須有跳題目標，這道題目也會設為必填。",
+          "incompatible": "請先關閉多選，再設定依答案跳題。",
+          "destinationPlaceholder": "選擇要前往的題目",
+          "destinationRequired": "請指定選擇此答案後要前往的題目",
+          "untitledOption": "選項 {{index}}",
+          "droppedRules_one": "有 1 條現有的跳題規則無法對應到單一選項，儲存時將會移除。",
+          "droppedRules_other": "有 {{count}} 條現有的跳題規則無法對應到單一選項，儲存時將會移除。",
+          "incomplete": "部分答案尚未指定跳題目標",
+          "requiredLocked": "啟用依答案跳題時，此題必須設為必填",
+          "settingLocked": "啟用依答案跳題時，無法使用這項設定",
+          "publishError": "「{{title}}」已啟用依答案跳題。請將此題設為必填單選題，並在邏輯設定中為每個答案指定跳題目標。"
         }
       },
       "preview": {
@@ -1600,6 +1694,10 @@
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
     "template": {
       "headline": "範本",
+      "emptyHeadline": "目前沒有可用的範本",
+      "emptyDescription": "您可以從 JSON 匯入表單，也可以返回並建立空白表單。",
+      "loadError": "無法載入範本。請重新開啟此視窗再試一次。",
+      "importJson": "從 JSON 匯入",
       "categories": [
         "調查問卷",
         "潛在客戶生成",
@@ -1661,12 +1759,13 @@
   },
   "user": {
     "headline": "設定",
-    "subHeadline": "帳戶設定的更改將應用於您所有的工作區。",
+    "subHeadline": "帳戶設定的更改將應用於您所有的工作空間。",
     "avatar": {
       "headline": "頭像",
       "subHeadline": "預設使用 Gravatar 作為您的 HeyForm 頭像，您可以在這裡上傳自訂頭像。"
     },
     "name": "您的姓名",
+    "managedBy": "由 {{provider}} 管理。在該服務所做的變更會在您下次登入時生效。",
     "email": {
       "headline": "更改電子郵件地址",
       "subHeadline": "我們將發送一個6位數的驗證碼到您的電子郵件。",
@@ -1685,30 +1784,105 @@
     },
     "deletion": {
       "headline": "刪除帳戶",
-      "subHeadline": "您的帳戶和由您獨自擁有的工作區將被永久刪除。",
-      "tip": "此操作無法復原。由您獨自擁有的工作區及其中的表單和提交資料將被刪除。您將退出其他所有工作區。",
+      "subHeadline": "您的帳戶和由您獨自擁有的工作空間將被永久刪除。",
+      "tip": "此操作無法復原。由您獨自擁有的工作空間及其中的表單和提交資料將被刪除。您將退出其他所有工作空間。",
       "code": {
-        "label": "請輸入發送到<strong>{{email}}</strong>的刪除碼。",
+        "label": "請輸入寄至 <strong>{{email}}</strong> 的刪除驗證碼。",
         "required": "驗證碼不能為空"
       },
       "sentSuccess": "已發送刪除驗證碼",
       "sentFailed": "發送刪除驗證碼失敗",
-      "button": "删除我的帐户",
+      "button": "刪除我的帳戶",
       "scheduled": {
-        "title": "您的帳戶已安排删除",
-        "description": "包括但不限於工作区、项目、表单和提交内容在内的所有账户数据将在删除请求后的{{remainingTime}}小时内被永久删除。\n如果这是一个错误操作，您可以在下方取消账户删除。",
-        "cancel": "取消排程刪除"
+        "title": "已排定刪除您的帳戶",
+        "description": "提出刪除申請後，您的所有帳戶資料（包括工作空間、專案、表單和提交紀錄）將在 {{remainingTime}} 小時內永久刪除。\n若是誤操作，您可以在下方取消刪除帳戶。",
+        "cancel": "取消刪除帳戶"
       }
     }
   },
   "template": {
     "use": {
       "title": "範本",
-      "workspace": "工作區",
-      "createWorkspace": "建立工作區",
+      "workspace": "工作空間",
+      "createWorkspace": "建立工作空間",
       "project": "專案",
       "createProject": "建立專案",
       "submit": "從此範本開始使用"
+    }
+  },
+  "apiAccess": {
+    "account": "帳戶",
+    "keys": "API 金鑰",
+    "description": "詳情請參閱 <a>REST API 文件</a>。",
+    "create": "建立 API 金鑰",
+    "name": "金鑰名稱",
+    "workspaceAccess": "工作空間存取範圍",
+    "all": "所有工作空間",
+    "allHint": "包含您目前所屬及日後加入的工作空間。",
+    "selected": "僅限選取的工作空間",
+    "selectedHint": "請至少選取一個您所屬的工作空間。",
+    "noWorkspaces": "您尚未加入任何工作空間。",
+    "chooseWorkspaces": "選取工作空間",
+    "removeWorkspace": "移除 {{name}}",
+    "permissions": "權限",
+    "permissionAvailability": "您只能選取自己在每個所選工作空間中都具備的權限。",
+    "permissionCount": "已選取 {{count}} 項，共 {{total}} 項",
+    "expiration": "有效期限",
+    "lifetime": {
+      "1m": "1 個月",
+      "1y": "1 年",
+      "custom": "自訂日期",
+      "never": "永不到期"
+    },
+    "expiresOn": "到期日期",
+    "expiresOnHint": "在所選日期結束前皆有效，以 UTC 為準。",
+    "expiresAt": "到期時間：{{date}}（UTC）",
+    "expired": "已到期",
+    "createError": "無法建立 API 金鑰。請檢查有效期限和工作空間存取範圍，再試一次。",
+    "loadError": "無法載入 API 存取設定。",
+    "retry": "再試一次",
+    "copyHint": "請立即複製這組金鑰，金鑰只會顯示這一次。",
+    "newKey": "新的 API 金鑰",
+    "done": "完成",
+    "empty": "您尚未建立 API 金鑰。",
+    "accessSummary": "{{workspaces}}，{{permissions}}",
+    "workspaceCount_one": "{{count}} 個工作空間",
+    "workspaceCount_other": "{{count}} 個工作空間",
+    "scopeCount_one": "{{count}} 項權限",
+    "scopeCount_other": "{{count}} 項權限",
+    "revoked": "已撤銷",
+    "actions": "管理 {{name}}",
+    "edit": "編輯存取權限",
+    "editError": "無法儲存存取權限。請確認您的工作空間權限，再試一次。",
+    "delete": "刪除",
+    "deleteTitle": "要刪除 API 金鑰嗎？",
+    "deleteHint": "使用 {{name}} 的請求將立即失效。",
+    "deleteError": "無法刪除 API 金鑰。",
+    "regenerate": "重新產生",
+    "regenerateTitle": "要重新產生 API 金鑰嗎？",
+    "regenerateHint": "{{name}} 的舊金鑰將立即失效。新金鑰會沿用原有的有效期限、權限和工作空間存取範圍。",
+    "regenerateError": "無法重新產生 API 金鑰。",
+    "groups": {
+      "workspaces": "工作空間",
+      "users": "使用者",
+      "projects": "專案",
+      "forms": "表單",
+      "members": "成員",
+      "submissions": "提交紀錄",
+      "webhooks": "Webhook"
+    },
+    "scopes": {
+      "workspaces:read": "檢視工作空間",
+      "workspaces:write": "編輯工作空間設定",
+      "users:read": "檢視工作空間使用者",
+      "projects:read": "檢視專案",
+      "projects:write": "建立專案及變更專案名稱",
+      "forms:read": "檢視表單",
+      "forms:write": "建立、編輯及發布表單",
+      "members:read": "檢視工作空間成員",
+      "members:write": "邀請及移除工作空間成員",
+      "submissions:read": "檢視提交紀錄",
+      "submissions:write": "編輯及封存提交紀錄"
     }
   }
 }
