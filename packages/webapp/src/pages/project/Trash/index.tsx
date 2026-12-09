@@ -60,12 +60,11 @@ export default function ProjectTrash() {
           </div>
         }
         emptyRender={() => (
-          <div className="border-accent-light flex flex-1 items-center justify-center rounded-lg border border-dashed py-36 shadow-sm">
-            <EmptyState
-              headline={t('project.trash.headline')}
-              subHeadline={t('project.trash.subHeadline')}
-            />
-          </div>
+          <EmptyState
+            className="flex-1 justify-center"
+            headline={t('project.trash.headline')}
+            subHeadline={t('project.trash.subHeadline')}
+          />
         )}
       >
         <div className="divide-accent-light mt-4 divide-y">
