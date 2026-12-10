@@ -539,21 +539,21 @@
     "subHeadline": "使用 {{name}} 将 HeyForm 与您喜欢的应用集成，例如聊天、电子邮件或短信。",
     "would": "{{name}} 希望能够：",
     "scopes": [
-      "工作区读取",
-      "检索您 HeyForm 账户中所有工作区的数据",
-      "项目读取",
-      "检索您 HeyForm 工作区中所有项目的数据",
-      "表单读取",
-      "检索您 HeyForm 项目中所有表单的数据",
-      "提交读取",
-      "检索您收集的表单提交数据",
-      "账户读取",
-      "检索您的 HeyForm 账户信息"
+      "读取工作空间",
+      "查看您在 HeyForm 中所有工作空间的数据",
+      "读取项目",
+      "查看 HeyForm 工作空间中的所有项目",
+      "读取表单",
+      "查看 HeyForm 项目中的所有表单",
+      "读取提交记录",
+      "查看您收集的表单提交数据",
+      "读取账户",
+      "查看您的 HeyForm 账户信息"
     ]
   },
   "workspace": {
-    "notExist": "该工作区不存在。",
-    "noAccess": "你没有访问此工作区的权限。",
+    "notExist": "该工作空间不存在。",
+    "noAccess": "你没有访问此工作空间的权限。",
     "appearance": {
       "title": "外观",
       "system": "系统偏好",
@@ -561,9 +561,9 @@
       "dark": "深色模式"
     },
     "sidebar": {
-      "workspaces": "工作区",
+      "workspaces": "工作空间",
       "projects": "项目",
-      "noProjects": "您可以联系工作区所有者将您添加到项目中，或者您可以创建一个新项目。",
+      "noProjects": "您可以联系工作空间所有者，请对方将您加入项目，也可以自己创建项目。",
       "search": "搜索",
       "viewProfile": "查看资料",
       "accountSettings": "设置",
@@ -577,19 +577,19 @@
       "whatsNew": "新功能"
     },
     "creation": {
-      "title": "创建工作区",
-      "headline": "创建新工作区",
-      "subHeadline": "工作区是一个共享环境，成员可以在其中进行协作。创建工作区后，您可以邀请其他人加入。",
+      "title": "创建工作空间",
+      "headline": "创建新工作空间",
+      "subHeadline": "成员可以在工作空间中协作。创建后，您就可以邀请其他人加入。",
       "name": {
-        "label": "工作区名称",
-        "required": "工作区名称不能为空"
+        "label": "工作空间名称",
+        "required": "工作空间名称不能为空"
       },
       "logo": "标志 <span>($t(components.optional))</span>"
     },
     "invitation": {
       "title": "邀请",
-      "headline": "您已被邀请加入 <span1>{{owner}}</span1> 的工作区：<span2>{{name}}</span2>",
-      "subHeadline": "立即加入工作区并开始协作吧！",
+      "headline": "您已被邀请加入 <span1>{{owner}}</span1> 的工作空间：<span2>{{name}}</span2>",
+      "subHeadline": "立即加入工作空间并开始协作吧！",
       "join": "加入"
     }
   },
@@ -605,7 +605,7 @@
     "members": "成员",
     "storage": "存储空间",
     "recentForms": "最近的表单",
-    "noForms": "工作区中没有表单",
+    "noForms": "工作空间中没有表单",
     "pickTemplate": "只需选择一个模板或从空白表单开始。",
     "search": {
       "actions": "操作",
@@ -630,8 +630,8 @@
     "menuTip": "转移、删除等...",
     "remove": {
       "title": "移除",
-      "headline": "您确定要把 {{name}} 从此工作区移除吗？",
-      "subHeadline": "一旦确认，该成员将无法访问此工作区的数据。",
+      "headline": "您确定要把 {{name}} 从此工作空间移除吗？",
+      "subHeadline": "移除后，该成员将无法再访问此工作空间的数据。",
       "confirm": "移除"
     },
     "grantOwner": {
@@ -646,20 +646,20 @@
     },
     "transfer": {
       "title": "转移所有权",
-      "headline": "您确定要将此工作区转移给 {{name}} 吗？",
-      "subHeadline": "一旦确认转移，您将不再是此工作区的所有者。",
+      "headline": "您确定要将此工作空间转移给 {{name}} 吗？",
+      "subHeadline": "转移后，您将不再是此工作空间的所有者。",
       "confirm": "转移"
     },
     "leave": {
-      "title": "离开工作区",
-      "headline": "您确定要离开此工作区吗？",
-      "subHeadline": "一旦确认离开，您将无法访问此工作区的数据。",
+      "title": "离开工作空间",
+      "headline": "您确定要离开此工作空间吗？",
+      "subHeadline": "离开后，您将无法再访问此工作空间的数据。",
       "confirm": "离开"
     },
     "invite": {
       "title": "邀请成员",
       "headline": "邀请成员",
-      "subHeadline": "通过电子邮件邀请您的队友加入工作区。邀请有效期为7天。",
+      "subHeadline": "通过电子邮件邀请成员加入工作空间。邀请在 7 天内有效。",
       "addMore": "添加更多",
       "required": "电子邮件地址不能为空",
       "sentSuccess_one": "{{count}} 封邀请已发送",
@@ -668,12 +668,12 @@
     }
   },
   "settings": {
-    "title": "工作区设置",
+    "title": "工作空间设置",
     "general": {
       "title": "通用",
       "name": "名称",
       "logo": "标志（Logo）",
-      "pickLogo": "为您的工作区选择一个标志。"
+      "pickLogo": "为您的工作空间选择一个标志。"
     },
     "branding": {
       "title": "品牌",
@@ -688,7 +688,7 @@
       "theme": "主题",
       "presetThemes": "预设主题",
       "brandKitHeadline": "品牌工具包",
-      "brandKitSubHeadline": "使用品牌工具包将工作区的视觉资产无缝应用到您的表单中。上传您的标志并创建每个成员都可以使用的主题。",
+      "brandKitSubHeadline": "上传工作空间的标志并创建主题，所有成员都能将这些品牌元素应用到表单中。",
       "brandKitPreview": {
         "number": "问题 1",
         "title": "你的名字是什么？",
@@ -699,16 +699,17 @@
     },
     "connectedAccounts": {
       "title": "已连接的账号",
-      "description": "为集成连接的账号。工作区内的所有成员都可以在任何表单中使用。",
+      "description": "工作空间中的所有成员都可以在任意表单的集成设置中使用这些账号。",
       "empty": "尚未连接任何账号。请在表单的集成中连接。",
       "connectedBy": "由 {{name}} 连接",
       "active": "已连接",
       "needsReconnect": "需要重新连接",
+      "forms_one": "{{count}} 个表单在使用：{{names}}",
       "forms_other": "{{count}} 个表单在使用：{{names}}",
       "unused": "没有表单在使用",
       "disconnect": "断开连接",
-      "disconnectHeadline": "断开 {{account}}？",
-      "disconnectDescription": "HeyForm 将停止使用此账号，并请求 {{provider}} 撤销其访问权限。使用它的集成将暂停，其提交数据将等待，直到有人选择其他账号或重新连接此账号。"
+      "disconnectHeadline": "断开与 {{account}} 的连接？",
+      "disconnectDescription": "HeyForm 将停止使用此账号，并请 {{provider}} 撤销授权。使用此账号的集成将暂停发送提交数据，直到有人选择其他账号或重新连接此账号。"
     },
     "exportData": {
       "title": "导出数据",
@@ -717,15 +718,15 @@
       "successTip": "当导出准备好后，您将收到包含下载链接的电子邮件。"
     },
     "deletion": {
-      "title": "删除工作区",
-      "description": "删除工作区将永久删除所有表单和数据，请谨慎操作！",
-      "button": "删除此工作区",
-      "headline": "验证工作区删除请求",
+      "title": "删除工作空间",
+      "description": "删除工作空间后，其中的所有表单和数据都将永久删除。",
+      "button": "删除此工作空间",
+      "headline": "验证工作空间删除请求",
       "sentSuccess": "删除验证码已发送",
       "sentFailed": "删除验证码发送失败",
-      "tip1": "如果您确定要继续删除工作区 <strong>{{name}}</strong>，请继续操作。",
-      "tip2": "请注意，此操作不可逆，并将永久删除与此工作区相关的所有数据。",
-      "tip3": "一旦您确认删除工作区，将无法再访问该工作区的数据。",
+      "tip1": "请确认您要删除的工作空间是 <strong>{{name}}</strong>。",
+      "tip2": "此工作空间的所有数据都将永久删除，无法恢复。",
+      "tip3": "确认删除后，您将无法再访问此工作空间的数据。",
       "code": {
         "label": "输入发送到 <strong>{{email}}</strong> 的删除验证码。",
         "required": "验证码不能为空"
@@ -772,7 +773,7 @@
     "creation": {
       "title": "创建项目",
       "headline": "创建一个新项目",
-      "subHeadline": "项目是工作区内的子组，您可以添加成员以协作处理表单和集成。",
+      "subHeadline": "您可以在工作空间中按项目组织表单，邀请成员一起编辑表单和管理集成。",
       "name": {
         "label": "名称",
         "required": "名称不能为空"
@@ -939,7 +940,8 @@
         "submission_other": "{{count}} 次提交",
         "submission2_zero": "暂无提交 · 平均 {{average}}",
         "submission2_one": "{{count}} 次提交 · 平均 {{average}}",
-        "submission2_other": "{{count}} 次提交 · 平均 {{average}}"
+        "submission2_other": "{{count}} 次提交 · 平均 {{average}}",
+        "noOtherText": "选择“其他”的人都没有填写说明。"
       }
     },
     "customReport": {
@@ -1176,8 +1178,8 @@
         "accountNeedsReconnect": "{{label}} · 需要重新连接",
         "accountMissingAccess": "{{label}} · 尚未允许 {{app}} 访问",
         "connectAnother": "连接其他 {{name}} 账号",
-        "accountShared": "账号对此工作区的所有成员共享。",
-        "accountsFailed": "无法加载工作区的账号。"
+        "accountShared": "此工作空间的所有成员均可使用已连接的账号。",
+        "accountsFailed": "无法加载工作空间的账号。"
       },
       "records": {
         "title": "最近发送记录",
@@ -1187,6 +1189,7 @@
         "retrying": "重试中",
         "attempt": "第 {{attempt}} 次尝试，共 {{maxAttempts}} 次",
         "waiting": "等待中",
+        "waitingCount_one": "{{count}} 条提交等待发送。",
         "waitingCount_other": "{{count}} 条提交等待发送。"
       },
       "apps": {
@@ -1199,7 +1202,7 @@
           }
         },
         "googlesheets": {
-          "description": "每次收到提交时，在 Google 表格电子表格中添加一行，每个问题对应一列。",
+          "description": "每收到一份答卷，就在 Google 表格中添加一行，每道题对应一列。",
           "settings": {
             "createSpreadsheet": {
               "label": "新建电子表格",
@@ -1527,6 +1530,7 @@
         "multipleSelection": "多选",
         "randomize": "随机化",
         "allowOther": "“其他”选项",
+        "requireOtherText": "选择“其他”时必须填写说明",
         "total": "总计",
         "labels": "标签",
         "leftLabel": "左标签",
@@ -1580,7 +1584,12 @@
             "letter": "字母",
             "number": "数字"
           },
-          "verticalAlignment": "垂直对齐"
+          "verticalAlignment": "垂直对齐",
+          "limit": {
+            "title": "每个选项的回答次数上限",
+            "description": "留空表示不限次数。某个选项达到上限后，后续填写者将无法再选择该项。",
+            "option": "选项 {{index}}"
+          }
         }
       },
       "design": {
@@ -1667,15 +1676,15 @@
           "calculate": "计算"
         },
         "nextQuestion": {
-          "label": "下一问题",
-          "formOrder": "按表单顺序的下一项",
+          "label": "下一题",
+          "formOrder": "按表单顺序进入下一题",
           "untitled": "未命名问题",
-          "description": "当没有匹配的条件跳转时使用。选择“按表单顺序的下一项”可恢复默认顺序。"
+          "description": "未满足任何跳转条件时，将进入这里指定的问题。选择“按表单顺序进入下一题”可恢复默认顺序。"
         },
         "branching": {
           "label": "按答案分支",
           "description": "将每个答案分别导向对应的问题。每个选项都需要指定目标，且该问题将被设为必答。",
-          "incompatible": "请关闭多选和“其他”选项，才能按答案分支。",
+          "incompatible": "请先关闭多选，再按答案设置分支。",
           "destinationPlaceholder": "选择目标",
           "destinationRequired": "请选择此答案的去向",
           "untitledOption": "选项 {{index}}",
@@ -1684,7 +1693,7 @@
           "incomplete": "部分答案尚未指定目标",
           "requiredLocked": "此问题按答案分支时，该问题为必答",
           "settingLocked": "此问题按答案分支时，该设置不可用",
-          "publishError": "“{{title}}”按答案分支，因此必须设为必答、单选且不含“其他”选项，并且每个选项都需要指定目标。请打开其逻辑设置完成配置。"
+          "publishError": "“{{title}}”已启用按答案分支。请将此题设为必答单选题，并在逻辑设置中为每个答案指定跳转目标。"
         }
       },
       "preview": {
@@ -1750,8 +1759,8 @@
   "template": {
     "use": {
       "title": "模板",
-      "workspace": "工作区",
-      "createWorkspace": "创建一个工作区",
+      "workspace": "工作空间",
+      "createWorkspace": "创建一个工作空间",
       "project": "项目",
       "createProject": "创建一个项目",
       "submit": "从这个模板开始"
@@ -1763,16 +1772,16 @@
     "description": "详情请查看 <a>REST API 文档</a>。",
     "create": "创建 API 密钥",
     "name": "密钥名称",
-    "workspaceAccess": "工作区访问范围",
-    "all": "所有工作区",
-    "allHint": "包括你现在及将来加入的工作区。",
-    "selected": "仅选中的工作区",
-    "selectedHint": "请选择至少一个你所在的工作区。",
-    "noWorkspaces": "你还没有加入任何工作区。",
-    "chooseWorkspaces": "选择工作区",
+    "workspaceAccess": "工作空间访问范围",
+    "all": "所有工作空间",
+    "allHint": "包括你现在及将来加入的工作空间。",
+    "selected": "仅选中的工作空间",
+    "selectedHint": "请选择至少一个你所在的工作空间。",
+    "noWorkspaces": "你还没有加入任何工作空间。",
+    "chooseWorkspaces": "选择工作空间",
     "removeWorkspace": "移除 {{name}}",
     "permissions": "权限",
-    "permissionAvailability": "只能选择你在每个所选工作区都拥有的权限。",
+    "permissionAvailability": "只能选择你在每个所选工作空间都拥有的权限。",
     "permissionCount": "已选 {{count}} / {{total}} 项",
     "expiration": "有效期",
     "lifetime": {
@@ -1785,7 +1794,7 @@
     "expiresOnHint": "有效至所选日期的 UTC 日终。",
     "expiresAt": "到期时间 {{date}} UTC",
     "expired": "已到期",
-    "createError": "无法创建 API 密钥。请检查有效期和工作区权限后重试。",
+    "createError": "无法创建 API 密钥。请检查有效期和工作空间权限后重试。",
     "loadError": "无法载入 API 访问设置。",
     "retry": "重试",
     "copyHint": "请立即复制此密钥。它只会显示一次。",
@@ -1793,22 +1802,24 @@
     "done": "完成",
     "empty": "你还没有 API 密钥。",
     "accessSummary": "{{workspaces}}，{{permissions}}",
-    "workspaceCount_other": "{{count}} 个工作区",
+    "workspaceCount_one": "{{count}} 个工作空间",
+    "workspaceCount_other": "{{count}} 个工作空间",
+    "scopeCount_one": "{{count}} 项权限",
     "scopeCount_other": "{{count}} 项权限",
     "revoked": "已撤销",
     "actions": "管理 {{name}}",
     "edit": "编辑授权",
-    "editError": "无法保存授权。请检查工作区权限后重试。",
+    "editError": "无法保存授权。请检查工作空间权限后重试。",
     "delete": "删除",
     "deleteTitle": "删除 API 密钥？",
     "deleteHint": "使用 {{name}} 的请求将立即失效。",
     "deleteError": "无法删除 API 密钥。",
     "regenerate": "轮换",
     "regenerateTitle": "轮换 API 密钥？",
-    "regenerateHint": "{{name}} 的旧密钥将立即失效。新密钥会沿用当前的到期时间、权限和工作区授权。",
+    "regenerateHint": "{{name}} 的旧密钥将立即失效。新密钥会沿用当前的到期时间、权限和工作空间授权。",
     "regenerateError": "无法轮换 API 密钥。",
     "groups": {
-      "workspaces": "工作区",
+      "workspaces": "工作空间",
       "users": "用户",
       "projects": "项目",
       "forms": "表单",
@@ -1817,22 +1828,22 @@
       "webhooks": "Webhook"
     },
     "scopes": {
-      "workspaces:read": "查看工作区",
-      "workspaces:write": "编辑工作区设置",
-      "users:read": "查看工作区用户",
+      "workspaces:read": "查看工作空间",
+      "workspaces:write": "编辑工作空间设置",
+      "users:read": "查看工作空间用户",
       "projects:read": "查看项目",
       "projects:write": "创建和重命名项目",
       "forms:read": "查看表单",
       "forms:write": "创建、编辑和发布表单",
-      "members:read": "查看工作区成员",
-      "members:write": "邀请和移除工作区成员",
+      "members:read": "查看工作空间成员",
+      "members:write": "邀请和移除工作空间成员",
       "submissions:read": "查看提交记录",
       "submissions:write": "编辑和归档提交记录"
     }
   },
   "user": {
     "headline": "设置",
-    "subHeadline": "账户设置的更改将应用于您所有的工作区。",
+    "subHeadline": "账户设置的更改将应用于您所有的工作空间。",
     "avatar": {
       "headline": "头像",
       "subHeadline": "默认使用 Gravatar 作为您的 HeyForm 头像，您可以在这里上传自定义头像。"
@@ -1857,19 +1868,19 @@
     },
     "deletion": {
       "headline": "删除账户",
-      "subHeadline": "您的账户和由您独自拥有的工作区将被永久删除。",
-      "tip": "此操作无法撤销。由您独自拥有的工作区及其中的表单和提交将被删除。您将退出其他所有工作区。",
+      "subHeadline": "您的账户和由您独自拥有的工作空间将被永久删除。",
+      "tip": "此操作无法撤销。由您独自拥有的工作空间及其中的表单和提交将被删除。您将退出其他所有工作空间。",
       "code": {
-        "label": "请输入发送到<strong>{{email}}</strong>的删除码。",
+        "label": "请输入发送至 <strong>{{email}}</strong> 的删除验证码。",
         "required": "验证码不能为空"
       },
       "sentSuccess": "删除验证码已发送",
       "sentFailed": "发送删除验证码失败",
       "button": "删除我的账户",
       "scheduled": {
-        "title": "您的账户已被安排删除",
-        "description": "您的所有账户数据，包括但不限于工作区、项目、表单和提交内容，将在删除请求后的{{remainingTime}}小时内被永久删除。\n如果这是一个错误操作，您可以在下方取消账户删除。",
-        "cancel": "取消安排删除"
+        "title": "已安排删除您的账户",
+        "description": "提出删除申请后，您的所有账户数据（包括工作空间、项目、表单和提交记录）将在 {{remainingTime}} 小时内永久删除。\n如果是误操作，您可以在下方取消删除账户。",
+        "cancel": "取消删除账户"
       }
     }
   }
