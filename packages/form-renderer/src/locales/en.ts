@@ -47,6 +47,7 @@ export default {
   'End date is not valid': 'End date is not valid',
   'End date must be after start date': 'End date must be after start date',
   'Response ID': 'Response ID',
+  'Embedded content': 'Embedded content',
   'Thank you!': 'Thank you!',
   'Thanks for completing this form. Now create your own form.':
     'Thanks for completing this form. Now create your own form.',
