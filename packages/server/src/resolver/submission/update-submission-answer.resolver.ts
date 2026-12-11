@@ -1,4 +1,4 @@
-import { Answer } from '@heyform-inc/shared-types-enums'
+import { Answer, SubmissionStatusEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Form, FormGuard } from '@decorator'
@@ -52,7 +52,7 @@ export class UpdateSubmissionAnswerResolver {
 
     const submission = await this.submissionService.findByFormId(input.formId, input.submissionId)
 
-    if (!submission) {
+    if (!submission || submission.status !== SubmissionStatusEnum.PUBLIC) {
       throw new BadRequestException('The submission dose not exist.')
     }
 

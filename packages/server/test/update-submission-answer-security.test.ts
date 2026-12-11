@@ -1,15 +1,16 @@
-import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import { FieldKindEnum, SubmissionStatusEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException } from '@nestjs/common'
 import assert from 'assert'
 
 import { UpdateSubmissionAnswerResolver } from '../src/resolver/submission/update-submission-answer.resolver'
 
-function createService(existingAnswer = true) {
+function createService(existingAnswer = true, status = SubmissionStatusEnum.PUBLIC) {
   const writes: Array<{ kind: 'create' | 'update'; answer: any }> = []
   const service = {
     async findByFormId() {
       return {
-        answers: existingAnswer ? [{ id: 'url_1' }] : []
+        answers: existingAnswer ? [{ id: 'url_1' }] : [],
+        status
       }
     },
     async createAnswer(_submissionId: string, answer: any) {
@@ -168,10 +169,30 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
   assert.deepStrictEqual(writes, [])
 }
 
+async function testRejectsNonRetainedSubmission() {
+  const { service, writes } = createService(true, SubmissionStatusEnum.PRIVATE)
+  const resolver = new UpdateSubmissionAnswerResolver(service as any)
+
+  await assert.rejects(
+    () =>
+      resolver.updateSubmissionAnswer(form, {
+        answer: {
+          id: 'url_1',
+          value: 'https://legit.example/path'
+        },
+        formId: 'form_1',
+        submissionId: 'submission_1'
+      }),
+    /submission dose not exist/
+  )
+  assert.deepStrictEqual(writes, [])
+}
+
 async function run() {
   await testRejectsUnsafeValueUsingServerFieldKind()
   await testPersistsOnlyServerDerivedAnswerMetadata()
   await testRejectsUnknownAndUnsafeSpecialFields()
+  await testRejectsNonRetainedSubmission()
 }
 
 if (require.main === module) {
