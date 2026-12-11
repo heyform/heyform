@@ -9,9 +9,14 @@ export interface OidcSocialLoginOptions {
   clientId: string
   clientSecret: string
   clientAuthMethod?: 'client_secret_basic' | 'client_secret_post'
+  // The claim that marks the email address as verified, `email_verified` unless the provider
+  // uses another one
+  emailVerifiedClaim?: string
   issuer: string
   redirectUrl: string
 }
+
+const DEFAULT_EMAIL_VERIFIED_CLAIM = 'email_verified'
 
 export interface OidcAuthorizationRequest {
   url: string
@@ -99,7 +104,14 @@ export class OidcSocialLogin {
       ...userInfo
     }
     const issuer = configuration.serverMetadata().issuer
-    const emailClaims = typeof userInfo.email === 'string' ? userInfo : idClaims
+    const emailVerifiedClaim = this.options.emailVerifiedClaim || DEFAULT_EMAIL_VERIFIED_CLAIM
+    // The address and the claim that verifies it always come from the same source. A custom
+    // claim is read from the signed ID token only, because UserInfo can return the email
+    // without it (Microsoft Entra ID's does, for `xms_edov`).
+    const emailClaims =
+      emailVerifiedClaim === DEFAULT_EMAIL_VERIFIED_CLAIM && typeof userInfo.email === 'string'
+        ? userInfo
+        : idClaims
     const email =
       typeof emailClaims?.email === 'string' ? emailClaims.email.trim().toLowerCase() : undefined
     const providerName = this.firstString(claims.name)?.trim()
@@ -118,7 +130,7 @@ export class OidcSocialLogin {
       openId: oidcIdentityKey(issuer, subject),
       issuer,
       subject,
-      emailVerified: emailClaims?.email_verified === true,
+      emailVerified: emailClaims?.[emailVerifiedClaim] === true,
       providerName,
       user: {
         email,

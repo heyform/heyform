@@ -16,6 +16,7 @@ import {
   OIDC_CLIENT_AUTH_METHOD,
   OIDC_CLIENT_ID,
   OIDC_CLIENT_SECRET,
+  OIDC_EMAIL_VERIFIED_CLAIM,
   OIDC_ISSUER,
   OIDC_SYNC_NAME
 } from '@environments'
@@ -63,6 +64,7 @@ const oidcClient = new OidcSocialLogin({
   clientId: OIDC_CLIENT_ID,
   clientSecret: OIDC_CLIENT_SECRET,
   clientAuthMethod: OIDC_CLIENT_AUTH_METHOD,
+  emailVerifiedClaim: OIDC_EMAIL_VERIFIED_CLAIM,
   issuer: OIDC_ISSUER,
   redirectUrl: `${APP_HOMEPAGE_URL}/connect/${OIDC_LOGIN_KIND}/callback`
 })
