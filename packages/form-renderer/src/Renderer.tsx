@@ -1,6 +1,7 @@
 import { ActionEnum, FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import clsx from 'clsx'
+import i18n from 'i18next'
 import type { FC } from 'react'
 import { useEffect, useMemo, useReducer, useState } from 'react'
 
@@ -233,6 +234,8 @@ export const FormRenderer: FC<FormRendererProps> = ({
     <StoreContext.Provider value={{ state, dispatch }}>
       <Tooltip.Provider delayDuration={100}>
         <div
+          lang={state.locale}
+          dir={i18n.dir(state.locale)}
           className={clsx(
             'heyform-root',
             {

@@ -16,6 +16,7 @@ import { normalizeAIRichText } from './ai-rich-text'
 import { mapToObject } from './map-to-object'
 
 export const TRANSLATION_LANGUAGE_NAMES = {
+  ar: 'Arabic',
   cs: 'Czech',
   de: 'German',
   en: 'American English',

@@ -63,6 +63,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "Angielski (Wielka Brytania)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabski"
     }
   },
   "timezones": {
