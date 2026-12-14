@@ -144,6 +144,10 @@ export const OIDC_DISPLAY_NAME: string = process.env.OIDC_DISPLAY_NAME || 'SSO'
 export const OIDC_DISPLAY_ICON_URL: string = process.env.OIDC_DISPLAY_ICON_URL || ''
 export const OIDC_CLIENT_AUTH_METHOD = (process.env.OIDC_CLIENT_AUTH_METHOD ||
   'client_secret_basic') as 'client_secret_basic' | 'client_secret_post'
+// The ID token claim that marks the email address as verified. Providers that never send
+// `email_verified` have their own, such as `xms_edov` on Microsoft Entra ID.
+export const OIDC_EMAIL_VERIFIED_CLAIM: string =
+  process.env.OIDC_EMAIL_VERIFIED_CLAIM?.trim() || 'email_verified'
 export const OIDC_ALLOW_PROVISIONING: boolean = helper.isTrue(process.env.OIDC_ALLOW_PROVISIONING)
 // Let the identity provider own the name of users who sign in with OIDC: it's refreshed from
 // the `name` claim at each OIDC sign-in, and those users can't edit it in HeyForm.

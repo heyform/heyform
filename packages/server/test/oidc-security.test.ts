@@ -83,11 +83,15 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
 
 const { OidcSocialLogin, oidcIdentityKey } = require('../src/utils/social-login/oidc')
 
-function createClient(clientAuthMethod?: 'client_secret_basic' | 'client_secret_post') {
+function createClient(
+  clientAuthMethod?: 'client_secret_basic' | 'client_secret_post',
+  emailVerifiedClaim?: string
+) {
   return new OidcSocialLogin({
     clientId: 'heyform',
     clientSecret: 'client_secret',
     clientAuthMethod,
+    emailVerifiedClaim,
     issuer,
     redirectUrl: 'https://forms.example.com/connect/oidc/callback'
   })
@@ -200,6 +204,159 @@ async function testEmailVerificationCannotCrossClaimSources() {
   )
 }
 
+// A provider with its own claim, as Microsoft Entra ID is set up with `xms_edov`
+function customClaimUserInfo() {
+  return createClient(undefined, 'xms_edov').getUserInfo(
+    { code: 'authorization_code', state: 'state_1' },
+    'state_1',
+    { codeVerifier: 'pkce_verifier', nonce: 'oidc_nonce' }
+  )
+}
+
+async function testCustomEmailVerifiedClaimIsReadFromTheIdToken() {
+  resetClaims()
+  idTokenClaims = {
+    sub: 'subject_1',
+    email: 'User@Example.com',
+    xms_edov: true,
+    name: 'Example User'
+  }
+  // Entra's UserInfo returns the email without any verification claim
+  userInfoClaims = {
+    sub: 'subject_1',
+    email: 'user@example.com',
+    name: 'Example User'
+  }
+
+  const result = await customClaimUserInfo()
+
+  assert.strictEqual(result.user.email, 'user@example.com')
+  assert.strictEqual(result.emailVerified, true)
+}
+
+async function testCustomEmailVerifiedClaimMustBeTrue() {
+  for (const value of [false, 'true', 1, null]) {
+    resetClaims()
+    idTokenClaims = {
+      sub: 'subject_1',
+      email: 'user@example.com',
+      xms_edov: value,
+      name: 'Example User'
+    }
+
+    const result = await customClaimUserInfo()
+
+    assert.strictEqual(
+      result.emailVerified,
+      false,
+      `only the boolean true verifies the email, not ${JSON.stringify(value)}`
+    )
+  }
+
+  resetClaims()
+  const missing = await customClaimUserInfo()
+
+  assert.strictEqual(
+    missing.emailVerified,
+    false,
+    'email_verified must not verify the email once another claim is configured'
+  )
+}
+
+async function testCustomEmailVerifiedClaimIgnoresUserInfo() {
+  resetClaims()
+  idTokenClaims = {
+    sub: 'subject_1',
+    email: 'user@example.com',
+    name: 'Example User'
+  }
+  userInfoClaims = {
+    sub: 'subject_1',
+    email: 'user@example.com',
+    xms_edov: true
+  }
+
+  const unsigned = await customClaimUserInfo()
+
+  assert.strictEqual(
+    unsigned.emailVerified,
+    false,
+    'a custom claim must come from the ID Token, not from UserInfo'
+  )
+
+  resetClaims()
+  idTokenClaims = {
+    sub: 'subject_1',
+    email: 'user@example.com',
+    xms_edov: true,
+    name: 'Example User'
+  }
+  userInfoClaims = {
+    sub: 'subject_1',
+    email: 'different@example.com',
+    name: 'Example User'
+  }
+
+  const result = await customClaimUserInfo()
+
+  assert.strictEqual(
+    result.user.email,
+    'user@example.com',
+    'the verified address is the one in the ID Token, not a different one from UserInfo'
+  )
+  assert.strictEqual(result.emailVerified, true)
+}
+
+async function testDefaultEmailVerifiedClaimIgnoresOtherClaims() {
+  resetClaims()
+  idTokenClaims = {
+    sub: 'subject_1',
+    email: 'user@example.com',
+    xms_edov: true,
+    name: 'Example User'
+  }
+
+  const result = await createClient().getUserInfo(
+    { code: 'authorization_code', state: 'state_1' },
+    'state_1',
+    { codeVerifier: 'pkce_verifier', nonce: 'oidc_nonce' }
+  )
+
+  assert.strictEqual(result.emailVerified, false)
+}
+
+function emailVerifiedClaimFromEnvironment(value: string): string {
+  const environmentsPath = require.resolve('../src/environments')
+  const previous = process.env.OIDC_EMAIL_VERIFIED_CLAIM
+
+  process.env.OIDC_EMAIL_VERIFIED_CLAIM = value
+  delete require.cache[environmentsPath]
+
+  try {
+    return require(environmentsPath).OIDC_EMAIL_VERIFIED_CLAIM
+  } finally {
+    if (previous === undefined) {
+      delete process.env.OIDC_EMAIL_VERIFIED_CLAIM
+    } else {
+      process.env.OIDC_EMAIL_VERIFIED_CLAIM = previous
+    }
+
+    delete require.cache[environmentsPath]
+  }
+}
+
+function testEmailVerifiedClaimEnvironment() {
+  // An empty value is what a blank line in an env file or a Compose default passes on
+  assert.strictEqual(emailVerifiedClaimFromEnvironment(''), 'email_verified')
+  assert.strictEqual(emailVerifiedClaimFromEnvironment('  '), 'email_verified')
+  assert.strictEqual(emailVerifiedClaimFromEnvironment(' xms_edov '), 'xms_edov')
+  // Claim names are free-form, and some providers namespace theirs with a URL
+  assert.strictEqual(
+    emailVerifiedClaimFromEnvironment('https://example.com/email_verified'),
+    'https://example.com/email_verified'
+  )
+}
+
 async function testProviderNameIsOnlyTheNameClaim() {
   resetClaims()
   idTokenClaims = {
@@ -262,6 +419,11 @@ async function run() {
   await testAuthorizationRequestBindsStatePkceAndNonce()
   await testCallbackValidatesTheOriginalTransaction()
   await testEmailVerificationCannotCrossClaimSources()
+  await testCustomEmailVerifiedClaimIsReadFromTheIdToken()
+  await testCustomEmailVerifiedClaimMustBeTrue()
+  await testCustomEmailVerifiedClaimIgnoresUserInfo()
+  await testDefaultEmailVerifiedClaimIgnoresOtherClaims()
+  testEmailVerifiedClaimEnvironment()
   await testProviderNameIsOnlyTheNameClaim()
   await testRejectsMissingCodeAndSubject()
 }
