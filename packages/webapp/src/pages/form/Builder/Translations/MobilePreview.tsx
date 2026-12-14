@@ -1,9 +1,14 @@
 import { FormRenderer } from '@heyform-inc/form-renderer'
+import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getFilteredFields } from '../utils'
-import { FORM_TRANSLATION_ID } from '@heyform-inc/answer-utils'
+import {
+  CLOSED_FORM_TRANSLATION_KEYS,
+  FORM_TRANSLATION_ID,
+  flattenFields
+} from '@heyform-inc/answer-utils'
 
 import { Select } from '@/components'
 import { useFormStore, useWorkspaceStore } from '@/store'
@@ -14,12 +19,15 @@ export function MobilePreview({
   language,
   languages,
   onLanguageChange,
-  fieldId
+  fieldId,
+  textKey
 }: {
   language: string
   languages: Array<{ value: string; label: string }>
   onLanguageChange: (language: string) => void
   fieldId?: string
+  // The key of the text being edited, which picks what the form's own texts preview on
+  textKey?: string
 }) {
   const { t } = useTranslation()
   const { form, themeSettings } = useFormStore()
@@ -29,10 +37,19 @@ export function MobilePreview({
   const fields = useMemo(() => getFilteredFields(state.fields).fields, [state.fields])
   const data = useMemo(() => {
     if (!form) return
-    const closed = fieldId === FORM_TRANSLATION_ID
+    const isFormText = fieldId === FORM_TRANSLATION_ID
+    const closed =
+      isFormText && (CLOSED_FORM_TRANSLATION_KEYS as readonly string[]).includes(textKey!)
+    // The submit button shows on the last question
+    const lastQuestion = flattenFields(fields)
+      .filter(
+        field => field.kind !== FieldKindEnum.WELCOME && field.kind !== FieldKindEnum.THANK_YOU
+      )
+      .at(-1)
+
     return {
       language,
-      fieldId,
+      fieldId: isFormText && !closed ? lastQuestion?.id : fieldId,
       form: {
         ...form,
         themeSettings,
@@ -56,6 +73,7 @@ export function MobilePreview({
     state.variables,
     language,
     fieldId,
+    textKey,
     removeBranding
   ])
 

@@ -15,7 +15,14 @@ import {
   useTranslation,
   validateLogicField
 } from '../utils'
-import { applyLogicToFields, resolveEnding, validateFields } from '@heyform-inc/answer-utils'
+import { getLocaleTranslation } from '../utils/language'
+import {
+  FORM_TRANSLATION_ID,
+  applyFormTranslation,
+  applyLogicToFields,
+  resolveEnding,
+  validateFields
+} from '@heyform-inc/answer-utils'
 import { clone, helper } from '@heyform-inc/utils'
 
 import { Submit } from '../components'
@@ -67,6 +74,16 @@ export const Form: FC<FormProps> = ({
     () => state.scrollIndex! >= state.fields.length - 1,
     [state.fields.length, state.scrollIndex]
   )
+
+  // The form's own label for the button that submits it, in the respondent's language
+  const submitText = useMemo(() => {
+    const settings = applyFormTranslation(
+      state.settings,
+      getLocaleTranslation(state, state.locale)?.[FORM_TRANSLATION_ID]
+    )
+
+    return settings?.submitButtonText?.trim() || t('Submit')
+  }, [state.settings, state.translations, state.locale, t])
 
   const initialValues = getValues ? getValues(restProps.initialValues) : restProps.initialValues
   const isSubmitShow = useMemo(
@@ -355,7 +372,7 @@ export const Form: FC<FormProps> = ({
             </div>
           )}
           <Field shouldUpdate={true}>
-            <Submit text={t('Submit')} loading={loading} />
+            <Submit text={submitText} loading={loading} />
           </Field>
         </>
       ) : (

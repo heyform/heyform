@@ -67,6 +67,11 @@ export class UpdateFormResolver {
       updates.password = await passwordHash(input.password!, BCRYPT_SALT)
     }
 
+    // `pickValidValues` drops empty strings, but a blank label must reset the button to "Submit".
+    if (typeof input.submitButtonText === 'string') {
+      updates.submitButtonText = input.submitButtonText.trim()
+    }
+
     // `pickValidValues` drops empty arrays, but an empty list must clear the recipients.
     if (input.notificationRecipients !== undefined) {
       updates.notificationRecipients = normalizeNotificationRecipients(input.notificationRecipients)

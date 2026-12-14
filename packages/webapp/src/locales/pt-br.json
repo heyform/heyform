@@ -1247,6 +1247,10 @@
         "autoAdvance": {
           "headline": "Avanço automático",
           "subHeadline": "Passa para a próxima pergunta assim que o participante responde a uma pergunta de escolha única, sim/não, avaliação ou semelhante, sem o botão Próximo."
+        },
+        "submitButtonText": {
+          "headline": "Texto do botão de envio",
+          "subHeadline": "Aparece no botão que envia o formulário. Deixe em branco para usar o texto padrão."
         }
       },
       "access": {
@@ -1631,7 +1635,8 @@
           "matrixColumns": "Coluna",
           "tableColumns": "Coluna",
           "closedFormTitle": "Título",
-          "closedFormDescription": "Descrição"
+          "closedFormDescription": "Descrição",
+          "submitButtonText": "Botão de envio"
         }
       }
     },

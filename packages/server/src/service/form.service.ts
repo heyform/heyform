@@ -337,6 +337,7 @@ export class FormService {
       'enableQuestionList',
       'enableNavigationArrows',
       'enableAutoAdvance',
+      'submitButtonText',
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',

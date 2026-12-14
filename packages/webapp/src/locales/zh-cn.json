@@ -1325,6 +1325,10 @@
           "headline": "自动前进",
           "subHeadline": "在单选、是/否、评分等问题中，受访者选择答案后直接进入下一题，无需“下一步”按钮。"
         },
+        "submitButtonText": {
+          "headline": "提交按钮文字",
+          "subHeadline": "显示在提交表单的按钮上。留空则使用默认文字。"
+        },
         "openLinksInNewTab": {
           "headline": "在新标签页中打开外部链接",
           "subHeadline": "启用后，问题中的链接将在新的浏览器标签页中打开，而不是在嵌入的表单内打开，从而避免表单嵌入其他网站时出现页面被拦截或无法访问的问题。"
@@ -1742,7 +1746,8 @@
           "matrixColumns": "列",
           "tableColumns": "列",
           "closedFormTitle": "标题",
-          "closedFormDescription": "描述"
+          "closedFormDescription": "描述",
+          "submitButtonText": "提交按钮"
         }
       }
     },

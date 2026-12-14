@@ -1,9 +1,11 @@
 import { useTranslation } from 'react-i18next'
 
-import { Form, Switch } from '@/components'
+import { Form, Input, Switch } from '@/components'
+import { useFormStore } from '@/store'
 
 export default function FormSettingsGeneral() {
   const { t } = useTranslation()
+  const { tempSettings } = useFormStore()
 
   return (
     <section id="general">
@@ -68,6 +70,18 @@ export default function FormSettingsGeneral() {
           isInline
         >
           <Switch />
+        </Form.Item>
+
+        <Form.Item
+          name="submitButtonText"
+          label={t('form.settings.general.submitButtonText.headline')}
+          description={t('form.settings.general.submitButtonText.subHeadline')}
+        >
+          <Input
+            className="w-full"
+            maxLength={40}
+            placeholder={t('Submit', { lng: tempSettings?.locale })}
+          />
         </Form.Item>
 
         <Form.Item

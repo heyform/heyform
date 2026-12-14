@@ -255,6 +255,86 @@ async function testSavesTheAutoAdvanceSetting() {
   assert.strictEqual(publicForm.settings.enableAutoAdvance, true)
 }
 
+async function testSavesTheSubmitButtonText() {
+  const input = Object.assign(new UpdateFormInput(), { submitButtonText: 'Get my estimate' })
+  assert.deepStrictEqual(validateSync(input), [])
+  input.submitButtonText = 'x'.repeat(41)
+  assert.ok(validateSync(input).some(error => error.property === 'submitButtonText'))
+
+  const { resolver, getUpdates } = createResolver()
+  const update = (submitButtonText: string) =>
+    resolver.updateForm(
+      { settings: {} } as any,
+      TEST_USER as any,
+      {
+        formId: 'form_8',
+        submitButtonText
+      } as any
+    )
+
+  await update('  Get my estimate ')
+  assert.strictEqual(getUpdates()?.['settings.submitButtonText'], 'Get my estimate')
+
+  // A blank label is saved, so the button goes back to "Submit"
+  await update('  ')
+  assert.strictEqual(getUpdates()?.['settings.submitButtonText'], '')
+
+  const writes: Record<string, unknown>[] = []
+  const service = new RestApiService(
+    null,
+    null,
+    null,
+    null,
+    {
+      findById: async () => ({
+        teamId: 'team',
+        projectId: 'project',
+        status: FormStatusEnum.NORMAL,
+        settings: {}
+      }),
+      updateSettings: FormService.prototype.updateSettings,
+      get forms() {
+        return formWrites(this)
+      },
+      update: async (_id, changes) => writes.push(changes)
+    } as any,
+    null
+  )
+  const principal = {
+    scopes: ['forms:read', 'forms:write'],
+    workspaces: new Map([
+      ['team', { scopes: ['forms:read', 'forms:write'], projectIds: new Set(['project']) }]
+    ])
+  } as any
+
+  await service.updateSettings(principal, 'form', { submitButtonText: ' Get my estimate ' })
+  assert.deepStrictEqual(writes.pop(), { 'settings.submitButtonText': 'Get my estimate' })
+  await service.updateSettings(principal, 'form', { submitButtonText: '' })
+  assert.deepStrictEqual(writes.pop(), { 'settings.submitButtonText': '' })
+  for (const submitButtonText of ['x'.repeat(41), 42, null]) {
+    await assert.rejects(
+      service.updateSettings(principal, 'form', { submitButtonText }),
+      /unsupported setting: submitButtonText/
+    )
+  }
+
+  // Respondents' renderer reads it from the public form
+  const formService = new FormService(
+    {
+      findById: async () => ({
+        settings: { active: true, submitButtonText: 'Get my estimate' },
+        fields: [],
+        toObject: () => ({})
+      })
+    } as any,
+    { findById: async () => ({}) } as any,
+    null,
+    null
+  )
+  const publicForm = await formService.findPublicForm('form_1')
+  assert.strictEqual(publicForm.settings.submitButtonText, 'Get my estimate')
+}
+
 async function testUpdatesSourceAndTargetLanguagesWithoutTranslating() {
   const input = Object.assign(new UpdateFormInput(), {
     sourceLanguage: 'fr',
@@ -363,6 +443,7 @@ async function run() {
   await testHashesFormPasswordBeforePersistence()
   await testSavesTheLanguageSwitcherSetting()
   await testSavesTheAutoAdvanceSetting()
+  await testSavesTheSubmitButtonText()
 }
 
 if (require.main === module) {

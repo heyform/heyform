@@ -593,6 +593,13 @@ export class UpdateFormInput extends FormDetailInput {
   @IsBoolean()
   enableAutoAdvance?: boolean
 
+  // Blank resets the button to "Submit"
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  submitButtonText?: string
+
   @Field({ nullable: true })
   @IsOptional()
   @IsBoolean()
@@ -836,7 +843,7 @@ export class FormTranslationValueInput {
   fieldId: string
 
   // title, description, buttonText, leftLabel, centerLabel, rightLabel, choices, matrixRows,
-  // matrixColumns, tableColumns, closedFormTitle or closedFormDescription
+  // matrixColumns, tableColumns, closedFormTitle, closedFormDescription or submitButtonText
   @Field()
   key: string
 
@@ -1116,6 +1123,9 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   enableAutoAdvance?: boolean
+
+  @Field({ nullable: true })
+  submitButtonText?: string
 
   @Field({ nullable: true })
   enableLanguageSwitcher?: boolean

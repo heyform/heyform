@@ -35,7 +35,7 @@ const fields: FormField[] = [
 test('rows list every text with its translation and status, in the builder order', () => {
   const sections = getTranslationSections(
     fields,
-    { closedFormTitle: 'Closed', closedFormDescription: '' },
+    { closedFormTitle: 'Closed', closedFormDescription: '', submitButtonText: 'Get my estimate' },
     {
       fruit: {
         title: [['b', ['Préféré']], ' fruit'],
@@ -67,9 +67,10 @@ test('rows list every text with its translation and status, in the builder order
     { key: 'choices', itemId: 'b', source: 'Banana', value: '', status: 'missing' }
   ])
   expect(sections[2].rows).toMatchObject([
-    { id: '@form', key: 'closedFormTitle', value: 'Fermé', status: 'current' }
+    { id: '@form', key: 'closedFormTitle', value: 'Fermé', status: 'current' },
+    { id: '@form', key: 'submitButtonText', source: 'Get my estimate', status: 'missing' }
   ])
-  expect(countUntranslated(sections)).toBe(3)
+  expect(countUntranslated(sections)).toBe(4)
   expect(getTranslationSections(fields, undefined, undefined).map(s => s.id)).toEqual([
     'group',
     'fruit'

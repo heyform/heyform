@@ -26,7 +26,8 @@ export const LIST_TRANSLATION_KEYS = [
   'matrixColumns',
   'tableColumns'
 ] as const
-export const FORM_TRANSLATION_KEYS = ['closedFormTitle', 'closedFormDescription'] as const
+export const CLOSED_FORM_TRANSLATION_KEYS = ['closedFormTitle', 'closedFormDescription'] as const
+export const FORM_TRANSLATION_KEYS = [...CLOSED_FORM_TRANSLATION_KEYS, 'submitButtonText'] as const
 
 export type RichTranslationKey = (typeof RICH_TRANSLATION_KEYS)[number]
 export type TextTranslationKey =

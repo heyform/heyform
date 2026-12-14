@@ -1247,6 +1247,10 @@
         "autoAdvance": {
           "headline": "Avanzamento automatico",
           "subHeadline": "Passa alla domanda successiva appena il rispondente risponde a una domanda a scelta singola, sì/no, di valutazione o simile, senza il pulsante Avanti."
+        },
+        "submitButtonText": {
+          "headline": "Testo del pulsante di invio",
+          "subHeadline": "Appare sul pulsante che invia il modulo. Lascialo vuoto per usare il testo predefinito."
         }
       },
       "access": {
@@ -1631,7 +1635,8 @@
           "matrixColumns": "Colonna",
           "tableColumns": "Colonna",
           "closedFormTitle": "Titolo",
-          "closedFormDescription": "Descrizione"
+          "closedFormDescription": "Descrizione",
+          "submitButtonText": "Pulsante di invio"
         }
       }
     },

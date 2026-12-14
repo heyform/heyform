@@ -1185,6 +1185,10 @@
         "autoAdvance": {
           "headline": "Automatyczne przejście",
           "subHeadline": "Po odpowiedzi na pytanie jednokrotnego wyboru, tak/nie, ocenę lub podobne respondent od razu przechodzi dalej, bez przycisku Dalej."
+        },
+        "submitButtonText": {
+          "headline": "Tekst przycisku przesyłania",
+          "subHeadline": "Wyświetlany na przycisku, który przesyła formularz. Pozostaw puste, aby użyć domyślnego tekstu."
         }
       },
       "access": {
@@ -1569,7 +1573,8 @@
           "matrixColumns": "Kolumna",
           "tableColumns": "Kolumna",
           "closedFormTitle": "Tytuł",
-          "closedFormDescription": "Opis"
+          "closedFormDescription": "Opis",
+          "submitButtonText": "Przycisk przesyłania"
         }
       }
     },

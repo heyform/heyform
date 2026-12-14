@@ -409,6 +409,9 @@ export class RestApiService {
         value >= (['quotaLimit', 'ipLimitCount'].includes(key) ? 1 : 0)
       )
         updates[key] = value
+      // Blank resets the button to "Submit"
+      else if (key === 'submitButtonText' && typeof value === 'string' && value.trim().length <= 40)
+        updates.submitButtonText = value.trim()
       else if (strings.includes(key) && typeof value === 'string') {
         if (['redirectUrl', 'metaOGImageUrl'].includes(key)) {
           try {

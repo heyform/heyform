@@ -574,13 +574,17 @@ function testClosedFormsSendOnlyTheClosedMessage() {
   const settings = {
     sourceLanguage: 'de',
     languages: ['fr', 'de', 'es'],
-    closedFormTitle: 'Closed'
+    closedFormTitle: 'Closed',
+    submitButtonText: 'Send'
   }
 
   assert.deepStrictEqual(
     getClosedFormTranslations(
       {
-        fr: { q1: { title: ['Question'] }, '@form': { closedFormTitle: 'Fermé' } },
+        fr: {
+          q1: { title: ['Question'] },
+          '@form': { closedFormTitle: 'Fermé', submitButtonText: 'Envoyer' }
+        },
         de: { '@form': { closedFormTitle: 'Geschlossen' } },
         es: null
       },
@@ -614,8 +618,12 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
       },
       // A question only in the drafts
       draft: { title: ['Brouillon'], _source: { title: 'Draft question' } },
-      // Saved before sources were recorded
-      '@form': { closedFormTitle: 'Fermé' }
+      '@form': {
+        // Saved before sources were recorded
+        closedFormTitle: 'Fermé',
+        submitButtonText: 'Obtenir mon devis',
+        _source: { submitButtonText: 'Get my estimate' }
+      }
     },
     // Not one of the form's languages any more
     de: { fruit: { title: ['Obst'] } }
@@ -624,14 +632,23 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
   assert.deepStrictEqual(
     getPublicTranslations(translations, published, {
       languages: ['fr'],
-      closedFormTitle: 'Closed'
+      closedFormTitle: 'Closed',
+      submitButtonText: 'Get my estimate'
     }),
     {
       fr: {
         fruit: { title: ['Fruit (fr)'], buttonText: 'Suivant', choices: { a: 'Pomme' } },
-        '@form': { closedFormTitle: 'Fermé' }
+        '@form': { closedFormTitle: 'Fermé', submitButtonText: 'Obtenir mon devis' }
       }
     }
+  )
+  // A label translated from text that has since changed isn't sent
+  assert.deepStrictEqual(
+    getPublicTranslations(translations, published, {
+      languages: ['fr'],
+      submitButtonText: 'Get my quote'
+    }).fr['@form'],
+    undefined
   )
   assert.deepStrictEqual(getPublicTranslations(undefined, published, { languages: ['fr'] }), {})
 }
