@@ -110,6 +110,7 @@ export function getDashboardLanguage(lng: string): string {
 
 // The page's language and direction follow the dashboard's, so Arabic reads right to left
 function applyDocumentLanguage(lng: string) {
+  if (typeof document === 'undefined') return
   document.documentElement.lang = lng
   document.documentElement.dir = i18n.dir(lng)
 }
