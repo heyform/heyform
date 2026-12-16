@@ -495,7 +495,8 @@
       "required": "La contraseña no puede estar vacía",
       "maxLength": "La contraseña debe tener menos de 100 caracteres."
     },
-    "forgotPassword": "¿Olvidaste tu contraseña?"
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "socialLoginFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo o usa otro método de inicio de sesión."
   },
   "signUp": {
     "title": "Crear una cuenta",

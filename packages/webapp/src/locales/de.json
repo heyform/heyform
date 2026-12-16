@@ -495,7 +495,8 @@
       "required": "Das Passwort darf nicht leer sein",
       "maxLength": "Das Passwort muss weniger als 100 Zeichen enthalten."
     },
-    "forgotPassword": "Passwort vergessen?"
+    "forgotPassword": "Passwort vergessen?",
+    "socialLoginFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode."
   },
   "signUp": {
     "title": "Ein Konto erstellen",

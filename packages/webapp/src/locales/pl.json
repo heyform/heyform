@@ -495,7 +495,8 @@
       "required": "Hasło nie może być puste",
       "maxLength": "Hasło musi mieć mniej niż 100 znaków."
     },
-    "forgotPassword": "Zapomniałeś hasła?"
+    "forgotPassword": "Zapomniałeś hasła?",
+    "socialLoginFailed": "Nie udało się zalogować. Spróbuj ponownie lub użyj innej metody logowania."
   },
   "signUp": {
     "title": "Utwórz konto",

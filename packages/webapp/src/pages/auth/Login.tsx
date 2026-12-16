@@ -2,16 +2,17 @@ import { Trans, useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { AuthService } from '@/services'
-import { hasInvitationCookie, useRouter } from '@/utils'
+import { hasInvitationCookie, useQuery, useRouter } from '@/utils'
 
 import { Form, Input } from '@/components'
-import { isRegistrationDisabled, DISABLE_LOGIN_WITH_PASSWORD } from '@/consts'
+import { DISABLE_LOGIN_WITH_PASSWORD, isRegistrationDisabled } from '@/consts'
 
 import SocialLogin from './SocialLogin'
 
 const Login = () => {
   const { t } = useTranslation()
   const router = useRouter()
+  const query = useQuery()
   const canSignUp = !isRegistrationDisabled() || hasInvitationCookie()
 
   async function fetch(values: any) {
@@ -41,6 +42,12 @@ const Login = () => {
           </p>
         )}
       </div>
+
+      {query.error === 'social_login_failed' && (
+        <p role="alert" className="text-error text-center text-sm">
+          {t('login.socialLoginFailed')}
+        </p>
+      )}
 
       <SocialLogin />
 
