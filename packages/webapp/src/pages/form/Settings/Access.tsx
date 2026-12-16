@@ -216,7 +216,7 @@ export default function FormSettingsAccess() {
                   type: 'number',
                   required: true,
                   min: 1,
-                  message: t('formSettings.dataError')
+                  message: t('form.settings.access.quotaLimit.invalid')
                 }
               ]}
             >

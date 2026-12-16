@@ -412,6 +412,7 @@
     "lineIsLands": "Line Islands"
   },
   "components": {
+    "breadcrumb": "Breadcrumb",
     "add": "Add",
     "apply": "Apply",
     "cancel": "Cancel",
@@ -814,6 +815,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Form"
+    },
     "menuTip": "Rename, duplicate and more...",
     "metadata_zero": "No submissions yet · Edited {{date}}",
     "metadata_one": "{{count}} submission · Edited {{date}}",
@@ -859,6 +863,9 @@
       "emptyDescription": "You can import a form from JSON or go back to create one from scratch.",
       "loadError": "Unable to load templates. Please reopen this window to try again.",
       "importJson": "Import from JSON",
+      "importError": "Failed to import form. Please check the JSON format.",
+      "invalidJson": "Invalid JSON format. Please check your file.",
+      "fileReadError": "Failed to read file. Please try again.",
       "categories": [
         "Survey",
         "Lead Generation",
@@ -880,7 +887,11 @@
         "Poll",
         "Request",
         "Banking & Finance",
-        "Donation & Charity"
+        "Donation & Charity",
+        "Common",
+        "Creators",
+        "IT",
+        "Other"
       ],
       "use": "Use this template"
     },
@@ -960,6 +971,8 @@
       "background": "Background"
     },
     "submissions": {
+      "paymentSucceeded": "Succeeded",
+      "paymentIncomplete": "Incomplete",
       "title": "Submissions",
       "headline": "No submissions yet",
       "subHeadline": "Share the form online to reach a wider audience.",
@@ -1193,6 +1206,15 @@
         "waitingCount_other": "{{count}} submissions are waiting to be sent."
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "See how many people view and submit your form, and where they come from. Privatus Analytics uses no cookies, so visitors are not asked to accept any.",
+          "settings": {
+            "siteId": {
+              "label": "Site ID",
+              "description": "Copy it from the tracking code Privatus Analytics gives you, where it says data-site. It starts with pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "With webhooks integration, you can send every submission straight to any URL as soon as it's submitted.",
           "settings": {
@@ -1601,6 +1623,7 @@
         },
         "customize": {
           "title": "Customize",
+          "favicon": "Favicon",
           "systemFonts": "System fonts",
           "question": "Questions",
           "answer": "Answers",
@@ -1634,6 +1657,9 @@
           "defaultValue": "Default value"
         },
         "rule": {
+          "variable": "Variable",
+          "operator": "Operator",
+          "value": "Value",
           "headline": "Rules",
           "bulkEdit": {
             "headline": "Bulk edit",
@@ -1649,7 +1675,7 @@
           "redirect": "Redirect on completion",
           "required": "The logic rule is not allow to be empty",
           "addRule": "Add rule",
-          "ruleCount_one": "1 rule have been set",
+          "ruleCount_one": "1 rule has been set",
           "ruleCount_other": "{{count}} rules have been set",
           "is": "Is equal to",
           "isNot": "Is not equal to",

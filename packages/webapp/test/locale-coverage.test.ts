@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest'
+
+import { TEMPLATE_CATEGORIES } from '../src/consts/form'
+import { LOCALE_OPTIONS } from '../src/consts/locale'
+import en from '../src/locales/en.json'
+
+const messages = import.meta.glob('../src/locales/*.json', { eager: true, import: 'default' })
+
+function flatten(value: unknown, path = '', result: Record<string, string> = {}) {
+  if (typeof value === 'string') {
+    result[path] = value
+  } else if (value && typeof value === 'object') {
+    for (const [key, child] of Object.entries(value)) {
+      flatten(child, path ? `${path}.${key}` : key, result)
+    }
+  }
+  return result
+}
+
+function placeholders(key: string, text: string) {
+  // A singular can mean 21 in Russian or express one without a numeral in Arabic.
+  return (text.match(/{{[^}]+}}|\$t\([^)]+\)/g) ?? [])
+    .filter(token => !key.endsWith('_one') || token !== '{{count}}')
+    .sort()
+}
+
+const english = flatten(en)
+test('the template catalog categories match the dashboard translations in order', () => {
+  expect(en.form.template.categories).toEqual(TEMPLATE_CATEGORIES)
+})
+
+test.each(LOCALE_OPTIONS)('$value covers all dashboard strings and plurals', ({ value }) => {
+  const translated = flatten(messages[`../src/locales/${value}.json`])
+  const { pluralCategories } = new Intl.PluralRules(value).resolvedOptions()
+  for (const [key, source] of Object.entries(english)) {
+    expect(translated[key]?.trim(), key).toBeTruthy()
+    expect(placeholders(key, translated[key]), key).toEqual(placeholders(key, source))
+    if (key.endsWith('_other')) {
+      for (const category of pluralCategories) {
+        const variant = key.replace(/other$/, category)
+        expect(translated[variant]?.trim(), variant).toBeTruthy()
+      }
+    }
+  }
+})

@@ -68,11 +68,11 @@ const AddressItem: FC<SubmissionCellProps> = ({ answer, field, isTableCell }) =>
   }
 
   const labels = [
-    t('form.submissions.address.address1'),
-    t('form.submissions.address.address2'),
-    t('form.submissions.address.city'),
-    t('form.submissions.address.state'),
-    t('form.submissions.address.zip')
+    t('Address Line 1'),
+    t('Address Line 2 (optional)'),
+    t('City'),
+    t('State/Province'),
+    t('Zip/Postal Code')
   ]
 
   const result = value
@@ -362,6 +362,8 @@ const OpinionScaleItem: FC<SubmissionCellProps> = ({ answer, field, isTableCell 
 }
 
 const PaymentItem: FC<SubmissionCellProps> = ({ answer, field }) => {
+  const { t } = useTranslation()
+
   if (answer.kind !== field.kind || !helper.isObject(answer.value)) {
     return null
   }
@@ -381,21 +383,23 @@ const PaymentItem: FC<SubmissionCellProps> = ({ answer, field }) => {
     <div className="flex items-center">
       <div className="flex flex-1 items-center overflow-hidden truncate">
         {isCompleted ? (
-          <div className="flex h-6 items-center rounded bg-green-100 pl-1 pr-2 text-sm text-green-800 dark:bg-green-500/15 dark:text-green-400">
+          <div className="flex h-6 items-center rounded bg-green-100 pe-2 ps-1 text-sm text-green-800 dark:bg-green-500/15 dark:text-green-400">
             <IconCheck className="h-4 w-4" />
-            <span className="ml-1">Succeeded</span>
+            <span className="ms-1">{t<string>('form.submissions.paymentSucceeded')}</span>
           </div>
         ) : (
-          <div className="text-primary flex h-6 items-center rounded bg-gray-100 pl-1 pr-2 text-sm dark:bg-white/10">
+          <div className="text-primary flex h-6 items-center rounded bg-gray-100 pe-2 ps-1 text-sm dark:bg-white/10">
             <IconClock className="h-4 w-4" />
-            <span className="ml-1">Incomplete</span>
+            <span className="ms-1">{t<string>('form.submissions.paymentIncomplete')}</span>
           </div>
         )}
-        <div className="ml-2">{amountString}</div>
+        <bdi className="ms-2" dir="ltr">
+          {amountString}
+        </bdi>
       </div>
 
       {isCompleted && receiptUrl && (
-        <div className="ml-2">
+        <div className="ms-2">
           <a href={receiptUrl} target="_blank" rel="noreferrer">
             <IconArrowUpRight className="h-4 w-4" />
           </a>

@@ -412,6 +412,7 @@
     "lineIsLands": "Ilhas Line"
   },
   "components": {
+    "breadcrumb": "Caminho de navegação",
     "add": "Adicionar",
     "apply": "Aplicar",
     "cancel": "Cancelar",
@@ -634,6 +635,16 @@
       "subHeadline": "Depois de confirmar, o membro não terá mais acesso aos dados deste espaço de trabalho.",
       "confirm": "Remover"
     },
+    "grantOwner": {
+      "title": "Conceder propriedade",
+      "headline": "Conceder a {{name}} a propriedade do espaço de trabalho?",
+      "subHeadline": "Essa pessoa terá acesso total ao espaço de trabalho, incluindo todos os projetos e as configurações de propriedade."
+    },
+    "revokeOwner": {
+      "title": "Revogar propriedade",
+      "headline": "Revogar a propriedade de {{name}}?",
+      "subHeadline": "Essa pessoa continuará no espaço de trabalho e manterá qualquer acesso a projetos que tenha recebido diretamente."
+    },
     "transfer": {
       "title": "Transferir propriedade",
       "headline": "Tem certeza de que deseja transferir este espaço de trabalho para {{name}}?",
@@ -654,6 +665,7 @@
       "required": "O endereço de e-mail não pode ficar vazio",
       "sentSuccess_one": "{{count}} convite enviado",
       "sentSuccess_other": "{{count}} convites enviados",
+      "sentSuccess_many": "{{count}} convites enviados",
       "sentSuccessMessage": "Os membros convidados foram notificados por e-mail para se inscreverem no HeyForm"
     }
   },
@@ -686,6 +698,21 @@
         "input": "Sua resposta vai aqui",
         "next": "Próximo"
       }
+    },
+    "connectedAccounts": {
+      "title": "Contas conectadas",
+      "description": "Contas conectadas para uso em integrações. Todos no espaço de trabalho podem usá-las em qualquer formulário.",
+      "empty": "Ainda não há contas conectadas. Você pode conectar uma conta nas integrações de um formulário.",
+      "connectedBy": "Conectada por {{name}}",
+      "active": "Conectada",
+      "needsReconnect": "Precisa ser reconectada",
+      "forms_one": "Usada por {{count}} formulário: {{names}}",
+      "forms_other": "Usada por {{count}} formulários: {{names}}",
+      "forms_many": "Usada por {{count}} formulários: {{names}}",
+      "unused": "Nenhum formulário usa esta conta",
+      "disconnect": "Desconectar",
+      "disconnectHeadline": "Desconectar {{account}}?",
+      "disconnectDescription": "O HeyForm deixará de usar esta conta e solicitará a {{provider}} que revogue o acesso. As integrações que usam a conta serão pausadas e os envios ficarão pendentes até que alguém selecione outra conta ou reconecte esta."
     },
     "exportData": {
       "title": "Exportar dados",
@@ -790,16 +817,22 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Formulário"
+    },
     "menuTip": "Renomear, duplicar e muito mais...",
     "metadata_zero": "Nenhum envio ainda · Editado {{date}}",
     "metadata_one": "{{count}} envio · Editado {{date}}",
     "metadata_other": "{{count}} envios · Editado {{date}}",
+    "metadata_many": "{{count}} envios · Editado {{date}}",
     "metadata2_zero": "Nenhum envio ainda · restam {{date}}",
     "metadata2_one": "{{count}} envio · resta {{date}}",
     "metadata2_other": "{{count}} envios · restam {{date}}",
+    "metadata2_many": "{{count}} envios · restam {{date}}",
     "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_many": "<span>{{status}}</span> · $t(form.metadata)",
     "editForm": "Editar formulário",
     "active": "Ativo",
     "draft": "Rascunho",
@@ -831,11 +864,18 @@
     },
     "template": {
       "headline": "Modelos",
+      "emptyHeadline": "Nenhum modelo disponível",
+      "emptyDescription": "Você pode importar um formulário de um arquivo JSON ou voltar e criar um do zero.",
+      "loadError": "Não foi possível carregar os modelos. Reabra esta janela para tentar novamente.",
+      "importJson": "Importar de um arquivo JSON",
+      "importError": "Não foi possível importar o formulário. Confira o formato do JSON.",
+      "invalidJson": "Formato JSON inválido. Confira o arquivo.",
+      "fileReadError": "Não foi possível ler o arquivo. Tente novamente.",
       "categories": [
         "Pesquisa",
         "Geração de leads",
         "Suporte ao cliente",
-        "Feedback",
+        "Opiniões",
         "Funcionários e vagas",
         "Reservas e pedidos",
         "Marketing",
@@ -852,7 +892,11 @@
         "Enquete",
         "Solicitação",
         "Bancos e finanças",
-        "Doações e caridade"
+        "Doações e caridade",
+        "Geral",
+        "Criadores de conteúdo",
+        "TI",
+        "Outros"
       ],
       "use": "Use este modelo"
     },
@@ -910,9 +954,12 @@
         "submission_zero": "Ainda não há envios",
         "submission_one": "{{count}} envio",
         "submission_other": "{{count}} envios",
+        "submission_many": "{{count}} envios",
         "submission2_zero": "Nenhum envio ainda · média de {{average}}",
         "submission2_one": "{{count}} envio · média de {{average}}",
-        "submission2_other": "{{count}} envios · média de {{average}}"
+        "submission2_other": "{{count}} envios · média de {{average}}",
+        "submission2_many": "{{count}} envios · média de {{average}}",
+        "noOtherText": "Todas as pessoas que escolheram “Outro” deixaram o campo em branco."
       }
     },
     "customReport": {
@@ -920,6 +967,7 @@
       "metadata_zero": "Ainda não há envios",
       "metadata_one": "{{count}} envio",
       "metadata_other": "{{count}} envios",
+      "metadata_many": "{{count}} envios",
       "enablePublicAccess": "Ativar acesso público",
       "copyLink": "Copiar link do relatório",
       "theme": "Tema",
@@ -931,6 +979,8 @@
       "background": "Fundo"
     },
     "submissions": {
+      "paymentSucceeded": "Pagamento concluído",
+      "paymentIncomplete": "Pagamento incompleto",
       "title": "Envios",
       "headline": "Ainda não há envios",
       "subHeadline": "Compartilhe o formulário online para alcançar um público mais amplo.",
@@ -1134,12 +1184,70 @@
           "headline": "Banco de dados"
         }
       },
+      "auth": {
+        "apiKey": "Chave de API",
+        "apiKeySaved": "Já há uma chave salva ({{hint}}). Deixe este campo em branco para mantê-la.",
+        "connectDescription": "Conecte sua conta do serviço {{name}} para que o HeyForm possa enviar as respostas a ela.",
+        "connectAccount": "Conectar conta do serviço {{name}}",
+        "reconnect": "Reconectar",
+        "reconnectAccount": "Reconectar conta do serviço {{name}}",
+        "needsReconnect": "Sua conta do serviço {{name}} precisa ser reconectada. Os envios ficam pausados até a reconexão.",
+        "accessDenied": "O acesso à sua conta do serviço {{name}} não foi autorizado.",
+        "connectFailed": "Não foi possível conectar sua conta do serviço {{name}}. Tente novamente.",
+        "account": "Conta",
+        "accountLabel": "{{email}} (conectada por {{name}})",
+        "accountNeedsReconnect": "{{label}} · precisa ser reconectada",
+        "accountMissingAccess": "{{label}} · ainda não autoriza o acesso ao app {{app}}",
+        "connectAnother": "Conectar outra conta do serviço {{name}}",
+        "accountShared": "As contas são compartilhadas com todos neste espaço de trabalho.",
+        "accountsFailed": "Não foi possível carregar as contas do espaço de trabalho."
+      },
+      "records": {
+        "title": "Entregas recentes",
+        "empty": "Ainda não há respostas enviadas.",
+        "succeeded": "Entregue",
+        "failed": "Falhou",
+        "retrying": "Tentando novamente",
+        "attempt": "Tentativa {{attempt}} de {{maxAttempts}}",
+        "waiting": "Em espera",
+        "waitingCount_one": "{{count}} resposta aguarda envio.",
+        "waitingCount_other": "{{count}} respostas aguardam envio.",
+        "waitingCount_many": "{{count}} respostas aguardam envio."
+      },
       "apps": {
+        "privatusanalytics": {
+          "description": "Veja quantas pessoas visualizam e enviam seu formulário e de onde elas vêm. Como o Privatus Analytics funciona sem cookies, os visitantes não precisam aceitá-los.",
+          "settings": {
+            "siteId": {
+              "label": "ID do site",
+              "description": "No código de rastreamento fornecido pelo Privatus Analytics, copie o valor de data-site. Ele começa com pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "Com a integração de webhooks, você envia cada envio para qualquer URL assim que ele for recebido.",
           "settings": {
             "endpointUrl": {
               "label": "URL do endpoint"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Adiciona uma linha a uma planilha do Google Sheets a cada envio, com uma coluna para cada pergunta.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Criar uma planilha",
+              "description": "Ao salvar, uma planilha com o nome deste formulário será criada na conta do Google conectada."
+            },
+            "spreadsheet": {
+              "label": "URL da planilha",
+              "description": "A URL ou o ID de uma planilha que a conta conectada pode editar.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Aba",
+              "description": "A primeira linha contém os cabeçalhos das colunas. O HeyForm adiciona uma coluna para cada nova pergunta.",
+              "placeholder": "Primeira aba"
             }
           }
         }
@@ -1190,7 +1298,7 @@
         "settings": "Configurações",
         "width": "Largura",
         "height": "Altura",
-        "auto": "Auto",
+        "auto": "Automático",
         "fixed": "Fixo",
         "size": "Tamanho do modal",
         "small": "Pequeno",
@@ -1251,6 +1359,10 @@
         "autoAdvance": {
           "headline": "Avanço automático",
           "subHeadline": "Passa para a próxima pergunta assim que o participante responde a uma pergunta de escolha única, sim/não, avaliação ou semelhante, sem o botão Próximo."
+        },
+        "openLinksInNewTab": {
+          "headline": "Abrir links externos em uma nova aba",
+          "subHeadline": "Ao ativar esta opção, os links nas perguntas abrem em uma nova aba do navegador. Isso evita problemas com páginas bloqueadas ou que não carregam quando o formulário está incorporado em outro site."
         }
       },
       "access": {
@@ -1393,6 +1505,7 @@
         "legalTerms": "Termos legais",
         "signature": "Assinatura",
         "website": "Site",
+        "choiceMatrix": "Matriz de opções",
         "inputTable": "Tabela",
         "submitDate": "Data de envio",
         "ipAddress": "Endereço IP",
@@ -1434,8 +1547,11 @@
         "otherChoice": "Outro",
         "addChoice": "Adicionar escolha",
         "dateRangeTo": "para",
+        "addRow": "Adicionar linha",
+        "rowPlaceholder": "Linha {{index}}",
+        "removeMatrixLabel": "Remover {{label}}",
         "addColumn": "Adicionar coluna",
-        "columnPlaceholder": "Col {{index}}"
+        "columnPlaceholder": "Coluna {{index}}"
       },
       "settings": {
         "title": "Configurações",
@@ -1445,6 +1561,7 @@
         "multipleSelection": "Seleção múltipla",
         "randomize": "Randomizar",
         "allowOther": "Opção \"Outra\"",
+        "requireOtherText": "Exigir texto ao escolher \"Outro\"",
         "total": "Total",
         "labels": "Etiquetas",
         "leftLabel": "Etiqueta esquerda",
@@ -1498,7 +1615,12 @@
             "letter": "Letra",
             "number": "Número"
           },
-          "verticalAlignment": "Alinhamento vertical"
+          "verticalAlignment": "Alinhamento vertical",
+          "limit": {
+            "title": "Limite de respostas por opção",
+            "description": "Deixe em branco para permitir respostas ilimitadas. Quando uma opção atingir o limite, ela deixará de estar disponível para novas respostas.",
+            "option": "Opção {{index}}"
+          }
         }
       },
       "design": {
@@ -1510,6 +1632,7 @@
         },
         "customize": {
           "title": "Personalizar",
+          "favicon": "Favicon",
           "systemFonts": "Fontes do sistema",
           "question": "Perguntas",
           "answer": "Respostas",
@@ -1543,6 +1666,9 @@
           "defaultValue": "Valor padrão"
         },
         "rule": {
+          "variable": "Variável",
+          "operator": "Operador",
+          "value": "Valor",
           "headline": "Regras",
           "bulkEdit": {
             "headline": "Edição em massa",
@@ -1558,8 +1684,10 @@
           "redirect": "Redirecionar ao concluir",
           "required": "A regra lógica não pode ficar vazia",
           "addRule": "Adicionar regra",
+          "ruleCount_zero": "Nenhuma regra foi definida",
           "ruleCount_one": "1 regra foi definida",
           "ruleCount_other": "{{count}} regras foram definidas",
+          "ruleCount_many": "{{count}} regras foram definidas",
           "is": "É igual a",
           "isNot": "Não é igual a",
           "contains": "Contém",
@@ -1583,6 +1711,27 @@
           "assignment": "Atribuir (=)",
           "navigate": "Ir para",
           "calculate": "Calcular"
+        },
+        "nextQuestion": {
+          "label": "Próxima pergunta",
+          "formOrder": "Seguir a ordem do formulário",
+          "untitled": "Pergunta sem título",
+          "description": "Esta opção vale quando nenhuma condição de salto é atendida. Selecione “Seguir a ordem do formulário” para voltar à sequência original."
+        },
+        "branching": {
+          "label": "Ramificar por resposta",
+          "description": "Direcione cada resposta para uma pergunta específica. Todas as respostas precisam de um destino, e a pergunta passa a ser obrigatória.",
+          "incompatible": "Desative a seleção múltipla para ramificar por resposta.",
+          "destinationPlaceholder": "Selecione um destino",
+          "destinationRequired": "Selecione o destino desta resposta",
+          "untitledOption": "Opção {{index}}",
+          "droppedRules_one": "1 regra de salto existente não corresponde a uma única opção e será removida ao salvar.",
+          "droppedRules_other": "{{count}} regras de salto existentes não correspondem a uma única opção e serão removidas ao salvar.",
+          "droppedRules_many": "{{count}} regras de salto existentes não correspondem a uma única opção e serão removidas ao salvar.",
+          "incomplete": "Algumas respostas ainda não têm destino",
+          "requiredLocked": "A pergunta é obrigatória enquanto tiver ramificação por resposta",
+          "settingLocked": "Indisponível enquanto a pergunta tiver ramificação por resposta",
+          "publishError": "A pergunta “{{title}}” tem ramificação por resposta. Ela precisa ser obrigatória, permitir apenas uma opção e ter um destino para cada resposta. Abra a lógica da pergunta para concluir a configuração."
         }
       },
       "preview": {
@@ -1655,6 +1804,85 @@
       "submit": "Comece com este modelo"
     }
   },
+  "apiAccess": {
+    "account": "Conta",
+    "keys": "Chaves de API",
+    "description": "Consulte a <a>documentação da API REST</a>.",
+    "create": "Criar chave de API",
+    "name": "Nome da chave",
+    "workspaceAccess": "Acesso a espaços de trabalho",
+    "all": "Todos os espaços de trabalho",
+    "allHint": "Inclui os espaços de trabalho dos quais você participa hoje e aqueles dos quais vier a participar.",
+    "selected": "Apenas espaços de trabalho selecionados",
+    "selectedHint": "Selecione pelo menos um espaço de trabalho do qual você participa.",
+    "noWorkspaces": "Você ainda não participa de nenhum espaço de trabalho.",
+    "chooseWorkspaces": "Selecionar espaços de trabalho",
+    "removeWorkspace": "Remover {{name}}",
+    "permissions": "Permissões",
+    "permissionAvailability": "Você só pode selecionar permissões que já tem em todos os espaços de trabalho escolhidos.",
+    "permissionCount": "{{count}} de {{total}} selecionadas",
+    "expiration": "Validade",
+    "lifetime": {
+      "1m": "1 mês",
+      "1y": "1 ano",
+      "custom": "Data personalizada",
+      "never": "Sem vencimento"
+    },
+    "expiresOn": "Data de vencimento",
+    "expiresOnHint": "Válida até o fim desse dia em UTC.",
+    "expiresAt": "Vence em {{date}} UTC",
+    "expired": "Vencida",
+    "createError": "Não foi possível criar a chave de API. Confira a validade e o acesso aos espaços de trabalho e tente novamente.",
+    "loadError": "Não foi possível carregar as configurações de acesso à API.",
+    "retry": "Tentar novamente",
+    "copyHint": "Copie a chave agora. Ela é exibida apenas uma vez.",
+    "newKey": "Nova chave de API",
+    "done": "Concluir",
+    "empty": "Você ainda não tem chaves de API.",
+    "accessSummary": "{{workspaces}}, {{permissions}}",
+    "workspaceCount_zero": "{{count}} espaços de trabalho",
+    "workspaceCount_one": "{{count}} espaço de trabalho",
+    "workspaceCount_other": "{{count}} espaços de trabalho",
+    "workspaceCount_many": "{{count}} espaços de trabalho",
+    "scopeCount_zero": "{{count}} permissões",
+    "scopeCount_one": "{{count}} permissão",
+    "scopeCount_other": "{{count}} permissões",
+    "scopeCount_many": "{{count}} permissões",
+    "revoked": "Revogada",
+    "actions": "Gerenciar {{name}}",
+    "edit": "Editar acesso",
+    "editError": "Não foi possível salvar o acesso. Confira suas permissões nos espaços de trabalho e tente novamente.",
+    "delete": "Excluir",
+    "deleteTitle": "Excluir a chave de API?",
+    "deleteHint": "As solicitações que usam {{name}} deixarão de funcionar imediatamente.",
+    "deleteError": "Não foi possível excluir a chave de API.",
+    "regenerate": "Substituir",
+    "regenerateTitle": "Substituir a chave de API?",
+    "regenerateHint": "A chave atual de {{name}} deixará de funcionar imediatamente. A nova manterá a validade, as permissões e o acesso aos espaços de trabalho.",
+    "regenerateError": "Não foi possível substituir a chave de API.",
+    "groups": {
+      "workspaces": "Espaços de trabalho",
+      "users": "Usuários",
+      "projects": "Projetos",
+      "forms": "Formulários",
+      "members": "Membros",
+      "submissions": "Envios",
+      "webhooks": "Webhooks"
+    },
+    "scopes": {
+      "workspaces:read": "Visualizar espaços de trabalho",
+      "workspaces:write": "Editar configurações dos espaços de trabalho",
+      "users:read": "Visualizar usuários dos espaços de trabalho",
+      "projects:read": "Visualizar projetos",
+      "projects:write": "Criar e renomear projetos",
+      "forms:read": "Visualizar formulários",
+      "forms:write": "Criar, editar e publicar formulários",
+      "members:read": "Visualizar membros dos espaços de trabalho",
+      "members:write": "Convidar e remover membros dos espaços de trabalho",
+      "submissions:read": "Visualizar envios",
+      "submissions:write": "Editar e arquivar envios"
+    }
+  },
   "user": {
     "headline": "Configurações",
     "subHeadline": "As alterações nas configurações da conta serão aplicadas a todos os seus espaços de trabalho.",
@@ -1663,6 +1891,7 @@
       "subHeadline": "O Gravatar é usado por padrão como seu avatar HeyForm. Você pode enviar seu avatar personalizado aqui."
     },
     "name": "Seu nome",
+    "managedBy": "Sua conta é gerenciada por {{provider}}. As alterações feitas lá aparecem no próximo login.",
     "email": {
       "headline": "Endereço de e-mail",
       "subHeadline": "Enviaremos para você um e-mail com um código de verificação de 6 dígitos.",

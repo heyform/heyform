@@ -81,7 +81,7 @@ const UserAccount = () => {
         rules: [
           {
             required: true,
-            message: t('user.email.code.requried')
+            message: t('user.email.code.required')
           }
         ]
       },

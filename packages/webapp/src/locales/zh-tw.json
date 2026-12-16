@@ -412,6 +412,7 @@
     "lineIsLands": "萊恩群島"
   },
   "components": {
+    "breadcrumb": "麵包屑導覽",
     "add": "添加",
     "apply": "應用",
     "cancel": "取消",
@@ -815,6 +816,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "表單"
+    },
     "menuTip": "重新命名、建立副本等...",
     "metadata2_zero": "暫無提交 · 剩餘 {{date}}",
     "metadata2_one": "{{count}} 條提交 · 剩餘 {{date}}",
@@ -895,6 +899,8 @@
       }
     },
     "submissions": {
+      "paymentSucceeded": "付款成功",
+      "paymentIncomplete": "付款未完成",
       "title": "提交列表",
       "headline": "暫無提交",
       "subHeadline": "在線分享表單以吸引更多受眾。",
@@ -1128,6 +1134,15 @@
         "waitingCount_other": "有 {{count}} 筆提交資料等待傳送。"
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "查看有多少人瀏覽及送出表單，以及他們從哪裡來。Privatus Analytics 不使用 Cookie，因此無須請訪客同意使用 Cookie。",
+          "settings": {
+            "siteId": {
+              "label": "網站 ID",
+              "description": "在 Privatus Analytics 提供的追蹤程式碼中，複製 data-site 屬性的值。這個值以 pa_ 開頭。"
+            }
+          }
+        },
         "webhook": {
           "description": "透過 Webhook 整合，你可以在收到每次提交後立即將其傳送到任意 URL。",
           "settings": {
@@ -1526,6 +1541,7 @@
         },
         "customize": {
           "title": "自訂義",
+          "favicon": "瀏覽器分頁圖示",
           "systemFonts": "系統字體",
           "question": "問題",
           "answer": "答案",
@@ -1559,6 +1575,9 @@
           "emptyState": "變量從回應中計算隱藏值。 <a>了解更多 <icon /></a>"
         },
         "rule": {
+          "variable": "變數",
+          "operator": "運算子",
+          "value": "值",
           "headline": "規則",
           "bulkEdit": {
             "headline": "批次編輯",
@@ -1702,6 +1721,9 @@
       "emptyDescription": "您可以從 JSON 匯入表單，也可以返回並建立空白表單。",
       "loadError": "無法載入範本。請重新開啟此視窗再試一次。",
       "importJson": "從 JSON 匯入",
+      "importError": "無法匯入表單，請檢查 JSON 格式。",
+      "invalidJson": "JSON 格式無效，請檢查檔案。",
+      "fileReadError": "無法讀取檔案，請再試一次。",
       "categories": [
         "調查問卷",
         "潛在客戶生成",
@@ -1723,7 +1745,11 @@
         "投票",
         "請求",
         "銀行與金融",
-        "捐款與慈善"
+        "捐款與慈善",
+        "通用",
+        "內容創作者",
+        "資訊科技",
+        "其他"
       ],
       "use": "使用此範本"
     },
