@@ -221,11 +221,13 @@ export const FormRenderer: FC<FormRendererProps> = ({
   if (form.suspended || !helper.isValidArray(form.fields)) {
     return (
       <StoreContext.Provider value={{ state, dispatch }}>
-        {form.suspended ? (
-          <SuspendedMessage />
-        ) : (
-          <ClosedMessage form={form} locale={state.locale} />
-        )}
+        <div className="heyform-root" lang={state.locale} dir={i18n.dir(state.locale)}>
+          {form.suspended ? (
+            <SuspendedMessage />
+          ) : (
+            <ClosedMessage form={form} locale={state.locale} />
+          )}
+        </div>
       </StoreContext.Provider>
     )
   }

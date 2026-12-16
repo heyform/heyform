@@ -255,19 +255,27 @@ export class FormService {
   public async findPublicForm(formId: string): Promise<Record<string, any> | undefined> {
     const form = await this.findById(formId)
 
-    if (!form || !form.settings.active) {
+    const settings = form?.settings
+    const now = timestamp()
+    if (
+      !settings?.active ||
+      (settings.enableExpirationDate &&
+        (now < settings.enabledAt || (now > settings.closedAt && settings.closedAt > 0)))
+    ) {
       return {
         id: formId,
         teamId: form?.teamId,
         projectId: form?.projectId,
         memberId: form?.memberId,
         name: form?.name,
+        interactiveMode: form?.interactiveMode,
+        kind: form?.kind,
         fields: [],
         hiddenFields: [],
         settings: {
           active: false,
-          languages: getTranslationTargetLanguages(form?.settings),
-          ...pickObject(form?.settings || {}, [
+          languages: getTranslationTargetLanguages(settings),
+          ...pickObject(settings || {}, [
             'locale',
             'sourceLanguage',
             'enableClosedMessage',
@@ -275,38 +283,8 @@ export class FormService {
             'closedFormDescription'
           ])
         },
-        translations: getClosedFormTranslations(mapToObject(form?.translations), form?.settings),
+        translations: getClosedFormTranslations(mapToObject(form?.translations), settings),
         themeSettings: form?.themeSettings
-      }
-    }
-
-    const now = timestamp()
-    if (
-      form.settings.enableExpirationDate &&
-      (now < form.settings.enabledAt ||
-        (now > form.settings.closedAt && form.settings.closedAt > 0))
-    ) {
-      return {
-        id: formId,
-        teamId: form.teamId,
-        projectId: form.projectId,
-        memberId: form.memberId,
-        name: form?.name,
-        fields: [],
-        hiddenFields: [],
-        settings: {
-          active: false,
-          languages: getTranslationTargetLanguages(form?.settings),
-          ...pickObject(form?.settings || {}, [
-            'locale',
-            'sourceLanguage',
-            'enableClosedMessage',
-            'closedFormTitle',
-            'closedFormDescription'
-          ])
-        },
-        translations: getClosedFormTranslations(mapToObject(form.translations), form.settings),
-        themeSettings: form.themeSettings
       }
     }
 
