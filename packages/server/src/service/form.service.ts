@@ -7,7 +7,7 @@ import { OpenAI } from 'openai'
 import { RedisService } from './redis.service'
 import { TeamService } from './team.service'
 import { GOOGLE_RECAPTCHA_KEY, OPENAI_API_KEY, OPENAI_BASE_URL } from '@environments'
-import { getFormTranslationSource, htmlUtils } from '@heyform-inc/answer-utils'
+import { getFormTranslationSource, getSubmitButtonText, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import type { FormModel } from '@model'
 import {
@@ -315,6 +315,7 @@ export class FormService {
       'enableQuestionList',
       'enableNavigationArrows',
       'enableAutoAdvance',
+      'enableSubmitButtonText',
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
@@ -323,6 +324,11 @@ export class FormService {
       'closedFormTitle',
       'closedFormDescription'
     ])
+
+    const submitButtonText = getSubmitButtonText(form.settings)
+    if (submitButtonText) {
+      masked.settings.submitButtonText = submitButtonText
+    }
 
     masked.settings.languages = getTranslationTargetLanguages(form.settings)
 

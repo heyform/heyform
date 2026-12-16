@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getFilteredFields } from '../utils'
-import { FORM_TRANSLATION_ID } from '@heyform-inc/answer-utils'
+import { CLOSED_FORM_TRANSLATION_KEYS, FORM_TRANSLATION_ID } from '@heyform-inc/answer-utils'
 
 import { Select } from '@/components'
 import { useFormStore, useWorkspaceStore } from '@/store'
@@ -14,12 +14,15 @@ export function MobilePreview({
   language,
   languages,
   onLanguageChange,
-  fieldId
+  fieldId,
+  textKey
 }: {
   language: string
   languages: Array<{ value: string; label: string }>
   onLanguageChange: (language: string) => void
   fieldId?: string
+  // The key of the text being edited, which picks what the form's own texts preview on
+  textKey?: string
 }) {
   const { t } = useTranslation()
   const { form, themeSettings } = useFormStore()
@@ -29,10 +32,12 @@ export function MobilePreview({
   const fields = useMemo(() => getFilteredFields(state.fields).fields, [state.fields])
   const data = useMemo(() => {
     if (!form) return
-    const closed = fieldId === FORM_TRANSLATION_ID
+    const isFormText = fieldId === FORM_TRANSLATION_ID
+    const closed =
+      isFormText && (CLOSED_FORM_TRANSLATION_KEYS as readonly string[]).includes(textKey!)
     return {
       language,
-      fieldId,
+      fieldId: isFormText && !closed ? state.questions.at(-1)?.id : fieldId,
       form: {
         ...form,
         themeSettings,
@@ -52,10 +57,12 @@ export function MobilePreview({
     form,
     themeSettings,
     fields,
+    state.questions,
     state.logics,
     state.variables,
     language,
     fieldId,
+    textKey,
     removeBranding
   ])
 

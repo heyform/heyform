@@ -1360,10 +1360,16 @@
           "headline": "Avanço automático",
           "subHeadline": "Passa para a próxima pergunta assim que o participante responde a uma pergunta de escolha única, sim/não, avaliação ou semelhante, sem o botão Próximo."
         },
-        "openLinksInNewTab": {
-          "headline": "Abrir links externos em uma nova aba",
-          "subHeadline": "Ao ativar esta opção, os links nas perguntas abrem em uma nova aba do navegador. Isso evita problemas com páginas bloqueadas ou que não carregam quando o formulário está incorporado em outro site."
+        "submitButtonText": {
+          "headline": "Texto do botão de envio",
+          "subHeadline": "Aparece no botão que envia o formulário. Deixe em branco para usar o texto padrão."
         }
+      },
+      "submissionLimits": {
+        "title": "Limites de respostas"
+      },
+      "submissionData": {
+        "title": "Dados dos envios"
       },
       "access": {
         "title": "Acesso",
@@ -1784,7 +1790,8 @@
           "matrixColumns": "Coluna",
           "tableColumns": "Coluna",
           "closedFormTitle": "Título",
-          "closedFormDescription": "Descrição"
+          "closedFormDescription": "Descrição",
+          "submitButtonText": "Botão de envio"
         }
       }
     },

@@ -105,3 +105,23 @@ export const IP_LIMIT_OPTIONS = [
 ]
 
 export const EXPIRATION_DATE_FORMAT = 'MMM DD, YYYY hh:mm A'
+
+export const GENERAL_SETTING_GROUPS = [
+  {
+    title: 'dashboard.search.navigation',
+    controls: [
+      ['enableProgress', 'general.progressBar'],
+      ['enableQuestionList', 'general.viewQuestions'],
+      ['enableNavigationArrows', 'general.navigationArrows'],
+      ['enableAutoAdvance', 'general.autoAdvance']
+    ]
+  },
+  {
+    title: 'workspace.sidebar.language',
+    controls: [['enableLanguageSwitcher', 'translations.languageSwitcher']]
+  },
+  {
+    title: 'dashboard.submission',
+    controls: [['enableSubmitButtonText', 'general.submitButtonText']]
+  }
+] as const

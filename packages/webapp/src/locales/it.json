@@ -1360,10 +1360,16 @@
           "headline": "Avanzamento automatico",
           "subHeadline": "Passa alla domanda successiva appena il rispondente risponde a una domanda a scelta singola, sì/no, di valutazione o simile, senza il pulsante Avanti."
         },
-        "openLinksInNewTab": {
-          "headline": "Apri i link esterni in una nuova scheda",
-          "subHeadline": "Quando attivi questa opzione, i link nelle domande si aprono in una nuova scheda del browser. Così eviti che le pagine vengano bloccate o non funzionino quando il modulo è incorporato in un altro sito."
+        "submitButtonText": {
+          "headline": "Testo del pulsante di invio",
+          "subHeadline": "Appare sul pulsante che invia il modulo. Lascialo vuoto per usare il testo predefinito."
         }
+      },
+      "submissionLimits": {
+        "title": "Limiti di risposta"
+      },
+      "submissionData": {
+        "title": "Dati degli invii"
       },
       "access": {
         "title": "Accesso",
@@ -1783,7 +1789,8 @@
           "matrixColumns": "Colonna",
           "tableColumns": "Colonna",
           "closedFormTitle": "Titolo",
-          "closedFormDescription": "Descrizione"
+          "closedFormDescription": "Descrizione",
+          "submitButtonText": "Pulsante di invio"
         }
       }
     },

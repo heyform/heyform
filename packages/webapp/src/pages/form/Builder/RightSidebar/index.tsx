@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
 
-import type { BuilderView } from '../store'
 import Design from './Design'
 import { Logic } from './Logic'
 import Question from './Question'
@@ -13,7 +12,7 @@ export default function BuilderSettingsPanel({
   view,
   side
 }: {
-  view: Exclude<BuilderView, 'translations'>
+  view: keyof typeof PANELS
   side: 'left' | 'right'
 }) {
   const { t } = useTranslation()

@@ -1,9 +1,12 @@
 import { Content, Description, Overlay, Portal, Root, Title } from '@radix-ui/react-dialog'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
+import { IconSettings } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
+import { Button } from '@/components'
 import { useModal } from '@/store'
 
+import { useStoreContext } from '../store'
 import QuestionList from './QuestionList'
 import SidebarHeader from './SidebarHeader'
 
@@ -18,6 +21,7 @@ const BuilderLeftSidebarComponent = () => {
 
 export const BuilderLeftSidebarModal = () => {
   const { t } = useTranslation()
+  const { dispatch } = useStoreContext()
   const { isOpen, onOpenChange } = useModal('BuilderLeftSidebarModal')
 
   return (
@@ -39,6 +43,16 @@ export const BuilderLeftSidebarModal = () => {
             <VisuallyHidden />
           </Description>
           <BuilderLeftSidebarComponent />
+          <Button.Link
+            className="m-2 shrink-0"
+            onClick={() => {
+              onOpenChange(false)
+              dispatch({ type: 'setActiveTabName', payload: { activeTabName: 'settings' } })
+            }}
+          >
+            <IconSettings className="size-5" />
+            {t<string>('form.settings.title')}
+          </Button.Link>
         </Content>
       </Portal>
     </Root>

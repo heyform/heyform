@@ -28,7 +28,7 @@ export default function BuilderTranslations({
   const toast = useToast()
   const { state } = useStoreContext()
   const trackSave = useTrackBuilderSave()
-  const [preview, setPreview] = useState<{ language: string; fieldId?: string }>()
+  const [preview, setPreview] = useState<{ language: string; fieldId?: string; key?: string }>()
   const { form, updateForm, updateSettings } = useFormStore()
 
   const source = form?.settings?.sourceLanguage || form?.settings?.locale || 'en'
@@ -362,7 +362,7 @@ export default function BuilderTranslations({
           updatingLanguages={updatingLanguages}
           onLanguageAction={handleLanguageAction}
           onSave={handleSave}
-          onCellFocus={(language, fieldId) => setPreview({ language, fieldId })}
+          onCellFocus={(language, fieldId, key) => setPreview({ language, fieldId, key })}
         />
       </div>
       {sourceModal}
@@ -372,8 +372,9 @@ export default function BuilderTranslations({
           value: language,
           label: title
         }))}
-        onLanguageChange={language => setPreview({ language, fieldId: preview?.fieldId })}
+        onLanguageChange={language => setPreview({ ...preview, language })}
         fieldId={preview?.fieldId}
+        textKey={preview?.key}
       />
     </div>
   )

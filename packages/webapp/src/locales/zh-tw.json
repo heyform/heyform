@@ -1279,10 +1279,16 @@
           "headline": "自動前進",
           "subHeadline": "在單選、是/否、評分等問題中，受訪者選擇答案後直接進入下一題，無需「下一步」按鈕。"
         },
-        "openLinksInNewTab": {
-          "headline": "在新分頁開啟外部連結",
-          "subHeadline": "啟用後，題目中的連結會在瀏覽器的新分頁開啟。將表單嵌入其他網站時，可避免連結頁面遭封鎖或無法正常顯示。"
+        "submitButtonText": {
+          "headline": "提交按鈕文字",
+          "subHeadline": "顯示在提交表單的按鈕上。留空則使用預設文字。"
         }
+      },
+      "submissionLimits": {
+        "title": "填答與提交限制"
+      },
+      "submissionData": {
+        "title": "提交資料"
       },
       "access": {
         "title": "存取權限",
@@ -1700,7 +1706,8 @@
           "matrixColumns": "欄",
           "tableColumns": "欄",
           "closedFormTitle": "標題",
-          "closedFormDescription": "描述"
+          "closedFormDescription": "描述",
+          "submitButtonText": "提交按鈕"
         }
       }
     },

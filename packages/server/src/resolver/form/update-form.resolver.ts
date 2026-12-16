@@ -49,6 +49,7 @@ export class UpdateFormResolver {
       'enableQuestionList',
       'enableNavigationArrows',
       'enableAutoAdvance',
+      'enableSubmitButtonText',
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
@@ -65,6 +66,11 @@ export class UpdateFormResolver {
 
     if (helper.isValid(input.password)) {
       updates.password = await passwordHash(input.password!, BCRYPT_SALT)
+    }
+
+    // Save blanks so the renderer falls back to the default label.
+    if (typeof input.submitButtonText === 'string') {
+      updates.submitButtonText = input.submitButtonText.trim()
     }
 
     // `pickValidValues` drops empty arrays, but an empty list must clear the recipients.

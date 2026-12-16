@@ -83,13 +83,14 @@ test('the original is read-only and a translation can still be edited', async ()
   expect(original.tabIndex).toBe(0)
   await act(async () => original.focus())
   expect(document.activeElement).toBe(original)
-  expect(onCellFocus).toHaveBeenLastCalledWith('en', 'scale')
+  expect(onCellFocus).toHaveBeenLastCalledWith('en', 'scale', 'leftLabel')
   expect(original.textContent).toBe('Unlikely')
   expect(original.querySelector('textarea, input, [contenteditable]')).toBeNull()
-  for (const cell of container.querySelectorAll('td')) {
+  const keys = ['leftLabel', 'title']
+  for (const [index, cell] of container.querySelectorAll('td').entries()) {
     await act(async () => cell.click())
     expect(document.activeElement).toBe(cell.querySelector('textarea, [contenteditable="true"]'))
-    expect(onCellFocus).toHaveBeenLastCalledWith('fr', 'scale')
+    expect(onCellFocus).toHaveBeenLastCalledWith('fr', 'scale', keys[index])
   }
   expect(onSave).not.toHaveBeenCalled()
   await type('Improbable')

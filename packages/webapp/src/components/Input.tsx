@@ -95,8 +95,9 @@ const InputComponent: FC<InputProps> = ({
   const inputRef = useRef<HTMLInputElement>(null)
   const isCountingEnabled = maxLength && maxLength > 0
 
-  const [value, setValue] = useState<Any>(rawValue as Any)
-  const [length, setLength] = useState(String(rawValue).length)
+  // A setting that was never saved comes back from the API as null: show it as empty
+  const [value, setValue] = useState<Any>((rawValue ?? '') as Any)
+  const [length, setLength] = useState(String(rawValue ?? '').length)
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
     let newValue = getValue(event)
@@ -185,7 +186,7 @@ const InputComponent: FC<InputProps> = ({
     if (rawValue !== value) {
       lock.current = false
 
-      setValue(rawValue as Any)
+      setValue((rawValue ?? '') as Any)
       setLength((rawValue as Any)?.length || 0)
     }
   }, [rawValue])

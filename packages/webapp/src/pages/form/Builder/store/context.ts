@@ -7,7 +7,7 @@ import { FormFieldType } from '@/types'
 
 import * as actions from './actions'
 
-export type BuilderView = 'question' | 'design' | 'logic' | 'translations'
+export type BuilderView = 'question' | 'design' | 'logic' | 'translations' | 'settings'
 
 export interface IState {
   formId: string

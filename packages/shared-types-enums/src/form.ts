@@ -60,6 +60,9 @@ export interface FormSettings {
   enableNavigationArrows?: boolean
   // Choosing a single answer moves on without a Next button
   enableAutoAdvance?: boolean
+  enableSubmitButtonText?: boolean
+  // The custom submit label stays saved when disabled
+  submitButtonText?: string
 
   // Links
   openLinksInNewTab?: boolean

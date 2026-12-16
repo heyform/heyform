@@ -20,6 +20,7 @@ import LogicModal from './LogicModal'
 import BuilderNavBar from './NavBar'
 import PreviewModal from './PreviewModal'
 import BuilderSettingsPanel from './RightSidebar'
+import BuilderSettings from './Settings'
 import BuilderSync from './Sync'
 import BuilderTranslations from './Translations'
 import { useTranslationRefresh } from './Translations/useTranslationRefresh'
@@ -60,7 +61,7 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
   }
 
   const settingsSide = view === 'question' ? 'right' : 'left'
-  const settingsPanel = view !== 'translations' && (
+  const settingsPanel = view !== 'translations' && view !== 'settings' && (
     <BuilderSettingsPanel view={view} side={settingsSide} />
   )
 
@@ -80,6 +81,8 @@ export const Builder: FC<IBuilderProps> = ({ form }) => {
                 <LogicFlow />
               ) : view === 'translations' ? (
                 <BuilderTranslations {...translationRefresh} />
+              ) : view === 'settings' ? (
+                <BuilderSettings />
               ) : (
                 <BuilderCompose />
               )}

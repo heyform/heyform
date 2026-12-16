@@ -1279,10 +1279,16 @@
           "headline": "自動で次へ",
           "subHeadline": "単一選択、はい/いいえ、評価などの質問では、回答を選ぶと「次へ」ボタンなしで次の質問に進みます。"
         },
-        "openLinksInNewTab": {
-          "headline": "外部リンクを新しいタブで開く",
-          "subHeadline": "有効にすると、質問内のリンクは埋め込みフォームの中ではなく、ブラウザの新しいタブで開きます。フォームを他のサイトに埋め込んだときに、ページがブロックされたり表示が崩れたりするのを防げます。"
+        "submitButtonText": {
+          "headline": "送信ボタンのテキスト",
+          "subHeadline": "フォームを送信するボタンに表示されます。空欄のままにすると既定のテキストを使います。"
         }
+      },
+      "submissionLimits": {
+        "title": "回答制限"
+      },
+      "submissionData": {
+        "title": "回答データ"
       },
       "access": {
         "title": "アクセス",
@@ -1700,7 +1706,8 @@
           "matrixColumns": "列",
           "tableColumns": "列",
           "closedFormTitle": "タイトル",
-          "closedFormDescription": "説明"
+          "closedFormDescription": "説明",
+          "submitButtonText": "送信ボタン"
         }
       }
     },

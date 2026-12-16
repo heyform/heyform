@@ -1,4 +1,10 @@
-import { IconLanguage, IconListDetails, IconPalette, IconSitemap } from '@tabler/icons-react'
+import {
+  IconLanguage,
+  IconListDetails,
+  IconPalette,
+  IconSettings,
+  IconSitemap
+} from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
@@ -11,7 +17,8 @@ const VIEWS: Array<{ value: BuilderView; label: string; icon: typeof IconLanguag
   { value: 'question', label: 'form.builder.views.questions', icon: IconListDetails },
   { value: 'design', label: 'form.builder.design.title', icon: IconPalette },
   { value: 'logic', label: 'form.builder.views.logic', icon: IconSitemap },
-  { value: 'translations', label: 'form.builder.views.translations', icon: IconLanguage }
+  { value: 'translations', label: 'form.builder.views.translations', icon: IconLanguage },
+  { value: 'settings', label: 'form.settings.title', icon: IconSettings }
 ]
 
 export default function ViewRail({

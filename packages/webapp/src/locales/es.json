@@ -1360,10 +1360,16 @@
           "headline": "Avance automático",
           "subHeadline": "Pasa a la siguiente pregunta en cuanto el encuestado responde una pregunta de opción única, sí/no, valoración o similar, sin botón Siguiente."
         },
-        "openLinksInNewTab": {
-          "headline": "Abrir enlaces externos en una nueva pestaña",
-          "subHeadline": "Cuando está activado, los enlaces de tus preguntas se abren en una nueva pestaña del navegador en lugar de dentro del formulario incrustado, evitando páginas bloqueadas o rotas cuando el formulario está incrustado en otro sitio."
+        "submitButtonText": {
+          "headline": "Texto del botón de envío",
+          "subHeadline": "Aparece en el botón que envía el formulario. Déjalo vacío para usar el texto predeterminado."
         }
+      },
+      "submissionLimits": {
+        "title": "Límites de respuestas"
+      },
+      "submissionData": {
+        "title": "Datos de los envíos"
       },
       "access": {
         "title": "Acceso",
@@ -1783,7 +1789,8 @@
           "matrixColumns": "Columna",
           "tableColumns": "Columna",
           "closedFormTitle": "Título",
-          "closedFormDescription": "Descripción"
+          "closedFormDescription": "Descripción",
+          "submitButtonText": "Botón de envío"
         }
       }
     },

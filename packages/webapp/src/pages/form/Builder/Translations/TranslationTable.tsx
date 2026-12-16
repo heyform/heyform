@@ -13,7 +13,7 @@ interface TranslationTableProps {
   columns: Array<TranslationCSVColumn & { title: string }>
   updatingLanguages: boolean
   onLanguageAction: (action: string, language: string) => void
-  onCellFocus: (language: string, fieldId: string) => void
+  onCellFocus: (language: string, fieldId: string, key: string) => void
   onSave: (language: string, row: TranslationRow, value: string) => Promise<boolean>
 }
 
@@ -97,7 +97,7 @@ export function TranslationTable({
                   <th
                     scope="row"
                     tabIndex={0}
-                    onFocus={() => onCellFocus(source.language, row.id)}
+                    onFocus={() => onCellFocus(source.language, row.id, row.key)}
                     className="border-accent focus:ring-primary cursor-pointer select-text whitespace-pre-wrap break-words border-b border-e px-4 py-2 text-start align-top font-normal leading-6 last:border-e-0 focus:outline-none focus:ring-1 focus:ring-inset"
                   >
                     <div dir="auto">{original}</div>
@@ -105,7 +105,7 @@ export function TranslationTable({
                   {targets.map(({ language, title, sections }) => (
                     <td
                       key={language}
-                      onFocus={() => onCellFocus(language, row.id)}
+                      onFocus={() => onCellFocus(language, row.id, row.key)}
                       onClick={event => {
                         const cell = event.currentTarget
                         if (event.target === cell) {
