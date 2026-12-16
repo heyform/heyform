@@ -4,7 +4,8 @@ import {
   IconChevronRight,
   IconListDetails,
   IconPlayerPlay,
-  IconSend2
+  IconSend2,
+  IconShare
 } from '@tabler/icons-react'
 import { useRequest, useResponsive } from 'ahooks'
 import { useTranslation } from 'react-i18next'
@@ -73,7 +74,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
           canPublish: false
         })
 
-        router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/share`)
+        handleShare()
       }
     },
     {
@@ -90,6 +91,10 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
 
   function handlePreview() {
     openModal('PreviewModal')
+  }
+
+  function handleShare() {
+    router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/share`)
   }
 
   function handlePublish() {
@@ -216,6 +221,18 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
               <IconListDetails className="h-5 w-5" />
             </Button.Link>
           )}
+
+          <Tooltip label={t('form.share.title')}>
+            <Button.Link
+              className="hidden sm:block"
+              size="md"
+              iconOnly
+              aria-label={t<string>('form.share.title')}
+              onClick={handleShare}
+            >
+              <IconShare className="h-5 w-5" aria-hidden="true" />
+            </Button.Link>
+          </Tooltip>
         </div>
 
         <Button
