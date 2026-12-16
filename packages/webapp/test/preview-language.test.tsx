@@ -49,9 +49,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-test('the language dropdown beside the device tabs switches the preview independently of the published switcher', async () => {
-  Object.assign(HTMLElement.prototype, { scrollIntoView() {}, hasPointerCapture: () => false })
-  // The preview opens in the browser language, as the published form does
+test('the preview modal follows the browser language without a toolbar language picker', async () => {
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR', 'en'])
   const fields = [{ id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Full name' }]
   useAppStore.getState().openModal('PreviewModal')
@@ -63,29 +61,10 @@ test('the language dropdown beside the device tabs switches the preview independ
     )
   )
   const modal = document.querySelector<HTMLElement>('[role="dialog"]')!
-  const picker = modal.querySelector<HTMLButtonElement>(
-    'button[role="combobox"][aria-label="Language"]'
-  )!
-  expect(picker.parentElement!.textContent).toContain('Desktop')
-  expect(picker.textContent).toBe('French')
+  expect(modal.textContent).toContain('Desktop')
+  expect(modal.textContent).toContain('Mobile')
+  expect(modal.querySelector('[role="combobox"]')).toBeNull()
   expect(modal.textContent).toContain('Votre nom')
-  await act(async () => {
-    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  })
-  const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
-  expect(options.map(option => option.textContent)).toEqual([
-    'Chinese (Simplified)',
-    'English (US)',
-    'French'
-  ])
-  await act(async () => options[0].click())
-  expect(picker.textContent).toBe('Chinese (Simplified)')
-  expect(modal.textContent).toContain('Full name')
-  await act(async () => {
-    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  })
-  await act(async () => document.querySelectorAll<HTMLElement>('[role="option"]')[1].click())
-  expect(modal.textContent).toContain('English translation')
 })
 
 test('the translation editor requires a saved source language before adding a translation', async () => {
@@ -233,6 +212,7 @@ test('builder settings preview and save the switch separately from its label', a
   expect(container.querySelectorAll('aside section')).toHaveLength(3)
   expect(container.querySelectorAll('aside [role="switch"]')).toHaveLength(6)
   expect(input()).toBeNull()
+  expect(container.querySelector('.builder-preview-modal [role="combobox"]')).toBeNull()
   await toggle('Language switcher')
   expect(update).toHaveBeenCalledWith('form', { enableLanguageSwitcher: true })
   expect(container.querySelector('.heyform-language-switcher')).toBeTruthy()

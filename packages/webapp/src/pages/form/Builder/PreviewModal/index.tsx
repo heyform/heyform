@@ -1,4 +1,4 @@
-import { FormRenderer, getSwitcherLanguages } from '@heyform-inc/form-renderer'
+import { FormRenderer } from '@heyform-inc/form-renderer'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -6,8 +6,7 @@ import { getInitialFormLanguage } from '../../Render/utils/brower-language'
 import { getFilteredFields } from '../utils'
 import { cn } from '@/utils'
 
-import { Modal, Select, Tabs } from '@/components'
-import { FORM_LANGUAGE_OPTIONS } from '@/consts'
+import { Modal, Tabs } from '@/components'
 import { useFormStore, useModal, useWorkspaceStore } from '@/store'
 
 import { useStoreContext } from '../store'
@@ -29,13 +28,6 @@ export function BuilderPreview({
   const [platform, setPlatform] = useState(inline ? 'desktop' : 'mobile')
   const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
   const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
-  const languageOptions = getSwitcherLanguages(rawForm?.settings).map(value => {
-    const option = FORM_LANGUAGE_OPTIONS.find(language => language.value === value)
-    return {
-      value,
-      label: option ? t(option.translated) : value
-    }
-  })
 
   const form: any = useMemo(
     () => ({
@@ -90,7 +82,7 @@ export function BuilderPreview({
       )}
     >
       <div
-        className="flex h-14 shrink-0 items-center justify-center gap-2 px-10"
+        className="flex h-14 shrink-0 items-center justify-center px-10"
         onKeyDown={event => event.stopPropagation()}
       >
         <Tabs.SegmentedControl
@@ -98,15 +90,6 @@ export function BuilderPreview({
           tabs={tabs}
           defaultTab={platform}
           onChange={setPlatform}
-        />
-        <Select
-          className="h-9 max-w-full sm:max-w-48"
-          aria-label={t('workspace.sidebar.language')}
-          value={locale}
-          options={languageOptions}
-          disabled={languageOptions.length === 1}
-          contentProps={{ position: 'popper', align: 'start' }}
-          onChange={setRequestedLocale}
         />
       </div>
 
