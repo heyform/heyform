@@ -25,21 +25,20 @@ export function BuilderPreview({
   const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
   const { payload } = useModal<{ locale?: string }>('PreviewModal')
-  const desktop = useMemo(
-    () => (inline ? window.matchMedia('(min-width: 1024px)') : null),
-    [inline]
-  )
-  const [platform, setPlatform] = useState(desktop?.matches ? 'desktop' : 'mobile')
+  const [platform, setPlatform] = useState('mobile')
   const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
   const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
 
   useEffect(() => {
-    if (!desktop) return
+    if (!inline) return
 
-    const onChange = () => setPlatform(desktop.matches ? 'desktop' : 'mobile')
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => {
+      if (!desktop.matches) setPlatform('mobile')
+    }
     desktop.addEventListener('change', onChange)
     return () => desktop.removeEventListener('change', onChange)
-  }, [desktop])
+  }, [inline])
 
   const form: any = useMemo(
     () => ({

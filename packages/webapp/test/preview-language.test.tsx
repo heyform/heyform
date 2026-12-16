@@ -204,8 +204,8 @@ async function renderBuilderSettings() {
   return desktop
 }
 
-test('builder settings switch the preview and selected device together at tablet widths', async () => {
-  vi.stubGlobal('innerWidth', 970)
+test('builder settings default to mobile on wide screens and only show desktop when selected', async () => {
+  vi.stubGlobal('innerWidth', 1440)
   const desktop = await renderBuilderSettings()
   const expectDevice = (device: string) => {
     expect(container.querySelector('.form-preview-' + device)).toBeTruthy()
@@ -215,12 +215,18 @@ test('builder settings switch the preview and selected device together at tablet
   }
   expectDevice('mobile')
   await act(async () => {
-    desktop.matches = true
-    desktop.dispatchEvent(new Event('change'))
+    container
+      .querySelector('[data-tab="desktop"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
   })
   expectDevice('desktop')
   await act(async () => {
     desktop.matches = false
+    desktop.dispatchEvent(new Event('change'))
+  })
+  expectDevice('mobile')
+  await act(async () => {
+    desktop.matches = true
     desktop.dispatchEvent(new Event('change'))
   })
   expectDevice('mobile')
