@@ -1,10 +1,10 @@
 import { ExecutionContext, createParamDecorator } from '@nestjs/common'
 import 'reflect-metadata'
 
-import { defaultLocales, formatLocale } from '../social-login/utils'
+import { formatLocale } from '../social-login/utils'
 import { GqlExecutionContext } from '@nestjs/graphql'
 
-export function lang(req: any, headerName: string, whiteList: string[]): string {
+export function lang(req: any, headerName: string, whiteList?: string[]): string {
   const lang = req.get(headerName)
   return formatLocale(lang, whiteList)
 }
@@ -20,10 +20,10 @@ export const GqlLangDecorator = (headerName: string, whiteList: string[]) => {
 export const GqlLang = createParamDecorator((_, context: ExecutionContext): string => {
   const ctx = GqlExecutionContext.create(context)
   const { req } = ctx.getContext()
-  return lang(req, 'user-lang', defaultLocales)
+  return lang(req, 'user-lang')
 })
 
 export const HttpLang = createParamDecorator((_, ctx: ExecutionContext): string => {
   const req = ctx.switchToHttp().getRequest()
-  return lang(req, 'user-lang', defaultLocales)
+  return lang(req, 'user-lang')
 })

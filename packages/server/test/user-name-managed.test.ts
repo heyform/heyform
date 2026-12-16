@@ -1,7 +1,9 @@
 import assert from 'assert'
 
+import { UserLangEnum } from '../src/model/user.model'
 import { UpdateUserResolver } from '../src/resolver/user/update-user.resolver'
 import { UserDetailResolver } from '../src/resolver/user/user-detail.resolver'
+import { lang as requestLang } from '../src/utils/decorators/lang'
 
 const user = { id: 'user_1', name: 'Synced Name', email: 'user@example.com', lang: 'en' }
 
@@ -54,6 +56,41 @@ async function testUnmanagedNameCanBeChanged() {
   assert.deepStrictEqual(users.updates, [{ name: 'Edited Name' }])
 }
 
+async function testDashboardLanguagesCanBeSaved() {
+  const users = userService()
+  const resolver = new UpdateUserResolver(users as any, socialLogin(true) as any)
+  const languages = [
+    'ar',
+    'de',
+    'en',
+    'es',
+    'fr',
+    'it',
+    'ja',
+    'pl',
+    'pt-br',
+    'ru',
+    'zh-cn',
+    'zh-tw'
+  ]
+
+  for (const lang of languages) {
+    const updated = await resolver.updateUser(user as any, { lang: lang as UserLangEnum })
+    assert.strictEqual(updated, true, lang)
+    assert.strictEqual(requestLang({ get: () => lang }, 'user-lang'), lang)
+  }
+
+  assert.strictEqual(
+    await resolver.updateUser(user as any, { lang: 'en-gb' as UserLangEnum }),
+    false
+  )
+  assert.strictEqual(requestLang({ get: () => 'en-gb' }, 'user-lang'), 'en')
+  assert.deepStrictEqual(
+    users.updates,
+    languages.map(lang => ({ lang }))
+  )
+}
+
 async function testUserDetailReportsWhetherTheNameIsManaged() {
   for (const isManaged of [true, false]) {
     const detail = await new UserDetailResolver(socialLogin(isManaged) as any).userDetail(
@@ -68,6 +105,7 @@ async function testUserDetailReportsWhetherTheNameIsManaged() {
 async function run() {
   await testManagedNameCannotBeChanged()
   await testUnmanagedNameCanBeChanged()
+  await testDashboardLanguagesCanBeSaved()
   await testUserDetailReportsWhetherTheNameIsManaged()
 }
 
