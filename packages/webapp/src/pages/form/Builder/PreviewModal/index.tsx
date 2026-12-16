@@ -100,7 +100,13 @@ export function BuilderPreview({
         />
       </div>
 
-      <div className="builder-preview-surface bg-foreground lg:ring-primary/5 h-[calc(100%-4rem)] overflow-hidden lg:rounded-lg lg:shadow-sm lg:ring-1">
+      <div
+        className={cn(
+          'builder-preview-surface h-[calc(100%-4rem)] overflow-hidden',
+          platform === 'desktop' &&
+            'bg-foreground lg:ring-primary/5 lg:rounded-lg lg:shadow-sm lg:ring-1'
+        )}
+      >
         <div className={cn('form-preview relative h-full w-full', `form-preview-${platform}`)}>
           {/* Regression guard: renderer must be scoped to this viewport, never to window dimensions. */}
           <div className="form-preview-viewport" data-slot="preview-viewport">
