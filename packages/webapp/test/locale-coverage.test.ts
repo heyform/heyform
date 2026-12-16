@@ -5,6 +5,10 @@ import { LOCALE_OPTIONS } from '../src/consts/locale'
 import en from '../src/locales/en.json'
 
 const messages = import.meta.glob('../src/locales/*.json', { eager: true, import: 'default' })
+const titles = import.meta.glob<Record<string, string>>('../src/locales/templates/*.json', {
+  eager: true,
+  import: 'default'
+})
 
 function flatten(value: unknown, path = '', result: Record<string, string> = {}) {
   if (typeof value === 'string') {
@@ -43,3 +47,16 @@ test.each(LOCALE_OPTIONS)('$value covers all dashboard strings and plurals', ({ 
     }
   }
 })
+
+const knownTemplates = [...new Set(Object.values(titles).flatMap(Object.keys))].sort()
+
+test.each(LOCALE_OPTIONS.filter(l => l.value !== 'en'))(
+  '$value has a title for every known template',
+  ({ value }) => {
+    const names = titles[`../src/locales/templates/${value}.json`]
+    expect(Object.keys(names).sort()).toEqual(knownTemplates)
+    for (const [name, translation] of Object.entries(names)) {
+      expect(translation.trim(), name).toBeTruthy()
+    }
+  }
+)
