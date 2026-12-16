@@ -157,7 +157,7 @@ body {
 
   .hf-sidebar-link[data-state='active']::before,
   .hf-sidebar-link-active::before {
-    @apply absolute inset-y-2 -left-4 w-0.5 rounded-full;
+    @apply absolute inset-y-2 -start-4 w-0.5 rounded-full;
     content: '';
     background: rgba(var(--hf-primary));
   }

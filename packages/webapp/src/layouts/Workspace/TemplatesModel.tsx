@@ -93,10 +93,10 @@ const TemplatePreview: FC<TemplatePreviewProps> = ({ template: rawTemplate, onBa
         <div className="flex w-full items-center justify-between pb-4">
           <button
             type="button"
-            className="-ml-[0.15rem] inline-flex items-center gap-1 text-sm/6"
+            className="-ms-[0.15rem] inline-flex items-center gap-1 text-sm/6"
             onClick={onBack}
           >
-            <IconChevronLeft className="h-5 w-5" />
+            <IconChevronLeft className="h-5 w-5 rtl:rotate-180" />
             <span className="font-semibold">{rawTemplate.name}</span>
           </button>
 
@@ -107,7 +107,7 @@ const TemplatePreview: FC<TemplatePreviewProps> = ({ template: rawTemplate, onBa
             onChange={setPlatform}
           />
 
-          <Button className="mr-8" size="md" loading={loading} onClick={run}>
+          <Button className="me-8" size="md" loading={loading} onClick={run}>
             {t('form.template.use')}
           </Button>
         </div>
@@ -251,10 +251,10 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
       <div className="bg-foreground sticky -top-6 -mx-6 -mt-6 px-6 pb-3 pt-6">
         <button
           type="button"
-          className="-ml-[0.15rem] inline-flex items-center gap-1 text-sm/6"
+          className="-ms-[0.15rem] inline-flex items-center gap-1 text-sm/6"
           onClick={onBack}
         >
-          <IconChevronLeft className="h-5 w-5" />
+          <IconChevronLeft className="h-5 w-5 rtl:rotate-180" />
           <span className="font-semibold">{t('form.template.headline')}</span>
         </button>
         <input
@@ -312,7 +312,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
                   <li key={template.id} className="border-input overflow-hidden rounded-lg border">
                     <button
                       type="button"
-                      className="flex h-full w-full flex-col text-left"
+                      className="flex h-full w-full flex-col text-start"
                       onClick={() => setTemplate(template)}
                     >
                       <Image

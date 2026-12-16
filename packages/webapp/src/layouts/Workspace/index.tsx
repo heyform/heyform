@@ -274,7 +274,7 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
         <WorkspaceSidebar />
 
         <main
-          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pl-64 lg:pr-2 lg:pt-2"
+          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pe-2 lg:ps-64 lg:pt-2"
           data-slot="layout-main"
         >
           <div
@@ -285,7 +285,7 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
               <div className="mb-6 flex items-center justify-between lg:hidden">
                 <Button.Link
                   size="md"
-                  className="-ml-2"
+                  className="-ms-2"
                   iconOnly
                   onClick={() => openModal('WorkspaceSidebarModal')}
                 >

@@ -104,7 +104,7 @@ export default function WorkspaceAccount({
               resize={{ width: 100, height: 100 }}
             />
             {isNameVisible && (
-              <div className="flex-1 text-left">
+              <div className="flex-1 text-start">
                 <div className="text-sm">{user?.name}</div>
                 <div className="text-secondary text-xs">{t('workspace.sidebar.viewProfile')}</div>
               </div>
@@ -136,7 +136,7 @@ export default function WorkspaceAccount({
                   size="md"
                 >
                   {t('workspace.sidebar.language')}
-                  <IconChevronRight className="text-secondary h-[1.125rem] w-[1.125rem]" />
+                  <IconChevronRight className="text-secondary h-[1.125rem] w-[1.125rem] rtl:rotate-180" />
                 </Button.Link>
               </DropdownMenu.SubTrigger>
 
@@ -183,7 +183,7 @@ export default function WorkspaceAccount({
                   size="md"
                 >
                   {t('workspace.appearance.title')}
-                  <IconChevronRight className="text-secondary h-[1.125rem] w-[1.125rem]" />
+                  <IconChevronRight className="text-secondary h-[1.125rem] w-[1.125rem] rtl:rotate-180" />
                 </Button.Link>
               </DropdownMenu.SubTrigger>
 

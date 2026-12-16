@@ -36,10 +36,10 @@ export default function CreateWithAIModel({ onBack }: TemplatesModelProps) {
       <div className="flex items-center justify-between">
         <button
           type="button"
-          className="-ml-[0.15rem] inline-flex items-center gap-1 text-sm/6"
+          className="-ms-[0.15rem] inline-flex items-center gap-1 text-sm/6"
           onClick={onBack}
         >
-          <IconChevronLeft className="h-5 w-5" />
+          <IconChevronLeft className="h-5 w-5 rtl:rotate-180" />
           <span className="font-semibold">{t('form.creation.ai.headline')}</span>
         </button>
       </div>
@@ -76,7 +76,7 @@ export default function CreateWithAIModel({ onBack }: TemplatesModelProps) {
               {examples.map((row, index) => (
                 <li key={index}>
                   <Button.Link
-                    className="!h-auto w-full px-1.5 py-2 text-left sm:px-1.5 sm:py-1.5 [&_[data-slot=button]]:items-center [&_[data-slot=button]]:justify-start"
+                    className="!h-auto w-full px-1.5 py-2 text-start sm:px-1.5 sm:py-1.5 [&_[data-slot=button]]:items-center [&_[data-slot=button]]:justify-start"
                     onClick={() => rcForm.setFieldValue('topic', row)}
                   >
                     <IconAI className="h-5 w-5" />

@@ -1,4 +1,5 @@
 import Router, { Route } from '@heyooo-inc/react-router'
+import { DirectionProvider } from '@radix-ui/react-direction'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ReactNode } from 'react'
 import { Root, createRoot } from 'react-dom/client'
@@ -30,6 +31,8 @@ const Fallback = () => {
 }
 
 const App = ({ routes }: { routes: Route[] }) => {
+  const { i18n } = useTranslation()
+
   function render(options?: any, children?: ReactNode) {
     const isLoggedIn = getAuthState()
 
@@ -51,10 +54,12 @@ const App = ({ routes }: { routes: Route[] }) => {
 
   return (
     <ErrorBoundary fallback={<Fallback />}>
-      <Tooltip.Provider>
-        <Router routes={routes} render={render} />
-      </Tooltip.Provider>
-      <Toaster />
+      <DirectionProvider dir={i18n.dir()}>
+        <Tooltip.Provider>
+          <Router routes={routes} render={render} />
+        </Tooltip.Provider>
+        <Toaster />
+      </DirectionProvider>
     </ErrorBoundary>
   )
 }
