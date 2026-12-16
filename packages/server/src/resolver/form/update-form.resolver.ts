@@ -49,6 +49,7 @@ export class UpdateFormResolver {
       'enableQuestionList',
       'enableNavigationArrows',
       'enableAutoAdvance',
+      'enableSubmitButtonText',
       'enableLanguageSwitcher',
       'openLinksInNewTab',
       'locale',
@@ -67,7 +68,7 @@ export class UpdateFormResolver {
       updates.password = await passwordHash(input.password!, BCRYPT_SALT)
     }
 
-    // `pickValidValues` drops empty strings, but a blank label must reset the button to "Submit".
+    // Save blanks so the renderer falls back to the default label.
     if (typeof input.submitButtonText === 'string') {
       updates.submitButtonText = input.submitButtonText.trim()
     }

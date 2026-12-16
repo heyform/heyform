@@ -35,7 +35,12 @@ const fields: FormField[] = [
 test('rows list every text with its translation and status, in the builder order', () => {
   const sections = getTranslationSections(
     fields,
-    { closedFormTitle: 'Closed', closedFormDescription: '', submitButtonText: 'Get my estimate' },
+    {
+      closedFormTitle: 'Closed',
+      closedFormDescription: '',
+      enableSubmitButtonText: true,
+      submitButtonText: 'Get my estimate'
+    },
     {
       fruit: {
         title: [['b', ['Préféré']], ' fruit'],
@@ -75,6 +80,17 @@ test('rows list every text with its translation and status, in the builder order
     'group',
     'fruit'
   ])
+})
+
+test('only an enabled, nonblank submit label is listed, even if a translation exists', () => {
+  const entries = { '@form': { submitButtonText: 'Envoyer' } }
+  for (const settings of [
+    { submitButtonText: 'Send' },
+    { enableSubmitButtonText: false, submitButtonText: 'Send' },
+    { enableSubmitButtonText: true, submitButtonText: '   ' }
+  ]) {
+    expect(getTranslationSections([], settings, entries)).toEqual([])
+  }
 })
 
 test('a saved string is stored with the text it translates, like the server stores it', () => {

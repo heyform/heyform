@@ -5,13 +5,14 @@ import { cn } from '@/utils'
 import { Loader } from './Loader'
 
 interface SwitchProps extends Omit<ComponentProps, 'onChange'> {
+  id?: string
   disabled?: boolean
   loading?: boolean
   value?: boolean
   onChange?: (value: boolean, event: MouseEvent) => void
 }
 
-export const Switch: FC<SwitchProps> = ({ className, disabled, loading, value, onChange }) => {
+export const Switch: FC<SwitchProps> = ({ id, className, disabled, loading, value, onChange }) => {
   const handleChange = useCallback(
     (event: MouseEvent) => {
       onChange?.(!value, event)
@@ -30,6 +31,7 @@ export const Switch: FC<SwitchProps> = ({ className, disabled, loading, value, o
         )}
         type="button"
         role="switch"
+        id={id}
         disabled={loading || disabled}
         aria-checked={value}
         data-checked={value}

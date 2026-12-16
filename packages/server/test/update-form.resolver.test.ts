@@ -256,28 +256,31 @@ async function testSavesTheAutoAdvanceSetting() {
 }
 
 async function testSavesTheSubmitButtonText() {
-  const input = Object.assign(new UpdateFormInput(), { submitButtonText: 'Get my estimate' })
+  const input = Object.assign(new UpdateFormInput(), {
+    enableSubmitButtonText: true,
+    submitButtonText: 'Get my estimate'
+  })
   assert.deepStrictEqual(validateSync(input), [])
   input.submitButtonText = 'x'.repeat(41)
+  input.enableSubmitButtonText = 'true'
   assert.ok(validateSync(input).some(error => error.property === 'submitButtonText'))
+  assert.ok(validateSync(input).some(error => error.property === 'enableSubmitButtonText'))
 
   const { resolver, getUpdates } = createResolver()
-  const update = (submitButtonText: string) =>
-    resolver.updateForm(
-      { settings: {} } as any,
-      TEST_USER as any,
-      {
-        formId: 'form_8',
-        submitButtonText
-      } as any
-    )
+  const settings = { submitButtonText: 'Get my estimate' }
+  const update = (input: Record<string, unknown>) =>
+    resolver.updateForm({ settings } as any, TEST_USER as any, { formId: 'form_8', ...input })
 
-  await update('  Get my estimate ')
-  assert.strictEqual(getUpdates()?.['settings.submitButtonText'], 'Get my estimate')
+  await update({ enableSubmitButtonText: true, submitButtonText: '  Get my estimate ' })
+  assert.deepStrictEqual(getUpdates(), {
+    'settings.enableSubmitButtonText': true,
+    'settings.submitButtonText': 'Get my estimate'
+  })
+  await update({ enableSubmitButtonText: false })
+  assert.deepStrictEqual(getUpdates(), { 'settings.enableSubmitButtonText': false })
 
-  // A blank label is saved, so the button goes back to "Submit"
-  await update('  ')
-  assert.strictEqual(getUpdates()?.['settings.submitButtonText'], '')
+  await update({ submitButtonText: '  ' })
+  assert.deepStrictEqual(getUpdates(), { 'settings.submitButtonText': '' })
 
   const writes: Record<string, unknown>[] = []
   const service = new RestApiService(
@@ -290,7 +293,8 @@ async function testSavesTheSubmitButtonText() {
         teamId: 'team',
         projectId: 'project',
         status: FormStatusEnum.NORMAL,
-        settings: {}
+        settings: { ...settings, enableSubmitButtonText: false },
+        get: () => undefined
       }),
       updateSettings: FormService.prototype.updateSettings,
       get forms() {
@@ -307,8 +311,23 @@ async function testSavesTheSubmitButtonText() {
     ])
   } as any
 
-  await service.updateSettings(principal, 'form', { submitButtonText: ' Get my estimate ' })
-  assert.deepStrictEqual(writes.pop(), { 'settings.submitButtonText': 'Get my estimate' })
+  await service.updateSettings(principal, 'form', {
+    enableSubmitButtonText: true,
+    submitButtonText: ' Get my estimate '
+  })
+  assert.deepStrictEqual(writes.pop(), {
+    'settings.enableSubmitButtonText': true,
+    'settings.submitButtonText': 'Get my estimate'
+  })
+  await service.updateSettings(principal, 'form', { enableSubmitButtonText: false })
+  assert.deepStrictEqual(writes.pop(), { 'settings.enableSubmitButtonText': false })
+  const authorForm = await service.getForm(principal, 'form')
+  assert.strictEqual(authorForm.settings.enableSubmitButtonText, false)
+  assert.strictEqual(authorForm.settings.submitButtonText, 'Get my estimate')
+  await assert.rejects(
+    service.updateSettings(principal, 'form', { enableSubmitButtonText: 'true' }),
+    /unsupported setting: enableSubmitButtonText/
+  )
   await service.updateSettings(principal, 'form', { submitButtonText: '' })
   assert.deepStrictEqual(writes.pop(), { 'settings.submitButtonText': '' })
   for (const submitButtonText of ['x'.repeat(41), 42, null]) {
@@ -318,12 +337,18 @@ async function testSavesTheSubmitButtonText() {
     )
   }
 
-  // Respondents' renderer reads it from the public form
+  const publicSettings = {
+    active: true,
+    enableSubmitButtonText: true,
+    submitButtonText: ' Get my estimate ',
+    languages: ['fr']
+  }
   const formService = new FormService(
     {
       findById: async () => ({
-        settings: { active: true, submitButtonText: 'Get my estimate' },
+        settings: publicSettings,
         fields: [],
+        translations: { fr: { '@form': { submitButtonText: 'Recevoir mon estimation' } } },
         toObject: () => ({})
       })
     } as any,
@@ -331,8 +356,30 @@ async function testSavesTheSubmitButtonText() {
     null,
     null
   )
-  const publicForm = await formService.findPublicForm('form_1')
+  let publicForm = await formService.findPublicForm('form_1')
+  assert.strictEqual(publicForm.settings.enableSubmitButtonText, true)
   assert.strictEqual(publicForm.settings.submitButtonText, 'Get my estimate')
+  assert.strictEqual(
+    publicForm.translations.fr['@form'].submitButtonText,
+    'Recevoir mon estimation'
+  )
+
+  publicSettings.enableSubmitButtonText = false
+  publicForm = await formService.findPublicForm('form_1')
+  assert.strictEqual(publicForm.settings.enableSubmitButtonText, false)
+  assert.ok(!('submitButtonText' in publicForm.settings))
+  assert.deepStrictEqual(publicForm.translations, {})
+  assert.strictEqual(publicSettings.submitButtonText, ' Get my estimate ')
+
+  publicSettings.enableSubmitButtonText = true
+  assert.strictEqual(
+    (await formService.findPublicForm('form_1')).settings.submitButtonText,
+    'Get my estimate'
+  )
+  publicSettings.active = false
+  publicForm = await formService.findPublicForm('form_1')
+  assert.ok(!('submitButtonText' in publicForm.settings))
+  assert.deepStrictEqual(publicForm.translations, {})
 }
 
 async function testUpdatesSourceAndTargetLanguagesWithoutTranslating() {

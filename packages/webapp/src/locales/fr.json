@@ -1292,11 +1292,13 @@
         "submitButtonText": {
           "headline": "Texte du bouton d'envoi",
           "subHeadline": "Affiché sur le bouton qui soumet le formulaire. Laissez vide pour utiliser le texte par défaut."
-        },
-        "openLinksInNewTab": {
-          "headline": "Ouvrir les liens externes dans un nouvel onglet",
-          "subHeadline": "Lorsque cette option est activée, les liens présents dans vos questions s’ouvrent dans un nouvel onglet du navigateur au lieu de s’ouvrir dans le formulaire intégré. Cela évite les problèmes d’affichage ou de blocage lorsque le formulaire est intégré à un autre site."
         }
+      },
+      "submissionLimits": {
+        "title": "Limites de réponse"
+      },
+      "submissionData": {
+        "title": "Données des réponses"
       },
       "access": {
         "title": "Accès",

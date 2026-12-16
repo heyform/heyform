@@ -517,7 +517,7 @@ export function getClosedFormTranslations(
   translations: Record<string, unknown> | undefined,
   settings: FormSettings | undefined
 ): Record<string, Record<string, unknown>> {
-  return getPublicTranslations(translations, [], { ...settings, submitButtonText: undefined })
+  return getPublicTranslations(translations, [], { ...settings, enableSubmitButtonText: false })
 }
 
 // A language code as the form uses it: lower case, with a hyphen (pt_BR and pt-BR are pt-br)

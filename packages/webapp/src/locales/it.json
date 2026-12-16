@@ -1363,11 +1363,13 @@
         "submitButtonText": {
           "headline": "Testo del pulsante di invio",
           "subHeadline": "Appare sul pulsante che invia il modulo. Lascialo vuoto per usare il testo predefinito."
-        },
-        "openLinksInNewTab": {
-          "headline": "Apri i link esterni in una nuova scheda",
-          "subHeadline": "Quando attivi questa opzione, i link nelle domande si aprono in una nuova scheda del browser. Così eviti che le pagine vengano bloccate o non funzionino quando il modulo è incorporato in un altro sito."
         }
+      },
+      "submissionLimits": {
+        "title": "Limiti di risposta"
+      },
+      "submissionData": {
+        "title": "Dati degli invii"
       },
       "access": {
         "title": "Accesso",

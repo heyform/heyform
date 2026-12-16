@@ -1294,11 +1294,13 @@
         "submitButtonText": {
           "headline": "Tekst przycisku przesyłania",
           "subHeadline": "Wyświetlany na przycisku, który przesyła formularz. Pozostaw puste, aby użyć domyślnego tekstu."
-        },
-        "openLinksInNewTab": {
-          "headline": "Otwieraj linki zewnętrzne w nowej karcie",
-          "subHeadline": "Po włączeniu tej opcji linki w pytaniach będą się otwierać w nowej karcie przeglądarki. Zapobiega to problemom z wyświetlaniem stron w formularzu osadzonym w innej witrynie."
         }
+      },
+      "submissionLimits": {
+        "title": "Limity odpowiedzi"
+      },
+      "submissionData": {
+        "title": "Dane odpowiedzi"
       },
       "access": {
         "title": "Dostęp",

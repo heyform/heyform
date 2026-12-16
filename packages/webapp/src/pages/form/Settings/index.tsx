@@ -12,9 +12,9 @@ import { useFormStore } from '@/store'
 
 import FormSettingsAccess from './Access'
 import FormSettingsEmailNotification from './EmailNotification'
-import FormSettingsGeneral from './General'
 import FormSettingsProtection from './Protection'
-import FormSettingsTranslations from './Translations'
+import FormSettingsSubmissionData from './SubmissionData'
+import FormSettingsSubmissionLimits from './SubmissionLimits'
 import { parseNotificationRecipients } from './notificationRecipients'
 
 export default function FormSettings() {
@@ -96,20 +96,20 @@ export default function FormSettings() {
           <AnchorNavigation
             menus={[
               {
-                label: t('form.settings.general.title'),
-                value: 'general'
+                label: t('form.settings.emailNotification.title'),
+                value: 'emailNotification'
               },
               {
                 label: t('form.settings.access.title'),
                 value: 'access'
               },
               {
-                label: t('form.settings.emailNotification.title'),
-                value: 'emailNotification'
+                label: t('form.settings.submissionLimits.title'),
+                value: 'submissionLimits'
               },
               {
-                label: t('form.settings.translations.title'),
-                value: 'translations'
+                label: t('form.settings.submissionData.title'),
+                value: 'submissionData'
               },
               {
                 label: t('form.settings.protection.title'),
@@ -127,13 +127,13 @@ export default function FormSettings() {
             onValuesChange={handleValuesChange}
             onFinish={run}
           >
-            <FormSettingsGeneral />
-            <FormSettingsAccess />
             <FormSettingsEmailNotification />
-            <FormSettingsTranslations />
+            <FormSettingsAccess />
+            <FormSettingsSubmissionLimits />
+            <FormSettingsSubmissionData />
             <FormSettingsProtection />
 
-            <div className="border-accent bg-foreground/80 sticky bottom-0 mt-10 flex items-center justify-end gap-x-4 border-t px-4 py-4">
+            <div className="border-accent bg-foreground sticky bottom-0 mt-10 flex items-center justify-end gap-x-4 border-t px-4 py-4">
               {error && !loading && <div className="text-error text-sm/6">{error.message}</div>}
 
               <Button type="submit" loading={loading} disabled={isDisabled}>

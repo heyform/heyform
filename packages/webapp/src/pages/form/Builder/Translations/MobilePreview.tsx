@@ -1,14 +1,9 @@
 import { FormRenderer } from '@heyform-inc/form-renderer'
-import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getFilteredFields } from '../utils'
-import {
-  CLOSED_FORM_TRANSLATION_KEYS,
-  FORM_TRANSLATION_ID,
-  flattenFields
-} from '@heyform-inc/answer-utils'
+import { CLOSED_FORM_TRANSLATION_KEYS, FORM_TRANSLATION_ID } from '@heyform-inc/answer-utils'
 
 import { Select } from '@/components'
 import { useFormStore, useWorkspaceStore } from '@/store'
@@ -40,16 +35,9 @@ export function MobilePreview({
     const isFormText = fieldId === FORM_TRANSLATION_ID
     const closed =
       isFormText && (CLOSED_FORM_TRANSLATION_KEYS as readonly string[]).includes(textKey!)
-    // The submit button shows on the last question
-    const lastQuestion = flattenFields(fields)
-      .filter(
-        field => field.kind !== FieldKindEnum.WELCOME && field.kind !== FieldKindEnum.THANK_YOU
-      )
-      .at(-1)
-
     return {
       language,
-      fieldId: isFormText && !closed ? lastQuestion?.id : fieldId,
+      fieldId: isFormText && !closed ? state.questions.at(-1)?.id : fieldId,
       form: {
         ...form,
         themeSettings,
@@ -69,6 +57,7 @@ export function MobilePreview({
     form,
     themeSettings,
     fields,
+    state.questions,
     state.logics,
     state.variables,
     language,

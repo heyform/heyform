@@ -12,7 +12,13 @@ import { useFormStore, useModal, useWorkspaceStore } from '@/store'
 
 import { useStoreContext } from '../store'
 
-function PreviewComponent() {
+export function BuilderPreview({
+  inline = false,
+  initialFieldId
+}: {
+  inline?: boolean
+  initialFieldId?: string
+}) {
   const { t } = useTranslation()
 
   const { form: rawForm, themeSettings } = useFormStore()
@@ -20,8 +26,8 @@ function PreviewComponent() {
   const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
   const { payload } = useModal<{ locale?: string }>('PreviewModal')
-  const [platform, setPlatform] = useState('mobile')
-  const [requestedLocale, setRequestedLocale] = useState(payload?.locale)
+  const [platform, setPlatform] = useState(inline ? 'desktop' : 'mobile')
+  const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
   const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
   const languageOptions = getSwitcherLanguages(rawForm?.settings).map(value => {
     const option = FORM_LANGUAGE_OPTIONS.find(language => language.value === value)
@@ -47,6 +53,21 @@ function PreviewComponent() {
     [rawForm, themeSettings, state.fields, state.logics, state.variables, removeBranding]
   )
 
+  // The renderer reads settings only at mount. Keep the selected device and language.
+  const settings = rawForm?.settings
+  const rendererKey = inline
+    ? JSON.stringify([
+        initialFieldId,
+        settings?.enableProgress,
+        settings?.enableQuestionList,
+        settings?.enableNavigationArrows,
+        settings?.enableAutoAdvance,
+        settings?.enableLanguageSwitcher,
+        settings?.enableSubmitButtonText,
+        settings?.submitButtonText
+      ])
+    : undefined
+
   const tabs = useMemo(
     () => [
       {
@@ -62,7 +83,12 @@ function PreviewComponent() {
   )
 
   return (
-    <div className="builder-preview-modal flex h-full w-full flex-col overflow-hidden px-2 pb-2">
+    <div
+      className={cn(
+        'builder-preview-modal flex h-full w-full flex-col overflow-hidden px-2 pb-2',
+        inline && 'max-lg:hidden'
+      )}
+    >
       <div
         className="flex h-14 shrink-0 items-center justify-center gap-2 px-10"
         onKeyDown={event => event.stopPropagation()}
@@ -90,6 +116,9 @@ function PreviewComponent() {
           <div className="form-preview-viewport" data-slot="preview-viewport">
             <div className="form-preview-renderer" data-slot="preview-renderer">
               <FormRenderer
+                key={rendererKey}
+                initialFieldId={initialFieldId}
+                preventFocusSteal={inline}
                 form={form}
                 autoSave={false}
                 query={{}}
@@ -122,7 +151,7 @@ export default function PreviewModal() {
       }}
       onOpenChange={onOpenChange}
     >
-      <PreviewComponent />
+      <BuilderPreview />
     </Modal>
   )
 }

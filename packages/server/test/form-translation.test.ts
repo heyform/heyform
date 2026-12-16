@@ -470,7 +470,12 @@ async function testHandTranslationsAreSavedWithTheirSource() {
   } as any)
   const form: any = {
     id: 'form_1',
-    settings: { languages: ['fr'], closedFormTitle: 'Closed' },
+    settings: {
+      languages: ['fr'],
+      closedFormTitle: 'Closed',
+      enableSubmitButtonText: true,
+      submitButtonText: '  Send  '
+    },
     fields: [{ ...fruit, title: ['Published'] }],
     // The editor translates the builder's latest version. The guard passes a plain object, so
     // there's no `drafts` getter.
@@ -478,13 +483,15 @@ async function testHandTranslationsAreSavedWithTheirSource() {
     translations: new Map([['fr', { fruit: { title: ['Ancien'], _source: { title: 'Fruit' } } }]])
   }
 
+  const submitLabel = { fieldId: '@form', key: 'submitButtonText', value: 'Envoyer' }
   await resolver.updateFormTranslations(form, {
     formId: 'form_1',
     language: 'fr',
     translations: [
       { fieldId: 'fruit', key: 'title', value: '<p>Fruit <b>(fr)</b></p>' },
       { fieldId: 'fruit', key: 'choices', itemId: 'a', value: ' Pomme ' },
-      { fieldId: '@form', key: 'closedFormTitle', value: 'Fermé' }
+      { fieldId: '@form', key: 'closedFormTitle', value: 'Fermé' },
+      submitLabel
     ]
   })
 
@@ -501,7 +508,9 @@ async function testHandTranslationsAreSavedWithTheirSource() {
       'translations.fr.fruit.choices.a': 'Pomme',
       'translations.fr.fruit._source.choices.a': 'Apple',
       'translations.fr.@form.closedFormTitle': 'Fermé',
-      'translations.fr.@form._source.closedFormTitle': 'Closed'
+      'translations.fr.@form._source.closedFormTitle': 'Closed',
+      'translations.fr.@form.submitButtonText': 'Envoyer',
+      'translations.fr.@form._source.submitButtonText': 'Send'
     }
   )
 
@@ -528,6 +537,20 @@ async function testHandTranslationsAreSavedWithTheirSource() {
         language,
         translations: [translation as any]
       })
+    )
+  }
+
+  for (const settings of [
+    { ...form.settings, enableSubmitButtonText: false },
+    { ...form.settings, enableSubmitButtonText: undefined },
+    { ...form.settings, submitButtonText: '  ' }
+  ]) {
+    await assert.rejects(
+      resolver.updateFormTranslations(
+        { ...form, settings },
+        { formId: 'form_1', language: 'fr', translations: [submitLabel] }
+      ),
+      /no text @form.submitButtonText to translate/
     )
   }
   assert.strictEqual(updates.length, 2)
@@ -575,6 +598,7 @@ function testClosedFormsSendOnlyTheClosedMessage() {
     sourceLanguage: 'de',
     languages: ['fr', 'de', 'es'],
     closedFormTitle: 'Closed',
+    enableSubmitButtonText: true,
     submitButtonText: 'Send'
   }
 
@@ -633,6 +657,7 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
     getPublicTranslations(translations, published, {
       languages: ['fr'],
       closedFormTitle: 'Closed',
+      enableSubmitButtonText: true,
       submitButtonText: 'Get my estimate'
     }),
     {
@@ -646,6 +671,7 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
   assert.deepStrictEqual(
     getPublicTranslations(translations, published, {
       languages: ['fr'],
+      enableSubmitButtonText: true,
       submitButtonText: 'Get my quote'
     }).fr['@form'],
     undefined

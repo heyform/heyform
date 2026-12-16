@@ -28,11 +28,10 @@ export const LIST_TRANSLATION_KEYS = [
 ] as const
 export const CLOSED_FORM_TRANSLATION_KEYS = ['closedFormTitle', 'closedFormDescription'] as const
 export const FORM_TRANSLATION_KEYS = [...CLOSED_FORM_TRANSLATION_KEYS, 'submitButtonText'] as const
+type FormTranslationKey = (typeof FORM_TRANSLATION_KEYS)[number]
 
 export type RichTranslationKey = (typeof RICH_TRANSLATION_KEYS)[number]
-export type TextTranslationKey =
-  | (typeof TEXT_TRANSLATION_KEYS)[number]
-  | (typeof FORM_TRANSLATION_KEYS)[number]
+export type TextTranslationKey = (typeof TEXT_TRANSLATION_KEYS)[number] | FormTranslationKey
 export type ListTranslationKey = (typeof LIST_TRANSLATION_KEYS)[number]
 
 // Every text a respondent reads in one field (or, under FORM_TRANSLATION_ID, in the form), as
@@ -76,6 +75,16 @@ function richTextToHTML(value: unknown): string | undefined {
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && helper.isValid(value.trim()) ? value : undefined
+}
+
+export function getSubmitButtonText(settings?: FormSettings): string | undefined {
+  if (settings?.enableSubmitButtonText === true && typeof settings.submitButtonText === 'string') {
+    return settings.submitButtonText.trim() || undefined
+  }
+}
+
+function getFormText(settings: FormSettings | undefined, key: FormTranslationKey) {
+  return key === 'submitButtonText' ? getSubmitButtonText(settings) : text(settings?.[key])
 }
 
 export function getFieldTranslationSource(field: FormField): TranslationSource {
@@ -123,7 +132,7 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
 }
 
 // The text of every field a respondent can see, questions inside groups included, keyed by
-// field id, plus the form's closed message under FORM_TRANSLATION_ID.
+// field id, plus form-level texts under FORM_TRANSLATION_ID.
 export function getFormTranslationSource(
   fields?: FormField[],
   settings?: FormSettings
@@ -141,7 +150,7 @@ export function getFormTranslationSource(
   const formSource: TranslationSource = {}
 
   FORM_TRANSLATION_KEYS.forEach(key => {
-    const value = text(settings?.[key])
+    const value = getFormText(settings, key)
 
     if (value) {
       formSource[key] = value
@@ -235,7 +244,7 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
   return result
 }
 
-// The form's closed message in a language, with the same rule as applyFieldTranslation.
+// The form-level texts in a language, with the same rule as applyFieldTranslation.
 export function applyFormTranslation(
   settings: FormSettings | undefined,
   entry?: unknown
@@ -249,7 +258,7 @@ export function applyFormTranslation(
 
   FORM_TRANSLATION_KEYS.forEach(key => {
     const value = text(translation[key])
-    const current = text(settings[key])
+    const current = getFormText(settings, key)
 
     if (value && current && isCurrent(translation, key, current)) {
       result = { ...result, [key]: value }

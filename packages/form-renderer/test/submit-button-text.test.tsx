@@ -43,26 +43,32 @@ function render(settings: Record<string, unknown>, options: { locale?: string; a
 
 test('the last question submits with the default label', () => {
   expect(render({})).toContain('Submit')
-  // Blank counts as no label
-  expect(render({ submitButtonText: '  ' })).toContain('Submit')
+  expect(render({ enableSubmitButtonText: true, submitButtonText: '  ' })).toContain('Submit')
 })
 
 test("the last question submits with the form's label", () => {
-  const html = render({ submitButtonText: 'Get my estimate' })
+  const html = render({ enableSubmitButtonText: true, submitButtonText: '  Get my estimate  ' })
 
-  expect(html).toContain('Get my estimate')
+  expect(html).toContain('>Get my estimate<')
   expect(html).not.toContain('Submit')
 })
 
 test('earlier questions keep their Next button', () => {
-  const html = render({ submitButtonText: 'Get my estimate' }, { at: 'name' })
+  const html = render(
+    { enableSubmitButtonText: true, submitButtonText: 'Get my estimate' },
+    { at: 'name' }
+  )
 
   expect(html).toContain('Next')
   expect(html).not.toContain('Get my estimate')
 })
 
 test("the label shows in the respondent's language", () => {
-  const settings = { languages: ['fr'], submitButtonText: 'Get my estimate' }
+  const settings = {
+    languages: ['fr'],
+    enableSubmitButtonText: true,
+    submitButtonText: ' Get my estimate '
+  }
 
   expect(render(settings, { locale: 'fr' })).toContain('Recevoir mon estimation')
   // Translated from a label that has since changed
@@ -71,4 +77,15 @@ test("the label shows in the respondent's language", () => {
   )
   // Without a label, the built-in one is translated
   expect(render({ languages: ['fr'] }, { locale: 'fr' })).toContain('Soumettre')
+})
+
+test.each([undefined, false])('a disabled label uses the localized default (%s)', enabled => {
+  const html = render(
+    { languages: ['fr'], enableSubmitButtonText: enabled, submitButtonText: 'Get my estimate' },
+    { locale: 'fr' }
+  )
+
+  expect(html).toContain('Soumettre')
+  expect(html).not.toContain('Get my estimate')
+  expect(html).not.toContain('Recevoir mon estimation')
 })

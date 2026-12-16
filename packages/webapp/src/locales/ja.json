@@ -1282,11 +1282,13 @@
         "submitButtonText": {
           "headline": "送信ボタンのテキスト",
           "subHeadline": "フォームを送信するボタンに表示されます。空欄のままにすると既定のテキストを使います。"
-        },
-        "openLinksInNewTab": {
-          "headline": "外部リンクを新しいタブで開く",
-          "subHeadline": "有効にすると、質問内のリンクは埋め込みフォームの中ではなく、ブラウザの新しいタブで開きます。フォームを他のサイトに埋め込んだときに、ページがブロックされたり表示が崩れたりするのを防げます。"
         }
+      },
+      "submissionLimits": {
+        "title": "回答制限"
+      },
+      "submissionData": {
+        "title": "回答データ"
       },
       "access": {
         "title": "アクセス",

@@ -608,7 +608,12 @@ export class UpdateFormInput extends FormDetailInput {
   @IsBoolean()
   enableAutoAdvance?: boolean
 
-  // Blank resets the button to "Submit"
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  enableSubmitButtonText?: boolean
+
+  // Blank uses the default label
   @Field({ nullable: true })
   @IsOptional()
   @IsString()
@@ -1138,6 +1143,9 @@ export class FormSettingType {
 
   @Field({ nullable: true })
   enableAutoAdvance?: boolean
+
+  @Field({ nullable: true })
+  enableSubmitButtonText?: boolean
 
   @Field({ nullable: true })
   submitButtonText?: string

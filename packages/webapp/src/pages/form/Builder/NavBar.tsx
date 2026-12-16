@@ -1,14 +1,10 @@
 import { flattenFieldsWithGroups } from '@heyform-inc/form-renderer'
 import {
-  IconBolt,
   IconChevronLeft,
   IconChevronRight,
-  IconDatabase,
   IconListDetails,
   IconPlayerPlay,
-  IconSend2,
-  IconSettings,
-  IconShare
+  IconSend2
 } from '@tabler/icons-react'
 import { useRequest, useResponsive } from 'ahooks'
 import { useTranslation } from 'react-i18next'
@@ -94,10 +90,6 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
 
   function handlePreview() {
     openModal('PreviewModal')
-  }
-
-  function handleNavigateTo(route: string) {
-    router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/${route}`)
   }
 
   function handlePublish() {
@@ -203,64 +195,27 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
           </div>
 
           <Tooltip label={t('form.builder.preview.title')}>
-            <Button.Link size="md" iconOnly onClick={handlePreview}>
-              <IconPlayerPlay className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
-
-          <Button.Link
-            className="block lg:hidden"
-            size="md"
-            iconOnly
-            aria-label={t<string>('form.builder.sidebar.questions')}
-            onClick={() => openModal('BuilderLeftSidebarModal')}
-          >
-            <IconListDetails className="h-5 w-5" />
-          </Button.Link>
-
-          <Tooltip label={t('form.share.title')}>
             <Button.Link
-              className="hidden sm:block"
               size="md"
               iconOnly
-              onClick={() => handleNavigateTo('share')}
+              aria-label={t<string>('form.builder.preview.title')}
+              onClick={handlePreview}
             >
-              <IconShare className="h-5 w-5" />
+              <IconPlayerPlay className="h-5 w-5" aria-hidden="true" />
             </Button.Link>
           </Tooltip>
 
-          <Tooltip label={t('form.integrations.title')}>
+          {state.activeTabName !== 'settings' && (
             <Button.Link
-              className="hidden sm:block"
+              className="block lg:hidden"
               size="md"
               iconOnly
-              onClick={() => handleNavigateTo('integrations')}
+              aria-label={t<string>('form.builder.sidebar.questions')}
+              onClick={() => openModal('BuilderLeftSidebarModal')}
             >
-              <IconBolt className="h-5 w-5" />
+              <IconListDetails className="h-5 w-5" />
             </Button.Link>
-          </Tooltip>
-
-          <Tooltip label={t('form.submissions.title')}>
-            <Button.Link
-              className="hidden sm:block"
-              size="md"
-              iconOnly
-              onClick={() => handleNavigateTo('submissions')}
-            >
-              <IconDatabase className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
-
-          <Tooltip label={t('form.settings.title')}>
-            <Button.Link
-              className="hidden sm:block"
-              size="md"
-              iconOnly
-              onClick={() => handleNavigateTo('settings')}
-            >
-              <IconSettings className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
+          )}
         </div>
 
         <Button

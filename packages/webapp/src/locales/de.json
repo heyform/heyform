@@ -1282,11 +1282,13 @@
         "submitButtonText": {
           "headline": "Text der Einreichen-Schaltfläche",
           "subHeadline": "Steht auf der Schaltfläche, die das Formular einreicht. Leer lassen, um den Standardtext zu verwenden."
-        },
-        "openLinksInNewTab": {
-          "headline": "Externe Links in neuem Tab öffnen",
-          "subHeadline": "Wenn aktiviert, öffnen Links in Ihren Fragen einen neuen Browser-Tab, anstatt innerhalb des eingebetteten Formulars zu laden. So vermeiden Sie blockierte oder fehlerhafte Seiten, wenn das Formular auf einer anderen Website eingebettet ist."
         }
+      },
+      "submissionLimits": {
+        "title": "Antwortlimits"
+      },
+      "submissionData": {
+        "title": "Einreichungsdaten"
       },
       "access": {
         "title": "Zugriff",

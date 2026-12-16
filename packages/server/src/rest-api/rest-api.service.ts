@@ -370,6 +370,7 @@ export class RestApiService {
       'enableQuestionList',
       'enableNavigationArrows',
       'enableAutoAdvance',
+      'enableSubmitButtonText',
       'openLinksInNewTab',
       'enableClosedMessage',
       'allowArchive',
@@ -409,7 +410,7 @@ export class RestApiService {
         value >= (['quotaLimit', 'ipLimitCount'].includes(key) ? 1 : 0)
       )
         updates[key] = value
-      // Blank resets the button to "Submit"
+      // Blank uses the default label
       else if (key === 'submitButtonText' && typeof value === 'string' && value.length <= 40)
         updates.submitButtonText = value.trim()
       else if (strings.includes(key) && typeof value === 'string') {
@@ -705,6 +706,7 @@ export class RestApiService {
     const form = await this.forms.findById(identifier(id))
     if (!form) throw new NotFoundException()
     requireScope(principal, 'forms:read', form.teamId, form.projectId)
+    const { enableSubmitButtonText, submitButtonText } = form.settings ?? {}
     return {
       id: form.id,
       name: form.name,
@@ -720,7 +722,9 @@ export class RestApiService {
       settings: {
         locale: form.settings?.locale,
         sourceLanguage: form.settings?.sourceLanguage,
-        languages: getTranslationTargetLanguages(form.settings)
+        languages: getTranslationTargetLanguages(form.settings),
+        ...(enableSubmitButtonText !== undefined && { enableSubmitButtonText }),
+        ...(submitButtonText !== undefined && { submitButtonText })
       },
       status: form.status,
       active: form.settings?.active,

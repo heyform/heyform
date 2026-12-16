@@ -1363,11 +1363,13 @@
         "submitButtonText": {
           "headline": "Texto do botão de envio",
           "subHeadline": "Aparece no botão que envia o formulário. Deixe em branco para usar o texto padrão."
-        },
-        "openLinksInNewTab": {
-          "headline": "Abrir links externos em uma nova aba",
-          "subHeadline": "Ao ativar esta opção, os links nas perguntas abrem em uma nova aba do navegador. Isso evita problemas com páginas bloqueadas ou que não carregam quando o formulário está incorporado em outro site."
         }
+      },
+      "submissionLimits": {
+        "title": "Limites de respostas"
+      },
+      "submissionData": {
+        "title": "Dados dos envios"
       },
       "access": {
         "title": "Acesso",

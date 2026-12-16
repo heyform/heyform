@@ -20,6 +20,7 @@ import {
   FORM_TRANSLATION_ID,
   applyFormTranslation,
   applyLogicToFields,
+  getSubmitButtonText,
   resolveEnding,
   validateFields
 } from '@heyform-inc/answer-utils'
@@ -82,7 +83,7 @@ export const Form: FC<FormProps> = ({
       getLocaleTranslation(state, state.locale)?.[FORM_TRANSLATION_ID]
     )
 
-    return settings?.submitButtonText?.trim() || t('Submit')
+    return getSubmitButtonText(settings) || t('Submit')
   }, [state.settings, state.translations, state.locale, t])
 
   const initialValues = getValues ? getValues(restProps.initialValues) : restProps.initialValues
