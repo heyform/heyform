@@ -1,5 +1,6 @@
 import axios from 'axios'
 
+import { UserLangEnum } from '../../model/user.model'
 import { qs } from '@heyform-inc/utils'
 
 export const request = axios.create({
@@ -12,7 +13,7 @@ export function generateUrl(prefixUri: string, query: Record<string, any>): stri
   return `${prefixUri}?${queryString}`
 }
 
-export const defaultLocales = ['en', 'pt-br', 'zh-cn']
+const defaultLocales = Object.values(UserLangEnum)
 
 export function formatLocale(lang?: string, whiteList?: string[]): string {
   const customWhiteList = whiteList || defaultLocales

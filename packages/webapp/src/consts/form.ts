@@ -270,7 +270,7 @@ export const CUSTOM_FIELDS_CONFIGS = [
   {
     kind: FieldKindEnum.VARIABLE,
     icon: IconVariable,
-    label: 'form.builder.question.variable',
+    label: 'form.builder.logic.rule.variable',
     textColor: '#1d4ed8',
     backgroundColor: '#dbeafe'
   }
@@ -1129,11 +1129,11 @@ export const SINGLE_CHOICE_CONDITIONS = [
 export const TRUE_FALSE_CONDITIONS = [
   {
     value: true,
-    label: 'form.builder.logic.rule.true'
+    label: 'Yes'
   },
   {
     value: false,
-    label: 'form.builder.logic.rule.false'
+    label: 'No'
   }
 ]
 
@@ -1262,7 +1262,11 @@ export const TEMPLATE_CATEGORIES = [
   'Poll',
   'Request',
   'Banking & Finance',
-  'Donation & Charity'
+  'Donation & Charity',
+  'Common',
+  'Creators',
+  'IT',
+  'Other'
 ]
 
 export const DEFAULT_CUSTOM_REPORT_THEME = {

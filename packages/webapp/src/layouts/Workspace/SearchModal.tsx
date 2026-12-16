@@ -78,7 +78,7 @@ const ProjectsPage = () => {
     >
       <div className="text-primary flex h-10 items-center gap-2 px-2 sm:h-9">
         <IconPlus className="text-secondary h-5 w-5" />
-        <span className="flex-1">{t('createProject')}</span>
+        <span className="flex-1">{t('project.creation.title')}</span>
       </div>
     </Command.Item>
   )

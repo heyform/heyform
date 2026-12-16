@@ -347,6 +347,21 @@ export class RecentFormsInput extends TeamDetailInput {
 
 @InputType()
 export class CreateFormInput {
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  locale?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @MaxLength(256)
+  thankYouTitle?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @MaxLength(1024)
+  thankYouDescription?: string
+
   @Field()
   projectId: string
 

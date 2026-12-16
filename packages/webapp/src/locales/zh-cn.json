@@ -63,6 +63,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "英语（英国）"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "阿拉伯语"
     }
   },
   "timezones": {
@@ -408,6 +412,7 @@
     "lineIsLands": "莱恩群岛"
   },
   "components": {
+    "breadcrumb": "面包屑导航",
     "add": "添加",
     "apply": "应用",
     "cancel": "取消",
@@ -810,6 +815,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "表单"
+    },
     "menuTip": "重命名、创建副本等...",
     "metadata_zero": "尚无提交 · 编辑于 {{date}}",
     "metadata_one": "{{count}} 次提交 · 编辑于 {{date}}",
@@ -855,6 +863,9 @@
       "emptyDescription": "你可以导入 JSON 表单，或返回从空白表单开始创建。",
       "loadError": "模板加载失败，请重新打开此窗口重试。",
       "importJson": "从 JSON 导入",
+      "importError": "无法导入表单，请检查 JSON 格式。",
+      "invalidJson": "JSON 格式无效，请检查文件。",
+      "fileReadError": "无法读取文件，请重试。",
       "categories": [
         "调查问卷",
         "潜在客户生成",
@@ -876,7 +887,11 @@
         "投票",
         "请求",
         "银行与金融",
-        "捐赠与慈善"
+        "捐赠与慈善",
+        "通用",
+        "内容创作者",
+        "信息技术",
+        "其他"
       ],
       "use": "使用此模板"
     },
@@ -956,6 +971,8 @@
       "background": "背景"
     },
     "submissions": {
+      "paymentSucceeded": "支付成功",
+      "paymentIncomplete": "支付未完成",
       "title": "提交列表",
       "headline": "暂无提交",
       "subHeadline": "在线分享表单以吸引更多受众。",
@@ -1189,6 +1206,15 @@
         "waitingCount_other": "{{count}} 条提交等待发送。"
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "查看有多少人浏览和提交了表单，以及他们来自哪里。Privatus Analytics 不使用 Cookie，因此无需征求访问者对 Cookie 的同意。",
+          "settings": {
+            "siteId": {
+              "label": "站点 ID",
+              "description": "在 Privatus Analytics 提供的跟踪代码中，复制 data-site 属性的值。该值以 pa_ 开头。"
+            }
+          }
+        },
         "webhook": {
           "description": "通过 Webhook 集成，你可以在收到每次提交后立即将其发送到任意 URL。",
           "settings": {
@@ -1601,6 +1627,7 @@
         },
         "customize": {
           "title": "自定义",
+          "favicon": "浏览器标签页图标",
           "systemFonts": "系统字体",
           "question": "问题",
           "answer": "答案",
@@ -1634,6 +1661,9 @@
           "defaultValue": "默认值"
         },
         "rule": {
+          "variable": "变量",
+          "operator": "运算符",
+          "value": "值",
           "headline": "规则",
           "bulkEdit": {
             "headline": "批量编辑",

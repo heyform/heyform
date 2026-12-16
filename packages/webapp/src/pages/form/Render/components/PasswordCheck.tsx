@@ -1,4 +1,4 @@
-import { useTranslation } from '@heyform-inc/form-renderer/src'
+import { useTranslation } from '@heyform-inc/form-renderer'
 import { FormModel } from '@heyform-inc/shared-types-enums'
 import clsx from 'clsx'
 import Form, { Field } from 'rc-field-form'
@@ -11,14 +11,17 @@ import { Loader } from './Loader'
 
 interface PasswordCheckProps {
   form: FormModel
+  locale: string
   onFinish: (passwordToken: string) => void
 }
 
-export const PasswordCheck = ({ form, onFinish }: PasswordCheckProps) => {
-  const { t } = useTranslation()
+export const PasswordCheck = ({ form, locale, onFinish }: PasswordCheckProps) => {
+  const { t, i18n } = useTranslation(locale)
 
   const [loading, setLoading] = useState(false)
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState<
+    'The password does not match' | 'Could not verify the password'
+  >()
 
   async function handleFinish(values: Record<string, Any>): Promise<void> {
     if (loading) {
@@ -31,15 +34,19 @@ export const PasswordCheck = ({ form, onFinish }: PasswordCheckProps) => {
     try {
       const passwordToken = await EndpointService.verifyFormPassword(form.id, values.password)
       onFinish(passwordToken)
-    } catch (err: any) {
-      setError(err.response?.errors[0].message || err.message)
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message === 'The password does not match'
+          ? 'The password does not match'
+          : 'Could not verify the password'
+      )
+    } finally {
+      setLoading(false)
     }
-
-    setLoading(false)
   }
 
   return (
-    <div className="heyform-root">
+    <div className="heyform-root" lang={locale} dir={i18n.dir(locale)}>
       <div className="heyform-block-container heyform-short-text">
         <div className="heyform-theme-background"></div>
         <div className="heyform-block heyform-block-next heyform-block-entered">
@@ -48,20 +55,31 @@ export const PasswordCheck = ({ form, onFinish }: PasswordCheckProps) => {
               <div className="heyform-block-main">
                 <div className="mb-20 mt-12 md:mb-36 md:mt-20">
                   <div className="mb-10">
-                    <h1 className="heyform-block-title">Password required</h1>
+                    <h1 className="heyform-block-title">{t('Password required')}</h1>
                   </div>
-                  <Form onFinish={handleFinish}>
-                    <Field
-                      name="password"
-                      rules={[{ required: true, message: 'This field is required' }]}
-                    >
-                      <Input />
+                  <Form onFinish={handleFinish} onValuesChange={() => setError(undefined)}>
+                    <Field name="password" rules={[{ required: true }]}>
+                      {(control, meta) => {
+                        const message = meta.errors.length
+                          ? t('This field is required')
+                          : error && t(error)
+
+                        return (
+                          <>
+                            <Input
+                              {...control}
+                              placeholder={t('Enter form password here')}
+                              invalid={!!message}
+                            />
+                            {message && (
+                              <div className="heyform-validation-wrapper" role="alert">
+                                <div className="heyform-validation-error">{message}</div>
+                              </div>
+                            )}
+                          </>
+                        )
+                      }}
                     </Field>
-                    {error && (
-                      <div className="heyform-validation-wrapper">
-                        <div className="heyform-validation-error">{error}</div>
-                      </div>
-                    )}
                     <Field>
                       <div className="heyform-submit-container">
                         <button

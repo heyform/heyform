@@ -163,20 +163,20 @@ export default function Action({
             labelKey="name"
             valueKey="id"
             value={value.variable}
-            placeholder="Variable"
+            placeholder={t('form.builder.logic.rule.variable')}
             onChange={handleVariableChange}
           />
           <Select
             className="w-auto flex-1"
             options={OPERATORS}
             value={value.operator}
-            placeholder="Operator"
+            placeholder={t('form.builder.logic.rule.operator')}
             multiLanguage
             onChange={handleOperatorChange}
           />
           <Input
             type={htmlType}
-            placeholder="Value"
+            placeholder={t('form.builder.logic.rule.value')}
             className="flex-1"
             value={value.value}
             onChange={handleInputChange}

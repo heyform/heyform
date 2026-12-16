@@ -3,8 +3,17 @@ import { Document } from 'mongoose'
 
 export enum UserLangEnum {
   EN = 'en',
+  AR = 'ar',
+  DE = 'de',
+  ES = 'es',
+  FR = 'fr',
+  IT = 'it',
+  JA = 'ja',
+  PL = 'pl',
   PT_BR = 'pt-br',
-  ZH_CN = 'zh-cn'
+  RU = 'ru',
+  ZH_CN = 'zh-cn',
+  ZH_TW = 'zh-tw'
 }
 
 @Schema({

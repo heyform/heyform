@@ -21,15 +21,19 @@ export default function ViewRail({
   view: BuilderView
   onSelect: (view: BuilderView) => void
 }) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <nav
-      className="bg-foreground border-accent-light flex h-full w-12 shrink-0 flex-col items-center gap-y-3 border-r pb-2 pt-2.5 max-lg:hidden"
+      className="bg-foreground border-accent-light flex h-full w-12 shrink-0 flex-col items-center gap-y-3 border-e pb-2 pt-2.5 max-lg:hidden"
       aria-label={String(t('form.builder.title'))}
     >
       {VIEWS.map(({ value, label, icon: Icon }) => (
-        <Tooltip key={value} label={t(label)} contentProps={{ side: 'right' }}>
+        <Tooltip
+          key={value}
+          label={t(label)}
+          contentProps={{ side: i18n.dir() === 'rtl' ? 'left' : 'right' }}
+        >
           <Button.Link
             size="sm"
             iconOnly

@@ -103,7 +103,7 @@ const WorkspaceSidebarComponent = () => {
             <Tooltip label={t('project.creation.title')}>
               <Button.Link
                 className={cn(
-                  'text-secondary -mr-1 !h-6 !w-6 rounded-md opacity-0 group-hover/projects:opacity-100',
+                  'text-secondary -me-1 !h-6 !w-6 rounded-md opacity-0 group-hover/projects:opacity-100',
                   {
                     'opacity-100': helper.isEmpty(workspace?.projects)
                   }
@@ -166,7 +166,7 @@ export const WorkspaceSidebarModal = () => {
     <Root open={isOpen} onOpenChange={onOpenChange}>
       <Portal>
         <Overlay className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-10 bg-black/60" />
-        <Content className="bg-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-left-[80%] border-accent-light fixed bottom-2 left-2 top-2 z-10 w-72 rounded-lg border shadow-sm duration-200">
+        <Content className="bg-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 ltr:data-[state=open]:slide-in-from-left-[80%] rtl:data-[state=open]:slide-in-from-right-[80%] border-accent-light fixed bottom-2 start-2 top-2 z-10 w-72 rounded-lg border shadow-sm duration-200">
           <Title>
             <VisuallyHidden />
           </Title>
@@ -183,7 +183,7 @@ export const WorkspaceSidebarModal = () => {
 const WorkspaceSidebar = () => {
   return (
     <div
-      className="fixed inset-y-0 left-0 w-64 transition-transform duration-300 max-lg:hidden"
+      className="fixed inset-y-0 start-0 w-64 transition-transform duration-300 max-lg:hidden"
       data-slot="layout-sidebar"
     >
       <WorkspaceSidebarComponent />

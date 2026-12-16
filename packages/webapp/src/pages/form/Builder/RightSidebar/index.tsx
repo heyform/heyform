@@ -24,7 +24,7 @@ export default function BuilderSettingsPanel({
       aria-labelledby="builder-settings-title"
       className={cn(
         'bg-foreground border-accent-light h-full w-[20rem] shrink-0 max-lg:hidden',
-        side === 'left' ? 'border-r' : 'border-l'
+        side === 'left' ? 'border-e' : 'border-s'
       )}
     >
       <div className="flex h-full flex-col">

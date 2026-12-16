@@ -63,6 +63,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "英語（英国）"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "アラビア語"
     }
   },
   "timezones": {
@@ -408,6 +412,7 @@
     "lineIsLands": "ライン諸島"
   },
   "components": {
+    "breadcrumb": "パンくずリスト",
     "add": "追加",
     "apply": "適用",
     "cancel": "キャンセル",
@@ -428,7 +433,7 @@
     "permanentlyDelete": "完全に削除",
     "previous": "前へ",
     "publish": "公開する",
-    "print": "Print",
+    "print": "印刷",
     "revert": "元に戻す",
     "refresh": "データを更新する",
     "rename": "名前を変更する",
@@ -811,6 +816,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "フォーム"
+    },
     "menuTip": "名前の変更、複製など...",
     "metadata2_zero": "提出なし · 残り {{date}}",
     "metadata2_one": "{{count}} 件の提出 · 残り {{date}}",
@@ -891,6 +899,8 @@
       }
     },
     "submissions": {
+      "paymentSucceeded": "決済完了",
+      "paymentIncomplete": "決済未完了",
       "title": "提出リスト",
       "headline": "まだ提出がありません",
       "subHeadline": "オンラインでフォームを共有して、より多くのオーディエンスを引き付けましょう。",
@@ -1124,6 +1134,15 @@
         "waitingCount_other": "{{count}} 件の提出データが送信待ちです。"
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "フォームを閲覧した人数や回答を送信した人数、フォームへの流入元を確認できます。Privatus Analytics は Cookie を使用しないため、訪問者に同意を求める必要はありません。",
+          "settings": {
+            "siteId": {
+              "label": "サイト ID",
+              "description": "Privatus Analytics が発行したトラッキングコードから、data-site の値をコピーしてください。値は pa_ で始まります。"
+            }
+          }
+        },
         "webhook": {
           "description": "Webhook 連携を使うと、送信内容を受信後すぐに任意の URL へ送信できます。",
           "settings": {
@@ -1526,6 +1545,7 @@
         },
         "customize": {
           "title": "カスタマイズ",
+          "favicon": "ファビコン",
           "systemFonts": "システムフォント",
           "question": "質問",
           "answer": "回答",
@@ -1559,6 +1579,9 @@
           "emptyState": "変数は回答から隠れた値を計算します。 <a>詳細はこちら <icon /></a>"
         },
         "rule": {
+          "variable": "変数",
+          "operator": "演算子",
+          "value": "値",
           "headline": "ルール",
           "bulkEdit": {
             "headline": "一括編集",
@@ -1703,6 +1726,9 @@
       "emptyDescription": "JSON からフォームをインポートするか、戻ってゼロから作成できます。",
       "loadError": "テンプレートを読み込めませんでした。このウィンドウを開き直して、もう一度お試しください。",
       "importJson": "JSON からインポート",
+      "importError": "フォームをインポートできませんでした。JSON の形式を確認してください。",
+      "invalidJson": "JSON の形式が無効です。ファイルを確認してください。",
+      "fileReadError": "ファイルを読み込めませんでした。もう一度お試しください。",
       "categories": [
         "アンケート",
         "リードジェネレーション",
@@ -1724,7 +1750,11 @@
         "投票",
         "リクエスト",
         "銀行・金融",
-        "寄付・慈善"
+        "寄付・慈善",
+        "一般",
+        "クリエイター",
+        "情報技術",
+        "その他"
       ],
       "use": "このテンプレートを使用する"
     },

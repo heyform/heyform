@@ -31,7 +31,7 @@ export function TranslationTable({
     <div className="scrollbar min-h-0 flex-1 overflow-auto pb-4">
       <table
         aria-label={t('form.builder.translations.title')}
-        className="w-full table-fixed border-separate border-spacing-0 text-left text-sm"
+        className="w-full table-fixed border-separate border-spacing-0 text-start text-sm"
         style={{ minWidth: `${columns.length * 18}rem` }}
       >
         <thead>
@@ -40,7 +40,7 @@ export function TranslationTable({
               <th
                 key={language}
                 scope="col"
-                className="bg-background border-accent sticky top-0 z-10 border-b border-r px-4 py-0 last:border-r-0"
+                className="bg-background border-accent sticky top-0 z-10 border-b border-e px-4 py-0 last:border-e-0"
               >
                 <div className="flex min-h-10 items-center gap-2">
                   <span
@@ -71,7 +71,7 @@ export function TranslationTable({
                   >
                     <Button.Link
                       size="sm"
-                      className="ml-auto shrink-0"
+                      className="ms-auto shrink-0"
                       iconOnly
                       aria-label={t('form.builder.translations.languageMenu', {
                         language: title
@@ -96,12 +96,11 @@ export function TranslationTable({
                 >
                   <th
                     scope="row"
-                    dir="auto"
                     tabIndex={0}
                     onFocus={() => onCellFocus(source.language, row.id, row.key)}
-                    className="border-accent focus:ring-primary cursor-pointer select-text whitespace-pre-wrap break-words border-b border-r px-4 py-2 text-start align-top font-normal leading-6 last:border-r-0 focus:outline-none focus:ring-1 focus:ring-inset"
+                    className="border-accent focus:ring-primary cursor-pointer select-text whitespace-pre-wrap break-words border-b border-e px-4 py-2 text-start align-top font-normal leading-6 last:border-e-0 focus:outline-none focus:ring-1 focus:ring-inset"
                   >
-                    {original}
+                    <div dir="auto">{original}</div>
                   </th>
                   {targets.map(({ language, title, sections }) => (
                     <td
@@ -115,7 +114,7 @@ export function TranslationTable({
                             ?.focus()
                         }
                       }}
-                      className="border-accent focus-within:ring-primary cursor-text border-b border-r px-4 py-2 align-top last:border-r-0 focus-within:ring-1 focus-within:ring-inset"
+                      className="border-accent focus-within:ring-primary cursor-text border-b border-e px-4 py-2 align-top last:border-e-0 focus-within:ring-1 focus-within:ring-inset"
                     >
                       <TranslationInput
                         row={sections[sectionIndex].rows[rowIndex]}

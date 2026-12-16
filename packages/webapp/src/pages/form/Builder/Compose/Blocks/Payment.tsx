@@ -38,7 +38,12 @@ export const Payment: FC<BlockProps> = ({ field, locale, ...restProps }) => {
       <div className="heyform-payment-body">
         <div className="heyform-payment-item">
           <div className="heyform-payment-label">{t('Name on card', { lng: locale })}</div>
-          <input type="text" className="heyform-input" placeholder="Han Solo" disabled={true} />
+          <input
+            type="text"
+            className="heyform-input"
+            placeholder={t('Han Solo', { lng: locale })}
+            disabled={true}
+          />
         </div>
 
         <div className="heyform-payment-item">

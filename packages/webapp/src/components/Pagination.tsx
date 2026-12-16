@@ -43,7 +43,7 @@ export const Pagination: FC<PaginationProps> = ({
   return (
     <nav
       className={cn('flex items-center justify-between gap-x-4', className)}
-      aria-label="pagination"
+      aria-label={t<string>('components.pagination.title', { page, maxPage })}
     >
       <div className="text-primary hidden text-sm/6 sm:block" data-slot="info">
         {t('components.pagination.title', { page, maxPage })}

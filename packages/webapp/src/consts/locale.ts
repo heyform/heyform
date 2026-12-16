@@ -1,5 +1,10 @@
 export const LOCALE_OPTIONS = [
   {
+    value: 'ar',
+    label: 'languages.ar.original',
+    translated: 'languages.ar.translated'
+  },
+  {
     value: 'de',
     label: 'languages.de.original',
     translated: 'languages.de.translated'

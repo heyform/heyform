@@ -375,7 +375,7 @@ const EmbedComponent = () => {
 
   return (
     <div className="flex h-full">
-      <div className="scrollbar border-accent-light h-full w-full border-r px-4 py-6 sm:w-80">
+      <div className="scrollbar border-accent-light h-full w-full border-e px-4 py-6 sm:w-80">
         <div className="flex items-center justify-between">
           <h2 className="text-base/6 font-semibold">{t('form.share.embed.title')}</h2>
 

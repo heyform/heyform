@@ -97,6 +97,9 @@ export class FormService {
   }
 
   static create(input: {
+    locale?: string
+    thankYouTitle?: string
+    thankYouDescription?: string
     projectId: string
     name: string
     nameSchema?: string[]

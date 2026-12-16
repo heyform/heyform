@@ -205,7 +205,7 @@ const InputComponent: FC<InputProps> = ({
     >
       {leading && (
         <div
-          className="absolute bottom-0 left-3.5 top-0 flex items-center gap-x-2 sm:left-3"
+          className="absolute bottom-0 start-3.5 top-0 flex items-center gap-x-2 sm:start-3"
           data-slot="leading"
         >
           {leading}
@@ -215,7 +215,8 @@ const InputComponent: FC<InputProps> = ({
       <input
         ref={inputRef}
         className={cn(
-          'placeholder:text-secondary focus:border-input block w-full appearance-none rounded-lg border bg-transparent px-3.5 py-2.5 text-base/[1.4rem] ring-0 focus:shadow-none focus:outline-none focus:ring-0 data-[type=number]:pr-0.5 sm:px-3 sm:py-2 sm:text-sm/[1.4rem] data-[type=number]:sm:pr-0.5',
+          'placeholder:text-secondary focus:border-input block w-full appearance-none rounded-lg border bg-transparent px-3.5 py-2.5 text-base/[1.4rem] ring-0 focus:shadow-none focus:outline-none focus:ring-0 data-[type=number]:pe-0.5 sm:px-3 sm:py-2 sm:text-sm/[1.4rem] data-[type=number]:sm:pe-0.5',
+          isCountingEnabled && 'pe-20 sm:pe-20',
           hasError ? 'border-error focus:border-error' : 'border-input focus:border-input'
         )}
         type={type}
@@ -232,11 +233,11 @@ const InputComponent: FC<InputProps> = ({
 
       {(isCountingEnabled || trailing) && (
         <div
-          className="text-secondary absolute bottom-0 right-0 top-0 flex items-center gap-x-2 px-3.5 text-sm sm:px-3"
+          className="text-secondary absolute bottom-0 end-0 top-0 flex items-center gap-x-2 px-3.5 text-sm sm:px-3"
           data-slot="trailing"
         >
           {isCountingEnabled && (
-            <div data-slot="counting">
+            <div data-slot="counting" dir="ltr">
               {length}/{maxLength}
             </div>
           )}
@@ -278,7 +279,7 @@ const PasswordComponent: FC<Omit<InputProps, 'type'>> = ({ trailing, ...restProp
 
   return (
     <InputComponent
-      className="[&_[data-slot=input]]:pr-11 sm:[&_[data-slot=input]]:pr-10"
+      className="[&_[data-slot=input]]:pe-11 sm:[&_[data-slot=input]]:pe-10"
       type={type}
       trailing={Toggle}
       {...restProps}
@@ -333,7 +334,7 @@ const TypeNumber: FC<TypeNumberProps> = ({ className, value, options, onChange }
   return (
     <div className={cn('inline-flex w-full items-center sm:w-auto', className)}>
       <Input
-        className="flex-1 [&_[data-slot=input]]:rounded-r-none [&_[data-slot=input]]:py-2"
+        className="flex-1 [&_[data-slot=input]]:rounded-e-none [&_[data-slot=input]]:py-2"
         data-slot="number"
         value={value?.value}
         type="number"
@@ -342,7 +343,7 @@ const TypeNumber: FC<TypeNumberProps> = ({ className, value, options, onChange }
         onChange={handleValueChange}
       />
       <Select
-        className="min-w-[6.25rem] gap-x-1 rounded-l-none border-l-0 sm:py-2 [&_[data-slot=value]]:pl-0"
+        className="min-w-[6.25rem] gap-x-1 rounded-s-none border-s-0 sm:py-2 [&_[data-slot=value]]:ps-0"
         data-slot="select"
         value={option.value}
         options={options}
@@ -436,6 +437,7 @@ const TextArea: FC<TextAreaProps> = ({
         ref={inputRef}
         className={cn(
           'scrollbar placeholder:text-secondary focus:border-input block w-full appearance-none rounded-lg border bg-transparent px-3.5 py-2.5 text-base/[1.4rem] ring-0 focus:shadow-none focus:outline-none focus:ring-0 sm:px-3 sm:py-2 sm:text-sm/[1.4rem]',
+          isCountingEnabled && 'pb-8 sm:pb-8',
           hasError ? 'border-error focus:border-error' : 'border-input focus:border-input'
         )}
         data-slot="textarea"
@@ -450,10 +452,10 @@ const TextArea: FC<TextAreaProps> = ({
 
       {isCountingEnabled && (
         <div
-          className="pointer-events-none absolute bottom-2 right-0 flex items-center gap-x-2 px-3.5 sm:px-3"
+          className="pointer-events-none absolute bottom-2 end-0 flex items-center gap-x-2 px-3.5 sm:px-3"
           data-slot="trailing"
         >
-          <div className="text-secondary text-sm" data-slot="counting">
+          <div className="text-secondary text-sm" data-slot="counting" dir="ltr">
             {length}/{maxLength}
           </div>
         </div>

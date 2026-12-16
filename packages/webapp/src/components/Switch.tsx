@@ -37,7 +37,7 @@ export const Switch: FC<SwitchProps> = ({ className, disabled, loading, value, o
       >
         <span
           aria-hidden="true"
-          className="pointer-events-none relative inline-block size-[1.125rem] translate-x-0 rounded-full border border-transparent bg-white shadow ring-1 ring-black/5 transition duration-200 ease-in-out group-disabled:opacity-50 group-data-[checked=true]:translate-x-4 sm:size-3.5 group-data-[checked=true]:sm:translate-x-3"
+          className="pointer-events-none relative inline-block size-[1.125rem] translate-x-0 rounded-full border border-transparent bg-white shadow ring-1 ring-black/5 transition duration-200 ease-in-out group-disabled:opacity-50 group-data-[checked=true]:translate-x-4 sm:size-3.5 group-data-[checked=true]:sm:translate-x-3 rtl:group-data-[checked=true]:-translate-x-4 rtl:group-data-[checked=true]:sm:-translate-x-3"
         />
       </button>
       {loading && <Loader className="absolute left-2.5 top-0 h-5 w-5 sm:left-1.5" />}

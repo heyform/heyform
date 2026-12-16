@@ -55,7 +55,7 @@ export const QuestionIcon: FC<QuestionIconProps> = ({
   return (
     <div
       className={cn(
-        'border-input bg-foreground flex h-6 w-12 items-center justify-between rounded border px-1.5 [&_[data-slot=icon]]:-ml-0.5 [&_[data-slot=icon]]:h-4 [&_[data-slot=icon]]:w-4 [&_[data-slot=index]]:text-xs [&_[data-slot=index]]:font-medium',
+        'border-input bg-foreground flex h-6 w-12 items-center justify-between rounded border px-1.5 [&_[data-slot=icon]]:-ms-0.5 [&_[data-slot=icon]]:h-4 [&_[data-slot=icon]]:w-4 [&_[data-slot=index]]:text-xs [&_[data-slot=index]]:font-medium',
         className
       )}
       style={style}
@@ -280,16 +280,16 @@ const Question: FC<QuestionProps> = ({
       data-active={isGroupSelected || isSelected}
     >
       <div className="question-item-body group flex h-12 rounded-lg" onClick={handleClick}>
-        <div className="question-handle flex h-full flex-1 items-center py-2 pl-2">
+        <div className="question-handle flex h-full flex-1 items-center py-2 ps-2">
           {/* Icon */}
           <QuestionIcon kind={field.kind} index={field.index} parentIndex={parentField?.index} />
 
           {/* Title */}
-          <div className="question-title text-secondary group-hover:text-primary group-data-[active=true]/root:text-primary ml-3 mr-1 line-clamp-2 flex-1 shrink basis-0 overflow-hidden break-words text-xs font-semibold">
+          <div className="question-title text-secondary group-hover:text-primary group-data-[active=true]/root:text-primary me-1 ms-3 line-clamp-2 flex-1 shrink basis-0 overflow-hidden break-words text-xs font-semibold">
             {htmlUtils.plain(field.title as string)}
           </div>
 
-          <DiscardingEndingIcon className="text-secondary mr-1" field={field} />
+          <DiscardingEndingIcon className="text-secondary me-1" field={field} />
         </div>
 
         <div className="flex h-full items-center gap-x-1 px-2">
@@ -440,7 +440,7 @@ export default function QuestionList() {
   )
 
   return (
-    <PanelGroup className="!h-[calc(80vh-3.125rem)] sm:!h-full sm:flex-1" direction="vertical">
+    <PanelGroup className="min-h-0 flex-1" direction="vertical">
       <Panel defaultSize={70} maxSize={85}>
         <div className="scrollbar h-full px-2">
           {data.welcome && (
@@ -471,7 +471,7 @@ export default function QuestionList() {
                 className: 'max-w-xs'
               }}
             >
-              <Button.Link className="-mr-2" size="sm" iconOnly onClick={handleAddEnding}>
+              <Button.Link className="-me-2" size="sm" iconOnly onClick={handleAddEnding}>
                 <IconPlus className="h-5 w-5" />
               </Button.Link>
             </Tooltip>

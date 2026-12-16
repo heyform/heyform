@@ -39,18 +39,19 @@ const Skeleton = () => (
 )
 
 export const Builder: FC<IBuilderProps> = ({ form }) => {
+  const locale = form.settings?.sourceLanguage || form.settings?.locale || 'en'
   const initialState: IState = {
     formId: form.id,
     version: 0,
     references: [],
     activeTabName: 'question',
     variables: form.variables,
-    locale: form.settings?.locale || 'en',
+    locale,
     hiddenFields: form.hiddenFields || [],
     ...initFields(form.drafts, form.draftLogics ?? form.logics)
   }
   const [state, dispatch] = useReducer(storeReducer, initialState)
-  const store = useMemo(() => ({ state, dispatch }), [state])
+  const store = useMemo(() => ({ state: { ...state, locale }, dispatch }), [state, locale])
   const view = state.activeTabName ?? 'question'
   const translationRefresh = useTranslationRefresh(form, state.fields)
 

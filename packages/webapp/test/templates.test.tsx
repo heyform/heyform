@@ -82,3 +82,19 @@ test('selecting a summary fetches full content and creates a form using the same
   await act(async () => useButton.click())
   expect(FormService.useTemplate).toHaveBeenCalledWith({ projectId: 'p', templateId: 'survey' })
 })
+
+test('Arabic shows translated categories and titles and retains new catalog names', async () => {
+  await i18n.changeLanguage('ar')
+  vi.spyOn(FormService, 'templates').mockResolvedValue([
+    { id: 'award', name: 'Award Nomination Form Template', category: 'Other' } as TemplateType,
+    { id: 'new', name: 'New catalog entry', category: 'Future category' } as TemplateType
+  ])
+  await render()
+  await act(async () => {
+    await vi.dynamicImportSettled()
+  })
+  expect(container.textContent).toContain('أخرى')
+  expect(container.textContent).toContain('نموذج الترشيح لجائزة')
+  expect(container.textContent).toContain('New catalog entry')
+  expect(container.textContent).toContain('Future category')
+})

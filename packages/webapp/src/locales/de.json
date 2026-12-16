@@ -63,6 +63,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "Englisch (UK)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabisch"
     }
   },
   "timezones": {
@@ -408,6 +412,7 @@
     "lineIsLands": "Linieninseln"
   },
   "components": {
+    "breadcrumb": "Navigationspfad",
     "add": "Hinzufügen",
     "apply": "Anwenden",
     "cancel": "Abbrechen",
@@ -428,7 +433,7 @@
     "permanentlyDelete": "Dauerhaft löschen",
     "previous": "Zurück",
     "publish": "Veröffentlichen",
-    "print": "Print",
+    "print": "Drucken",
     "revert": "Zurücksetzen",
     "refresh": "Aktualisieren",
     "rename": "Umbenennen",
@@ -550,6 +555,7 @@
   "workspace": {
     "notExist": "Dieser Arbeitsbereich existiert nicht.",
     "backHome": "Zurück zu HeyForm",
+    "noAccess": "Sie haben keinen Zugriff auf diesen Arbeitsbereich.",
     "appearance": {
       "title": "Erscheinungsbild",
       "system": "Systemeinstellung",
@@ -630,6 +636,16 @@
       "subHeadline": "Sobald Sie bestätigen, hat das Mitglied keinen Zugriff mehr auf die Daten dieses Arbeitsbereichs.",
       "confirm": "Entfernen"
     },
+    "grantOwner": {
+      "title": "Zum Besitzer machen",
+      "headline": "{{name}} zum Besitzer des Arbeitsbereichs machen?",
+      "subHeadline": "Das Mitglied erhält vollen Zugriff auf den Arbeitsbereich, einschließlich aller Projekte und Verwaltung der Besitzrechte."
+    },
+    "revokeOwner": {
+      "title": "Besitzrechte entziehen",
+      "headline": "{{name}} die Besitzrechte entziehen?",
+      "subHeadline": "Das Mitglied bleibt im Arbeitsbereich und behält den direkt gewährten Zugriff auf Projekte."
+    },
     "transfer": {
       "title": "Eigentum übertragen",
       "headline": "Sind Sie sicher, dass Sie diesen Arbeitsbereich an {{name}} übertragen möchten?",
@@ -676,6 +692,20 @@
         "input": "Ihre Antwort kommt hier hin",
         "next": "Weiter"
       }
+    },
+    "connectedAccounts": {
+      "title": "Verbundene Konten",
+      "description": "Alle Mitglieder des Arbeitsbereichs können diese Konten für Integrationen in beliebigen Formularen verwenden.",
+      "empty": "Es sind noch keine Konten verbunden. Verbinden Sie ein Konto in den Integrationen eines Formulars.",
+      "connectedBy": "Verbunden von {{name}}",
+      "active": "Verbunden",
+      "needsReconnect": "Erneute Verbindung erforderlich",
+      "forms_one": "Von {{count}} Formular verwendet: {{names}}",
+      "forms_other": "Von {{count}} Formularen verwendet: {{names}}",
+      "unused": "Von keinem Formular verwendet",
+      "disconnect": "Verbindung trennen",
+      "disconnectHeadline": "Verbindung zu {{account}} trennen?",
+      "disconnectDescription": "HeyForm verwendet dieses Konto anschließend nicht mehr und bittet {{provider}}, die Zugriffsberechtigung zu widerrufen. Die betroffenen Integrationen pausieren. Ausstehende Einsendungen werden weitergeleitet, sobald jemand ein anderes Konto auswählt oder dieses erneut verbindet."
     },
     "exportData": {
       "title": "Daten exportieren",
@@ -786,6 +816,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Formular"
+    },
     "menuTip": "Umbenennen, duplizieren und mehr...",
     "metadata2_zero": "Noch keine Einreichungen · Noch {{date}} übrig",
     "metadata2_one": "{{count}} Einreichung · Noch {{date}} übrig",
@@ -861,10 +894,13 @@
         "submission_other": "{{count}} Einsendungen",
         "submission2_zero": "Noch keine Einsendungen · {{average}} Durchschnitt",
         "submission2_one": "{{count}} Einsendung · {{average}} Durchschnitt",
-        "submission2_other": "{{count}} Einsendungen · {{average}} Durchschnitt"
+        "submission2_other": "{{count}} Einsendungen · {{average}} Durchschnitt",
+        "noOtherText": "Alle, die „Andere“ gewählt haben, haben das Textfeld leer gelassen."
       }
     },
     "submissions": {
+      "paymentSucceeded": "Erfolgreich",
+      "paymentIncomplete": "Unvollständig",
       "title": "Einsendungen",
       "headline": "Noch keine Einsendungen",
       "subHeadline": "Teilen Sie das Formular online, um ein breiteres Publikum zu erreichen.",
@@ -1068,12 +1104,69 @@
           "headline": "Datenbank"
         }
       },
+      "auth": {
+        "apiKey": "API-Schlüssel",
+        "apiKeySaved": "Ein Schlüssel ist gespeichert ({{hint}}). Lassen Sie das Feld leer, um ihn beizubehalten.",
+        "connectDescription": "Verbinden Sie Ihr Konto bei {{name}}, damit HeyForm Einsendungen dorthin senden kann.",
+        "connectAccount": "Konto bei {{name}} verbinden",
+        "reconnect": "Erneut verbinden",
+        "reconnectAccount": "Konto bei {{name}} erneut verbinden",
+        "needsReconnect": "Verbinden Sie Ihr Konto bei {{name}} erneut. Bis dahin werden keine Einsendungen dorthin gesendet.",
+        "accessDenied": "Der Zugriff auf Ihr Konto bei {{name}} wurde nicht gewährt.",
+        "connectFailed": "Ihr Konto bei {{name}} konnte nicht verbunden werden. Versuchen Sie es erneut.",
+        "account": "Konto",
+        "accountLabel": "{{email}} (verbunden von {{name}})",
+        "accountNeedsReconnect": "{{label}} · Erneute Verbindung erforderlich",
+        "accountMissingAccess": "{{label}} · Zugriff für {{app}} fehlt",
+        "connectAnother": "Weiteres Konto bei {{name}} verbinden",
+        "accountShared": "Alle Mitglieder dieses Arbeitsbereichs können die verbundenen Konten verwenden.",
+        "accountsFailed": "Die Konten des Arbeitsbereichs konnten nicht geladen werden."
+      },
+      "records": {
+        "title": "Letzte Übermittlungen",
+        "empty": "Es wurden noch keine Einsendungen übermittelt.",
+        "succeeded": "Übermittelt",
+        "failed": "Fehlgeschlagen",
+        "retrying": "Erneuter Versuch läuft",
+        "attempt": "Versuch {{attempt}} von {{maxAttempts}}",
+        "waiting": "Wartet auf Versand",
+        "waitingCount_one": "{{count}} Einsendung wartet auf den Versand.",
+        "waitingCount_other": "{{count}} Einsendungen warten auf den Versand."
+      },
       "apps": {
+        "privatusanalytics": {
+          "description": "Sehen Sie, wie viele Personen Ihr Formular aufrufen und absenden und woher sie kommen. Privatus Analytics verwendet keine Cookies. Besucher müssen daher keinen Cookies zustimmen.",
+          "settings": {
+            "siteId": {
+              "label": "Website-ID",
+              "description": "Kopieren Sie den Wert von data-site aus dem Tracking-Code von Privatus Analytics. Die ID beginnt mit pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "Mit der Webhook-Integration kannst du jeden Eingang direkt an eine beliebige URL senden, sobald er empfangen wurde.",
           "settings": {
             "endpointUrl": {
               "label": "Endpoint-URL"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Fügt für jede Einsendung eine Zeile in Google Tabellen hinzu. Jede Frage erhält eine eigene Spalte.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Neue Tabelle erstellen",
+              "description": "Beim Speichern wird im verbundenen Google-Konto eine Tabelle mit dem Namen dieses Formulars erstellt."
+            },
+            "spreadsheet": {
+              "label": "URL der Tabelle",
+              "description": "Die URL oder ID einer Tabelle, die das verbundene Konto bearbeiten kann.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Tabellenblatt",
+              "description": "In Zeile 1 stehen die Spaltenüberschriften. HeyForm fügt für jede neue Frage eine Spalte hinzu.",
+              "placeholder": "Erstes Tabellenblatt"
             }
           }
         }
@@ -1117,8 +1210,8 @@
         "headline": "Formular einbetten",
         "subHeadline": "Hier sind einige Optionen, um Ihr Formular in Ihre Website zu integrieren.",
         "standard": "Standard",
-        "modal": "Modal",
-        "popup": "Popup",
+        "modal": "Dialogfenster",
+        "popup": "Pop-up",
         "fullpage": "Vollbild",
         "getCode": "Code abrufen",
         "settings": "Einstellungen",
@@ -1126,7 +1219,7 @@
         "height": "Höhe",
         "auto": "Automatisch",
         "fixed": "Fest",
-        "size": "Modale Größe",
+        "size": "Größe des Dialogfensters",
         "small": "Klein",
         "medium": "Mittel",
         "large": "Groß",
@@ -1329,6 +1422,7 @@
         "legalTerms": "Rechtliche Bedingungen",
         "signature": "Unterschrift",
         "website": "Webseite",
+        "choiceMatrix": "Auswahlmatrix",
         "inputTable": "Eingabetabelle",
         "submitDate": "Einreichungsdatum",
         "ipAddress": "IP-Adresse",
@@ -1366,6 +1460,9 @@
         "otherChoice": "Andere",
         "addChoice": "Auswahl hinzufügen",
         "dateRangeTo": "bis",
+        "addRow": "Zeile hinzufügen",
+        "rowPlaceholder": "Zeile {{index}}",
+        "removeMatrixLabel": "{{label}} entfernen",
         "addColumn": "Spalte hinzufügen",
         "columnPlaceholder": "Spalte {{index}}"
       },
@@ -1377,6 +1474,7 @@
         "multipleSelection": "Mehrfachauswahl",
         "randomize": "Zufällig anordnen",
         "allowOther": "\"Andere\" Option",
+        "requireOtherText": "Texteingabe für „Andere“ erforderlich",
         "total": "Gesamt",
         "labels": "Beschriftungen",
         "leftLabel": "Linke Beschriftung",
@@ -1430,7 +1528,12 @@
             "letter": "Buchstabe",
             "number": "Nummer"
           },
-          "verticalAlignment": "Vertikale Ausrichtung"
+          "verticalAlignment": "Vertikale Ausrichtung",
+          "limit": {
+            "title": "Antwortlimit pro Option",
+            "description": "Lassen Sie das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.",
+            "option": "Option {{index}}"
+          }
         }
       },
       "design": {
@@ -1442,6 +1545,7 @@
         },
         "customize": {
           "title": "Anpassen",
+          "favicon": "Favicon",
           "systemFonts": "Systemschriftarten",
           "question": "Fragen",
           "answer": "Antworten",
@@ -1475,6 +1579,9 @@
           "emptyState": "Variablen berechnen versteckte Werte aus den Antworten. <a>Mehr erfahren <icon /></a>"
         },
         "rule": {
+          "variable": "Variable",
+          "operator": "Operator",
+          "value": "Wert",
           "headline": "Regeln",
           "bulkEdit": {
             "headline": "Massenbearbeitung",
@@ -1515,6 +1622,26 @@
           "navigate": "Springen zu",
           "calculate": "Berechnen",
           "emptyState": "Logik ermöglicht es Formularen, auf Antworten zu reagieren. <a>Mehr erfahren <icon /></a>"
+        },
+        "nextQuestion": {
+          "label": "Nächste Frage",
+          "formOrder": "Nächste Frage in Formularreihenfolge",
+          "untitled": "Frage ohne Titel",
+          "description": "Diese Frage folgt, wenn keine Sprungregel zutrifft. Wählen Sie „Nächste Frage in Formularreihenfolge“, um die normale Reihenfolge wiederherzustellen."
+        },
+        "branching": {
+          "label": "Je nach Antwort verzweigen",
+          "description": "Legen Sie für jede Antwort fest, zu welcher Frage sie führt. Jede Antwort braucht ein Sprungziel. Die Frage wird zur Pflichtfrage.",
+          "incompatible": "Deaktivieren Sie die Mehrfachauswahl, um je nach Antwort zu verzweigen.",
+          "destinationPlaceholder": "Sprungziel auswählen",
+          "destinationRequired": "Wählen Sie ein Sprungziel für diese Antwort",
+          "untitledOption": "Option {{index}}",
+          "droppedRules_one": "Eine vorhandene Sprungregel lässt sich keiner einzelnen Option zuordnen und wird beim Speichern entfernt.",
+          "droppedRules_other": "{{count}} vorhandene Sprungregeln lassen sich keiner einzelnen Option zuordnen und werden beim Speichern entfernt.",
+          "incomplete": "Einige Antworten haben noch kein Sprungziel",
+          "requiredLocked": "Pflichtfrage, solange die Frage je nach Antwort verzweigt",
+          "settingLocked": "Nicht verfügbar, solange die Frage je nach Antwort verzweigt",
+          "publishError": "„{{title}}“ verzweigt je nach Antwort. Die Frage muss eine Pflichtfrage mit Einzelauswahl sein, und jede Antwort braucht ein Sprungziel. Öffnen Sie die Logikeinstellungen der Frage, um die Einrichtung abzuschließen."
         }
       },
       "preview": {
@@ -1595,6 +1722,13 @@
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
     "template": {
       "headline": "Vorlagen",
+      "emptyHeadline": "Keine Vorlagen verfügbar",
+      "emptyDescription": "Sie können ein Formular aus einer JSON-Datei importieren oder zurückgehen und mit einem leeren Formular beginnen.",
+      "loadError": "Die Vorlagen konnten nicht geladen werden. Öffnen Sie dieses Fenster erneut, um es noch einmal zu versuchen.",
+      "importJson": "Aus JSON importieren",
+      "importError": "Das Formular konnte nicht importiert werden. Prüfen Sie das JSON-Format.",
+      "invalidJson": "Ungültiges JSON-Format. Prüfen Sie Ihre Datei.",
+      "fileReadError": "Die Datei konnte nicht gelesen werden. Versuchen Sie es erneut.",
       "categories": [
         "Umfrage",
         "Lead-Generierung",
@@ -1616,7 +1750,11 @@
         "Umfrage",
         "Anfrage",
         "Bankwesen & Finanzen",
-        "Spende & Wohltätigkeit"
+        "Spende & Wohltätigkeit",
+        "Allgemein",
+        "Kreative",
+        "IT",
+        "Sonstiges"
       ],
       "use": "Diese Vorlage verwenden"
     },
@@ -1654,6 +1792,81 @@
       "hideQuestion": "Frage verbergen"
     }
   },
+  "apiAccess": {
+    "account": "Konto",
+    "keys": "API-Schlüssel",
+    "description": "Weitere Informationen finden Sie in der <a>REST-API-Dokumentation</a>.",
+    "create": "API-Schlüssel erstellen",
+    "name": "Name des Schlüssels",
+    "workspaceAccess": "Zugriff auf Arbeitsbereiche",
+    "all": "Alle Arbeitsbereiche",
+    "allHint": "Umfasst alle Arbeitsbereiche, denen Sie jetzt oder künftig angehören.",
+    "selected": "Nur ausgewählte Arbeitsbereiche",
+    "selectedHint": "Wählen Sie mindestens einen Arbeitsbereich aus, dem Sie angehören.",
+    "noWorkspaces": "Sie gehören noch keinem Arbeitsbereich an.",
+    "chooseWorkspaces": "Arbeitsbereiche auswählen",
+    "removeWorkspace": "{{name}} entfernen",
+    "permissions": "Berechtigungen",
+    "permissionAvailability": "Sie können nur Berechtigungen auswählen, die Sie in allen ausgewählten Arbeitsbereichen haben.",
+    "permissionCount": "{{count}} von {{total}} ausgewählt",
+    "expiration": "Gültigkeit",
+    "lifetime": {
+      "1m": "1 Monat",
+      "1y": "1 Jahr",
+      "custom": "Benutzerdefiniertes Datum",
+      "never": "Läuft nie ab"
+    },
+    "expiresOn": "Ablaufdatum",
+    "expiresOnHint": "Gültig bis einschließlich dieses Datums (UTC).",
+    "expiresAt": "Läuft am {{date}} UTC ab",
+    "expired": "Abgelaufen",
+    "createError": "Der API-Schlüssel konnte nicht erstellt werden. Prüfen Sie das Ablaufdatum und den Zugriff auf die Arbeitsbereiche und versuchen Sie es erneut.",
+    "loadError": "Die Einstellungen für den API-Zugriff konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "copyHint": "Kopieren Sie den Schlüssel jetzt. Er wird nur dieses eine Mal angezeigt.",
+    "newKey": "Neuer API-Schlüssel",
+    "done": "Fertig",
+    "empty": "Sie haben noch keine API-Schlüssel.",
+    "accessSummary": "{{workspaces}}, {{permissions}}",
+    "workspaceCount_one": "{{count}} Arbeitsbereich",
+    "workspaceCount_other": "{{count}} Arbeitsbereiche",
+    "scopeCount_one": "{{count}} Berechtigung",
+    "scopeCount_other": "{{count}} Berechtigungen",
+    "revoked": "Widerrufen",
+    "actions": "{{name}} verwalten",
+    "edit": "Zugriff bearbeiten",
+    "editError": "Die Zugriffseinstellungen konnten nicht gespeichert werden. Prüfen Sie Ihre Berechtigungen in den Arbeitsbereichen und versuchen Sie es erneut.",
+    "delete": "Löschen",
+    "deleteTitle": "API-Schlüssel löschen?",
+    "deleteHint": "Anfragen mit {{name}} werden danach sofort abgelehnt.",
+    "deleteError": "Der API-Schlüssel konnte nicht gelöscht werden.",
+    "regenerate": "Ersetzen",
+    "regenerateTitle": "API-Schlüssel ersetzen?",
+    "regenerateHint": "Der bisherige Schlüssel für {{name}} verliert sofort seine Gültigkeit. Ablaufdatum, Berechtigungen und Zugriff auf die Arbeitsbereiche werden übernommen.",
+    "regenerateError": "Der API-Schlüssel konnte nicht ersetzt werden.",
+    "groups": {
+      "workspaces": "Arbeitsbereiche",
+      "users": "Benutzer",
+      "projects": "Projekte",
+      "forms": "Formulare",
+      "members": "Mitglieder",
+      "submissions": "Einsendungen",
+      "webhooks": "Webhooks"
+    },
+    "scopes": {
+      "workspaces:read": "Arbeitsbereiche anzeigen",
+      "workspaces:write": "Arbeitsbereichseinstellungen bearbeiten",
+      "users:read": "Benutzer in Arbeitsbereichen anzeigen",
+      "projects:read": "Projekte anzeigen",
+      "projects:write": "Projekte erstellen und umbenennen",
+      "forms:read": "Formulare anzeigen",
+      "forms:write": "Formulare erstellen, bearbeiten und veröffentlichen",
+      "members:read": "Mitglieder in Arbeitsbereichen anzeigen",
+      "members:write": "Mitglieder in Arbeitsbereiche einladen und daraus entfernen",
+      "submissions:read": "Einsendungen anzeigen",
+      "submissions:write": "Einsendungen bearbeiten und archivieren"
+    }
+  },
   "user": {
     "headline": "Einstellungen",
     "subHeadline": "Änderungen an den Kontoeinstellungen gelten für alle Ihre Arbeitsbereiche.",
@@ -1662,6 +1875,7 @@
       "subHeadline": "Gravatar wird standardmäßig als Ihr HeyForm-Avatar verwendet. Hier können Sie Ihren benutzerdefinierten Avatar hochladen."
     },
     "name": "Ihr Name",
+    "managedBy": "Wird von {{provider}} verwaltet. Änderungen dort werden bei Ihrer nächsten Anmeldung übernommen.",
     "email": {
       "headline": "E-Mail-Adresse",
       "subHeadline": "Wir senden Ihnen eine E-Mail mit einem 6-stelligen Bestätigungscode.",

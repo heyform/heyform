@@ -1,3 +1,4 @@
+import ar from './ar'
 import cs from './cs'
 import de from './de'
 import en from './en'
@@ -56,6 +57,9 @@ export const locales: Record<string, any> = {
   },
   cs: {
     translation: cs
+  },
+  ar: {
+    translation: ar
   },
   id: {
     translation: id

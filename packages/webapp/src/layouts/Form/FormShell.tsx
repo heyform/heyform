@@ -229,10 +229,10 @@ export const FormShell: FC<ComponentProps> = ({ children }) => {
     <>
       <div className="max-lg:hidden">
         <Link
-          className="text-secondary hover:text-primary -ml-[0.15rem] inline-flex items-center gap-2 text-sm/6"
+          className="text-secondary hover:text-primary -ms-[0.15rem] inline-flex items-center gap-2 text-sm/6"
           to={`/workspace/${workspaceId}/project/${projectId}/`}
         >
-          <IconChevronLeft className="h-4 w-4" />
+          <IconChevronLeft className="h-4 w-4 rtl:rotate-180" />
           <span>{project?.name}</span>
         </Link>
       </div>

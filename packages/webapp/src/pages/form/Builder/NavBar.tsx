@@ -10,7 +10,7 @@ import {
   IconSettings,
   IconShare
 } from '@tabler/icons-react'
-import { useRequest } from 'ahooks'
+import { useRequest, useResponsive } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
@@ -28,6 +28,7 @@ import { useStoreContext, useTrackBuilderSave } from './store'
 export default function BuilderNavBar({ isTranslating }: { isTranslating: boolean }) {
   const { t } = useTranslation()
 
+  const { md } = useResponsive()
   const router = useRouter()
   const toast = useToast()
   const prompt = usePrompt()
@@ -130,20 +131,19 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
   }
 
   return (
-    <div className="flex h-14 items-center justify-between px-2">
-      <nav aria-label="breadcrumb" className="flex">
-        <ol className="text-secondary flex flex-wrap items-center gap-1.5 break-words text-sm">
-          {window.heyform.device.mobile ? (
+    <div className="flex h-14 shrink-0 items-center justify-between px-2">
+      <nav aria-label={t<string>('components.breadcrumb')} className="flex min-w-0">
+        <ol className="text-secondary flex min-w-0 items-center gap-1.5 text-sm [&>li]:truncate">
+          {window.heyform.device.mobile || !md ? (
             <li className="text-primary">
               <Link
                 role="link"
-                aria-disabled="true"
                 aria-current="page"
-                className="line-clamp-1 flex h-6 max-w-40 items-center gap-x-2 sm:h-auto sm:max-w-max"
+                className="flex h-6 items-center gap-x-2"
                 to={`/workspace/${workspaceId}/project/${projectId}/`}
               >
-                <IconChevronLeft className="h-5 w-5" />
-                {form?.name}
+                <IconChevronLeft className="h-5 w-5 shrink-0 rtl:rotate-180" />
+                <span className="truncate">{form?.name}</span>
               </Link>
             </li>
           ) : (
@@ -158,7 +158,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
               </li>
 
               <li role="presentation" aria-hidden="true">
-                <IconChevronRight className="h-3.5 w-3.5" />
+                <IconChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </li>
 
               <li>
@@ -171,14 +171,14 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
               </li>
 
               <li role="presentation" aria-hidden="true">
-                <IconChevronRight className="h-3.5 w-3.5" />
+                <IconChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </li>
 
               <li className="text-primary">
                 <button
                   type="button"
                   aria-current="page"
-                  className="font-normal underline-offset-4 hover:underline"
+                  className="block max-w-full truncate font-normal underline-offset-4 hover:underline"
                   onClick={handleRename}
                 >
                   {form?.name}
@@ -189,7 +189,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
         </ol>
       </nav>
 
-      <div className="flex h-9 items-center gap-4">
+      <div className="flex h-9 shrink-0 items-center gap-4">
         <div className="flex items-center gap-1">
           <div role="status" className="flex w-5 shrink-0 items-center justify-center">
             {activity && (
@@ -209,9 +209,10 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
           </Tooltip>
 
           <Button.Link
-            className="block sm:hidden"
+            className="block lg:hidden"
             size="md"
             iconOnly
+            aria-label={t<string>('form.builder.sidebar.questions')}
             onClick={() => openModal('BuilderLeftSidebarModal')}
           >
             <IconListDetails className="h-5 w-5" />

@@ -87,8 +87,10 @@ export default function FormShare() {
           <div className="mt-4">
             <div className="flex flex-col gap-2 text-sm/6 sm:flex-row sm:items-center">
               <div className="border-input flex items-center gap-x-4 rounded-lg border">
-                <div className="h-10 flex-1 truncate pl-4 leading-10">{shareLink}</div>
-                <Button.Copy className="rounded-l-none" text={shareLink} />
+                <div className="h-10 min-w-0 flex-1 truncate ps-4 leading-10">
+                  <bdi dir="ltr">{shareLink}</bdi>
+                </div>
+                <Button.Copy className="rounded-s-none" text={shareLink} />
               </div>
             </div>
 

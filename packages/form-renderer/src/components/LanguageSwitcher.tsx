@@ -15,6 +15,7 @@ import { Popup } from './Popup'
 // The country whose flag stands for each language, drawn with flag-icons like the country
 // picker's flags, so it looks the same on every platform. Traditional Chinese has none.
 const LANGUAGE_COUNTRIES: Record<string, string> = {
+  ar: 'sa',
   cs: 'cz',
   de: 'de',
   en: 'us',
