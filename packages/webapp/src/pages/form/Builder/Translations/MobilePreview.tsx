@@ -66,7 +66,7 @@ export function MobilePreview({
   }
 
   return (
-    <aside className="bg-background border-accent-light flex min-h-0 w-full flex-col md:w-[min(40%,25rem)] md:border-l">
+    <aside className="bg-background border-accent-light flex min-h-0 w-full flex-col md:w-[min(40%,25rem)] md:border-s">
       <div
         className="bg-foreground border-accent-light flex min-h-12 items-center justify-between gap-2 border-b px-4 text-sm"
         onKeyDown={event => event.stopPropagation()}

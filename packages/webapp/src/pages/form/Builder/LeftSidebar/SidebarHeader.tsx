@@ -21,7 +21,7 @@ export default function SidebarHeader() {
 
       <Tooltip label={t('form.builder.sidebar.addQuestion')}>
         <Button.Link
-          className="-mr-2"
+          className="-me-2"
           size="sm"
           iconOnly
           aria-label={String(t('form.builder.sidebar.addQuestion'))}

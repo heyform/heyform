@@ -308,7 +308,7 @@ export default function BuilderTranslations({
         }}
       >
         <header className="border-accent-light flex flex-wrap items-center gap-2 border-b px-4 py-2">
-          <h2 className="text-primary mr-auto text-sm font-medium">
+          <h2 className="text-primary me-auto text-sm font-medium">
             {t<string>('form.builder.translations.title')}
           </h2>
           <Button.Ghost
