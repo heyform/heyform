@@ -91,15 +91,27 @@ const TabsComponent: FC<TabsProps> = ({ className, tabs, defaultTab, value, acti
   )
 }
 
-const SegmentedControl: FC<TabsProps> = ({ className, tabs, defaultTab, action, onChange }) => {
-  const [activeTab, setActiveTab] = useState(defaultTab || tabs[0].value)
+const SegmentedControl: FC<TabsProps> = ({
+  className,
+  tabs,
+  defaultTab,
+  value,
+  action,
+  onChange
+}) => {
+  const [tab, setTab] = useState(defaultTab || tabs[0].value)
+  const activeTab = value ?? tab
 
   useEffect(() => {
-    onChange?.(activeTab)
-  }, [activeTab, onChange])
+    if (value === undefined) onChange?.(tab)
+  }, [tab, value, onChange])
 
   return (
-    <Root className={className} value={activeTab} onValueChange={setActiveTab}>
+    <Root
+      className={className}
+      value={activeTab}
+      onValueChange={value === undefined ? setTab : onChange}
+    >
       <div className="bg-accent-light text-secondary grid h-10 rounded-md p-1" data-slot="nav">
         <List className="flex items-center gap-x-1" data-slot="tablist">
           {tabs.map(t => (

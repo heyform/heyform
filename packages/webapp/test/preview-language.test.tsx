@@ -46,6 +46,7 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -185,8 +186,9 @@ test('the translation editor requires a saved source language before adding a tr
   expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German')
 })
 
-test('builder settings preview and save the switch separately from its label', async () => {
-  const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
+async function renderBuilderSettings() {
+  const desktop = Object.assign(new EventTarget(), { matches: window.innerWidth >= 1024 })
+  vi.stubGlobal('matchMedia', () => desktop)
   const fields = [
     { id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Full name' },
     { id: 'email', kind: FieldKindEnum.SHORT_TEXT, title: 'Email' }
@@ -199,6 +201,39 @@ test('builder settings preview and save the switch separately from its label', a
       </StoreContext.Provider>
     )
   )
+  return desktop
+}
+
+test('builder settings switch the preview and selected device together at tablet widths', async () => {
+  vi.stubGlobal('innerWidth', 970)
+  const desktop = await renderBuilderSettings()
+  const expectDevice = (device: string) => {
+    expect(container.querySelector('.form-preview-' + device)).toBeTruthy()
+    expect(
+      container.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab')
+    ).toBe(device)
+  }
+  expectDevice('mobile')
+  await act(async () => {
+    desktop.matches = true
+    desktop.dispatchEvent(new Event('change'))
+  })
+  expectDevice('desktop')
+  await act(async () => {
+    desktop.matches = false
+    desktop.dispatchEvent(new Event('change'))
+  })
+  expectDevice('mobile')
+  await act(async () => {
+    vi.stubGlobal('innerWidth', 767)
+    window.dispatchEvent(new Event('resize'))
+  })
+  expect(container.querySelector('.form-preview')).toBeNull()
+})
+
+test('builder settings preview and save the switch separately from its label', async () => {
+  const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
+  await renderBuilderSettings()
   const toggle = async (name: string) => {
     await act(async () =>
       [...container.querySelectorAll('aside label')]

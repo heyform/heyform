@@ -1,5 +1,5 @@
 import { FormRenderer } from '@heyform-inc/form-renderer'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getInitialFormLanguage } from '../../Render/utils/brower-language'
@@ -25,9 +25,21 @@ export function BuilderPreview({
   const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
   const { payload } = useModal<{ locale?: string }>('PreviewModal')
-  const [platform, setPlatform] = useState(inline ? 'desktop' : 'mobile')
+  const desktop = useMemo(
+    () => (inline ? window.matchMedia('(min-width: 1024px)') : null),
+    [inline]
+  )
+  const [platform, setPlatform] = useState(desktop?.matches ? 'desktop' : 'mobile')
   const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
   const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
+
+  useEffect(() => {
+    if (!desktop) return
+
+    const onChange = () => setPlatform(desktop.matches ? 'desktop' : 'mobile')
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [desktop])
 
   const form: any = useMemo(
     () => ({
@@ -75,12 +87,7 @@ export function BuilderPreview({
   )
 
   return (
-    <div
-      className={cn(
-        'builder-preview-modal flex h-full w-full flex-col overflow-hidden px-2 pb-2',
-        inline && 'max-lg:hidden'
-      )}
-    >
+    <div className="builder-preview-modal flex h-full w-full flex-col overflow-hidden px-2 pb-2">
       <div
         className="flex h-14 shrink-0 items-center justify-center px-10"
         onKeyDown={event => event.stopPropagation()}
@@ -88,7 +95,7 @@ export function BuilderPreview({
         <Tabs.SegmentedControl
           className="hidden sm:flex [&_[data-slot=nav]]:h-9 [&_[data-slot=tablist]_button]:py-0.5"
           tabs={tabs}
-          defaultTab={platform}
+          value={platform}
           onChange={setPlatform}
         />
       </div>

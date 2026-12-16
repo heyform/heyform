@@ -1,6 +1,6 @@
 import type { FormSettings } from '@heyform-inc/shared-types-enums'
 import { IconChevronLeft } from '@tabler/icons-react'
-import { useDebounceFn } from 'ahooks'
+import { useDebounceFn, useResponsive } from 'ahooks'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -19,6 +19,7 @@ export default function BuilderSettings() {
   const { state, dispatch } = useStoreContext()
   const { form, updateSettings } = useFormStore()
   const { isOpen } = useModal('PreviewModal')
+  const { md } = useResponsive()
   const trackSave = useTrackBuilderSave()
   const settings = form?.settings
   const [showSubmit, setShowSubmit] = useState(!!settings?.enableSubmitButtonText)
@@ -69,7 +70,7 @@ export default function BuilderSettings() {
     <>
       <aside
         aria-labelledby="builder-settings-title"
-        className="bg-foreground border-accent-light flex h-full w-full shrink-0 flex-col border-e lg:w-80"
+        className="bg-foreground border-accent-light flex h-full w-full shrink-0 flex-col border-e md:w-80"
         onKeyDown={event => event.stopPropagation()}
       >
         <h2
@@ -147,7 +148,7 @@ export default function BuilderSettings() {
           ))}
         </div>
       </aside>
-      {!isOpen && (
+      {md && !isOpen && (
         <BuilderPreview inline initialFieldId={state.questions.at(showSubmit ? -1 : 0)?.id} />
       )}
     </>
