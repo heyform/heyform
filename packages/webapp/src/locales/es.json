@@ -458,7 +458,8 @@
       "uploading": "Subiendo..."
     },
     "password": {
-      "invalid": "La contraseña debe tener al menos 8 caracteres, y al menos 1 mayúscula, 1 minúscula y 1 número."
+      "invalid": "La contraseña debe tener al menos 8 caracteres, y al menos 1 mayúscula, 1 minúscula y 1 número.",
+      "show": "Mostrar contraseña"
     },
     "imagePicker": {
       "image": "Imagen",

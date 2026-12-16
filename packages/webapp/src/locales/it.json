@@ -458,7 +458,8 @@
       "uploading": "Caricamento in corso..."
     },
     "password": {
-      "invalid": "La password deve contenere almeno 8 caratteri, una lettera maiuscola, una minuscola e un numero."
+      "invalid": "La password deve contenere almeno 8 caratteri, una lettera maiuscola, una minuscola e un numero.",
+      "show": "Mostra password"
     },
     "imagePicker": {
       "image": "Immagine",

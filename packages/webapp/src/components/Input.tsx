@@ -15,6 +15,7 @@ import {
   useRef,
   useState
 } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
 import { helper } from '@heyform-inc/utils'
@@ -250,6 +251,7 @@ const InputComponent: FC<InputProps> = ({
 }
 
 const PasswordComponent: FC<Omit<InputProps, 'type'>> = ({ trailing, ...restProps }) => {
+  const { t } = useTranslation()
   const [type, setType] = useState('password')
 
   function handleToggle() {
@@ -262,8 +264,10 @@ const PasswordComponent: FC<Omit<InputProps, 'type'>> = ({ trailing, ...restProp
         {trailing}
 
         <button
-          className="text-secondary hover:text-primary"
+          className="text-secondary hover:text-primary aria-pressed:text-primary focus-visible:ring-primary -m-1 rounded-md p-1 focus-visible:outline-none focus-visible:ring-2"
           type="button"
+          aria-label={t('components.password.show')}
+          aria-pressed={type === 'text'}
           data-slot="toggle-button"
           onClick={handleToggle}
         >
@@ -275,7 +279,7 @@ const PasswordComponent: FC<Omit<InputProps, 'type'>> = ({ trailing, ...restProp
         </button>
       </>
     )
-  }, [trailing, type])
+  }, [trailing, type, t])
 
   return (
     <InputComponent
