@@ -7,6 +7,9 @@ import { Logger, OIDC_LOGIN_KIND } from '@utils'
 const { isValid } = helper
 const OAUTH_STATE_TTL = '10m'
 
+// The webapp's login page shows a sign-in error for this code.
+const SOCIAL_LOGIN_FAILED_URL = '/login?error=social_login_failed'
+
 @Controller()
 export class SocialLoginController {
   private readonly logger: Logger
@@ -35,41 +38,40 @@ export class SocialLoginController {
     @Req() req: any,
     @Res() res: any
   ) {
-    if (helper.isEmpty(query.state)) {
-      return res.render('index', {
-        payload: {
-          error: `unable_connect_${kind}`.toUpperCase()
-        }
-      })
+    try {
+      if (helper.isEmpty(query.state)) {
+        throw new Error('Missing OAuth state')
+      }
+
+      const oauthState = await this.authService.createOAuthState(req, res, query.state)
+      const authorization = await this.socialLoginService.authUrl(
+        kind as SocialLoginKind,
+        oauthState
+      )
+
+      if (authorization?.transaction) {
+        await this.authService.storeOAuthTransaction(oauthState, authorization.transaction)
+      }
+
+      // Store redirect_uri to redis
+      if (isValid(query.redirect_uri)) {
+        const key = `redirect_uri:${oauthState}`
+
+        await this.redisService.set({
+          key,
+          value: query.redirect_uri,
+          duration: OAUTH_STATE_TTL
+        })
+      }
+
+      if (helper.isEmpty(authorization?.url)) {
+        throw new Error('Missing social login authorization URL')
+      }
+
+      res.redirect(302, authorization!.url)
+    } catch (err) {
+      this.loginFailed(res, err)
     }
-
-    const oauthState = await this.authService.createOAuthState(req, res, query.state)
-    const authorization = await this.socialLoginService.authUrl(kind as SocialLoginKind, oauthState)
-
-    if (authorization?.transaction) {
-      await this.authService.storeOAuthTransaction(oauthState, authorization.transaction)
-    }
-
-    // Store redirect_uri to redis
-    if (isValid(query.redirect_uri)) {
-      const key = `redirect_uri:${oauthState}`
-
-      await this.redisService.set({
-        key,
-        value: query.redirect_uri,
-        duration: OAUTH_STATE_TTL
-      })
-    }
-
-    if (helper.isEmpty(authorization?.url)) {
-      return res.render('index', {
-        data: {
-          error: `unable_connect_${kind}`.toUpperCase()
-        }
-      })
-    }
-
-    res.redirect(302, authorization!.url)
   }
 
   @Get('/connect/:kind/callback')
@@ -133,13 +135,13 @@ export class SocialLoginController {
         redirectUri
       })
     } catch (err) {
-      this.logger.error(err)
-
-      res.render('index', {
-        data: {
-          error: `unable_connect_${kind}`.toUpperCase()
-        }
-      })
+      this.loginFailed(res, err)
     }
+  }
+
+  // Log the cause for admins and send the user back to the login page with a generic error.
+  private loginFailed(res: any, err: unknown) {
+    this.logger.error(err)
+    res.redirect(302, SOCIAL_LOGIN_FAILED_URL)
   }
 }

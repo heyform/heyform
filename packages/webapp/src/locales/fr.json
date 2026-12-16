@@ -495,7 +495,8 @@
       "required": "Le mot de passe ne doit pas être vide",
       "maxLength": "Le mot de passe doit contenir moins de 100 caractères."
     },
-    "forgotPassword": "Mot de passe oublié?"
+    "forgotPassword": "Mot de passe oublié?",
+    "socialLoginFailed": "La connexion a échoué. Veuillez réessayer ou utiliser une autre méthode de connexion."
   },
   "signUp": {
     "title": "Créer un compte",

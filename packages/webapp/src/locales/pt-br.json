@@ -495,7 +495,8 @@
       "required": "A senha não pode ficar vazia",
       "maxLength": "A senha deve ter menos de 100 caracteres."
     },
-    "forgotPassword": "Esqueceu sua senha?"
+    "forgotPassword": "Esqueceu sua senha?",
+    "socialLoginFailed": "Não foi possível fazer login. Tente novamente ou use outro método de login."
   },
   "signUp": {
     "title": "Criar uma conta",

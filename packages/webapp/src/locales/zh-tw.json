@@ -495,7 +495,8 @@
       "required": "密碼不能為空",
       "maxLength": "密碼必須少於100個字符。"
     },
-    "forgotPassword": "忘記密碼？"
+    "forgotPassword": "忘記密碼？",
+    "socialLoginFailed": "登入失敗，請重試或使用其他登入方式。"
   },
   "signUp": {
     "title": "創建帳戶",

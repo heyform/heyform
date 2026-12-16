@@ -495,7 +495,8 @@
       "required": "The password is not allow to be empty",
       "maxLength": "The password must be less than 100 characters."
     },
-    "forgotPassword": "Forgot your password?"
+    "forgotPassword": "Forgot your password?",
+    "socialLoginFailed": "We couldn't sign you in. Please try again or use another sign-in method."
   },
   "signUp": {
     "title": "Create an account",

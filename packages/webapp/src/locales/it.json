@@ -495,7 +495,8 @@
       "required": "La password non può essere vuota",
       "maxLength": "La password deve avere meno di 100 caratteri."
     },
-    "forgotPassword": "Password dimenticata?"
+    "forgotPassword": "Password dimenticata?",
+    "socialLoginFailed": "Non è stato possibile effettuare l'accesso. Riprova o usa un altro metodo di accesso."
   },
   "signUp": {
     "title": "Crea un account",
