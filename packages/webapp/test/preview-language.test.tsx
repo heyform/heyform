@@ -238,7 +238,7 @@ test('builder settings preview and save the switch separately from its label', a
   expect(useFormStore.getState().form?.settings?.languages).toEqual(['en', 'fr'])
 })
 
-test('standalone settings groups the remaining controls and saves without Builder settings', async () => {
+test('form settings saves the same general controls as the builder and preserves translation languages', async () => {
   const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
   await act(async () =>
     root.render(
@@ -248,6 +248,7 @@ test('standalone settings groups the remaining controls and saves without Builde
     )
   )
   const sections = [
+    'general',
     'emailNotification',
     'access',
     'submissionLimits',
@@ -275,31 +276,59 @@ test('standalone settings groups the remaining controls and saves without Builde
     'displayIpAddress',
     'generatePseudonymId'
   ])
-  const removedFields = [
+  const generalFields = [
     'enableProgress',
     'enableQuestionList',
     'enableNavigationArrows',
     'enableAutoAdvance',
     'enableLanguageSwitcher',
-    'enableSubmitButtonText',
-    'submitButtonText',
-    'openLinksInNewTab',
-    'languages',
-    'locale'
+    'enableSubmitButtonText'
   ]
+  expect(fieldsIn('general')).toEqual(generalFields)
+  expect(container.querySelector('#enableNavigationArrows')?.getAttribute('aria-checked')).toBe(
+    'true'
+  )
+  const removedFields = ['openLinksInNewTab', 'languages', 'locale']
   for (const field of removedFields) {
     expect(container.querySelector(`[data-name="${field}"]`)).toBeNull()
   }
-  await act(async () =>
-    container
-      .querySelector<HTMLButtonElement>('[data-name="allowArchive"] [role="switch"]')!
-      .click()
-  )
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
-  )
+  for (const id of [...generalFields, 'allowArchive']) {
+    await act(async () => container.querySelector<HTMLButtonElement>(`#${id}`)!.click())
+  }
+  const input = container.querySelector<HTMLInputElement>('#submitButtonText')!
+  await act(async () => {
+    input.value = 'x'.repeat(41)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(input.value).toHaveLength(40)
+  await act(async () => {
+    input.value = '  Send feedback  '
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  const save = () =>
+    act(async () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+  await save()
   const settings = update.mock.calls[0][1]
-  expect(settings.allowArchive).toBe(true)
+  expect(settings).toMatchObject({
+    allowArchive: true,
+    enableProgress: true,
+    enableQuestionList: true,
+    enableNavigationArrows: false,
+    enableAutoAdvance: true,
+    enableLanguageSwitcher: true,
+    enableSubmitButtonText: true,
+    submitButtonText: 'Send feedback'
+  })
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('#enableSubmitButtonText')!.click()
+  )
+  expect(container.querySelector('#submitButtonText')).toBeNull()
+  await save()
+  expect(update.mock.calls[1][1]).not.toHaveProperty('submitButtonText')
+  expect(useFormStore.getState().form?.settings).toMatchObject({
+    enableSubmitButtonText: false,
+    submitButtonText: 'Send feedback'
+  })
   for (const field of removedFields) {
     expect(settings).not.toHaveProperty(field)
   }

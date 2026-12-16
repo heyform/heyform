@@ -12,6 +12,7 @@ import { useFormStore } from '@/store'
 
 import FormSettingsAccess from './Access'
 import FormSettingsEmailNotification from './EmailNotification'
+import FormSettingsGeneral from './General'
 import FormSettingsProtection from './Protection'
 import FormSettingsSubmissionData from './SubmissionData'
 import FormSettingsSubmissionLimits from './SubmissionLimits'
@@ -59,6 +60,10 @@ export default function FormSettings() {
         delete settings._notificationRecipients
       }
 
+      if (typeof settings.submitButtonText === 'string') {
+        settings.submitButtonText = settings.submitButtonText.trim()
+      }
+
       settings.active = !settings.closeForm
       delete settings.closeForm
 
@@ -96,6 +101,10 @@ export default function FormSettings() {
           <AnchorNavigation
             menus={[
               {
+                label: t('form.settings.general.title'),
+                value: 'general'
+              },
+              {
                 label: t('form.settings.emailNotification.title'),
                 value: 'emailNotification'
               },
@@ -127,6 +136,7 @@ export default function FormSettings() {
             onValuesChange={handleValuesChange}
             onFinish={run}
           >
+            <FormSettingsGeneral />
             <FormSettingsEmailNotification />
             <FormSettingsAccess />
             <FormSettingsSubmissionLimits />

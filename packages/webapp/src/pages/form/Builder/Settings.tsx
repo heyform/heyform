@@ -7,30 +7,11 @@ import { useTranslation } from 'react-i18next'
 import { FormService } from '@/services'
 
 import { Button, Input, Switch, Tooltip, useToast } from '@/components'
+import { GENERAL_SETTING_GROUPS } from '@/consts'
 import { useFormStore, useModal } from '@/store'
 
 import { BuilderPreview } from './PreviewModal'
 import { useStoreContext, useTrackBuilderSave } from './store'
-
-const groups = [
-  {
-    title: 'dashboard.search.navigation',
-    controls: [
-      ['enableProgress', 'general.progressBar'],
-      ['enableQuestionList', 'general.viewQuestions'],
-      ['enableNavigationArrows', 'general.navigationArrows'],
-      ['enableAutoAdvance', 'general.autoAdvance']
-    ]
-  },
-  {
-    title: 'workspace.sidebar.language',
-    controls: [['enableLanguageSwitcher', 'translations.languageSwitcher']]
-  },
-  {
-    title: 'dashboard.submission',
-    controls: [['enableSubmitButtonText', 'general.submitButtonText']]
-  }
-] as const
 
 export default function BuilderSettings() {
   const { t, i18n } = useTranslation()
@@ -109,7 +90,7 @@ export default function BuilderSettings() {
           {t<string>('form.settings.title')}
         </h2>
         <div className="scrollbar divide-accent-light flex-1 divide-y px-4">
-          {groups.map(group => (
+          {GENERAL_SETTING_GROUPS.map(group => (
             <section key={group.title} className="space-y-3 py-4 text-sm/6">
               <h3 className="font-medium">{t<string>(group.title)}</h3>
               {group.controls.map(([name, key]) => {

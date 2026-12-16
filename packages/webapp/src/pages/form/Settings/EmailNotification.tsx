@@ -20,7 +20,7 @@ export default function FormSettingsEmailNotification() {
   const { tempSettings } = useFormStore()
 
   return (
-    <section id="emailNotification">
+    <section id="emailNotification" className="pt-10">
       <h2 className="text-lg font-semibold">{t('form.settings.emailNotification.title')}</h2>
 
       <div className="mt-4 space-y-8">
