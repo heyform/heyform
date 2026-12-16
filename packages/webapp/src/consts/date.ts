@@ -1702,6 +1702,13 @@ export const TIMEZONES = [
 ]
 
 export const DATE_FORMATS = {
+  ar: {
+    year: 'YYYY',
+    month: 'MMMM',
+    day: 'D MMMM YYYY',
+    time: 'HH:mm',
+    date: 'D MMMM YYYY HH:mm'
+  },
   de: {
     year: 'YYYY',
     month: 'MMMM',

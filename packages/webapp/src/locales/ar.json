@@ -1,0 +1,1923 @@
+{
+  "languages": {
+    "de": {
+      "original": "Deutsch",
+      "translated": "الألمانية"
+    },
+    "en": {
+      "original": "English",
+      "translated": "الإنجليزية"
+    },
+    "fr": {
+      "original": "Français",
+      "translated": "الفرنسية"
+    },
+    "it": {
+      "original": "Italiano",
+      "translated": "الإيطالية"
+    },
+    "ja": {
+      "original": "日本語",
+      "translated": "اليابانية"
+    },
+    "pl": {
+      "original": "Polski",
+      "translated": "البولندية"
+    },
+    "zh-cn": {
+      "original": "简体中文",
+      "translated": "الصينية (المبسطة)"
+    },
+    "zh-tw": {
+      "original": "繁體中文",
+      "translated": "الصينية (التقليدية)"
+    },
+    "pt-br": {
+      "original": "Português (Brasil)",
+      "translated": "البرتغالية (البرازيلية)"
+    },
+    "es": {
+      "original": "Español",
+      "translated": "الإسبانية"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "التشيكية"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "الإندونيسية"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "التركية"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "الإنجليزية (الولايات المتحدة)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "الإنجليزية (المملكة المتحدة)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "العربية"
+    }
+  },
+  "timezones": {
+    "niue": "نيوي",
+    "samoa": "ساموا",
+    "cookislands": "جزر كوك",
+    "hawaiialeutian": "هاواي-ألوشيان",
+    "tahiti": "تاهيتي",
+    "marquesas": "ماركيساس",
+    "gambier": "غامبيه",
+    "hawaiialeutianadak": "هاواي-ألوشيان (أداك)",
+    "anchorage": "أنكوريج",
+    "juneau": "جونو",
+    "metlakatla": "ميتلاكاتلا",
+    "nome": "نوم",
+    "sitka": "سيتكا",
+    "yakutat": "ياكوتات",
+    "pitcairn": "بيتكيرن",
+    "mexicanpacific": "المحيط الهادئ المكسيكي",
+    "dawsoncreek": "داوسون كريك",
+    "fortnelson": "فورت نيلسون",
+    "phoenix": "فينيكس",
+    "losangeles": "لوس أنجلوس",
+    "tijuana": "تيخوانا",
+    "vancouver": "فانكوفر",
+    "dawson": "داوسون",
+    "whitehorse": "وايت هورس",
+    "belize": "بليز",
+    "costarica": "كوستاريكا",
+    "elsalvador": "السلفادور",
+    "guatemala": "غواتيمالا",
+    "managua": "ماناغوا",
+    "regina": "ريجينا",
+    "swiftcurrent": "سويفت كارنت",
+    "tegucigalpa": "تيغوسيغالبا",
+    "easterisland": "جزيرة الفصح",
+    "galapagos": "جزر غالاباغوس",
+    "chihuahua": "تشيواوا",
+    "mazatlan": "مازاتلان",
+    "boise": "بويسي",
+    "cambridgebay": "كامبريدج باي",
+    "denver": "دنفر",
+    "edmonton": "إدمونتون",
+    "inuvik": "إينوفيك",
+    "ojinaga": "أوخيناغا",
+    "yellowknife": "يلونايف",
+    "eirunepe": "إيرونيبي",
+    "riobranco": "ريو برانكو",
+    "bahiabanderas": "باهيا باندريس",
+    "beulahnorthdakota": "بيولا، شمال داكوتا",
+    "centernorthdakota": "سنتر، شمال داكوتا",
+    "chicago": "شيكاغو",
+    "knoxindiana": "نوكس، إنديانا",
+    "matamoros": "ماتاموروس",
+    "menominee": "مينوميني",
+    "merida": "ميريدا",
+    "mexicocity": "مدينة مكسيكو",
+    "monterrey": "مونتيري",
+    "newsalemnorthdakota": "نيو سالم، شمال داكوتا",
+    "rainyriver": "رينّي ريفر",
+    "rankininlet": "رانكن إنلت",
+    "resolute": "ريزولوت",
+    "tellcityindiana": "تيل سيتي، إنديانا",
+    "winnipeg": "وينيبيغ",
+    "colombia": "كولومبيا",
+    "cancun": "كانكون",
+    "jamaica": "جامايكا",
+    "panama": "بنما",
+    "ecuador": "الإكوادور",
+    "peru": "بيرو",
+    "boavista": "بوا فيستا",
+    "campogrande": "كامبو غراندي",
+    "cuiaba": "كويابا",
+    "manaus": "ماناوس",
+    "portovelho": "بورتو فيلو",
+    "barbados": "بربادوس",
+    "martinique": "مارتينيك",
+    "puertorico": "بورتوريكو",
+    "santodomingo": "سانتو دومينغو",
+    "bolivia": "بوليفيا",
+    "chile": "تشيلي",
+    "cuba": "كوبا",
+    "detroit": "ديترويت",
+    "grandturk": "غراند تورك",
+    "indianapolis": "إنديانابوليس",
+    "iqaluit": "إقالويت",
+    "louisville": "لويزفيل",
+    "marengoindiana": "مارنغو، إنديانا",
+    "monticellokentucky": "مونتيسيلو، كنتاكي",
+    "newyork": "نيويورك",
+    "nipigon": "نيبيغون",
+    "pangnirtung": "بانغنيرتونغ",
+    "petersburgindiana": "بطرسبرغ، إنديانا",
+    "portauprince": "بورت أو برانس",
+    "thunderbay": "ثاندر باي",
+    "toronto": "تورونتو",
+    "vevayindiana": "فيفاي، إنديانا",
+    "vincennesindiana": "فينسينز، إنديانا",
+    "winamacindiana": "وينامك، إنديانا",
+    "guyana": "غيانا",
+    "paraguay": "باراغواي",
+    "venezuela": "فنزويلا",
+    "buenosaires": "بوينس آيرس",
+    "catamarca": "كاتامركا",
+    "cordoba": "قرطبة",
+    "jujuy": "خوخوي",
+    "larioja": "لا ريوخا",
+    "mendoza": "مندوزا",
+    "riogallegos": "ريو غاييغوس",
+    "salta": "سالتا",
+    "sanjuan": "سان خوان",
+    "sanluis": "سان لويس",
+    "tucuman": "توكومان",
+    "ushuaia": "أوشوايا",
+    "bermuda": "برمودا",
+    "glacebay": "غلاس باي",
+    "goosebay": "غوس باي",
+    "halifax": "هاليفاكس",
+    "moncton": "مونكتون",
+    "thule": "ثول",
+    "araguaina": "أراغواينا",
+    "bahia": "باهيا",
+    "belem": "بيليم",
+    "fortaleza": "فورتاليزا",
+    "maceio": "ماسيو",
+    "recife": "ريسيفي",
+    "santarem": "سانتاريم",
+    "saopaulo": "ساو باولو",
+    "falklandislands": "جزر فوكلاند",
+    "frenchguiana": "غويانا الفرنسية",
+    "palmer": "بالمر",
+    "puntaarenas": "بونتا أرياس",
+    "rothera": "روثيرا",
+    "suriname": "سورينام",
+    "uruguay": "أوروغواي",
+    "newfoundland": "نيوفاوندلاند",
+    "fernandodenoronha": "فيرناندو دي نورونيا",
+    "southgeorgia": "جورجيا الجنوبية",
+    "stpierremiquelon": "سان بيير وميكلون",
+    "westgreenland": "غرب غرينلاند",
+    "capeverde": "الرأس الأخضر",
+    "azores": "الأزور",
+    "coordinateduniversal": "التوقيت العالمي المنسّق",
+    "eastgreenland": "شرق غرينلاند",
+    "greenwichmean": "غرينتش (متوسط الوقت)",
+    "abidjan": "أبيدجان",
+    "bissau": "بيساو",
+    "danmarkshavn": "دانمارك هافن",
+    "monrovia": "مونروفيا",
+    "reykjavik": "ريكيافيك",
+    "sãotomé": "ساو تومي",
+    "algiers": "الجزائر",
+    "tunis": "تونس",
+    "ireland": "أيرلندا",
+    "morocco": "المغرب",
+    "unitedkingdom": "المملكة المتحدة",
+    "lagos": "لاغوس",
+    "ndjamena": "نجامينا",
+    "canary": "جزر الكناري",
+    "faroe": "جزر فارو",
+    "lisbon": "لشبونة",
+    "madeira": "ماديرا",
+    "westernsahara": "الصحراء الغربية",
+    "juba": "جوبا",
+    "khartoum": "الخرطوم",
+    "maputo": "مابوتو",
+    "windhoek": "ويندهوك",
+    "amsterdam": "أمستردام",
+    "andorra": "أندورا",
+    "belgrade": "بلغراد",
+    "berlin": "برلين",
+    "brussels": "بروكسل",
+    "budapest": "بودابست",
+    "ceuta": "سبتة",
+    "copenhagen": "كوبنهاغن",
+    "gibraltar": "جبل طارق",
+    "luxembourg": "لوكسمبورغ",
+    "madrid": "مدريد",
+    "malta": "مالطا",
+    "monaco": "موناكو",
+    "oslo": "أوسلو",
+    "paris": "باريس",
+    "prague": "براغ",
+    "rome": "روما",
+    "stockholm": "ستوكهولم",
+    "tirane": "تيرانا",
+    "vienna": "فيينا",
+    "warsaw": "وارسو",
+    "zurich": "زيوريخ",
+    "cairo": "القاهرة",
+    "kaliningrad": "كالينينغراد",
+    "tripoli": "طرابلس",
+    "southafrica": "جنوب أفريقيا",
+    "troll": "ترول",
+    "baghdad": "بغداد",
+    "qatar": "قطر",
+    "riyadh": "الرياض",
+    "eastAfrica": "شرق أفريقيا",
+    "amman": "عمّان",
+    "athens": "أثينا",
+    "beirut": "بيروت",
+    "bucharest": "بوخارست",
+    "chisinau": "كيشيناو",
+    "damascus": "دمشق",
+    "gaza": "غزة",
+    "hebron": "الخليل",
+    "helsinki": "هلسنكي",
+    "kiev": "كييف",
+    "nicosia": "نيقوسيا",
+    "riga": "ريغا",
+    "sofia": "صوفيا",
+    "tallinn": "تالين",
+    "uzhhorod": "أوجهورود",
+    "vilnius": "فيلنيوس",
+    "zaporozhye": "زابوروجيا",
+    "famagusta": "فاماغوستا",
+    "israel": "إسرائيل",
+    "kirov": "كيروف",
+    "minsk": "مينسك",
+    "moscow": "موسكو",
+    "simferopol": "سيمفيروبول",
+    "turkey": "تركيا",
+    "volgograd": "فولغوغراد",
+    "armenia": "أرمينيا",
+    "astrakhan": "أستراخان",
+    "azerbaijan": "أذربيجان",
+    "georgia": "جورجيا",
+    "gulf": "الخليج",
+    "mauritius": "موريشيوس",
+    "réunion": "ريونيون",
+    "samara": "سامارا",
+    "saratov": "ساراتوف",
+    "seychelles": "سيشيل",
+    "ulyanovsk": "أوليانوفسك",
+    "afghanistan": "أفغانستان",
+    "iran": "إيران",
+    "frenchSouthernAntarctic": "الأراضي الفرنسية الجنوبية والقطبية",
+    "maldives": "المالديف",
+    "mawson": "موسون",
+    "pakistan": "باكستان",
+    "tajikistan": "طاجيكستان",
+    "turkmenistan": "تركمانستان",
+    "samarkand": "سمرقند",
+    "tashkent": "طشقند",
+    "aktau": "أكتاو",
+    "aqtobe": "أكتوبي",
+    "atyrau": "أتيراو",
+    "oral": "أورال",
+    "qyzylorda": "قيزيلوردا",
+    "yekaterinburg": "يكاترينبورغ",
+    "colombo": "كولومبو",
+    "kolkata": "كولكاتا",
+    "nepal": "نيبال",
+    "bangladesh": "بنغلاديش",
+    "bhutan": "بوتان",
+    "almaty": "ألماتي",
+    "kostanay": "كوستاناي",
+    "indianOcean": "المحيط الهندي",
+    "kyrgyzstan": "قيرغيزستان",
+    "omsk": "أومسك",
+    "urumqi": "أورومتشي",
+    "vostok": "فوستوك",
+    "cocosIslands": "جزر كوكوس",
+    "myanmar": "ميانمار",
+    "barnaul": "بارناول",
+    "christmasIsland": "جزيرة الكريسماس",
+    "davis": "ديفيس",
+    "hovd": "خوفد",
+    "bangkok": "بانكوك",
+    "hoChiMinhCity": "مدينة هو تشي منه",
+    "krasnoyarsk": "كراسنويارسك",
+    "novokuznetsk": "نوفوكوزنتسك",
+    "novosibirsk": "نوفوسيبيرسك",
+    "tomsk": "تومسك",
+    "jakarta": "جاكرتا",
+    "pontianak": "بونتياناك",
+    "australianWestern": "أستراليا الغربية",
+    "bruneiDarussalam": "بروناي دار السلام",
+    "centralIndonesia": "وسط إندونيسيا",
+    "macao": "ماكاو",
+    "shanghai": "شنغهاي",
+    "hongKong": "هونغ كونغ",
+    "irkutsk": "إركوتسك",
+    "kualaLumpur": "كوالا لمبور",
+    "kuching": "كوتشينغ",
+    "philippine": "الفلبين",
+    "singapore": "سنغافورة",
+    "taipei": "تايبيه",
+    "choibalsan": "تشويبالسان",
+    "ulaanbaatar": "أولان باتور",
+    "australianCentralWestern": "أستراليا الوسطى الغربية",
+    "eastTimor": "تيمور الشرقية",
+    "easternIndonesia": "شرق إندونيسيا",
+    "japan": "اليابان",
+    "pyongyang": "بيونغ يانغ",
+    "seoul": "سول",
+    "palau": "بالاو",
+    "chita": "تشيتا",
+    "khandyga": "خانديغا",
+    "yakutsk": "ياكوتسك",
+    "australianCentral": "أستراليا الوسطى",
+    "adelaide": "أديلايد",
+    "brokenHill": "بروكن هيل",
+    "brisbane": "بريزبن",
+    "lindeman": "ليندمان",
+    "chamorro": "تشامورو",
+    "chuuk": "تشوك",
+    "hobart": "هوبارت",
+    "macquarie": "ماكواري",
+    "melbourne": "ملبورن",
+    "sydney": "سيدني",
+    "papuaNewGuinea": "بابوا غينيا الجديدة",
+    "ustNera": "أوست-نيرا",
+    "vladivostok": "فلاديفوستوك",
+    "lordHowe": "لورد هاو",
+    "bougainville": "بوغانفيل",
+    "casey": "كيسي",
+    "kosrae": "كوسرائي",
+    "magadan": "ماغادان",
+    "newCaledonia": "كاليدونيا الجديدة",
+    "norfolkIsland": "جزيرة نورفولك",
+    "ponape": "بوناب",
+    "sakhalin": "سخالين",
+    "solomonIslands": "جزر سليمان",
+    "srednekolymsk": "سريدنيكوليمسك",
+    "vanuatu": "فانواتو",
+    "anadyr": "أنادير",
+    "fiji": "فيجي",
+    "gilbertIslands": "جزر جيلبرت",
+    "kwajalein": "كواجالين",
+    "majuro": "ماجورو",
+    "nauru": "ناورو",
+    "newZealand": "نيوزيلندا",
+    "petropavlovskKamchatski": "بتروبافلوفسك-كامتشاتسكي",
+    "tuvalu": "توفالو",
+    "wakeIsland": "جزيرة ويك",
+    "wallisFutuna": "واليس وفوتونا",
+    "chatham": "تشاتام",
+    "apia": "آبيا",
+    "phoenixIslands": "جزر فينيكس",
+    "tokelau": "توكيلاو",
+    "tonga": "تونغا",
+    "lineIsLands": "جزر لاين"
+  },
+  "components": {
+    "add": "إضافة",
+    "apply": "تطبيق",
+    "cancel": "إلغاء",
+    "change": "تغيير",
+    "close": "إغلاق",
+    "confirm": "تأكيد",
+    "continue": "متابعة",
+    "copy": "نسخ",
+    "copied": "تم النسخ",
+    "delete": "حذف",
+    "enabled": "مفعّل",
+    "disabled": "معطّل",
+    "duplicate": "تكرار",
+    "expand": "توسيع",
+    "edit": "تعديل",
+    "moveto": "نقل إلى",
+    "next": "التالي",
+    "optional": "اختياري",
+    "permanentlyDelete": "حذف نهائي",
+    "previous": "السابق",
+    "publish": "نشر",
+    "print": "طباعة",
+    "revert": "التراجع",
+    "refresh": "تحديث",
+    "rename": "إعادة تسمية",
+    "restore": "استعادة",
+    "remove": "إزالة",
+    "send": "إرسال",
+    "save": "حفظ",
+    "share": "مشاركة",
+    "saveChanges": "حفظ التغييرات",
+    "pagination": {
+      "title": "الصفحة {{page}} من {{maxPage}}",
+      "previous": "السابق",
+      "next": "التالي"
+    },
+    "uploader": {
+      "headline": "ارفع ملفًا أو اسحبه وأفلته هنا",
+      "subHeadline": "{{fileTypes}} بحد أقصى {{maxSize}}",
+      "reselectFile": "اختر الملف للرفع مرة أخرى",
+      "invalidType": "نوع الملف غير مدعوم",
+      "exceedsMaxSize": "الملف الذي اخترته يتجاوز الحد الأقصى البالغ {{maxSize}}",
+      "uploading": "جارٍ الرفع..."
+    },
+    "password": {
+      "invalid": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل، وتتضمن حرفًا كبيرًا واحدًا على الأقل، وحرفًا صغيرًا واحدًا على الأقل، ورقمًا واحدًا على الأقل."
+    },
+    "imagePicker": {
+      "image": "صورة",
+      "unsplash": {
+        "title": "Unsplash",
+        "search": "ابحث في صور Unsplash",
+        "emptyState": "لا توجد نتائج"
+      },
+      "gradient": {
+        "title": "تدرّج"
+      }
+    },
+    "datePicker": {
+      "time": "الوقت"
+    },
+    "error": {
+      "title": "حدث خطأ ما",
+      "message": "خذ لحظة وحاول مرة أخرى. إذا استمر الخطأ، فيرجى التواصل معنا.",
+      "retry": "إعادة المحاولة"
+    }
+  },
+  "login": {
+    "title": "تسجيل الدخول",
+    "headline": "👋 أهلًا بعودتك!",
+    "subHeadline": "سجّل الدخول إلى حسابك، أو <a>أنشئ حسابًا جديدًا</a>",
+    "continueWith": "أو تابِع باستخدام",
+    "email": {
+      "label": "البريد الإلكتروني",
+      "required": "لا يمكن ترك حقل البريد الإلكتروني فارغًا.",
+      "invalid": "البريد الإلكتروني غير صالح."
+    },
+    "password": {
+      "label": "كلمة المرور",
+      "required": "لا يمكن ترك حقل كلمة المرور فارغًا.",
+      "maxLength": "يجب ألّا تزيد كلمة المرور على 100 حرف."
+    },
+    "forgotPassword": "نسيت كلمة المرور؟"
+  },
+  "signUp": {
+    "title": "إنشاء حساب",
+    "name": {
+      "label": "الاسم",
+      "required": "لا يمكن ترك حقل الاسم فارغًا."
+    },
+    "haveAccount": "لديك حساب بالفعل؟ <a>سجّل الدخول</a>."
+  },
+  "forgotPassword": {
+    "title": "نسيت كلمة المرور؟",
+    "subHeadline": "سنرسل إليك بريدًا إلكترونيًا يتضمن رمز التحقق",
+    "toLogin": "العودة إلى <a>تسجيل الدخول</a>"
+  },
+  "resetPassword": {
+    "title": "إعادة تعيين كلمة المرور",
+    "subHeadline": "أرسلنا إليك بريدًا إلكترونيًا يتضمن رمز تحقق من 6 أرقام. يرجى التحقق من صندوق الوارد على {{email}}.",
+    "verificationCode": {
+      "label": "رمز التحقق",
+      "required": "لا يمكن ترك حقل رمز التحقق فارغًا."
+    },
+    "newPassword": {
+      "label": "كلمة المرور الجديدة"
+    },
+    "repeatPassword": {
+      "label": "تأكيد كلمة المرور الجديدة",
+      "invalid": "كلمة المرور الجديدة وتأكيدها غير متطابقتين."
+    }
+  },
+  "verifyEmail": {
+    "title": "التحقق من البريد الإلكتروني",
+    "subHeadline": "أرسلنا إليك بريدًا إلكترونيًا يتضمن رمز تحقق من 6 أرقام. يرجى التحقق من صندوق الوارد على {{email}}.",
+    "resend": "لم تستلم الرمز؟ <button>إعادة الإرسال</button>",
+    "resendLabel": "لم تستلم الرمز؟",
+    "resendAction": "إعادة الإرسال",
+    "resendCountdown": "إعادة الإرسال بعد {{seconds}} ث",
+    "resendCooldown": "يمكنك طلب رمز جديد بعد {{seconds}} ث."
+  },
+  "oauth": {
+    "title": "التفويض",
+    "headline": "الاتصال بـ {{name}}",
+    "subHeadline": "استخدم {{name}} لربط HeyForm بتطبيقاتك المفضلة، مثل الدردشة أو البريد الإلكتروني أو الرسائل النصية القصيرة.",
+    "would": "يرغب {{name}} في:",
+    "scopes": [
+      "قراءة بيانات مساحات العمل",
+      "استرجاع بيانات جميع مساحات العمل في حسابك على HeyForm",
+      "قراءة بيانات المشاريع",
+      "استرجاع بيانات جميع المشاريع في مساحة العمل الخاصة بك على HeyForm",
+      "قراءة بيانات النماذج",
+      "استرجاع بيانات جميع النماذج في مشروعك على HeyForm",
+      "قراءة الردود",
+      "استرجاع الردود التي جمعتها عبر النماذج",
+      "قراءة بيانات الحسابات",
+      "استرجاع معلومات حسابك على HeyForm"
+    ]
+  },
+  "workspace": {
+    "notExist": "مساحة العمل هذه غير موجودة.",
+    "noAccess": "ليست لديك صلاحية الوصول إلى مساحة العمل هذه.",
+    "appearance": {
+      "title": "المظهر",
+      "system": "حسب النظام",
+      "light": "الوضع الفاتح",
+      "dark": "الوضع الداكن"
+    },
+    "sidebar": {
+      "workspaces": "مساحات العمل",
+      "projects": "المشاريع",
+      "noProjects": "يمكنك التواصل مع مالك مساحة العمل لإضافتك إلى أحد المشاريع، أو إنشاء مشروع جديد.",
+      "search": "بحث",
+      "viewProfile": "عرض الملف الشخصي",
+      "accountSettings": "الإعدادات",
+      "language": "اللغة",
+      "version": "الإصدار {{version}}",
+      "logout": "تسجيل الخروج",
+      "resources": "المصادر",
+      "gettingStarted": "البدء",
+      "help": "مركز المساعدة",
+      "template": "القالب",
+      "whatsNew": "ما الجديد"
+    },
+    "creation": {
+      "title": "إنشاء مساحة عمل",
+      "headline": "إنشاء مساحة عمل جديدة",
+      "subHeadline": "مساحات العمل بيئات مشتركة يتعاون فيها الأعضاء. بعد إنشاء مساحة العمل، يمكنك دعوة الآخرين للانضمام إليها.",
+      "name": {
+        "label": "اسم مساحة العمل",
+        "required": "لا يمكن ترك اسم مساحة العمل فارغًا."
+      },
+      "logo": "الشعار <span>($t(components.optional))</span>"
+    },
+    "invitation": {
+      "title": "دعوة",
+      "headline": "تمت دعوتك للانضمام إلى مساحة العمل <span2>{{name}}</span2> الخاصة بـ <span1>{{owner}}</span1>",
+      "subHeadline": "انضم إلى مساحة العمل وابدأ التعاون اليوم!",
+      "join": "انضمام"
+    }
+  },
+  "dashboard": {
+    "title": "لوحة التحكم",
+    "morning": "صباح الخير، {{name}}",
+    "afternoon": "طاب يومك، {{name}}",
+    "evening": "مساء الخير، {{name}}",
+    "overview": "نظرة عامة",
+    "forms": "النماذج",
+    "submission": "الردود",
+    "resetsOn": "يتجدد في {{date}}",
+    "members": "الأعضاء",
+    "storage": "التخزين",
+    "recentForms": "النماذج الأخيرة",
+    "noForms": "لا توجد نماذج في مساحة العمل",
+    "pickTemplate": "اختر قالبًا جاهزًا، أو ابدأ من الصفر.",
+    "search": {
+      "actions": "الإجراءات",
+      "navigation": "التنقل",
+      "newWorkspace": "مساحة عمل جديدة",
+      "newProject": "مشروع جديد",
+      "newForm": "نموذج جديد",
+      "forms": "النماذج",
+      "selectProject": "إنشاء نموذج في المشروع",
+      "placeholder": "ابحث عن النماذج ومستندات المساعدة",
+      "emptyState": "لا توجد نتائج."
+    }
+  },
+  "members": {
+    "title": "الأعضاء",
+    "name": "الاسم",
+    "role": "الدور",
+    "you": "أنت",
+    "owner": "المالك",
+    "member": "عضو",
+    "lastSeen": "آخر ظهور",
+    "menuTip": "النقل والحذف والمزيد...",
+    "remove": {
+      "title": "إزالة",
+      "headline": "هل أنت متأكد من رغبتك في إزالة {{name}} من مساحة العمل هذه؟",
+      "subHeadline": "بعد التأكيد، لن يتمكن العضو من الوصول إلى بيانات مساحة العمل هذه.",
+      "confirm": "إزالة"
+    },
+    "grantOwner": {
+      "title": "تعيين مالك",
+      "headline": "هل تريد تعيين {{name}} مالكًا لمساحة العمل؟",
+      "subHeadline": "يمنحه هذا وصولًا كاملًا إلى مساحة العمل، بما في ذلك جميع المشاريع وإعدادات الملكية."
+    },
+    "revokeOwner": {
+      "title": "سحب الملكية",
+      "headline": "هل تريد سحب ملكية {{name}}؟",
+      "subHeadline": "سيبقى عضوًا في مساحة العمل، وسيحتفظ بأي صلاحية وصول إلى المشاريع مُنحت له بشكل مباشر."
+    },
+    "transfer": {
+      "title": "نقل الملكية",
+      "headline": "هل أنت متأكد من رغبتك في نقل مساحة العمل إلى {{name}}؟",
+      "subHeadline": "بعد تأكيد النقل، لن تكون مالكًا لمساحة العمل هذه.",
+      "confirm": "نقل"
+    },
+    "leave": {
+      "title": "مغادرة مساحة العمل",
+      "headline": "هل أنت متأكد من رغبتك في مغادرة مساحة العمل؟",
+      "subHeadline": "بعد تأكيد المغادرة، لن تتمكن من الوصول إلى بياناتها.",
+      "confirm": "مغادرة"
+    },
+    "invite": {
+      "title": "دعوة عضو",
+      "headline": "دعوة أعضاء",
+      "subHeadline": "ادعُ زملاءك للانضمام إلى مساحة العمل عبر البريد الإلكتروني. الدعوة صالحة لمدة 7 أيام.",
+      "addMore": "إضافة المزيد",
+      "required": "لا يمكن ترك حقل البريد الإلكتروني فارغًا.",
+      "sentSuccess_zero": "لم يُرسل أي دعوات",
+      "sentSuccess_one": "تم إرسال دعوة واحدة",
+      "sentSuccess_two": "تم إرسال دعوتين",
+      "sentSuccess_few": "تم إرسال {{count}} دعوات",
+      "sentSuccess_many": "تم إرسال {{count}} دعوةً",
+      "sentSuccess_other": "تم إرسال {{count}} دعوة",
+      "sentSuccessMessage": "تم إشعار الأعضاء المدعوين عبر البريد الإلكتروني بالتسجيل في HeyForm."
+    }
+  },
+  "settings": {
+    "title": "إعدادات مساحة العمل",
+    "general": {
+      "title": "عام",
+      "name": "الاسم",
+      "logo": "الشعار",
+      "pickLogo": "اختر شعارًا لمساحة العمل."
+    },
+    "branding": {
+      "title": "الهوية البصرية",
+      "removeBrandingHeadline": "إزالة علامة HeyForm التجارية",
+      "removeBrandingSubHeadline": "لكي يبدو HeyForm وكأنه ملك كامل لعلامتك التجارية، أزِل شعار HeyForm من تذييل النموذج.",
+      "viewBrandKit": "عرض",
+      "logo": {
+        "title": "الشعار",
+        "required": "لا يمكن ترك حقل الشعار فارغًا.",
+        "invalid": "الشعار ليس رابطًا صالحًا."
+      },
+      "theme": "السمة",
+      "presetThemes": "السمات الجاهزة",
+      "brandKitHeadline": "مجموعة الهوية",
+      "brandKitSubHeadline": "طبّق الأصول البصرية لمساحة العمل على نماذجك بسهولة باستخدام مجموعة الهوية. ارفع شعارك وأنشئ سمة يمكن لكل عضو في مساحة العمل استخدامها.",
+      "brandKitPreview": {
+        "number": "السؤال 1",
+        "title": "ما اسمك؟",
+        "description": "اكتب اسمك هنا",
+        "input": "اكتب إجابتك هنا",
+        "next": "التالي"
+      }
+    },
+    "connectedAccounts": {
+      "title": "الحسابات المتصلة",
+      "description": "حسابات متصلة بالتكاملات. يمكن لجميع أعضاء مساحة العمل استخدامها في أي نموذج.",
+      "empty": "لا توجد حسابات متصلة بعد. اربط حسابًا من تكاملات أحد النماذج.",
+      "connectedBy": "متصل بواسطة {{name}}",
+      "active": "متصل",
+      "needsReconnect": "يحتاج إلى إعادة الربط",
+      "forms_zero": "لا يستخدمه أي نموذج: {{names}}",
+      "forms_one": "يستخدمه نموذج واحد: {{names}}",
+      "forms_two": "يستخدمه نموذجان: {{names}}",
+      "forms_few": "يستخدمه {{count}} نماذج: {{names}}",
+      "forms_many": "يستخدمه {{count}} نموذجًا: {{names}}",
+      "forms_other": "يستخدمه {{count}} نموذج: {{names}}",
+      "unused": "غير مستخدم في أي نموذج",
+      "disconnect": "قطع الاتصال",
+      "disconnectHeadline": "هل تريد قطع الاتصال بـ {{account}}؟",
+      "disconnectDescription": "سيتوقف HeyForm عن استخدام هذا الحساب، وسيطلب من {{provider}} سحب صلاحية الوصول الخاصة به. ستتوقف التكاملات التي تستخدمه مؤقتًا، وستنتظر الردود المرسلة حتى يختار أحدهم حسابًا آخر أو يعيد ربط هذا الحساب."
+    },
+    "exportData": {
+      "title": "تصدير البيانات",
+      "description": "احصل على رسالة بريد إلكتروني تتضمن جميع نماذجك وإعداداتك في ملف واحد.",
+      "button": "طلب بياناتك",
+      "successTip": "عند جهوزية التصدير، ستتلقى رسالة بريد إلكتروني تتضمن رابط التنزيل."
+    },
+    "deletion": {
+      "title": "حذف مساحة العمل",
+      "description": "سيؤدي حذف مساحة العمل إلى محو جميع النماذج والبيانات نهائيًا. تابِع بحذر!",
+      "button": "حذف مساحة العمل هذه",
+      "headline": "التحقق من طلب حذف مساحة العمل",
+      "sentSuccess": "تم إرسال رمز التحقق من الحذف",
+      "sentFailed": "تعذّر إرسال رمز التحقق من الحذف",
+      "tip1": "إذا كنت متأكدًا من رغبتك في حذف مساحة العمل <strong>{{name}}</strong>، فتابِع أدناه.",
+      "tip2": "تذكّر أن هذه العملية لا يمكن التراجع عنها، وستمحو نهائيًا جميع البيانات المرتبطة بمساحة العمل.",
+      "tip3": "بعد تأكيد حذف مساحة العمل، لن تتمكن من الوصول إلى بياناتها.",
+      "code": {
+        "label": "أدخل رمز الحذف المرسل إلى <strong>{{email}}</strong>.",
+        "required": "لا يمكن ترك حقل رمز التحقق فارغًا."
+      }
+    },
+    "form": {
+      "exportImport": "التصدير والاستيراد",
+      "exportImportDescription": "صدّر هذا النموذج كملف JSON، أو استورد ملف JSON لإنشاء نموذج جديد.",
+      "exportJson": "التصدير بصيغة JSON"
+    }
+  },
+  "project": {
+    "menuTip": "إعادة التسمية والحذف والمزيد...",
+    "forms": {
+      "title": "النماذج",
+      "headline": "لا توجد نماذج في هذا المشروع"
+    },
+    "trash": {
+      "title": "سلة المهملات",
+      "headline": "لا توجد نماذج في سلة المهملات",
+      "subHeadline": "ستُحذف النماذج نهائيًا من سلة المهملات بعد 30 يومًا.",
+      "delete": {
+        "headline": "هل أنت متأكد من رغبتك في حذف النموذج {{name}} نهائيًا؟",
+        "subHeadline": "بعد تأكيد حذف النموذج، ستُزال جميع البيانات المرتبطة به نهائيًا."
+      },
+      "tip": "يمكنك استعادة أي نموذج حُذف خلال آخر 30 يومًا. <a>اقرأ المزيد <icon /></a>"
+    },
+    "members": {
+      "title": "الأعضاء",
+      "headline": "الأعضاء في هذا المشروع",
+      "subHeadline": "لا يمكن الوصول إلى بيانات المشروع، بما في ذلك النماذج والردود، إلا للمستخدمين الذين <strong>أُضيفوا إلى هذا المشروع</strong>.",
+      "addMember": "إضافة عضو إلى هذا المشروع",
+      "unjoinedMembers": "أعضاء غير منضمين",
+      "add": "إضافة",
+      "addSuccess": "تمت إضافة العضو بنجاح",
+      "addFailed": "تعذّرت إضافة العضو",
+      "remove": "إزالة",
+      "removeSuccess": "تمت إزالة العضو بنجاح",
+      "removeFailed": "تعذّرت إزالة العضو",
+      "leave": "مغادرة",
+      "leaveSuccess": "غادرت المشروع بنجاح",
+      "leaveFailed": "تعذّرت مغادرة المشروع"
+    },
+    "creation": {
+      "title": "إنشاء مشروع",
+      "headline": "إنشاء مشروع جديد",
+      "subHeadline": "المشاريع مجموعات فرعية داخل مساحة العمل، تتيح لك إضافة أعضاء للتعاون في النماذج والتكاملات.",
+      "name": {
+        "label": "اسم المشروع",
+        "required": "لا يمكن ترك اسم المشروع فارغًا."
+      },
+      "logo": "الشعار <span>($t(components.optional))</span>",
+      "addMembers": "إضافة أعضاء إلى هذا المشروع"
+    },
+    "rename": {
+      "headline": "إعادة تسمية هذا المشروع",
+      "name": {
+        "label": "الاسم",
+        "required": "لا يمكن ترك الاسم فارغًا."
+      }
+    },
+    "moveto": {
+      "headline": "نقل «{{name}}» إلى",
+      "project": {
+        "required": "لا يمكن ترك المشروع فارغًا."
+      }
+    },
+    "delete": {
+      "headline": "التحقق من طلب حذف المشروع",
+      "sentSuccess": "تم إرسال رمز التحقق من الحذف",
+      "sentFailed": "تعذّر إرسال رمز التحقق من الحذف",
+      "tip1": "إذا كنت متأكدًا من رغبتك في حذف المشروع <strong>{{name}}</strong>، فتابِع أدناه.",
+      "tip2": "تذكّر أن هذه العملية لا يمكن التراجع عنها، وستمحو نهائيًا جميع البيانات المرتبطة بهذا المشروع.",
+      "tip3": "بعد تأكيد حذف المشروع، لن تتمكن من الوصول إلى بياناته.",
+      "code": {
+        "label": "أدخل رمز الحذف المرسل إلى <strong>{{email}}</strong>.",
+        "required": "لا يمكن ترك حقل رمز التحقق فارغًا."
+      },
+      "name": {
+        "label": "أدخل اسم المشروع <strong>{{name}}</strong> للتأكيد.",
+        "required": "لا يمكن ترك اسم المشروع فارغًا.",
+        "invalid": "أدخل {{name}} تمامًا للتأكيد."
+      },
+      "confirm": "حذف المشروع"
+    }
+  },
+  "form": {
+    "menuTip": "إعادة التسمية والتكرار والمزيد...",
+    "metadata_zero": "لا ردود بعد · عُدّل {{date}}",
+    "metadata_one": "رد واحد · عُدّل {{date}}",
+    "metadata_two": "ردّان · عُدّل {{date}}",
+    "metadata_few": "{{count}} ردود · عُدّل {{date}}",
+    "metadata_many": "{{count}} ردًا · عُدّل {{date}}",
+    "metadata_other": "{{count}} رد · عُدّل {{date}}",
+    "metadata2_zero": "لا ردود بعد · متبقٍ {{date}}",
+    "metadata2_one": "رد واحد · متبقٍ {{date}}",
+    "metadata2_two": "ردّان · متبقٍ {{date}}",
+    "metadata2_few": "{{count}} ردود · متبقٍ {{date}}",
+    "metadata2_many": "{{count}} ردًا · متبقٍ {{date}}",
+    "metadata2_other": "{{count}} رد · متبقٍ {{date}}",
+    "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_two": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_few": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_many": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
+    "editForm": "تعديل النموذج",
+    "active": "نشط",
+    "draft": "مسودة",
+    "suspended": "موقوف",
+    "closed": "مغلق",
+    "duplicate": "{{name}} (نسخة)",
+    "moveToTrash": "نقل إلى سلة المهملات",
+    "copyLinkToShare": "نسخ الرابط للمشاركة",
+    "creation": {
+      "title": "إنشاء نموذج",
+      "headline": "إنشاء نموذج جديد",
+      "defaultName": "بدون عنوان",
+      "scratch": {
+        "headline": "البدء من الصفر",
+        "subHeadline": "ابنِ نموذجك من قائمة أنواع الأسئلة المتاحة"
+      },
+      "template": {
+        "headline": "اختر قالبًا",
+        "subHeadline": "اختر من بين القوالب الجاهزة وابدأ على الفور"
+      },
+      "ai": {
+        "headline": "الإنشاء بالذكاء الاصطناعي",
+        "subHeadline": "أنشئ أسئلة مخصصة بالذكاء الاصطناعي في ثوانٍ"
+      },
+      "project": {
+        "label": "المشروع",
+        "required": "لا يمكن ترك المشروع فارغًا."
+      }
+    },
+    "template": {
+      "headline": "القوالب",
+      "emptyHeadline": "لا توجد قوالب متاحة",
+      "emptyDescription": "يمكنك استيراد نموذج من ملف JSON، أو العودة لإنشاء نموذج من الصفر.",
+      "loadError": "تعذّر تحميل القوالب. يرجى إعادة فتح هذه النافذة للمحاولة مرة أخرى.",
+      "importJson": "الاستيراد من JSON",
+      "categories": [
+        "استبيان",
+        "توليد عملاء محتملين",
+        "دعم العملاء",
+        "ملاحظات",
+        "التوظيف والوظائف",
+        "الحجوزات والطلبات",
+        "التسويق",
+        "التسجيل",
+        "التعليم",
+        "فعاليات",
+        "الرعاية الصحية",
+        "طلبات",
+        "استبيانات واختبارات",
+        "العمل عن بُعد",
+        "جهات الاتصال",
+        "الأعمال",
+        "كوفيد-19",
+        "استطلاع رأي",
+        "طلب",
+        "الخدمات المصرفية والمالية",
+        "التبرعات والأعمال الخيرية"
+      ],
+      "use": "استخدام هذا القالب"
+    },
+    "ai": {
+      "topic": {
+        "label": "ماذا تريد أن تنشئ؟",
+        "description": "يرجى تقديم أكبر قدر ممكن من التفاصيل عن النموذج الذي تريد إنشاءه.",
+        "ideasForYou": "أفكار لك",
+        "examples": [
+          "أنشئ نموذج طلب توظيف لجمع بيانات المرشحين وسيرهم الذاتية.",
+          "استبيان رضا العملاء لتقييم جودة المنتج وخدمة العملاء.",
+          "أنشئ نموذج تسجيل في فعالية لجمع بيانات الحضور."
+        ],
+        "required": "لا يمكن ترك هذا الحقل فارغًا"
+      },
+      "reference": {
+        "label": "المرجع (اختياري)",
+        "description": "بعد تقديم المرجع، سينشئ الذكاء الاصطناعي الأسئلة والخيارات ضمن النطاق المحدد في المرجع فقط."
+      },
+      "submit": "توليد الأسئلة"
+    },
+    "chat": {
+      "title": "مساعد HeyForm الذكي",
+      "welcome": "مرحبًا بك في مساعد HeyForm الذكي! هذه ميزة مبتكرة تعمل بأحدث تقنيات الذكاء الاصطناعي، وصُمّمت لمساعدتك في إنشاء أسئلة النموذج ومنطقه.",
+      "compose": "اسألني أي شيء...",
+      "fieldsUpdated": "تم تحديث أسئلة النموذج.",
+      "logicUpdated": "تم تحديث منطق النموذج.",
+      "themeUpdated": "تم تحديث سمة النموذج."
+    },
+    "rename": {
+      "headline": "إعادة تسمية هذا النموذج",
+      "name": {
+        "label": "الاسم",
+        "required": "لا يمكن ترك الاسم فارغًا."
+      }
+    },
+    "analytics": {
+      "title": "التحليلات",
+      "views": "المشاهدات",
+      "submissions": "الردود",
+      "completeRate": "معدل الإكمال",
+      "averageDuration": "متوسط المدة",
+      "7d": "الأسبوع الماضي",
+      "1m": "الشهر الماضي",
+      "3m": "آخر 3 أشهر",
+      "6m": "آخر 6 أشهر",
+      "1y": "العام الماضي",
+      "7dTrend": "{{change}}% مقارنةً بالأسبوع الماضي",
+      "1mTrend": "{{change}}% مقارنةً بالشهر الماضي",
+      "3mTrend": "{{change}}% مقارنةً بآخر 3 أشهر",
+      "6mTrend": "{{change}}% مقارنةً بآخر 6 أشهر",
+      "1yTrend": "{{change}}% مقارنةً بالعام الماضي",
+      "report": {
+        "headline": "التقرير",
+        "submission_zero": "لا ردود بعد",
+        "submission_one": "رد واحد",
+        "submission_two": "ردّان",
+        "submission_few": "{{count}} ردود",
+        "submission_many": "{{count}} ردًا",
+        "submission_other": "{{count}} رد",
+        "submission2_zero": "لا ردود بعد · متوسط {{average}}",
+        "submission2_one": "رد واحد · متوسط {{average}}",
+        "submission2_two": "ردّان · متوسط {{average}}",
+        "submission2_few": "{{count}} ردود · متوسط {{average}}",
+        "submission2_many": "{{count}} ردًا · متوسط {{average}}",
+        "submission2_other": "{{count}} رد · متوسط {{average}}",
+        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا."
+      }
+    },
+    "customReport": {
+      "title": "تقرير مخصص",
+      "metadata_zero": "لا ردود بعد",
+      "metadata_one": "رد واحد",
+      "metadata_two": "ردّان",
+      "metadata_few": "{{count}} ردود",
+      "metadata_many": "{{count}} ردًا",
+      "metadata_other": "{{count}} رد",
+      "enablePublicAccess": "تفعيل الوصول العام",
+      "copyLink": "نسخ رابط التقرير",
+      "theme": "السمة",
+      "heading": "العنوان",
+      "question": "السؤال",
+      "showQuestion": "إظهار السؤال",
+      "hideQuestion": "إخفاء السؤال",
+      "chart": "الرسم البياني",
+      "background": "الخلفية"
+    },
+    "submissions": {
+      "title": "الردود",
+      "headline": "لا توجد ردود بعد",
+      "subHeadline": "شارك النموذج عبر الإنترنت للوصول إلى جمهور أوسع.",
+      "inbox": "الوارد",
+      "spam": "الرسائل المزعجة",
+      "archive": "الأرشيف",
+      "view": "عرض",
+      "downloadCSV": "تنزيل CSV",
+      "maximize": "تكبير الجدول",
+      "minimize": "تصغير الجدول",
+      "moveTo": "نقل إلى {{name}}",
+      "detail": {
+        "headline": "تفاصيل الرد",
+        "menuTip": "الطباعة والمزيد..."
+      }
+    },
+    "integrations": {
+      "title": "التكاملات",
+      "connect": "ربط",
+      "connectWith": "الربط مع {{name}}",
+      "readMore": "اقرأ المزيد عن تكامل {{name}} <icon />",
+      "reporting": "التقارير",
+      "analytics": "التحليلات",
+      "marketing": "التسويق",
+      "automation": "الأتمتة",
+      "customerSupport": "دعم العملاء",
+      "developerTools": "أدوات المطورين",
+      "productivity": "الإنتاجية",
+      "itEngineering": "تقنية المعلومات والهندسة",
+      "fileManagement": "إدارة الملفات",
+      "mapFields": {
+        "headline": "ربط الحقول",
+        "subHeadline": "اربط حقول HeyForm بأعمدة {{name}}. إذا غيّرت عمودًا في {{name}}، فحدّثه هنا أيضًا، وإلا فلن يعمل التكامل كما هو متوقع.",
+        "requried": "لا يمكن ترك حقول الربط فارغة.",
+        "leftPlaceholder": "اختر سؤالًا من HeyForm",
+        "rightPlaceholder": "عمود {{name}}",
+        "requireLeft": "لا يمكن ترك الجانب الأيسر من الحقل {{index}} فارغًا",
+        "requireRight": "لا يمكن ترك الجانب الأيمن من الحقل {{index}} فارغًا",
+        "addMore": "إضافة حقل"
+      },
+      "authorization": {
+        "headline": "التفويض",
+        "subHeadline": "في البداية، يرجى تفويض HeyForm للوصول إلى بياناتك.",
+        "loginWith": "تسجيل الدخول عبر {{name}}"
+      },
+      "webhook": {
+        "label": "عنوان URL لنقطة النهاية",
+        "invalid": "عنوان URL لنقطة النهاية غير صالح"
+      },
+      "telegram": {
+        "label": "معرّف المحادثة (Chat ID)",
+        "required": "لا يمكن ترك معرّف المحادثة فارغًا",
+        "footer": "أضف <a>@HeyForm_bot</a> إلى مجموعة Telegram الخاصة بك، واكتب <code>/start@HeyForm_bot</code> في المجموعة. بعدها ستتلقى رسالة تتضمن معرّف المحادثة."
+      },
+      "legacyslack": {
+        "label": "عنوان Webhook URL",
+        "invalid": "عنوان URL لـ Webhook غير صالح",
+        "footer": "أنشئ <a1>تطبيق Slack</a1> الخاص بك، وفعّل <a2>Incoming Webhooks</a2>، ثم الصق عنوان URL لـ Webhook هنا."
+      },
+      "slack": {
+        "channel": {
+          "headline": "القناة"
+        }
+      },
+      "lark": {
+        "label": "عنوان URL لـ Webhook",
+        "invalid": "عنوان URL لـ Webhook غير صالح",
+        "footer": "أضف <a>Custom bot</a> إلى مجموعتك، ثم الصق عنوان URL لـ Webhook هنا."
+      },
+      "email": {
+        "label": "البريد الإلكتروني",
+        "invalid": "البريد الإلكتروني غير صالح",
+        "deprecation": "هذا التكامل مهجور. يرجى إعداده من <a>إعدادات النموذج</a> بدلًا من ذلك."
+      },
+      "facebookpixel": {
+        "label": "معرّف Pixel",
+        "required": "لا يمكن ترك معرّف Pixel فارغًا",
+        "placeholder": "مثال: 100xxxxxxxxxxxxx",
+        "footer": "انسخ معرّف Facebook Pixel الخاص بك والصقه هنا. <a>كيف أجد معرّف Pixel الخاص بي؟</a>"
+      },
+      "googleanalytics": {
+        "label": "كود التتبع",
+        "required": "لا يمكن ترك كود التتبع فارغًا",
+        "placeholder": "مثال: UA-XXXXX-Y",
+        "footer": "انسخ كود التتبع الخاص بـ Google Analytics والصقه أدناه. <a>كيف أجد كود التتبع الخاص بي؟</a>"
+      },
+      "googledrive": {
+        "drive": {
+          "headline": "اختر محرّكًا",
+          "footer": "يمكنك اختيار Google Drive الخاص بك، أو <a>محركات Google المشتركة</a> المتصلة بحسابك."
+        },
+        "folder": {
+          "headline": "اختر مجلدًا",
+          "footer": "يمكنك اختيار مجلد لحفظ الملفات المرفوعة من HeyForm فيه."
+        }
+      },
+      "googlesheets": {
+        "spreadsheet": "اختر جدول بيانات",
+        "worksheet": "اختر ورقة عمل"
+      },
+      "osticket": {
+        "serverURL": {
+          "headline": "عنوان URL للخادم",
+          "footer": "عنوان URL للخادم هو العنوان الذي تصل منه إلى الواجهة الأمامية للنظام. مثال: <span>https://support.domain.com</span>."
+        },
+        "apiKey": {
+          "headline": "مفتاح API",
+          "footer": "أنشئ رمز API من خلال الانتقال إلى <a>Manage -> API keys</a> في لوحة الإدارة، مع التأكد من امتلاكه صلاحية إنشاء التذاكر."
+        },
+        "userName": {
+          "headline": "اسم المستخدم"
+        },
+        "emailAddress": {
+          "headline": "البريد الإلكتروني"
+        },
+        "phoneNumber": {
+          "headline": "رقم الهاتف (اختياري)"
+        },
+        "subject": {
+          "headline": "الموضوع"
+        },
+        "message": {
+          "headline": "الرسالة"
+        }
+      },
+      "hubspot": {
+        "fullName": {
+          "headline": "الاسم الكامل"
+        },
+        "jobTitle": {
+          "headline": "المسمى الوظيفي (اختياري)"
+        }
+      },
+      "mailChimp": {
+        "audience": {
+          "headline": "الجمهور",
+          "placeholder": "اختر جمهورًا"
+        },
+        "subscriberEmail": {
+          "headline": "بريد المشترك الإلكتروني"
+        },
+        "address": {
+          "headline": "العنوان"
+        }
+      },
+      "airtable": {
+        "base": {
+          "headline": "القاعدة (Base)"
+        },
+        "table": {
+          "headline": "الجدول"
+        }
+      },
+      "monday": {
+        "board": {
+          "headline": "اللوحة"
+        },
+        "group": {
+          "headline": "المجموعة (اختياري)"
+        },
+        "itemName": {
+          "headline": "اسم العنصر"
+        },
+        "columnValues": {
+          "headline": "قيم الأعمدة (اختياري)"
+        }
+      },
+      "supportPal": {
+        "systemURL": {
+          "headline": "عنوان URL للنظام",
+          "subHeadline": "عنوان URL للخادم هو العنوان الذي تصل منه إلى الواجهة الأمامية للنظام. مثال: <span>https://support.domain.com</span>."
+        },
+        "token": {
+          "headline": "رمز API",
+          "subHeadline": "أنشئ رمز API من خلال الانتقال إلى Settings -> General -> API Tokens في لوحة المشغّل، مع التأكد من امتلاكه صلاحية القراءة والكتابة."
+        },
+        "userName": {
+          "headline": "اسم المستخدم (اختياري)"
+        },
+        "email": {
+          "headline": "البريد الإلكتروني (اختياري)"
+        },
+        "subject": {
+          "headline": "الموضوع"
+        },
+        "text": {
+          "headline": "النص"
+        },
+        "department": {
+          "headline": "القسم"
+        },
+        "priority": {
+          "headline": "الأولوية"
+        },
+        "status": {
+          "headline": "الحالة"
+        }
+      },
+      "notion": {
+        "database": {
+          "headline": "قاعدة البيانات"
+        }
+      },
+      "auth": {
+        "apiKey": "مفتاح API",
+        "apiKeySaved": "يوجد مفتاح محفوظ ({{hint}}). اترك هذا الحقل فارغًا للإبقاء عليه.",
+        "connectDescription": "اربط حسابك في {{name}} حتى يتمكن HeyForm من إرسال الردود إليه.",
+        "connectAccount": "ربط حساب {{name}}",
+        "reconnect": "إعادة الربط",
+        "reconnectAccount": "إعادة ربط حساب {{name}}",
+        "needsReconnect": "يحتاج حسابك في {{name}} إلى إعادة الربط. تم إيقاف عمليات الإرسال حتى ذلك الحين.",
+        "accessDenied": "لم يتم منح الوصول إلى حسابك في {{name}}.",
+        "connectFailed": "تعذّر ربط حسابك في {{name}}. يرجى المحاولة مرة أخرى.",
+        "account": "الحساب",
+        "accountLabel": "{{email}} (متصل بواسطة {{name}})",
+        "accountNeedsReconnect": "{{label}} · يحتاج إلى إعادة الربط",
+        "accountMissingAccess": "{{label}} · لا يسمح بعد بالوصول إلى {{app}}",
+        "connectAnother": "ربط حساب {{name}} آخر",
+        "accountShared": "الحسابات مشتركة مع جميع أعضاء مساحة العمل هذه.",
+        "accountsFailed": "تعذّر تحميل حسابات مساحة العمل."
+      },
+      "records": {
+        "title": "عمليات الإرسال الأخيرة",
+        "empty": "لم يتم إرسال أي ردود بعد.",
+        "succeeded": "تم الإرسال",
+        "failed": "فشل",
+        "retrying": "جارٍ إعادة المحاولة",
+        "attempt": "المحاولة {{attempt}} من {{maxAttempts}}",
+        "waiting": "في الانتظار",
+        "waitingCount_zero": "لا توجد ردود في انتظار الإرسال.",
+        "waitingCount_one": "رد واحد في انتظار الإرسال.",
+        "waitingCount_two": "ردّان في انتظار الإرسال.",
+        "waitingCount_few": "{{count}} ردود في انتظار الإرسال.",
+        "waitingCount_many": "{{count}} ردًا في انتظار الإرسال.",
+        "waitingCount_other": "{{count}} رد في انتظار الإرسال."
+      },
+      "apps": {
+        "webhook": {
+          "description": "باستخدام تكامل Webhook، يمكنك إرسال كل رد مباشرةً إلى أي عنوان URL فور إرساله.",
+          "settings": {
+            "endpointUrl": {
+              "label": "عنوان URL لنقطة النهاية"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "يضيف صفًا إلى جدول بيانات Google Sheets لكل رد، مع عمود لكل سؤال.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "إنشاء جدول بيانات جديد",
+              "description": "عند الحفظ، يُنشأ جدول بيانات باسم هذا النموذج في حساب Google المتصل."
+            },
+            "spreadsheet": {
+              "label": "رابط جدول البيانات",
+              "description": "رابط جدول البيانات أو معرّفه، وهو جدول يستطيع الحساب المتصل تعديله.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "علامة التبويب",
+              "description": "يحتوي الصف الأول على عناوين الأعمدة، ويضيف HeyForm عمودًا لكل سؤال جديد.",
+              "placeholder": "علامة التبويب الأولى"
+            }
+          }
+        }
+      }
+    },
+    "share": {
+      "title": "مشاركة",
+      "unpublishedTip": "يحتوي هذا النموذج على تغييرات غير منشورة. يرجى نشر أحدث نسخة قبل مشاركة النموذج.",
+      "link": {
+        "headline": "رابط المشاركة",
+        "viaX": "مشاركة على X",
+        "viaFacebook": "مشاركة على Facebook",
+        "viaLinkedIn": "مشاركة على LinkedIn",
+        "qrcode": {
+          "title": "مشاركة عبر رمز QR",
+          "headline": "تضمين النموذج",
+          "subHeadline": "إليك بعض الخيارات لدمج النموذج في موقعك الإلكتروني.",
+          "download": "تنزيل"
+        },
+        "email": {
+          "title": "مشاركة عبر البريد الإلكتروني",
+          "subject": "هل لديك دقيقة لتعبئة هذا النموذج؟",
+          "body": "سنكون ممتنين جدًا إذا عبّأت هذا النموذج: {{url}}. شكرًا لك."
+        },
+        "useCustomDomain": "استخدام نطاق مخصص"
+      },
+      "settings": {
+        "headline": "إعدادات الرابط",
+        "subHeadline": "حدّد شكل النموذج عند مشاركة الرابط على مواقع التواصل الاجتماعي.",
+        "title": "العنوان",
+        "description": "الوصف",
+        "preview": {
+          "headline": "المعاينة",
+          "subHeadline": "يُنشئ HeyForm تلقائيًا صورة <a>Open Graph</a> لك. يمكنك أيضًا <button>رفع صورة خاصة بك</button>.",
+          "uploadTitle": "ارفع صورة Open Graph خاصة بك",
+          "uploadDescription": "المقاس الموصى به: 1200x630 | بصيغة JPG أو PNG."
+        }
+      },
+      "embed": {
+        "title": "تضمين",
+        "headline": "تضمين النموذج",
+        "subHeadline": "إليك بعض الخيارات لدمج النموذج في موقعك الإلكتروني.",
+        "standard": "قياسي",
+        "modal": "نافذة حوارية",
+        "popup": "نافذة منبثقة",
+        "fullpage": "صفحة كاملة",
+        "getCode": "احصل على الكود",
+        "settings": "الإعدادات",
+        "width": "العرض",
+        "height": "الارتفاع",
+        "auto": "تلقائي",
+        "fixed": "ثابت",
+        "size": "حجم النافذة",
+        "small": "صغير",
+        "medium": "متوسط",
+        "large": "كبير",
+        "launch": "التشغيل",
+        "click": "عند النقر على الزر",
+        "load": "عند تحميل الصفحة",
+        "delay": "بعد مدة محددة",
+        "exit": "عند محاولة مغادرة الصفحة",
+        "scroll": "بعد التمرير",
+        "triggerBackground": "لون خلفية الزر",
+        "triggerText": "نص الزر",
+        "hideAfterSubmit": "الإغلاق عند الإرسال",
+        "secondsDelay": "التأخير بالثواني",
+        "pageScrolled": "% من الصفحة المُمرَّرة",
+        "position": "الموضع",
+        "bottomLeft": "الزاوية السفلية اليسرى",
+        "bottomRight": "الزاوية السفلية اليمنى",
+        "transparentBackground": "خلفية شفافة",
+        "code": {
+          "headline": "أضف HeyForm إلى موقعك",
+          "subHeadline": "الصق مقتطف الكود التالي في قسم body من موقعك."
+        }
+      }
+    },
+    "settings": {
+      "title": "إعدادات النموذج",
+      "general": {
+        "title": "عام",
+        "archive": {
+          "headline": "أرشيف الردود",
+          "subHeadline": "أوقف أرشيف الردود إذا كنت تفضّل ألّا يحفظ HeyForm ردودك."
+        },
+        "redirect": {
+          "headline": "إعادة التوجيه عند الإكمال",
+          "subHeadline": "إعادة التوجيه إلى عنوان URL مخصص عند إرسال النموذج.",
+          "placeholder": "أدخل عنوان URL لإعادة التوجيه هنا، مثال: https://example.com",
+          "invalidUrl": "عنوان URL لإعادة التوجيه غير صالح"
+        },
+        "pseudonymId": {
+          "headline": "معرّفات مستعارة",
+          "subHeadline": "أنشئ معرّف رد فريدًا واعرضه بعد الإرسال.",
+          "column": "معرّف الرد"
+        },
+        "progressBar": {
+          "headline": "شريط التقدم",
+          "subHeadline": "يمكنك بسهولة إبلاغ المستجيبين بمدى اقترابهم من إكمال النموذج."
+        },
+        "viewQuestions": {
+          "headline": "عرض جميع الأسئلة",
+          "subHeadline": "يمكنك تفعيله للسماح للمستجيبين بالاطلاع على جميع الأسئلة."
+        },
+        "navigationArrows": {
+          "headline": "أسهم التنقل",
+          "subHeadline": "يمكنك تفعيلها للسماح للمستجيبين بالتنقل بين الأسئلة."
+        },
+        "openLinksInNewTab": {
+          "headline": "فتح الروابط الخارجية في تبويب جديد",
+          "subHeadline": "عند التفعيل، تُفتح الروابط في أسئلتك في تبويب متصفح جديد بدلًا من داخل النموذج المضمَّن، لتجنب الصفحات المحجوبة أو المعطوبة عند تضمين النموذج في موقع آخر."
+        }
+      },
+      "access": {
+        "title": "الوصول",
+        "closeForm": {
+          "headline": "إغلاق النموذج",
+          "subHeadline": "يمكنك إغلاق هذا النموذج لإيقاف استقبال ردود جديدة ومنع الوصول العام إليه."
+        },
+        "scheduledDate": {
+          "headline": "إغلاق النموذج في تاريخ محدد",
+          "subHeadline": "إذا أردت استقبال الردود ضمن نطاق تاريخي معين، يمكنك تحديد تاريخ البداية والنهاية هنا.",
+          "startDate": "تاريخ البداية",
+          "endDate": "تاريخ النهاية"
+        },
+        "countdown": {
+          "headline": "العد التنازلي",
+          "subHeadline": "يمكنك تحديد مدة مسموح بها هنا إذا أردت منع الإرسال بعد انتهاء العد التنازلي.",
+          "days": "أيام",
+          "seconds": "ثوانٍ",
+          "minutes": "دقائق",
+          "hours": "ساعات"
+        },
+        "limitIP": {
+          "headline": "تحديد عدد مرات الإرسال من عنوان IP واحد",
+          "subHeadline": "يمكنك تحديد عدد مرات الإرسال المسموح بها من عنوان IP واحد خلال فترة زمنية معينة.",
+          "times": "مرة",
+          "inEvery": "كل"
+        },
+        "displayIpAddress": {
+          "headline": "إظهار عناوين IP للمستجيبين",
+          "subHeadline": "إظهار عنوان IP لكل مستجيب في جدول الردود وملفات CSV المصدَّرة و Webhooks."
+        },
+        "quotaLimit": {
+          "headline": "تحديد عدد الردود",
+          "subHeadline": "يتيح لك تحديد العدد الإجمالي للردود المسموح بها لنموذجك.",
+          "invalid": "عدد الردود غير صالح"
+        },
+        "closedMessage": {
+          "headline": "رسالة النموذج المغلق",
+          "subHeadline": "هذا ما سيراه المستلمون إذا أغلقت النموذج باستخدام أحد الخيارات أعلاه.",
+          "title": "عنوان رسالة الإغلاق",
+          "description": "وصف رسالة الإغلاق"
+        }
+      },
+      "translations": {
+        "title": "الترجمات",
+        "primaryLanguage": {
+          "headline": "اللغة الأساسية",
+          "subHeadline": "اختر اللغة الأساسية التي سيرى بها المستجيبون نموذجك. تنطبق على النصوص غير المخصصة، مثل الأزرار الافتراضية ورسائل التحقق من الصحة."
+        },
+        "translations": {
+          "headline": "الترجمات",
+          "subHeadline": "ترجمة أسئلة النموذج تلقائيًا إلى اللغات التي تختارها باستخدام <a>OpenAI ChatGPT</a>.",
+          "placeholder": "اختر اللغات"
+        },
+        "languageSwitcher": {
+          "headline": "مبدّل اللغة",
+          "subHeadline": "أظهر قائمة في تذييل النموذج يختار منها المستجيبون إحدى لغاته."
+        }
+      },
+      "emailNotification": {
+        "title": "إشعارات البريد الإلكتروني",
+        "self": {
+          "headline": "إشعارات البريد الإلكتروني الخاصة بي",
+          "subHeadline": "تلقَّ رسالة بريد إلكتروني عند إكمال شخص ما لهذا النموذج."
+        },
+        "respondent": {
+          "headline": "إشعارات البريد الإلكتروني للمستجيب",
+          "subHeadline": "أرسل رسالة نصية مخصصة إلى المستجيبين بعد إرسال النموذج."
+        },
+        "recipients": {
+          "headline": "مستلمون إضافيون",
+          "subHeadline": "أرسل الردود أيضًا إلى هذه العناوين، حتى إن لم يكن لأصحابها حساب في HeyForm. عنوان واحد في كل سطر، بحد أقصى {{max}}.",
+          "placeholder": "name@example.com",
+          "invalid": "{{email}} ليس عنوان بريد إلكتروني صالحًا",
+          "tooMany": "أضف {{max}} مستلمين كحد أقصى"
+        },
+        "replyToRespondent": {
+          "headline": "الرد على المستجيب",
+          "subHeadline": "تُرسل الردود على رسالة الإشعار إلى العنوان الذي أدخله المستجيب في أول إجابة بريد إلكتروني صالحة."
+        },
+        "subjectRespondent": {
+          "headline": "المستجيب في عنوان الرسالة",
+          "subHeadline": "أضف اسم المستجيب (الاسم الكامل الأول أو إجابة النص القصير) إلى موضوع الرسالة."
+        },
+        "skipOwner": {
+          "headline": "عدم إرسال رسالة إليّ",
+          "subHeadline": "تخطَّ نسختك الخاصة عند تحديد مستلمين إضافيين. ستصلك الرسالة إذا لم يكن هناك مستلمون إضافيون."
+        }
+      },
+      "protection": {
+        "title": "الحماية",
+        "password": {
+          "headline": "حماية بكلمة مرور",
+          "subHeadline": "أمّن نموذجك بكلمة مرور واحدة سهلة التذكر."
+        },
+        "bot": {
+          "headline": "منع الروبوتات",
+          "subHeadline": "امنع الإرسال الآلي عبر تفعيل الكابتشا."
+        },
+        "antiSpam": {
+          "headline": "مكافحة الرسائل المزعجة",
+          "subHeadline": "يمكنك تفعيله لمنع الردود المزعجة."
+        }
+      }
+    },
+    "builder": {
+      "title": "المُنشئ",
+      "navbar": {
+        "syncing": "جارٍ حفظ التغييرات…",
+        "translating": "جارٍ الترجمة…"
+      },
+      "question": {
+        "menuTip": "التكرار والحذف والمزيد...",
+        "title": "السؤال",
+        "answer": "الإجابة",
+        "recommended": "موصى به",
+        "welcome": "شاشة الترحيب",
+        "thankYou": "شاشة النهاية",
+        "multipleChoice": "اختيار متعدد",
+        "phoneNumber": "رقم الهاتف",
+        "shortText": "نص قصير",
+        "longText": "نص طويل",
+        "questionGroup": "مجموعة أسئلة",
+        "statement": "بيان",
+        "pictureChoice": "اختيار بالصور",
+        "yesNo": "نعم/لا",
+        "email": "البريد الإلكتروني",
+        "fullName": "الاسم الكامل",
+        "opinionScale": "مقياس الرأي",
+        "dateTime": "التاريخ والوقت",
+        "dateRange": "نطاق التاريخ",
+        "fileUpload": "رفع ملف",
+        "address": "العنوان",
+        "country": "الدولة",
+        "legalTerms": "الشروط القانونية",
+        "signature": "التوقيع",
+        "website": "موقع إلكتروني",
+        "choiceMatrix": "مصفوفة الاختيارات",
+        "inputTable": "جدول الإدخال",
+        "submitDate": "تاريخ الإرسال",
+        "ipAddress": "عنوان IP",
+        "language": "اللغة",
+        "hiddenFields": "الحقول المخفية",
+        "contactInfo": "معلومات الاتصال",
+        "choices": "الخيارات",
+        "text": "نص",
+        "number": "رقم",
+        "rating": "التقييم",
+        "data": "البيانات",
+        "formStructure": "بنية النموذج",
+        "legalConsent": "الشروط والموافقات",
+        "date": "التاريخ",
+        "payment": "الدفع",
+        "string": "سلسلة نصية"
+      },
+      "mention": {
+        "mention": "أشِر إلى سؤال",
+        "hiddenfield": "أشِر إلى حقل مخفي",
+        "variable": "أشِر إلى متغير",
+        "emptyState": "لا توجد نتائج."
+      },
+      "sidebar": {
+        "questions": "الأسئلة",
+        "addQuestion": "إضافة سؤال",
+        "collapseQuestions": "طيّ الأسئلة",
+        "expandQuestions": "توسيع الأسئلة",
+        "hideSettings": "إخفاء لوحة الإعدادات",
+        "showSettings": "إظهار لوحة الإعدادات",
+        "endings": "النهايات",
+        "addEndingTip": "أضف نهاية جديدة. يمكنك إنشاء عدة نهايات، وإضافة منطق يحدد النهاية التي سيراها الأشخاص."
+      },
+      "compose": {
+        "question": "اكتب سؤالًا",
+        "description": "أضف وصفًا (اختياري)",
+        "pasteLink": "الصق الرابط أو أدخله هنا",
+        "choicePlaceholder": "خيار",
+        "otherChoice": "أخرى",
+        "addChoice": "إضافة خيار",
+        "dateRangeTo": "إلى",
+        "addRow": "إضافة صف",
+        "rowPlaceholder": "الصف {{index}}",
+        "removeMatrixLabel": "إزالة {{label}}",
+        "addColumn": "إضافة عمود",
+        "columnPlaceholder": "العمود {{index}}"
+      },
+      "settings": {
+        "title": "الإعدادات",
+        "required": "مطلوب",
+        "dateFormat": "تنسيق التاريخ",
+        "timeField": "حقل الوقت",
+        "multipleSelection": "اختيار متعدد",
+        "randomize": "ترتيب عشوائي",
+        "allowOther": "خيار «أخرى»",
+        "requireOtherText": "إلزام إدخال نص لخيار «أخرى»",
+        "total": "الإجمالي",
+        "labels": "التسميات",
+        "leftLabel": "التسمية اليسرى",
+        "centerLabel": "التسمية الوسطى",
+        "rightLabel": "التسمية اليمنى",
+        "defaultCountry": "الدولة الافتراضية",
+        "buttonText": "نص الزر",
+        "redirect": "إعادة التوجيه عند الإكمال",
+        "discardSubmission": "عدم حفظ الردود",
+        "discardSubmissionDescription": "الردود التي تنتهي عند هذه النقطة لا تُحفظ. لا تعمل الإشعارات و Webhooks والتكاملات، ولا تُحسب ضمن حد الردود.",
+        "discardSubmissionFirstEnding": "هذه هي النهاية الأولى، لذا فأي مسار لا ينتقل إلى نهاية أخرى سينتهي هنا أيضًا، ولن يُحفظ.",
+        "shape": "الشكل",
+        "star": "نجمة",
+        "heart": "قلب",
+        "crown": "تاج",
+        "happy": "سعيد",
+        "thumb_up": "إعجاب",
+        "layout": "التخطيط",
+        "brightness": "السطوع",
+        "questionType": {
+          "headline": "هل تريد تغيير نوع السؤال؟",
+          "subHeadline": "لأنواع الأسئلة المختلفة بنى بيانات مختلفة للإجابات، وقد يؤدي التبديل بينها إلى فقدان بعض الردود. يرجى تصدير ردودك قبل المتابعة."
+        },
+        "payment": {
+          "title": "الدفع",
+          "headline": "الربط مع Stripe",
+          "subHeadline": "<div>استلم المدفوعات مباشرةً في حسابك البنكي عبر Stripe.</div><div>يتقاضى HeyForm من المستخدمين المجانيين <a>عمولة 5% + رسوم معاملات Stripe.</a></div><div>لإلغاء عمولة HeyForm البالغة 5% على المدفوعات، قم بالترقية إلى <button>HeyForm Premium</button>.</div>",
+          "stripeAccount": "حساب Stripe",
+          "revoke": "سحب",
+          "price": "السعر",
+          "currency": "العملة",
+          "eur": "EUR — يورو",
+          "gbp": "GBP — جنيه إسترليني",
+          "usd": "USD — دولار أمريكي",
+          "aud": "AUD — دولار أسترالي",
+          "cad": "CAD — دولار كندي",
+          "chf": "CHF — فرنك سويسري",
+          "nok": "NOK — كرونة نرويجية",
+          "sek": "SEK — كرونة سويدية",
+          "dkk": "DKK — كرونة دنماركية",
+          "mxn": "MXN — بيزو مكسيكي",
+          "nzd": "NZD — دولار نيوزيلندي",
+          "brl": "BRL — ريال برازيلي"
+        },
+        "multipleChoice": {
+          "unlimited": "غير محدود",
+          "exactNumber": "عدد محدد",
+          "range": "نطاق",
+          "badge": {
+            "title": "الشارة",
+            "letter": "حرف",
+            "number": "رقم"
+          },
+          "verticalAlignment": "المحاذاة العمودية",
+          "limit": {
+            "title": "حد الردود لكل خيار",
+            "description": "اتركه فارغًا لعدم وضع حد. بعد أن يبلغ الخيار حده، لن يتمكن المستجيبون الجدد من اختياره.",
+            "option": "الخيار {{index}}"
+          }
+        }
+      },
+      "design": {
+        "title": "التصميم",
+        "theme": {
+          "title": "السمة",
+          "success": "تم تحديث السمة بنجاح.",
+          "failed": "تعذّر تحديث السمة"
+        },
+        "customize": {
+          "title": "التخصيص",
+          "systemFonts": "خطوط النظام",
+          "question": "الأسئلة",
+          "answer": "الإجابات",
+          "buttons": "الأزرار",
+          "buttonText": "نص الزر",
+          "background": "الخلفية",
+          "backgroundImage": "صورة الخلفية",
+          "brightness": "السطوع",
+          "customCSS": "CSS مخصص"
+        }
+      },
+      "logic": {
+        "title": "المنطق",
+        "hiddenFields": {
+          "menuTip": "التعديل والحذف والمزيد...",
+          "headline": "الحقول المخفية",
+          "subHeadline": "تتيح لك الحقول المخفية تتبّع الموضوعات قيد الدراسة. تبقى غير مرئية لمن يملأ النموذج، لكنها تتيح جمع البيانات واستخدامها بكفاءة.",
+          "addHiddenField": "إضافة حقل مخفي",
+          "updateHiddenField": "تحديث الحقل المخفي",
+          "emptyState": "يتيح الحقل المخفي جمع البيانات بكفاءة دون أن يُرى. <a>اقرأ المزيد <icon /></a>",
+          "name": "الاسم"
+        },
+        "variable": {
+          "headline": "المتغيّرات",
+          "subHeadline": "المتغيّر في النموذج هو قيمة مخفية تُحسب استنادًا إلى ردود المستجيبين. على سبيل المثال، يمكن استخدامه لحساب نتيجة اختبار.",
+          "addVariable": "إضافة متغير",
+          "updateVariable": "تحديث المتغير",
+          "emptyState": "يحسب المتغيّر قيمًا مخفية من الردود. <a>اقرأ المزيد <icon /></a>",
+          "type": "النوع",
+          "name": "الاسم",
+          "defaultValue": "القيمة الافتراضية"
+        },
+        "rule": {
+          "headline": "القواعد",
+          "bulkEdit": {
+            "headline": "التحرير الجماعي",
+            "subHeadline": "حرّر منطق عدة أسئلة دفعة واحدة."
+          },
+          "removeAll": "إزالة الكل",
+          "when": "عندما",
+          "then": "فإن",
+          "deleteRule": "حذف القاعدة",
+          "emptyState": "يتيح المنطق للنماذج أن تتفاعل مع الردود. <a>اقرأ المزيد <icon /></a>",
+          "singleRule": "تم تعيين قاعدة واحدة",
+          "multipleRules": "القواعد المعيّنة: {{count}}",
+          "redirect": "إعادة التوجيه عند الإكمال",
+          "required": "لا يمكن ترك قاعدة المنطق فارغة",
+          "addRule": "إضافة قاعدة",
+          "ruleCount_zero": "لم يتم تعيين أي قواعد",
+          "ruleCount_one": "تم تعيين قاعدة واحدة",
+          "ruleCount_two": "تم تعيين قاعدتين",
+          "ruleCount_few": "تم تعيين {{count}} قواعد",
+          "ruleCount_many": "تم تعيين {{count}} قاعدةً",
+          "ruleCount_other": "تم تعيين {{count}} قاعدة",
+          "is": "يساوي",
+          "isNot": "لا يساوي",
+          "contains": "يحتوي على",
+          "doesNotContain": "لا يحتوي على",
+          "startsWith": "يبدأ بـ",
+          "endsWith": "ينتهي بـ",
+          "equal": "=",
+          "notEqual": "!=",
+          "greaterThan": ">",
+          "lessThan": "<",
+          "greaterOrEqualThan": ">=",
+          "lessOrEqualThan": "<=",
+          "isBefore": "قبل",
+          "isAfter": "بعد",
+          "isEmpty": "فارغ",
+          "isNotEmpty": "غير فارغ",
+          "addition": "جمع (+)",
+          "subtraction": "طرح (-)",
+          "multiplication": "ضرب (×)",
+          "division": "قسمة (÷)",
+          "assignment": "إسناد (=)",
+          "navigate": "الانتقال إلى",
+          "calculate": "حساب"
+        },
+        "nextQuestion": {
+          "label": "السؤال التالي",
+          "formOrder": "التالي حسب ترتيب النموذج",
+          "untitled": "سؤال بدون عنوان",
+          "description": "يُستخدم عندما لا تتحقق أي حالة انتقال شرطي. اختر «التالي حسب ترتيب النموذج» لاستعادة التسلسل المعتاد."
+        },
+        "branching": {
+          "label": "التفريع حسب الإجابة",
+          "description": "أرسل كل إجابة إلى سؤالها الخاص. يجب أن تحدد كل إجابة وجهة، وسيصبح السؤال إلزاميًا.",
+          "incompatible": "أوقف الاختيار المتعدد للتفريع حسب الإجابة.",
+          "destinationPlaceholder": "اختر وجهة",
+          "destinationRequired": "اختر إلى أين تذهب هذه الإجابة",
+          "untitledOption": "الخيار {{index}}",
+          "droppedRules_zero": "لا توجد قواعد قفز حالية يتعذّر ربطها بخيار واحد.",
+          "droppedRules_one": "قاعدة قفز حالية واحدة لا يمكن ربطها بخيار واحد، وستُحذف عند الحفظ.",
+          "droppedRules_two": "قاعدتا قفز حاليتان لا يمكن ربطهما بخيار واحد، وستُحذفان عند الحفظ.",
+          "droppedRules_few": "{{count}} قواعد قفز حالية لا يمكن ربطها بخيار واحد، وستُحذف عند الحفظ.",
+          "droppedRules_many": "{{count}} قاعدةً قفز حالية لا يمكن ربطها بخيار واحد، وستُحذف عند الحفظ.",
+          "droppedRules_other": "{{count}} قاعدة قفز حالية لا يمكن ربطها بخيار واحد، وستُحذف عند الحفظ.",
+          "incomplete": "بعض الإجابات ليس لها وجهة",
+          "requiredLocked": "إلزامي ما دام هذا السؤال متفرعًا حسب الإجابة",
+          "settingLocked": "غير متاح ما دام هذا السؤال متفرعًا حسب الإجابة",
+          "publishError": "«{{title}}» متفرع حسب الإجابة، لذا يجب أن يكون إلزاميًا واختيارًا فرديًا، وأن تكون لكل إجابة وجهة. افتح منطقه لإكمال إعداده."
+        }
+      },
+      "preview": {
+        "title": "المعاينة",
+        "desktop": "سطح المكتب",
+        "mobile": "الهاتف المحمول"
+      },
+      "views": {
+        "questions": "الأسئلة",
+        "logic": "المنطق",
+        "translations": "الترجمات"
+      },
+      "translations": {
+        "title": "الترجمات",
+        "assignLanguage": "تعيين لغة",
+        "setPrimaryLanguage": "حدّد لغتك الأساسية",
+        "selectLanguage": "اختر لغة",
+        "addLanguage": "إضافة لغة",
+        "removeLanguage": "إزالة {{language}}",
+        "autoTranslate": "الترجمة التلقائية",
+        "autoTranslateStarted": "جارٍ ترجمة الخلايا الفارغة في جميع اللغات.",
+        "preview": "معاينة",
+        "importExport": "استيراد / تصدير",
+        "export": "التصدير بصيغة CSV",
+        "import": "استيراد ملف CSV",
+        "importDone": "الترجمات المستوردة: {{count}}",
+        "importNothing": "الملف لا يغيّر أي ترجمات",
+        "importSkipped": "صفوف تم تخطيها لأنها لا تطابق أي نص في هذا النموذج: {{count}}",
+        "default": "الافتراضية",
+        "setDefault": "تعيين كافتراضية",
+        "languageMenu": "خيارات {{language}}",
+        "importInvalid": "استخدم عمودًا واحدًا لكل لغة، بعناوين مثل English (en-us). ابدأ باللغة المصدر، واستخدم الملف المصدَّر كقالب.",
+        "original": "الأصل",
+        "emptyHeadline": "ترجم نموذجك",
+        "emptySubHeadline": "أضف لغة، ثم اكتب كل ترجمة بنفسك، أو املأ الباقي بالترجمة التلقائية. يرى المستجيبون لغةً معينة عندما ينتهي رابط النموذج بـ ?lang= ورمز اللغة، مثل ?lang=fr.",
+        "noTexts": "لا يوجد في هذا النموذج نص للترجمة بعد.",
+        "placeholder": "إضافة ترجمة",
+        "outdated": "قديمة",
+        "outdatedTip": "مترجمة عن «{{text}}». سيعرض النموذج النص الأصلي إلى أن تحدّث هذه الترجمة.",
+        "untranslated": "بانتظار الترجمة: {{count}}",
+        "closedMessage": "رسالة النموذج المغلق",
+        "untitled": "بدون عنوان",
+        "keys": {
+          "title": "العنوان",
+          "description": "الوصف",
+          "buttonText": "نص الزر",
+          "leftLabel": "التسمية اليسرى",
+          "centerLabel": "التسمية الوسطى",
+          "rightLabel": "التسمية اليمنى",
+          "choices": "الخيار",
+          "matrixRows": "الصف",
+          "matrixColumns": "العمود",
+          "tableColumns": "العمود",
+          "closedFormTitle": "العنوان",
+          "closedFormDescription": "الوصف"
+        }
+      }
+    },
+    "suspend": {
+      "headline": "تم تعليق النموذج",
+      "subHeadline": "إذا كانت لديك أسئلة بشأن التعليق، فانقر الزر أدناه للتواصل معنا.",
+      "contactUs": "تواصل معنا"
+    }
+  },
+  "template": {
+    "use": {
+      "title": "القالب",
+      "workspace": "مساحة العمل",
+      "createWorkspace": "إنشاء مساحة عمل",
+      "project": "المشروع",
+      "createProject": "إنشاء مشروع",
+      "submit": "البدء بهذا القالب"
+    }
+  },
+  "apiAccess": {
+    "account": "الحساب",
+    "keys": "مفاتيح API",
+    "description": "اطّلع على <a>توثيق REST API</a>.",
+    "create": "إنشاء مفتاح API",
+    "name": "اسم المفتاح",
+    "workspaceAccess": "الوصول إلى مساحات العمل",
+    "all": "جميع مساحات العمل",
+    "allHint": "يشمل مساحات العمل الحالية والمستقبلية التي تنتمي إليها.",
+    "selected": "مساحات عمل محددة فقط",
+    "selectedHint": "اختر مساحة عمل واحدة على الأقل تنتمي إليها.",
+    "noWorkspaces": "لست عضوًا في أي مساحة عمل بعد.",
+    "chooseWorkspaces": "اختر مساحات العمل",
+    "removeWorkspace": "إزالة {{name}}",
+    "permissions": "الصلاحيات",
+    "permissionAvailability": "يمكنك اختيار الصلاحيات المتاحة لك فقط في كل مساحة عمل مختارة.",
+    "permissionCount": "{{count}} من {{total}} محددة",
+    "expiration": "انتهاء الصلاحية",
+    "lifetime": {
+      "1m": "شهر واحد",
+      "1y": "سنة واحدة",
+      "custom": "تاريخ مخصص",
+      "never": "بدون تاريخ انتهاء"
+    },
+    "expiresOn": "تاريخ الانتهاء",
+    "expiresOnHint": "صالح حتى هذا التاريخ بالتوقيت العالمي المنسّق (UTC).",
+    "expiresAt": "ينتهي في {{date}} بالتوقيت العالمي المنسّق (UTC)",
+    "expired": "منتهٍ",
+    "createError": "تعذّر إنشاء مفتاح API. تحقق من تاريخ انتهائه وصلاحيات الوصول إلى مساحات العمل، ثم حاول مرة أخرى.",
+    "loadError": "تعذّر تحميل إعدادات وصول API.",
+    "retry": "إعادة المحاولة",
+    "copyHint": "انسخ هذا المفتاح الآن. هذه هي المرة الوحيدة التي سيُعرض فيها.",
+    "newKey": "مفتاح API جديد",
+    "done": "تم",
+    "empty": "ليس لديك أي مفاتيح API.",
+    "accessSummary": "{{workspaces}}، {{permissions}}",
+    "workspaceCount_zero": "لا توجد مساحات عمل",
+    "workspaceCount_one": "مساحة عمل واحدة",
+    "workspaceCount_two": "مساحتا عمل",
+    "workspaceCount_few": "{{count}} مساحات عمل",
+    "workspaceCount_many": "{{count}} مساحة عمل",
+    "workspaceCount_other": "{{count}} مساحة عمل",
+    "scopeCount_zero": "لا توجد صلاحيات",
+    "scopeCount_one": "صلاحية واحدة",
+    "scopeCount_two": "صلاحيتان",
+    "scopeCount_few": "{{count}} صلاحيات",
+    "scopeCount_many": "{{count}} صلاحيةً",
+    "scopeCount_other": "{{count}} صلاحية",
+    "revoked": "مسحوب",
+    "actions": "إدارة {{name}}",
+    "edit": "تعديل الوصول",
+    "editError": "تعذّر حفظ الوصول. تحقق من صلاحياتك في مساحة العمل، ثم حاول مرة أخرى.",
+    "delete": "حذف",
+    "deleteTitle": "هل تريد حذف مفتاح API؟",
+    "deleteHint": "ستتوقف الطلبات التي تستخدم {{name}} عن العمل فورًا.",
+    "deleteError": "تعذّر حذف مفتاح API.",
+    "regenerate": "تدوير",
+    "regenerateTitle": "هل تريد تدوير مفتاح API؟",
+    "regenerateHint": "سيتوقف المفتاح الحالي لـ {{name}} عن العمل فورًا. وسينتقل إلى المفتاح الجديد تاريخ انتهائه وصلاحياته ووصوله إلى مساحات العمل نفسها.",
+    "regenerateError": "تعذّر تدوير مفتاح API.",
+    "groups": {
+      "workspaces": "مساحات العمل",
+      "users": "المستخدمون",
+      "projects": "المشاريع",
+      "forms": "النماذج",
+      "members": "الأعضاء",
+      "submissions": "الردود",
+      "webhooks": "Webhooks"
+    },
+    "scopes": {
+      "workspaces:read": "عرض مساحات العمل",
+      "workspaces:write": "تعديل إعدادات مساحة العمل",
+      "users:read": "عرض مستخدمي مساحة العمل",
+      "projects:read": "عرض المشاريع",
+      "projects:write": "إنشاء المشاريع وإعادة تسميتها",
+      "forms:read": "عرض النماذج",
+      "forms:write": "إنشاء النماذج وتعديلها ونشرها",
+      "members:read": "عرض أعضاء مساحة العمل",
+      "members:write": "دعوة أعضاء مساحة العمل وإزالتهم",
+      "submissions:read": "عرض الردود",
+      "submissions:write": "تعديل الردود وأرشفتها"
+    }
+  },
+  "user": {
+    "headline": "الإعدادات",
+    "subHeadline": "ستنطبق التغييرات على إعدادات الحساب على جميع مساحات عملك.",
+    "avatar": {
+      "headline": "الصورة الرمزية",
+      "subHeadline": "تُستخدم صورة Gravatar افتراضيًا كصورتك الرمزية في HeyForm، ويمكنك رفع صورة مخصصة هنا."
+    },
+    "name": "اسمك",
+    "managedBy": "تتم إدارة هذا الحساب بواسطة {{provider}}. تظهر التغييرات هناك في المرة القادمة التي تسجّل فيها الدخول.",
+    "email": {
+      "headline": "البريد الإلكتروني",
+      "subHeadline": "سنرسل إليك رسالة بريد إلكتروني تتضمن رمز تحقق من 6 أرقام.",
+      "label": "البريد الإلكتروني",
+      "invalid": "البريد الإلكتروني غير صالح",
+      "code": {
+        "label": "أدخل الرمز المرسل إلى <strong>{{email}}</strong>.",
+        "required": "لا يمكن ترك حقل رمز التحقق فارغًا."
+      },
+      "button": "تغيير البريد الإلكتروني"
+    },
+    "password": {
+      "headline": "كلمة المرور",
+      "subHeadline": "سنرسل إليك رسالة بريد إلكتروني تتضمن رمز تحقق من 6 أرقام.",
+      "button": "تغيير كلمة المرور"
+    },
+    "deletion": {
+      "headline": "حذف الحساب",
+      "subHeadline": "سيُحذف حسابك وأي مساحات عمل تملكها وحدك نهائيًا.",
+      "tip": "لا يمكن التراجع عن هذا الإجراء. ستُحذف مساحات العمل التي تملكها وحدك مع نماذجها وردودها، وستُزال من جميع مساحات العمل الأخرى.",
+      "code": {
+        "label": "أدخل رمز الحذف المرسل إلى <strong>{{email}}</strong>.",
+        "required": "لا يمكن ترك حقل رمز التحقق فارغًا."
+      },
+      "sentSuccess": "تم إرسال رمز التحقق من الحذف",
+      "sentFailed": "تعذّر إرسال رمز التحقق من الحذف",
+      "button": "حذف حسابي",
+      "scheduled": {
+        "title": "تمت جدولة حذف حسابك",
+        "description": "ستُحذف جميع بيانات حسابك، بما في ذلك مساحات العمل والمشاريع والنماذج والردود، نهائيًا خلال {{remainingTime}} ساعة من طلب الحذف. إذا تم ذلك عن طريق الخطأ، يمكنك إلغاء حذف حسابك أدناه.",
+        "cancel": "إلغاء الحذف المجدول"
+      }
+    }
+  }
+}
