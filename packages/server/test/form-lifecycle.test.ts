@@ -60,6 +60,7 @@ async function testNewFormIsAnUnpublishedDraft() {
   assert.strictEqual(form.memberId, collaborator.id)
   assert.strictEqual(form.status, FormStatusEnum.NORMAL)
   assert.strictEqual(form.settings.active, false)
+  assert.strictEqual(form.settings.locale, 'en')
   assert.strictEqual(form.version, 0)
 
   // Nothing is published yet: the starter question and ending are drafts
@@ -68,6 +69,26 @@ async function testNewFormIsAnUnpublishedDraft() {
     JSON.parse(form._drafts).map((field: any) => field.kind),
     [FieldKindEnum.SHORT_TEXT, FieldKindEnum.THANK_YOU]
   )
+}
+
+async function testNewFormUsesDashboardLanguageAndLocalizedEnding() {
+  const { store, owner, projectId } = await setup()
+  const resolver = new CreateFormResolver(store.formService as any)
+  const { team } = await store.inProject(owner, projectId)
+  const formId = await resolver.createForm(team, owner as any, {
+    projectId,
+    interactiveMode: 1,
+    kind: 1,
+    locale: 'ar',
+    thankYouTitle: 'شكرا لك!',
+    thankYouDescription: 'تم استلام ردك.'
+  })
+  const form = formOf(store, formId)
+  assert.strictEqual(form.settings.locale, 'ar')
+  const ending = JSON.parse(form._drafts)[1]
+  assert.deepStrictEqual(ending.title, ['شكرا لك!'])
+  assert.deepStrictEqual(ending.description, ['تم استلام ردك.'])
+  assert.ok(!('thankYouTitle' in form))
 }
 
 async function testFormWithoutANameIsUntitled() {
@@ -706,6 +727,7 @@ async function testFormIsOutOfReachOutsideItsProject() {
 
 async function run() {
   await testNewFormIsAnUnpublishedDraft()
+  await testNewFormUsesDashboardLanguageAndLocalizedEnding()
   await testFormWithoutANameIsUntitled()
   await testDuplicateIsAnUnpublishedCopyOfTheCallers()
   await testDuplicateOfAFormWithoutDraftsStartsFromThePublishedFields()

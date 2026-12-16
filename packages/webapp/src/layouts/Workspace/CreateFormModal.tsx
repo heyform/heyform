@@ -36,7 +36,7 @@ const FORM_TYPES = [
 ]
 
 const CreateFormComponent = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const router = useRouter()
   const { workspaceId, projectId } = useParam()
@@ -50,6 +50,9 @@ const CreateFormComponent = () => {
         projectId,
         name: t('form.creation.defaultName'),
         nameSchema: [],
+        locale: i18n.language,
+        thankYouTitle: t('Thank you!'),
+        thankYouDescription: t('Thanks for completing this form. Now create your own form.'),
         interactiveMode: InteractiveModeEnum.GENERAL,
         kind: FormKindEnum.SURVEY
       })

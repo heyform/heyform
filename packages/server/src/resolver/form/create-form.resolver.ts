@@ -21,6 +21,7 @@ export class CreateFormResolver {
     @User() user: UserModel,
     @Args('input') input: CreateFormInput
   ): Promise<string> {
+    const { locale, thankYouTitle, thankYouDescription, ...form } = input
     const name = helper.isValid(input.name?.trim()) ? input.name.trim() : DEFAULT_FORM_NAME
 
     const fields = [
@@ -40,8 +41,10 @@ export class CreateFormResolver {
       },
       {
         id: nanoid(12),
-        title: ['Thank you!'],
-        description: ['Thanks for completing this form. Now create your own form.'],
+        title: [thankYouTitle || 'Thank you!'],
+        description: [
+          thankYouDescription || 'Thanks for completing this form. Now create your own form.'
+        ],
         kind: FieldKindEnum.THANK_YOU
       }
     ]
@@ -58,7 +61,7 @@ export class CreateFormResolver {
         filterSpam: false,
         allowArchive: true,
         requirePassword: false,
-        locale: 'en',
+        locale: locale || 'en',
         enableQuestionList: true,
         enableNavigationArrows: true,
         enableEmailNotification: true
@@ -66,7 +69,7 @@ export class CreateFormResolver {
       hiddenFields: [],
       version: 0,
       status: FormStatusEnum.NORMAL,
-      ...input,
+      ...form,
       name
     })
   }
