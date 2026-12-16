@@ -293,7 +293,7 @@
   
   
   .heyform-block-container {
-    @apply scrollbar absolute inset-0 inset-0 z-10 px-20;
+    @apply scrollbar absolute inset-0 z-10 px-20;
 
     &.heyform-block-float_left,
     &.heyform-block-split_left {
@@ -302,7 +302,7 @@
 
     &.heyform-block-float_right,
     &.heyform-block-split_right {
-      @apply w-1/2;
+      @apply right-auto w-1/2;
     }
   }
 
@@ -381,7 +381,7 @@
     color: var(--heyform-button-text-color);
 
     svg {
-      @apply -mr-1 ml-2 h-5 w-5;
+      @apply -me-1 ms-2 h-5 w-5;
     }
   }
 
@@ -1303,6 +1303,14 @@ button.connect-stripe {
 
 
 
+.compose,
+.form-preview {
+  .heyform-theme-background,
+  .heyform-block-group {
+    @apply absolute;
+  }
+}
+
 .form-preview {
   .form-preview-viewport,
   .form-preview-renderer {
@@ -1427,10 +1435,6 @@ button.connect-stripe {
 .compose-mobile {
   @apply w-screen overflow-x-hidden;
 
-  .heyform-theme-background {
-    @apply absolute;
-  }
-
   .heyform-layout {
     @apply hidden;
   }
@@ -1438,6 +1442,7 @@ button.connect-stripe {
   .heyform-block-container {
     @apply w-full p-0 #{!important};
 
+    &.heyform-block-float_left,
     &.heyform-block-split_left {
       @apply left-0 #{!important};
     }

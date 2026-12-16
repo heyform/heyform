@@ -592,8 +592,9 @@ button.button-icon-only {
 }
 
 .heyform-root-open {
-  @media (min-width: 800px) {
+  @media (min-width: 801px) {
     .heyform-wrapper {
+      margin-right: auto;
       width: calc(100% - 20rem);
     }
   }
@@ -659,6 +660,14 @@ button.button-icon-only {
 
     .heyform-scroll-container {
       @apply min-h-0 md:min-h-full;
+    }
+  }
+
+  // The media stays on the side selected by the author in both reading directions.
+  &.heyform-block-split_right,
+  &.heyform-block-float_right {
+    .heyform-scroll-wrapper {
+      margin-right: auto;
     }
   }
 
@@ -1762,7 +1771,7 @@ button.button-icon-only {
 
 .heyform-pagination,
 .heyform-sidebar-toggle {
-  @apply mr-2;
+  @apply me-2;
 }
 
 .heyform-branding {
@@ -1799,14 +1808,14 @@ button.button-icon-only {
 }
 
 button.heyform-pagination-next {
-  @apply rounded-l-none;
+  @apply rounded-s-none;
 }
 
 button.heyform-pagination-previous {
-  @apply relative rounded-r-none;
+  @apply relative rounded-e-none;
 
   &:after {
-    @apply absolute right-0 top-0 h-full w-px opacity-30;
+    @apply absolute end-0 top-0 h-full w-px opacity-30;
     content: '';
     background-color: var(--heyform-button-text-color);
   }
@@ -1836,12 +1845,16 @@ button.heyform-submit-button {
   }
 
   svg {
-    @apply -mr-1 ml-2 h-5 w-5;
+    @apply -me-1 ms-2 h-5 w-5;
   }
 
   .spin {
-    @apply ml-0 mr-2;
+    @apply ms-0 me-2;
   }
+}
+
+.heyform-root[dir='rtl'] .heyform-submit-button .tabler-icon-chevron-right {
+  transform: scaleX(-1);
 }
 
 .heyform-justify-between {
@@ -1881,7 +1894,7 @@ button.heyform-submit-button {
   @apply flex items-center justify-between px-6 pb-4 pt-6;
 
   button.button {
-    margin-right: -0.3125rem;
+    margin-inline-end: -0.3125rem;
     outline: none;
     box-shadow: none;
     opacity: 0.7;
@@ -1911,7 +1924,7 @@ button.heyform-submit-button {
 }
 
 .heyform-sidebar-question {
-  @apply cursor-pointer py-1 pl-2 pr-6;
+  @apply cursor-pointer py-1 ps-2 pe-6;
 
   &.heyform-sidebar-question-selected {
     & > .heyform-sidebar-question-root {
@@ -1943,13 +1956,13 @@ button.heyform-submit-button {
 }
 
 .heyform-sidebar-question-toggle-collapse {
-  @apply flex h-full min-h-0 w-4 shrink-0 items-center justify-center pr-2 text-gray-500;
+  @apply flex h-full min-h-0 w-4 shrink-0 items-center justify-center pe-2 text-gray-500;
   min-height: 1.5rem;
 }
 
 .heyform-sidebar-question-children {
   .heyform-sidebar-question-title {
-    @apply pl-2;
+    @apply ps-2;
   }
 }
 

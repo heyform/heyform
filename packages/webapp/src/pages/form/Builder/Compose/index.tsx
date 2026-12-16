@@ -1,6 +1,8 @@
 import { insertWebFont } from '@heyform-inc/form-renderer'
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import { useResponsive } from 'ahooks'
 import { FC, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { insertThemeStyle } from '../utils'
 import { cn } from '@/utils'
@@ -185,6 +187,9 @@ const Fields: FC = () => {
 }
 
 export default function BuilderCompose() {
+  const { i18n } = useTranslation()
+  const { md } = useResponsive()
+  const { state } = useStoreContext()
   const { themeSettings } = useFormStore()
 
   useEffect(() => {
@@ -195,10 +200,10 @@ export default function BuilderCompose() {
   return (
     <div
       className={cn('compose', {
-        'compose-mobile': window.heyform.device.mobile
+        'compose-mobile': window.heyform.device.mobile || !md
       })}
     >
-      <div className="heyform-root">
+      <div className="heyform-root" lang={state.locale} dir={i18n.dir(state.locale)}>
         <div className="heyform-wrapper">
           <div className="heyform-header">
             <div className="heyform-header-wrapper">
