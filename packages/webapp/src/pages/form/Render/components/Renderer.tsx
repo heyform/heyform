@@ -266,7 +266,12 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
   }, [])
 
   if (form.settings?.requirePassword && !isPasswordChecked) {
-    return <PasswordCheck form={form} onFinish={handlePasswordFinish} />
+    return (
+      <>
+        <style>{getThemeStyle(getTheme(form.themeSettings?.theme), query)}</style>
+        <PasswordCheck form={form} locale={locale} onFinish={handlePasswordFinish} />
+      </>
+    )
   }
 
   if (stripeEnabled && stripeError) {
