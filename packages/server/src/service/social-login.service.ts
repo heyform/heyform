@@ -244,7 +244,6 @@ export class SocialLoginService {
     return userId
   }
 
-  // The ID of the user with this email, marked verified now that the provider has verified it
   private async linkUserByEmail(email: string): Promise<string | undefined> {
     const existUser = await this.userService.findByEmail(email)
 
@@ -253,6 +252,11 @@ export class SocialLoginService {
     }
 
     if (!existUser.isEmailVerified) {
+      // The provider cannot prove who set the local password.
+      if (existUser.password) {
+        throw new BadRequestException('Verify the email on the password account before linking it.')
+      }
+
       await this.userService.update(existUser.id, {
         isEmailVerified: true
       })
