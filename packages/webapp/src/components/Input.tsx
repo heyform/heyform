@@ -272,9 +272,9 @@ const PasswordComponent: FC<Omit<InputProps, 'type'>> = ({ trailing, ...restProp
           onClick={handleToggle}
         >
           {type === 'password' ? (
-            <IconEyeClosed className="h-5 w-5" data-slot="toggle-icon" />
+            <IconEyeClosed className="h-5 w-5" data-slot="toggle-icon" aria-hidden="true" />
           ) : (
-            <IconEye className="h-5 w-5" data-slot="toggle-icon" />
+            <IconEye className="h-5 w-5" data-slot="toggle-icon" aria-hidden="true" />
           )}
         </button>
       </>
