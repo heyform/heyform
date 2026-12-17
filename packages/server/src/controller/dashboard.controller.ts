@@ -77,7 +77,11 @@ export class DashboardController {
     '/workspace',
     '/workspace/*'
   ])
-  @Header('X-Frame-Options', 'SAMEORIGIN')
+  // Nothing frames the dashboard. Denying it outright, not just to other sites, stops a website
+  // shown on a form's ending from redirecting to it and framing a signed-in respondent's
+  // dashboard under the form, invisibly, for clickjacking.
+  @Header('X-Frame-Options', 'DENY')
+  @Header('Content-Security-Policy', "frame-ancestors 'none'")
   index(@Res() res: Response) {
     return res.render('index', {
       title: 'HeyForm Dashboard - Create and Manage Custom Forms Effortlessly',

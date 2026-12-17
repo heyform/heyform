@@ -1,6 +1,7 @@
 import { FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
+import { APP_HOMEPAGE_URL } from '@environments'
 import {
   createFieldNavigation,
   flattenFields,
@@ -35,6 +36,10 @@ const ALLOWED_ATTRIBUTES = [
   'id'
 ]
 const UNSAFE_URL_PROTOCOLS = new Set(['javascript', 'vbscript', 'data'])
+const EMBED_URL_MAX_LENGTH = 2048
+const EMBED_HTML_MAX_LENGTH = 100_000
+const EMBED_MIN_HEIGHT = 100
+const EMBED_MAX_HEIGHT = 2000
 const URL_PROTOCOL_CONTROL_CHARS_REGEX = /[\u0000-\u001f\u007f\s]+/g
 const UNSAFE_CUSTOM_CSS_REGEX = /[<>\u0000]/
 const UNSAFE_CSS_VALUE_REGEX = /[<>{};]/
@@ -135,6 +140,64 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
+function isAppUrl(url: string): boolean {
+  try {
+    const { hostname } = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + url)
+    return hostname === new URL(APP_HOMEPAGE_URL).hostname
+  } catch {
+    return false
+  }
+}
+
+// The renderer shows ending widgets in a sandboxed frame and checks these values again. Saved
+// values stay within what it shows, whichever API wrote them.
+function sanitizeEmbedProperties(properties: Record<string, any>): Record<string, any> {
+  const sanitized = { ...properties }
+
+  for (const key of ['enableEmbedUrl', 'enableEmbedHtml']) {
+    if (key in sanitized) {
+      sanitized[key] = sanitized[key] === true
+    }
+  }
+
+  if (sanitized.embedUrl != null) {
+    const url = typeof sanitized.embedUrl === 'string' ? sanitized.embedUrl.trim() : ''
+
+    // A URL on HeyForm itself would show HeyForm's pages, signed in, inside the form
+    if (!url || url.length > EMBED_URL_MAX_LENGTH || isUnsafeUrlProtocol(url) || isAppUrl(url)) {
+      delete sanitized.embedUrl
+    } else {
+      sanitized.embedUrl = url
+    }
+  }
+
+  if (sanitized.embedHtml != null) {
+    if (typeof sanitized.embedHtml !== 'string') {
+      delete sanitized.embedHtml
+    } else if (sanitized.embedHtml.length > EMBED_HTML_MAX_LENGTH) {
+      throw new BadRequestException(
+        `Embedded HTML must be at most ${EMBED_HTML_MAX_LENGTH} characters`
+      )
+    }
+  }
+
+  for (const key of ['embedUrlHeight', 'embedHtmlHeight']) {
+    if (sanitized[key] == null) {
+      continue
+    }
+
+    const height = Number(sanitized[key])
+
+    if (!Number.isFinite(height) || height <= 0) {
+      delete sanitized[key]
+    } else {
+      sanitized[key] = Math.min(Math.max(Math.ceil(height), EMBED_MIN_HEIGHT), EMBED_MAX_HEIGHT)
+    }
+  }
+
+  return sanitized
+}
+
 function sanitizeField(field: Record<string, any>): Record<string, any> {
   const sanitized = {
     ...field
@@ -144,6 +207,10 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
     if (Object.prototype.hasOwnProperty.call(sanitized, key)) {
       sanitized[key] = sanitizeRichTextSchema(sanitized[key])
     }
+  }
+
+  if (sanitized.kind === FieldKindEnum.THANK_YOU && sanitized.properties) {
+    sanitized.properties = sanitizeEmbedProperties(sanitized.properties)
   }
 
   if (Array.isArray(sanitized.properties?.fields)) {

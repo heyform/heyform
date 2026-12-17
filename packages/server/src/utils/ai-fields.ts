@@ -50,6 +50,8 @@ function identifiedItems(schema: z.ZodObject) {
 
 // Keep these schemas aligned with FormFieldInput and its nested GraphQL input types.
 // discardSubmission stays out on purpose: only an author may choose not to save responses.
+// So do the ending embeds (embedUrl, embedHtml...): a prompt must not put a website or code on
+// a form.
 const propertiesSchema = z.preprocess(
   object,
   z
