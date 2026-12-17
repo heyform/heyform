@@ -1332,7 +1332,7 @@ button.button-icon-only {
   @apply flex w-full items-start gap-4;
 
   // Stack by the form's own width, so narrow embeds and the mobile preview stack too
-  @container (max-width: 30rem) {
+  @container (max-width: 28rem) {
     @apply flex-col items-stretch;
   }
 }
