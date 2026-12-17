@@ -458,7 +458,8 @@
       "uploading": "Uploading..."
     },
     "password": {
-      "invalid": "Password must be at least 8 characters, and at least 1 uppercase, 1 lowercase and 1 number."
+      "invalid": "Password must be at least 8 characters, and at least 1 uppercase, 1 lowercase and 1 number.",
+      "show": "Show password"
     },
     "imagePicker": {
       "image": "Image",

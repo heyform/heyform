@@ -458,7 +458,8 @@
       "uploading": "Fazendo upload..."
     },
     "password": {
-      "invalid": "A senha deve ter pelo menos 8 caracteres e pelo menos 1 letra maiúscula, 1 letra minúscula e 1 número."
+      "invalid": "A senha deve ter pelo menos 8 caracteres e pelo menos 1 letra maiúscula, 1 letra minúscula e 1 número.",
+      "show": "Mostrar senha"
     },
     "imagePicker": {
       "image": "Imagem",

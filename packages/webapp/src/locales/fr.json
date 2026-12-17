@@ -457,7 +457,8 @@
       "uploading": "Téléchargement..."
     },
     "password": {
-      "invalid": "Le mot de passe doit comporter au moins 8 caractères, dont au moins 1 majuscule, 1 minuscule et 1 chiffre."
+      "invalid": "Le mot de passe doit comporter au moins 8 caractères, dont au moins 1 majuscule, 1 minuscule et 1 chiffre.",
+      "show": "Afficher le mot de passe"
     },
     "imagePicker": {
       "image": "Image",

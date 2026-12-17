@@ -1323,6 +1323,21 @@ button.button-icon-only {
 }
 
 // ----------------------------------------------------------------------------
+// Full name
+.heyform-full-name .heyform-form {
+  container-type: inline-size;
+}
+
+.heyform-full-name-fields {
+  @apply flex w-full items-start gap-4;
+
+  // Stack by the form's own width, so narrow embeds and the mobile preview stack too
+  @container (max-width: 30rem) {
+    @apply flex-col items-stretch;
+  }
+}
+
+// ----------------------------------------------------------------------------
 // Date
 .heyform-date-root {
   @apply flex items-end;

@@ -457,7 +457,8 @@
       "uploading": "Przesyłanie..."
     },
     "password": {
-      "invalid": "Hasło musi mieć co najmniej 8 znaków, w tym co najmniej 1 wielką literę, 1 małą literę i 1 cyfrę."
+      "invalid": "Hasło musi mieć co najmniej 8 znaków, w tym co najmniej 1 wielką literę, 1 małą literę i 1 cyfrę.",
+      "show": "Pokaż hasło"
     },
     "imagePicker": {
       "image": "Obraz",
