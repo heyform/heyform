@@ -88,9 +88,11 @@ export class AppModule implements NestModule {
         path: '/payment/*',
         method: RequestMethod.POST
       })
+      // `{*path}` is Nest 11 syntax and matches nothing on Nest 10 (#473). The object form
+      // registers with app.all, which leaves req.url and req.path unchanged, unlike app.use.
       .apply(FormBodyMiddleware)
-      .forRoutes('{*path}')
+      .forRoutes({ path: '*', method: RequestMethod.ALL })
       .apply(JsonBodyMiddleware)
-      .forRoutes('{*path}')
+      .forRoutes({ path: '*', method: RequestMethod.ALL })
   }
 }
