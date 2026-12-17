@@ -176,7 +176,43 @@ async function testNewOidcBindingRequiresVerifiedEmail() {
   }
 }
 
-async function testVerifiedEmailCanBindAnExistingUser() {
+async function testUnverifiedPasswordAccountCannotBeLinked() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: false,
+    password: 'password-hash'
+  }
+
+  for (const kind of [SocialLoginTypeEnum.GOOGLE, SocialLoginTypeEnum.APPLE, 'oidc']) {
+    for (const options of [{ existingUser: user }, { users: [], racingUser: user }]) {
+      const { service, socialAccounts, userUpdates, createdUsers } = createHarness(options)
+      service.userInfo = async () => oidcUserInfo(user.email, true)
+
+      await assert.rejects(() => service.authCallback(kind, 'code'), TestBadRequestException)
+      assert.deepStrictEqual(userUpdates, [])
+      assert.deepStrictEqual(socialAccounts, [])
+      assert.deepStrictEqual(createdUsers, [])
+    }
+  }
+}
+
+async function testVerifiedPasswordAccountCanBeLinked() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: true,
+    password: 'password-hash'
+  }
+  const { service, socialAccounts, userUpdates } = createHarness({ existingUser: user })
+  service.userInfo = async () => oidcUserInfo(user.email, true)
+
+  assert.strictEqual(await service.authCallback('oidc', 'code'), user.id)
+  assert.deepStrictEqual(userUpdates, [])
+  assert.strictEqual(socialAccounts[0].userId, user.id)
+}
+
+async function testVerifiedEmailCanBindAPasswordlessUser() {
   const { service, socialAccounts, userUpdates } = createHarness({
     existingUser: { id: 'existing_user_1', email: 'user@example.com', isEmailVerified: false }
   })
@@ -383,7 +419,9 @@ async function testNameIsManagedOnlyForOidcAccountsWhileSyncIsOn() {
 
 async function run() {
   await testNewOidcBindingRequiresVerifiedEmail()
-  await testVerifiedEmailCanBindAnExistingUser()
+  await testUnverifiedPasswordAccountCannotBeLinked()
+  await testVerifiedPasswordAccountCanBeLinked()
+  await testVerifiedEmailCanBindAPasswordlessUser()
   await testEmailTakenDuringProvisioningLinksThatAccount()
   await testOtherCreateErrorsAreNotTreatedAsATakenEmail()
   await testProvisioningRequiresTheOidcOverrideWhenRegistrationIsDisabled()
