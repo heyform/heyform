@@ -263,7 +263,7 @@ const ModalComponent = () => {
         </Form>
       </div>
 
-      <div className="h-full flex-1">
+      <div className="hidden h-full flex-1 sm:block">
         <div className="compose">
           <div className="heyform-root">
             <div className="heyform-wrapper">
