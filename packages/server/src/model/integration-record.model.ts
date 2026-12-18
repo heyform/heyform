@@ -26,6 +26,8 @@ export const MAX_WAITING_RECORDS = 1000
   timestamps: true
 })
 export class IntegrationRecordModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   formId: string
 

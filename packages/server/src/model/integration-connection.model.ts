@@ -17,6 +17,8 @@ export enum IntegrationConnectionStatusEnum {
   timestamps: true
 })
 export class IntegrationConnectionModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   teamId: string
 

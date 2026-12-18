@@ -20,6 +20,8 @@ export enum UserLangEnum {
   timestamps: true
 })
 export class UserModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   name: string
 

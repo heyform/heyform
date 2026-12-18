@@ -195,6 +195,7 @@ test('a title typed right before the view closes is saved', async () => {
   await act(async () => root.render(<TranslationInput row={title} label="Title" onSave={onSave} />))
 
   const editor = container.querySelector('[contenteditable]') as HTMLDivElement
+  expect(editor.getAttribute('placeholder')).toBe(i18n.t('form.builder.translations.placeholder'))
 
   await act(async () => {
     editor.innerHTML = 'Votre nom'

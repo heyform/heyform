@@ -67,7 +67,7 @@ export class DashboardController {
   @Get([
     '/',
     '/dashboard',
-    '/dashboard/*',
+    '/dashboard/{*path}',
     '/login',
     '/forgot-password',
     '/reset-password',
@@ -75,7 +75,7 @@ export class DashboardController {
     '/oauth/authorize',
     '/workspace/create',
     '/workspace',
-    '/workspace/*'
+    '/workspace/{*path}'
   ])
   @Header('X-Frame-Options', 'SAMEORIGIN')
   index(@Res() res: Response) {

@@ -19,6 +19,8 @@ export enum ExportSubmissionFormatEnum {
   timestamps: true
 })
 export class SubmissionModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true, index: true })
   formId: string
 

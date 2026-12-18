@@ -42,11 +42,11 @@
     "@types/jest": "^26.0.3",
     "@types/node": "^20.12.2",
     "@types/validator": "^13.7.3",
-    "@vitest/coverage-v8": "^1.6.0",
+    "@vitest/coverage-v8": "^4.1.12",
     "rimraf": "^5.0.7",
     "tslib": "^2.4.0",
     "tsup": "^8.0.2",
     "typescript": "5.5.3",
-    "vitest": "^1.6.0"
+    "vitest": "^4.1.12"
   }
 }

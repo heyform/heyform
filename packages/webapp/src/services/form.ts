@@ -1,5 +1,6 @@
 import { EventStreamContentType, fetchEventSource } from '@fortaine/fetch-event-source'
 import {
+  FORM_FIELD_KINDS,
   FormField,
   FormKindEnum,
   FormStatusEnum,
@@ -55,6 +56,10 @@ import {
 } from '@/consts'
 import { TemplateType } from '@/types'
 
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
 export interface StreamedTranslation {
   language: string
   fieldId: string
@@ -106,7 +111,7 @@ export class FormService {
     interactiveMode: InteractiveModeEnum
     kind: FormKindEnum
   }) {
-    return apollo.mutate({
+    return apollo.mutate<string>({
       mutation: CREATE_FORM_GQL,
       variables: {
         input
@@ -170,6 +175,74 @@ export class FormService {
         }
       }
     })
+  }
+
+  static async importFromJSON(projectId: string, json: string) {
+    const data: unknown = JSON.parse(json)
+    if (!isJsonObject(data)) throw new Error('Invalid form')
+
+    const {
+      name,
+      fields,
+      kind = FormKindEnum.SURVEY,
+      interactiveMode = InteractiveModeEnum.GENERAL,
+      logics = [],
+      hiddenFields = [],
+      variables = [],
+      themeSettings,
+      settings
+    } = data
+
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      typeof kind !== 'number' ||
+      !Object.values(FormKindEnum).includes(kind) ||
+      typeof interactiveMode !== 'number' ||
+      !Object.values(InteractiveModeEnum).includes(interactiveMode) ||
+      !Array.isArray(fields) ||
+      !fields.length ||
+      fields.some(
+        (field: unknown) =>
+          !isJsonObject(field) ||
+          typeof field.id !== 'string' ||
+          !field.id.trim() ||
+          !FORM_FIELD_KINDS.some(kind => kind === field.kind)
+      ) ||
+      !Array.isArray(logics) ||
+      !Array.isArray(hiddenFields) ||
+      !Array.isArray(variables)
+    ) {
+      throw new Error('Invalid form')
+    }
+
+    // Keep the new draft unpublished and ignore the file's project, form ID and access settings.
+    const formId = await this.create({
+      projectId,
+      name,
+      kind,
+      interactiveMode,
+      locale:
+        isJsonObject(settings) && typeof settings.locale === 'string' ? settings.locale : undefined
+    })
+
+    try {
+      await this.updateFormSchemas({ formId, drafts: fields, logics, version: 0 })
+      if (hiddenFields.length) await this.updateHiddenFields(formId, hiddenFields)
+      if (variables.length) await this.updateVariables(formId, variables)
+      if (isJsonObject(themeSettings) && Object.keys(themeSettings).length) {
+        await this.updateTheme({
+          formId,
+          theme: isJsonObject(themeSettings.theme) ? themeSettings.theme : {},
+          logo: typeof themeSettings.logo === 'string' ? themeSettings.logo : undefined,
+          favicon: typeof themeSettings.favicon === 'string' ? themeSettings.favicon : undefined
+        })
+      }
+      return formId
+    } catch (error) {
+      await this.moveToTrash(formId)
+      throw error
+    }
   }
 
   static async analytic(formId: string, range: string) {

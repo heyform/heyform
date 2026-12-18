@@ -59,7 +59,7 @@ export const Form: FC<FormProps> = ({
   const { state, dispatch } = useStore()
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string>()
-  const autoSubmitTimer = useRef<ReturnType<typeof setTimeout>>()
+  const autoSubmitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // A question sliding out after the respondent moved on still hears its choice shortcuts, so
   // only the question on screen moves the form on
   const isActiveRef = useRef(false)

@@ -20,9 +20,28 @@ import type { AnyMap, IFormField, IPartialFormField } from '../typings'
 
 export { getNavigateFieldId, sliceFieldsByLogics } from '@heyform-inc/answer-utils'
 
-const MENTION_REGEX = /<span[^>]+data-mention="([^"]+)"([^>]+)?>[^<]+<\/span>/gi
-const HIDDEN_FIELD_REGEX = /<span[^>]+data-hiddenfield="([^"]+)"([^>]+)?>[^<]+<\/span>/gi
-const VARIABLE_REGEX = /<span[^>]+data-variable="([^"]+)"([^>]+)?>[^<]+<\/span>/gi
+// Bound each span to its own tag and text before looking for a placeholder attribute.
+const PLACEHOLDER_SPAN_REGEX = /<span(\s[^<>]*)>[^<]+<\/span>/gi
+const MENTION_ATTRIBUTE_REGEX = /\sdata-mention="([^"]+)"/gi
+const HIDDEN_FIELD_ATTRIBUTE_REGEX = /\sdata-hiddenfield="([^"]+)"/gi
+const VARIABLE_ATTRIBUTE_REGEX = /\sdata-variable="([^"]+)"/gi
+
+function replacePlaceholderSpans(
+  html: string,
+  attribute: RegExp,
+  replace: (span: string, id: string) => string
+) {
+  return html.replace(PLACEHOLDER_SPAN_REGEX, (span, attributes: string) => {
+    let id: string | undefined
+
+    // Keep the last nonempty ID, as the previous greedy pattern did.
+    for (const match of attributes.matchAll(attribute)) {
+      id = match[1]
+    }
+
+    return id === undefined ? span : replace(span, id)
+  })
+}
 
 // The fields a respondent can reach, as the renderer lays them out: every question and
 // statement with each group followed by its children (a group without any is dropped),
@@ -90,7 +109,7 @@ export function replaceHTML(
   }
 
   // Replace mentions
-  html = html.replace(MENTION_REGEX, (matched, fieldId) => {
+  html = replacePlaceholderSpans(html, MENTION_ATTRIBUTE_REGEX, (matched, fieldId) => {
     const value = values[fieldId]
 
     if (!value) {
@@ -116,7 +135,7 @@ export function replaceHTML(
   })
 
   // Replace hidden fields
-  html = html.replace(HIDDEN_FIELD_REGEX, (matched, varId) => {
+  html = replacePlaceholderSpans(html, HIDDEN_FIELD_ATTRIBUTE_REGEX, (matched, varId) => {
     const value = query[varId]
 
     if (helper.isEmpty(value)) {
@@ -127,7 +146,7 @@ export function replaceHTML(
   })
 
   // Replace variables
-  html = html.replace(VARIABLE_REGEX, (matched, varId) => {
+  html = replacePlaceholderSpans(html, VARIABLE_ATTRIBUTE_REGEX, (matched, varId) => {
     const value = variables[varId]
 
     if (helper.isEmpty(value)) {

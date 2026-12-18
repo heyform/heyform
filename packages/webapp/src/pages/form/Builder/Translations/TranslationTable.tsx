@@ -131,7 +131,7 @@ export function TranslationTable({
       </table>
       {!source.sections.length && (
         <p className="text-secondary py-12 text-center text-sm">
-          {t<string>('form.builder.translations.noTexts')}
+          {t('form.builder.translations.noTexts')}
         </p>
       )}
     </div>

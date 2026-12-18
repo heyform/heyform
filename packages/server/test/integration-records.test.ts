@@ -672,13 +672,12 @@ function testWaitingRecordsDoNotExpire() {
     {
       expireAfterSeconds: 30 * 24 * 60 * 60,
       // Settled attempts only (SUCCEEDED, FAILED), not WAITING (0)
-      partialFilterExpression: { status: { $gte: SUCCEEDED } },
-      background: true
+      partialFilterExpression: { status: { $gte: SUCCEEDED } }
     }
   ])
   assert.deepStrictEqual(unique, [
     { integrationId: 1, submissionId: 1 },
-    { unique: true, partialFilterExpression: { status: WAITING }, background: true }
+    { unique: true, partialFilterExpression: { status: WAITING } }
   ])
 }
 

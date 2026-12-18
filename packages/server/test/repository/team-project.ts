@@ -181,7 +181,7 @@ export async function runTeamProjectRepositoryTests() {
       name: 'Legacy',
       ownerId: String(new mongoose.Types.ObjectId())
     })
-    await team.collection.updateOne({ _id: legacy }, { $unset: { inviteCodeExpireAt: 1 } })
+    await team.updateOne({ _id: legacy }, { $unset: { inviteCodeExpireAt: 1 } })
     assert.deepEqual(
       (await teamRepo.findWithExpiredInviteCodes(0)).map(row => row.id),
       [legacy]
