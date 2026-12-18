@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
 
+import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { RedisService } from '../../src/service/redis.service'
 import { SubmissionService } from '../../src/service/submission.service'
@@ -17,6 +18,7 @@ import {
 } from '@model'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import {
   forms,
@@ -28,11 +30,14 @@ import {
   users
 } from '../../src/database/schema'
 import { MongoSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/mongo-submission-ip-limit.repository'
+import { MysqlSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/mysql-submission-ip-limit.repository'
 import { PgSubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/pg-submission-ip-limit.repository'
 import { SubmissionIpLimitRepository } from '../../src/repository/submission-ip-limit/submission-ip-limit.repository'
 import { MongoSubmissionRepository } from '../../src/repository/submission/mongo-submission.repository'
+import { MysqlSubmissionRepository } from '../../src/repository/submission/mysql-submission.repository'
 import { PgSubmissionRepository } from '../../src/repository/submission/pg-submission.repository'
 import { SubmissionRepository } from '../../src/repository/submission/submission.repository'
+import { withMysql } from './mysql'
 
 const answer = {
   id: 'field',
@@ -42,6 +47,14 @@ const answer = {
 }
 const limits = [{ fieldId: 'field', choiceId: 'a', label: 'A', limit: 2 }]
 
+function duplicateKey(field: string) {
+  return (error: unknown) => {
+    assert(error instanceof DuplicateKeyError)
+    assert.deepEqual(error.fields, ['formId', field])
+    return true
+  }
+}
+
 export async function submissionContract(
   repo: SubmissionRepository,
   ips: SubmissionIpLimitRepository,
@@ -50,10 +63,7 @@ export async function submissionContract(
 ) {
   const data = { formId, title: 'Test', startAt: 1, endAt: 3, ip: '127.0.0.1', answers: [answer] }
   const first = await repo.create({ ...data, pseudonymId: 'same' })
-  await assert.rejects(
-    repo.create({ ...data, pseudonymId: 'same' }),
-    error => error instanceof DuplicateKeyError && error.fields.includes('pseudonymId')
-  )
+  await assert.rejects(repo.create({ ...data, pseudonymId: 'same' }), duplicateKey('pseudonymId'))
   const second = await repo.create({
     ...data,
     endAt: 5,
@@ -137,25 +147,101 @@ export async function submissionContract(
 
   const record = { formId, ip: 'old', count: 2, expiredAt: 0 }
   const id = await ips.create(record)
-  await assert.rejects(
-    ips.create(record),
-    error => error instanceof DuplicateKeyError && error.fields.includes('ip')
-  )
+  await assert.rejects(ips.create(record), duplicateKey('ip'))
   assert.equal(await ips.find('missing', 'old'), null)
   assert.deepEqual(await ips.find(formId, 'old'), { ...record, id })
   assert.equal(await ips.rekey(formId, 'missing', 'new'), null)
-  assert.equal((await ips.rekey(formId, 'old', 'new')).ip, 'new')
+  assert.deepEqual(await ips.rekey(formId, 'old', 'new'), { ...record, id, ip: 'new' })
+  await ips.create(record)
+  await assert.rejects(ips.rekey(formId, 'old', 'new'), duplicateKey('ip'))
+  assert.equal((await ips.find(formId, 'old')).count, 2)
   assert.deepEqual(await ips.expired(100), [])
-  await ips.update(id, { count: 1, expiredAt: 100 })
+  await ips.update(id, { count: 4, expiredAt: 100 })
   await ips.update('invalid', { count: 8, expiredAt: 0 })
-  await ips.release(formId, 'new')
+  await Promise.all(Array.from({ length: 4 }, () => ips.release(formId, 'new')))
   await ips.release(formId, 'new')
   assert.deepEqual(await ips.expired(100), [{ id, formId, ip: 'new', count: 0, expiredAt: 100 }])
   assert.equal(await ips.deleteByIds(['bad']), false)
   assert.equal(await ips.deleteByIds([id]), true)
-  await ips.create(record)
   assert.equal(await ips.deleteInForms(['missing']), false)
   assert.equal(await ips.deleteInForms([formId]), true)
+}
+
+async function answerTransactionContract(
+  repo: SubmissionRepository,
+  formId: string,
+  readAnswers: () => Promise<unknown[]>
+) {
+  const [row] = await repo.findAll({ formId })
+  // A failed child insert must leave the parent and existing child rows consistent.
+  await assert.rejects(repo.createAnswer(row.id, { ...answer, kind: null }))
+  assert.deepEqual((await repo.findById(row.id)).answers, [answer])
+  assert.equal((await readAnswers()).length, 2)
+  const total = await repo.countAll([formId])
+  await assert.rejects(
+    repo.create({ formId, title: 'Invalid child', answers: [{ ...answer, kind: null }] })
+  )
+  assert.equal(await repo.countAll([formId]), total)
+  await Promise.all(['one', 'two'].map(id => repo.createAnswer(row.id, { ...answer, id })))
+  assert.deepEqual((await repo.findById(row.id)).answers.map(a => a.id).sort(), [
+    'field',
+    'one',
+    'two'
+  ])
+  assert.equal((await readAnswers()).length, 4)
+  return row.id
+}
+
+async function sqlAnswerContract(repo: SubmissionRepository, formId: string) {
+  const data = { formId, title: 'Choices', startAt: 1 }
+  const first = await repo.create({
+    ...data,
+    endAt: 2,
+    pseudonymId: 'Case',
+    answers: [{ ...answer, value: { value: ['a', 'b', 'A'], other: ' ' } }]
+  })
+  const second = await repo.create({
+    ...data,
+    endAt: 2,
+    pseudonymId: 'case',
+    answers: [{ ...answer, value: { value: 'a', other: '' } }]
+  })
+  const latest = await repo.create({
+    ...data,
+    endAt: 3,
+    answers: [{ ...answer, value: { value: [], other: 'a' } }]
+  })
+  const unfinished = await repo.create({
+    ...data,
+    answers: [{ ...answer, value: { other: 1 } }, answer]
+  })
+  const order = [latest, second, first, unfinished]
+  assert.deepEqual(
+    (await repo.findAllWithFieldId(formId, 'field')).map(r => r.id),
+    order
+  )
+  const [group] = await repo.findAllGroupInFieldIds(formId, ['field'])
+  assert.deepEqual(
+    group.answers.map(a => a.submissionId),
+    [...order, unfinished]
+  )
+  assert.equal(await repo.countAllWithFieldId(formId, 'field', true), 2)
+  assert.deepEqual(
+    (await repo.findAllWithFieldId(formId, 'field', 1, 10, true)).map(r => r.id),
+    [latest, first]
+  )
+  const choices = [...limits, { ...limits[0], choiceId: 'b' }]
+  assert.deepEqual(await repo.countByChoices(formId, choices), { 'field:a': 3, 'field:b': 1 })
+  // Repeated fields update only the first occurrence in both representations.
+  const edited = { ...answer, value: { value: ['b'] } }
+  assert.equal(await repo.updateAnswer(unfinished, edited), true)
+  assert.deepEqual((await repo.findById(unfinished)).answers, [edited, answer])
+  assert.deepEqual(await repo.countByChoices(formId, choices), { 'field:a': 3, 'field:b': 2 })
+  assert.deepEqual(await repo.analytic(formId, 1, 3), [
+    { _id: null, avgAverageTime: 4 / 3, avgSubmissionCount: 3 }
+  ])
+  assert.equal(await repo.maskAsPrivate(formId, order), true)
+  assert.equal(await repo.count({ formId }), 3)
 }
 
 export async function runSubmissionContracts() {
@@ -210,27 +296,9 @@ export async function runSubmissionContracts() {
             form.uid,
             redis
           )
-          const [row] = await repo.findAll({ formId: form.uid })
-          // A failed child insert must leave the parent and existing child rows consistent.
-          await assert.rejects(repo.createAnswer(row.id, { ...answer, kind: null }))
-          assert.deepEqual((await repo.findById(row.id)).answers, [answer])
-          assert.equal((await db.select().from(submissionAnswers)).length, 2)
-          const total = await repo.countAll([form.uid])
-          await assert.rejects(
-            repo.create({
-              formId: form.uid,
-              title: 'Invalid child',
-              answers: [{ ...answer, kind: null }]
-            })
+          const id = await answerTransactionContract(repo, form.uid, () =>
+            db.select().from(submissionAnswers)
           )
-          assert.equal(await repo.countAll([form.uid]), total)
-          await Promise.all(['one', 'two'].map(id => repo.createAnswer(row.id, { ...answer, id })))
-          assert.deepEqual((await repo.findById(row.id)).answers.map(a => a.id).sort(), [
-            'field',
-            'one',
-            'two'
-          ])
-          assert.equal((await db.select().from(submissionAnswers)).length, 4)
           const [integration] = await db
             .insert(integrations)
             .values({ formId: form.id, appId: 'test' })
@@ -238,16 +306,17 @@ export async function runSubmissionContracts() {
           await db.insert(integrationRecords).values({
             formId: form.id,
             integrationId: integration.id,
-            submissionId: BigInt(row.id),
+            submissionId: BigInt(id),
             appId: 'test',
             status: 0,
             attempt: 1,
             maxAttempts: 1
           })
-          await repo.deleteByIds(form.uid, [row.id])
+          await repo.deleteByIds(form.uid, [id])
           assert.deepEqual(await db.select().from(integrationRecords), [])
           await repo.deleteAll(form.uid)
           assert.deepEqual(await db.select().from(submissionAnswers), [])
+          await sqlAnswerContract(repo, form.uid)
         } finally {
           await pool.end()
         }
@@ -257,6 +326,47 @@ export async function runSubmissionContracts() {
     } finally {
       await admin.end()
     }
+
+    await withMysql('submission', async (db, { name }) => {
+      const [{ id: ownerId }] = await db.insert(my.users).values({ name: 'Owner' }).$returningId()
+      const [{ id: teamId }] = await db
+        .insert(my.teams)
+        .values({ name: 'Team', ownerId })
+        .$returningId()
+      const [{ id: projectId }] = await db
+        .insert(my.projects)
+        .values({ name: 'Project', teamId, ownerId })
+        .$returningId()
+      const uid = name.slice(-12)
+      const [{ id: formId }] = await db
+        .insert(my.forms)
+        .values({ uid, projectId, teamId, memberId: ownerId })
+        .$returningId()
+      const uids = new MysqlUidResolver(db)
+      const repo = new MysqlSubmissionRepository(db, uids)
+      await submissionContract(repo, new MysqlSubmissionIpLimitRepository(db, uids), uid, redis)
+      const id = await answerTransactionContract(repo, uid, () =>
+        db.select().from(my.submissionAnswers)
+      )
+      const [{ id: integrationId }] = await db
+        .insert(my.integrations)
+        .values({ formId, appId: 'test' })
+        .$returningId()
+      await db.insert(my.integrationRecords).values({
+        formId,
+        integrationId,
+        submissionId: BigInt(id),
+        appId: 'test',
+        status: 0,
+        attempt: 1,
+        maxAttempts: 1
+      })
+      await repo.deleteByIds(uid, [id])
+      assert.deepEqual(await db.select().from(my.integrationRecords), [])
+      await repo.deleteAll(uid)
+      assert.deepEqual(await db.select().from(my.submissionAnswers), [])
+      await sqlAnswerContract(repo, uid)
+    })
   } finally {
     await client.quit()
   }

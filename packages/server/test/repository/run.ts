@@ -27,7 +27,7 @@ import { runIntegrationApiKeyContracts } from './integration-api-key'
 import { withMysql } from './mysql'
 import { runSubmissionContracts } from './submission'
 import { runTeamProjectRepositoryTests } from './team-project'
-import { mongoUserContract, pgUserContract } from './user'
+import { mongoUserContract, mysqlUserContract, pgUserContract } from './user'
 
 async function contract(repo: BrandKitRepository, teamId: string) {
   assert.equal(await repo.findByTeamId(teamId), null)
@@ -185,10 +185,11 @@ async function mysql() {
   await withMysql('repo', async (db, { pool }) => {
     // Case-sensitive like PostgreSQL: nanoid uids differ only by case.
     const [[collation]] = (await pool.query(
-      'SELECT @@collation_database AS c, @@session.time_zone AS tz'
+      'SELECT @@collation_database AS c, @@session.time_zone AS tz, @@session.transaction_isolation AS iso'
     )) as any
-    assert.deepEqual(collation, { c: 'utf8mb4_bin', tz: '+00:00' })
+    assert.deepEqual(collation, { c: 'utf8mb4_bin', tz: '+00:00', iso: 'READ-COMMITTED' })
 
+    await mysqlUserContract(db)
     const uids = new MysqlUidResolver(db)
     assert.equal(await uids.resolve('teams', 'invalid!'), null)
     assert.equal(await uids.resolve('teams', 'missing'), null)

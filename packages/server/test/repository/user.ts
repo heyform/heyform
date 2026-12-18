@@ -1,5 +1,5 @@
 import { SocialLoginTypeEnum } from '@heyform-inc/shared-types-enums'
-import { eq } from 'drizzle-orm'
+import { eq, sql } from 'drizzle-orm'
 import type { Connection } from 'mongoose'
 import assert from 'node:assert/strict'
 
@@ -18,6 +18,8 @@ import {
 import { parseUserAgent } from '@utils'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import { MysqlDatabase } from '../../src/database/mysql'
+import * as my from '../../src/database/mysql/schema'
 import { PgDatabase } from '../../src/database/postgres'
 import {
   forms,
@@ -26,7 +28,7 @@ import {
   teams,
   userActivities
 } from '../../src/database/schema'
-import { ApiKeyRepository } from '../../src/repository/api-key/api-key.repository'
+import { NewApiKey } from '../../src/repository/api-key/api-key.repository'
 import { MongoApiKeyRepository } from '../../src/repository/api-key/mongo-api-key.repository'
 import { PgApiKeyRepository } from '../../src/repository/api-key/pg-api-key.repository'
 import {
@@ -35,6 +37,12 @@ import {
   MongoUserActivityRepository,
   MongoUserRepository
 } from '../../src/repository/user/mongo-user.repository'
+import {
+  MysqlSocialAccountRepository,
+  MysqlThirdPartyOauthRepository,
+  MysqlUserActivityRepository,
+  MysqlUserRepository
+} from '../../src/repository/user/mysql-user.repository'
 import {
   PgSocialAccountRepository,
   PgThirdPartyOauthRepository,
@@ -48,12 +56,24 @@ import {
   UserRepository
 } from '../../src/repository/user/user.repository'
 
+function duplicate(...fields: string[]) {
+  return (error: unknown) => {
+    assert(error instanceof DuplicateKeyError)
+    assert.deepEqual(error.fields, fields)
+    return true
+  }
+}
+
 async function contract(
   users: UserRepository,
   activities: UserActivityRepository,
   accounts: SocialAccountRepository,
   oauths: ThirdPartyOauthRepository,
-  keys: ApiKeyRepository,
+  keys: {
+    create(key: NewApiKey): Promise<unknown>
+    listOwned(ownerId: string): Promise<unknown[]>
+    findActiveByHash(hash: string): Promise<unknown>
+  },
   activityCount: (userId: string) => Promise<number>
 ) {
   await users.ensureIndexes()
@@ -65,8 +85,8 @@ async function contract(
   assert.equal((await users.findByEmail(email))?.id, id)
   assert.equal((await users.findById(id))?.hasPublishedForm, false)
   assert.deepEqual(await users.findAccountsSharingAnEmail(), [])
-  await assert.rejects(users.create({ name: 'Duplicate', email }), DuplicateKeyError)
-  await assert.rejects(users.update(other, { email }), DuplicateKeyError)
+  await assert.rejects(users.create({ name: 'Duplicate', email }), duplicate('email'))
+  await assert.rejects(users.update(other, { email }), duplicate('email'))
   assert.equal(
     await users.update(id, {
       isDeletionScheduled: true,
@@ -109,11 +129,15 @@ async function contract(
   assert.equal(await accounts.findByUserId(id, 'oidc'), null)
   assert.equal(await accounts.findByOpenId('oidc', 'absent'), null)
   await assert.rejects(accounts.create({ ...account, userId: 'invalid' }))
-  await assert.rejects(accounts.create({ ...account, userId: other }), DuplicateKeyError)
-  await assert.rejects(accounts.create({ ...account, openId: 'another' }), DuplicateKeyError)
+  await assert.rejects(accounts.create({ ...account, userId: other }), duplicate('kind', 'openId'))
+  await assert.rejects(
+    accounts.create({ ...account, openId: 'another' }),
+    duplicate('kind', 'userId')
+  )
   assert.equal(await accounts.deleteByUserId('invalid'), false)
   await accounts.create({ ...account, kind: 'oidc' })
   assert.equal(await accounts.deleteByUserId(id), true)
+  assert.equal(await accounts.deleteByUserId(id), false)
   assert.equal(await accounts.findByUserId(id), null)
   await accounts.create(account)
   await keys.create({
@@ -149,11 +173,11 @@ async function contract(
       oauthId
     )
   }
-  await assert.rejects(oauths.create(data), DuplicateKeyError)
+  await assert.rejects(oauths.create(data), duplicate('appId', 'openId', 'scope'))
   const second = await oauths.upsert(data.appId, data.openId, 'second', {
     tokens: { expiryDate: 0 }
   })
-  await assert.rejects(oauths.update(second, { scope: '' }), DuplicateKeyError)
+  await assert.rejects(oauths.update(second, { scope: '' }), duplicate('appId', 'openId', 'scope'))
   assert.equal(
     await oauths.upsert(data.appId, data.openId, 'second', { tokens: { expiryDate: '1' } }),
     second
@@ -256,4 +280,124 @@ export async function pgUserContract(db: PgDatabase) {
   await assert.rejects(repo.delete(owner))
   assert.equal(await count(owner), 1)
   assert.equal((await accounts.findByUserId(owner))?.openId, 'rollback')
+}
+
+export async function mysqlUserContract(db: MysqlDatabase) {
+  const repo = new MysqlUserRepository(db)
+  const activities = new MysqlUserActivityRepository(db)
+  const accounts = new MysqlSocialAccountRepository(db)
+  const oauths = new MysqlThirdPartyOauthRepository(db)
+  const count = (id: string) =>
+    db.$count(my.userActivities, eq(my.userActivities.userId, BigInt(id)))
+  await contract(
+    repo,
+    activities,
+    accounts,
+    oauths,
+    {
+      create: key => db.insert(my.apiKeys).values({ ...key, ownerId: BigInt(key.ownerId) }),
+      listOwned: id =>
+        db
+          .select()
+          .from(my.apiKeys)
+          .where(eq(my.apiKeys.ownerId, BigInt(id))),
+      findActiveByHash: async hash => {
+        const [key] = await db.select().from(my.apiKeys).where(eq(my.apiKeys.tokenHash, hash))
+        return key ?? null
+      }
+    },
+    count
+  )
+
+  // Exercise the startup diagnostic without the generated email key's unique index.
+  const legacy = { name: 'Legacy', email: 'legacy@example.test' }
+  await db.execute(sql`alter table ${my.users} drop index users_email_uq`)
+  const ids = [await repo.create(legacy), await repo.create(legacy)]
+  await repo.create({ name: 'Cased', email: 'LEGACY@example.test' })
+  assert.deepEqual(
+    (await repo.findAccountsSharingAnEmail()).map(group => group.sort()),
+    [ids.sort()]
+  )
+  await db.delete(my.users).where(eq(my.users.email, legacy.email))
+  await db.execute(sql`create unique index users_email_uq on ${my.users} (email_key)`)
+  assert.equal(await repo.findByEmail(legacy.email), null)
+  assert.equal((await repo.findByEmail('')).email, '')
+  assert(!('emailKey' in (await repo.findByEmail('LEGACY@example.test'))))
+
+  const scope = 'forms:read '.repeat(350)
+  const grant = await oauths.upsert('long', 'subject', scope, { user: { name: 'Sam' } })
+  const other = await oauths.upsert('long', 'subject', scope + 'more', {})
+  assert.notEqual(other, grant)
+  const tokens = { expiryDate: 123 }
+  assert.equal(await oauths.upsert('long', 'subject', scope, { tokens }), grant)
+  assert.deepEqual(await oauths.findById(grant), {
+    id: grant,
+    appId: 'long',
+    openId: 'subject',
+    scope,
+    user: { name: 'Sam' },
+    tokens
+  })
+
+  const expiries = [0, -1, 0.5, 10, 10.1, '1', null, true, [1], {}, undefined]
+  for (const [i, expiryDate] of expiries.entries()) {
+    await oauths.create({ appId: 'expiry', openId: String(i), tokens: { expiryDate } })
+  }
+  assert.deepEqual(
+    (await oauths.findExpiringBy('expiry', 10)).map(row => row.tokens.expiryDate).sort(),
+    [0.5, 10]
+  )
+
+  // Deleting a member clears references, while a workspace owner's failed deletion rolls back.
+  const owner = await repo.create({ name: 'Owner' })
+  await activities.record({
+    userId: owner,
+    kind: UserActivityKindEnum.LOGIN,
+    ip: '127.0.0.1',
+    deviceId: 'test',
+    userAgent: parseUserAgent('Mozilla/5.0')
+  })
+  await accounts.create({ kind: 'oidc', userId: owner, openId: 'rollback' })
+  const [{ id: teamId }] = await db
+    .insert(my.teams)
+    .values({ name: 'Workspace', ownerId: BigInt(owner) })
+    .$returningId()
+  const departed = BigInt(await repo.create({ name: 'Departed member' }))
+  const [{ id: projectId }] = await db
+    .insert(my.projects)
+    .values({ teamId, ownerId: departed, name: 'Shared' })
+    .$returningId()
+  const [{ id: formId }] = await db
+    .insert(my.forms)
+    .values({ teamId, projectId, memberId: departed })
+    .$returningId()
+  const [{ id: connectionId }] = await db
+    .insert(my.integrationConnections)
+    .values({ teamId, createdBy: departed, provider: 'test', accountId: 'shared' })
+    .$returningId()
+  assert.equal(await repo.delete(String(departed)), true)
+  const [project] = await db.select().from(my.projects).where(eq(my.projects.id, projectId))
+  const [form] = await db.select().from(my.forms).where(eq(my.forms.id, formId))
+  const [connection] = await db
+    .select()
+    .from(my.integrationConnections)
+    .where(eq(my.integrationConnections.id, connectionId))
+  assert.equal(project.ownerId, null)
+  assert.equal(form.memberId, null)
+  assert.equal(connection.createdBy, null)
+  await assert.rejects(repo.delete(owner))
+  assert.equal(await count(owner), 1)
+  assert.equal((await accounts.findByUserId(owner))?.openId, 'rollback')
+
+  const [{ id: integrationId }] = await db
+    .insert(my.integrations)
+    .values({ formId, appId: 'long', thirdPartyOauthId: BigInt(grant) })
+    .$returningId()
+  assert.equal(await oauths.upsert('long', 'subject', scope, { tokens }), grant)
+  assert.equal(await oauths.delete(grant), true)
+  const [integration] = await db
+    .select()
+    .from(my.integrations)
+    .where(eq(my.integrations.id, integrationId))
+  assert.equal(integration.thirdPartyOauthId, null)
 }

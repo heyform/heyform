@@ -1,15 +1,18 @@
+import { eq } from 'drizzle-orm'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
 import 'reflect-metadata'
 
+import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { ApiKeySchema } from '../../src/model/api-key.model'
 import { ExpireIntegrationRecordsSchedule } from '../../src/schedule/expire-integration-records.schedule'
 import { IntegrationService } from '../../src/service/integration.service'
 import { DATABASE_URL, MONGO_URI } from '@environments'
 import {
+  IntegrationConnectionStatusEnum as ConnectionStatus,
   IntegrationConnectionSchema,
   IntegrationModel,
   IntegrationRecordSchema,
@@ -21,10 +24,12 @@ import {
 } from '@model'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import { forms, projects, submissions, teams, users } from '../../src/database/schema'
 import { ApiKeyRepository, NewApiKey } from '../../src/repository/api-key/api-key.repository'
 import { MongoApiKeyRepository } from '../../src/repository/api-key/mongo-api-key.repository'
+import { MysqlApiKeyRepository } from '../../src/repository/api-key/mysql-api-key.repository'
 import { PgApiKeyRepository } from '../../src/repository/api-key/pg-api-key.repository'
 import {
   ConnectionRepository,
@@ -32,27 +37,38 @@ import {
 } from '../../src/repository/integration/integration.repository'
 import { MongoConnectionRepository } from '../../src/repository/integration/mongo-connection.repository'
 import { MongoIntegrationRepository } from '../../src/repository/integration/mongo-integration.repository'
+import { MysqlConnectionRepository } from '../../src/repository/integration/mysql-connection.repository'
+import { MysqlIntegrationRepository } from '../../src/repository/integration/mysql-integration.repository'
 import { PgConnectionRepository } from '../../src/repository/integration/pg-connection.repository'
 import { PgIntegrationRepository } from '../../src/repository/integration/pg-integration.repository'
 import { MongoThirdPartyOauthRepository } from '../../src/repository/user/mongo-user.repository'
 import { PgThirdPartyOauthRepository } from '../../src/repository/user/pg-user.repository'
 import { ThirdPartyOauthRepository } from '../../src/repository/user/user.repository'
+import { withMysql } from './mysql'
+
+function duplicate(...fields: string[]) {
+  return (error: unknown) => {
+    assert(error instanceof DuplicateKeyError)
+    assert.deepEqual(error.fields, fields)
+    return true
+  }
+}
 
 async function contract(
   integrations: IntegrationRepository,
   connections: ConnectionRepository,
   keys: ApiKeyRepository,
-  oauths: ThirdPartyOauthRepository,
+  oauths: Pick<ThirdPartyOauthRepository, 'create' | 'delete'>,
   ownerId: string,
   teamId: string,
   formId: string,
   submissionId: string,
-  pg: boolean
+  relational: boolean
 ) {
   const account = { teamId, provider: 'provider', accountId: 'account', createdBy: ownerId }
   assert.equal(await connections.findById('invalid'), null)
   const conn = await connections.create(account)
-  await assert.rejects(connections.create(account), DuplicateKeyError)
+  await assert.rejects(connections.create(account), duplicate('teamId', 'provider', 'accountId'))
   assert.equal((await connections.findAccount(teamId, 'provider', 'account')).id, conn)
   assert.deepEqual(await connections.findAllInTeam(teamId, 'other'), [])
   assert.equal((await connections.findAllInTeam(teamId))[0].createdBy, ownerId)
@@ -60,10 +76,20 @@ async function contract(
   assert.equal(await connections.accountConnectedElsewhere('provider', 'account', 'invalid'), true)
   const wins = await Promise.all([1, 2].map(n => connections.updateTokens(conn, 0, { n })))
   assert.equal(wins.filter(Boolean).length, 1)
+  assert.deepEqual((await connections.findById(conn)).tokens, { n: wins.indexOf(true) + 1 })
   assert.equal(await connections.markNeedsReconnect(conn, 0, 'stale'), false)
   assert.equal(await connections.markNeedsReconnect(conn, 1, 'reason'), true)
-  await connections.reconnect(conn, { tokens: { accessToken: 'new' } })
-  assert.ok((await connections.findById(conn)).statusReason == null)
+  if (relational) {
+    assert.equal(await connections.markNeedsReconnect(conn, 1, 'reason'), false)
+    assert.equal(await connections.markNeedsReconnect(conn, 1, 'changed'), true)
+    assert.equal((await connections.findById(conn)).statusReason, 'changed')
+  }
+  await connections.reconnect(conn, { tokens: { accessToken: 'new' }, scopes: ['read'] })
+  assert.equal(await connections.updateTokens(conn, 1, { accessToken: 'stale' }), false)
+  const reconnected = await connections.findById(conn)
+  assert.equal(reconnected.status, ConnectionStatus.ACTIVE)
+  assert.ok(reconnected.statusReason == null)
+  assert.deepEqual(reconnected.scopes, ['read'])
   assert.deepEqual(await connections.listTokens(), [
     { id: conn, tokenVersion: 2, tokens: { accessToken: 'new' } }
   ])
@@ -74,11 +100,13 @@ async function contract(
     formId,
     appId: 'demo',
     connectionId: conn,
+    config: { fields: ['id', 'name'] },
     apiKey: 'old'
   }
   const id = await integrations.create(item)
-  await assert.rejects(integrations.create(item), DuplicateKeyError)
+  await assert.rejects(integrations.create(item), duplicate('formId', 'appId'))
   assert.equal((await integrations.findById(id)).formId, formId)
+  assert.deepEqual((await integrations.findById(id)).config, item.config)
   assert.deepEqual(await integrations.findInForm(formId, ['other']), [])
   assert.equal((await integrations.findInForm(formId, ['demo'], [Status.ACTIVE]))[0].id, id)
   assert.deepEqual(await integrations.listApiKeys(), [{ id, apiKey: 'old' }])
@@ -90,6 +118,7 @@ async function contract(
   assert.equal(cleared.connectionId, null)
   assert.equal(cleared.thirdPartyOauthId, null)
   await integrations.update(id, { connectionId: conn, thirdPartyOauthId: grant })
+  assert.equal((await integrations.findById(id)).thirdPartyOauthId, grant)
   assert.ok(await oauths.delete(grant))
   assert.equal((await integrations.findById(id)).thirdPartyOauthId, null)
   await integrations.markConnectionNeedsReconnect(conn)
@@ -115,10 +144,11 @@ async function contract(
     status: RecordStatus.WAITING
   }
   await integrations.addRecord(record)
-  await assert.rejects(integrations.addRecord(record), DuplicateKeyError)
+  await assert.rejects(integrations.addRecord(record), duplicate('integrationId', 'submissionId'))
   assert.equal(await integrations.countWaiting(id, submissionId), 0)
   assert.equal(await integrations.countWaiting(id), 1)
   const [waiting] = await integrations.listWaiting(id)
+  assert.equal('pendingKey' in waiting, false)
   const claims = await Promise.all([1, 2].map(() => integrations.claimWaiting(waiting.id)))
   assert.equal(claims.filter(Boolean).length, 1)
   assert.equal(claims.find(Boolean).formId, formId)
@@ -126,9 +156,11 @@ async function contract(
   const [restored] = await integrations.listWaiting(id)
   assert.equal(restored.id, waiting.id)
   assert.deepEqual(restored.createdAt, waiting.createdAt)
+  await integrations.addRecord({ ...record, status: RecordStatus.SUCCEEDED })
   await integrations.addRecord({ ...record, status: RecordStatus.FAILED })
   const [recent] = await integrations.recentRecords(id, 1)
   assert.equal(recent.status, RecordStatus.FAILED)
+  assert.equal(await integrations.claimWaiting(recent.id), null)
   // The production schedule passes a cutoff exactly thirty days before the sweep.
   let cutoff: Date
   const service = new IntegrationService(integrations, undefined, undefined, undefined)
@@ -141,9 +173,9 @@ async function contract(
   await new ExpireIntegrationRecordsSchedule(service).expire()
   const age = 30 * 86400000
   assert.ok(cutoff.getTime() >= start - age && cutoff.getTime() <= Date.now() - age)
-  assert.equal((await integrations.recentRecords(id, 10)).length, 2)
+  assert.equal((await integrations.recentRecords(id, 0)).length, 3)
   await integrations.expireRecords(new Date(Date.now() + 10000))
-  assert.equal((await integrations.recentRecords(id, 10)).length, pg ? 1 : 2)
+  assert.equal((await integrations.recentRecords(id, 10)).length, relational ? 1 : 3)
   assert.equal(await integrations.countWaiting(id), 1)
   assert.ok(await integrations.delete(formId, 'demo'))
   assert.deepEqual(await integrations.recentRecords(id, 10), [])
@@ -157,7 +189,7 @@ async function contract(
     tokenHash: 'hash'
   }
   const first = await keys.create(key)
-  await assert.rejects(keys.create(key), DuplicateKeyError)
+  await assert.rejects(keys.create(key), duplicate('tokenHash'))
   const second = await keys.create({
     ...key,
     tokenHash: 'expired',
@@ -179,7 +211,7 @@ async function contract(
   )
   assert.equal(rotations.filter(Boolean).length, 1)
   assert.equal(await keys.findActiveByHash('hash'), null)
-  if (pg) {
+  if (relational) {
     await assert.rejects(
       keys.updateActive(ownerId, first.id, { workspaceIds: ['missing'], name: 'rolled back' })
     )
@@ -191,6 +223,14 @@ async function contract(
       .workspaceIds,
     []
   )
+  const rotated = await keys.findActiveOwned(ownerId, first.id)
+  const revokedAt = new Date()
+  const revoked = await keys.updateActive(ownerId, first.id, { revokedAt }, rotated.tokenHash)
+  assert.deepEqual(revoked.revokedAt, revokedAt)
+  assert.equal(revoked.tokenHash, undefined)
+  assert.equal(await keys.findActiveOwned(ownerId, first.id), null)
+  assert.equal(await keys.findActiveByHash(rotated.tokenHash), null)
+  assert.equal(await keys.updateActive(ownerId, first.id, { name: 'revoked' }), null)
   assert.equal((await keys.deleteOwned(ownerId, first.id)).deletedCount, 1)
   assert.equal((await keys.deleteOwned(ownerId, first.id)).deletedCount, 0)
   assert.equal((await keys.deleteOwned(ownerId, second.id)).deletedCount, 1)
@@ -278,7 +318,142 @@ export async function runIntegrationApiKeyContracts() {
   } finally {
     await admin.end()
   }
-  console.log('Integration and API key contracts passed on MongoDB and PostgreSQL')
+  await withMysql('repo_b5', async db => {
+    const uids = new MysqlUidResolver(db)
+    const integrations = new MysqlIntegrationRepository(db, uids)
+    const connections = new MysqlConnectionRepository(db, uids)
+    const keys = new MysqlApiKeyRepository(db)
+    const [{ id: ownerId }] = await db.insert(my.users).values({ name: 'Owner' }).$returningId()
+    const [{ id: teamId }] = await db
+      .insert(my.teams)
+      .values({ ownerId, name: 'Team', uid: 'team' })
+      .$returningId()
+    const [{ id: projectId }] = await db
+      .insert(my.projects)
+      .values({ ownerId, teamId, name: 'Project' })
+      .$returningId()
+    const [{ id: formId }] = await db
+      .insert(my.forms)
+      .values({ memberId: ownerId, teamId, projectId, uid: 'form' })
+      .$returningId()
+    const [{ id: submissionId }] = await db
+      .insert(my.submissions)
+      .values({ formId, title: 'Submission' })
+      .$returningId()
+    const owner = String(ownerId)
+    // The user domain owns OAuth grants. Only seed and remove the referenced grant here.
+    const oauths: Pick<ThirdPartyOauthRepository, 'create' | 'delete'> = {
+      async create(data) {
+        const [row] = await db.insert(my.thirdPartyOauths).values(data).$returningId()
+        return String(row.id)
+      },
+      async delete(id) {
+        return db.transaction(async tx => {
+          const key = BigInt(id)
+          await tx
+            .update(my.integrations)
+            .set({ thirdPartyOauthId: null })
+            .where(eq(my.integrations.thirdPartyOauthId, key))
+          const [result] = await tx
+            .delete(my.thirdPartyOauths)
+            .where(eq(my.thirdPartyOauths.id, key))
+          return result.affectedRows > 0
+        })
+      }
+    }
+    await contract(
+      integrations,
+      connections,
+      keys,
+      oauths,
+      owner,
+      'team',
+      'form',
+      String(submissionId),
+      true
+    )
+
+    // A missing reason must compare distinct from the new reason even when the status matches.
+    const conn = await connections.create({
+      teamId: 'team',
+      createdBy: owner,
+      provider: 'provider',
+      accountId: 'account'
+    })
+    await db
+      .update(my.integrationConnections)
+      .set({ status: ConnectionStatus.NEEDS_RECONNECT, statusReason: null })
+      .where(eq(my.integrationConnections.id, BigInt(conn)))
+    assert.equal(await connections.markNeedsReconnect(conn, 0, 'expired'), true)
+    assert.equal(await connections.markNeedsReconnect(conn, 0, 'expired'), false)
+    // A refresh may finish first, but must never overwrite a reconnect.
+    const [refreshed] = await Promise.all([
+      connections.updateTokens(conn, 0, { accessToken: 'refreshed' }),
+      connections.reconnect(conn, { tokens: { accessToken: 'reconnected' } })
+    ])
+    const current = await connections.findById(conn)
+    assert.equal(current.tokenVersion, refreshed ? 2 : 1)
+    assert.equal(current.tokens.accessToken, 'reconnected')
+    assert.equal(current.statusReason, null)
+
+    const id = await integrations.create({
+      formId: 'form',
+      appId: 'demo',
+      status: Status.DISABLED,
+      connectionId: conn
+    })
+    await integrations.markConnectionNeedsReconnect(conn)
+    await connections.delete(conn)
+    const disabled = await integrations.findById(id)
+    assert.equal(disabled.status, Status.DISABLED)
+    assert.equal(disabled.connectionId, null)
+
+    // The expiry boundary is inclusive for completed attempts and never removes waiting rows.
+    const cutoff = new Date('2020-01-01T00:00:00.123Z')
+    const record = {
+      formId,
+      appId: 'demo',
+      integrationId: BigInt(id),
+      submissionId,
+      attempt: 1,
+      maxAttempts: 2
+    }
+    await db.insert(my.integrationRecords).values([
+      { ...record, status: RecordStatus.WAITING, createdAt: cutoff },
+      { ...record, status: RecordStatus.FAILED, createdAt: cutoff },
+      { ...record, status: RecordStatus.SUCCEEDED, createdAt: new Date(cutoff.getTime() + 1) }
+    ])
+    await integrations.expireRecords(cutoff)
+    assert.deepEqual(
+      (await integrations.recentRecords(id, 0)).map(row => row.status),
+      [RecordStatus.SUCCEEDED, RecordStatus.WAITING]
+    )
+
+    await db.insert(my.teams).values({ ownerId, name: 'Other', uid: 'other' })
+    const key: NewApiKey = {
+      ownerId: owner,
+      name: 'ordered',
+      tokenHash: 'ordered',
+      scopes: ['forms:read'],
+      workspaceAccess: 'selected',
+      workspaceIds: ['other', 'team', 'other']
+    }
+    await assert.rejects(keys.create({ ...key, workspaceIds: ['team', 'missing'] }))
+    assert.deepEqual(await keys.listOwned(owner), [])
+    const created = await keys.create(key)
+    assert.deepEqual(created.workspaceIds, ['other', 'team'])
+    assert.deepEqual(created.scopes, key.scopes)
+    assert.equal((await keys.listOwned(owner))[0].tokenHash, undefined)
+    assert.equal((await keys.findActiveByHash(key.tokenHash)).tokenHash, undefined)
+    const changes = await Promise.all([
+      keys.updateActive(owner, created.id, { revokedAt: new Date() }, key.tokenHash),
+      keys.updateActive(owner, created.id, { tokenHash: 'rotated' }, key.tokenHash)
+    ])
+    assert.equal(changes.filter(Boolean).length, 1)
+    assert.equal(await keys.findActiveByHash(key.tokenHash), null)
+    assert.equal(!!(await keys.findActiveByHash('rotated')), !!changes[1])
+  })
+  console.log('Integration and API key contracts passed on MongoDB, PostgreSQL, MySQL and MariaDB')
 }
 if (require.main === module)
   runIntegrationApiKeyContracts().catch(error => {

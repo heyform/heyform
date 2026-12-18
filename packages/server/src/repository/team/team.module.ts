@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 
-import { DATABASE_DIALECT } from '@environments'
-
+import { byDialect } from '../dialect'
 import { MongoTeamRepository } from './mongo-team.repository'
+import { MysqlTeamRepository } from './mysql-team.repository'
 import { PgTeamRepository } from './pg-team.repository'
 import { TeamRepository } from './team.repository'
 
@@ -10,7 +10,11 @@ import { TeamRepository } from './team.repository'
   providers: [
     {
       provide: TeamRepository,
-      useClass: DATABASE_DIALECT === 'postgres' ? PgTeamRepository : MongoTeamRepository
+      useClass: byDialect<TeamRepository>({
+        mongo: MongoTeamRepository,
+        postgres: PgTeamRepository,
+        mysql: MysqlTeamRepository
+      })
     }
   ],
   exports: [TeamRepository]

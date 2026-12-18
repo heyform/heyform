@@ -27,10 +27,12 @@ export function mysqlPoolOptions(url: string): PoolOptions {
 }
 
 // Every session uses UTC, so CURRENT_TIMESTAMP defaults match the Date values the app writes.
+// Repositories follow PostgreSQL semantics, so transactions use READ COMMITTED like PG instead
+// of REPEATABLE READ, which also avoids gap locks.
 export function createMysqlPool(url: string): Pool {
   const pool = createPool(mysqlPoolOptions(url))
   pool.pool.on('connection', connection => {
-    connection.query("SET time_zone = '+00:00'")
+    connection.query("SET time_zone = '+00:00', SESSION transaction_isolation = 'READ-COMMITTED'")
   })
   return pool
 }
