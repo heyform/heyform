@@ -14,9 +14,39 @@ export type MysqlFlavor = 'mysql' | 'mariadb'
 const MIN_VERSIONS: Record<MysqlFlavor, [number, number]> = { mysql: [8, 4], mariadb: [11, 4] }
 const flavors = new WeakMap<object, MysqlFlavor>()
 
+// The repositories depend on these driver settings, so a URL can't change them.
+const FIXED_OPTIONS = [
+  'supportBigNumbers',
+  'bigNumberStrings',
+  'timezone',
+  'dateStrings',
+  'typeCast'
+]
+
+/**
+ * mysql2 reads URL query parameters as options but ignores the `ssl-mode` that MySQL clients
+ * and hosting providers use, which would silently connect without TLS. Map it to `ssl`:
+ * REQUIRED encrypts, VERIFY_CA and VERIFY_IDENTITY also verify the server certificate.
+ */
+function mysqlUrl(url: string): { uri: string; ssl?: PoolOptions['ssl'] } {
+  const parsed = new URL(url)
+  const params = parsed.searchParams
+  for (const key of FIXED_OPTIONS) params.delete(key)
+  const mode = (params.get('ssl-mode') ?? params.get('sslmode'))?.toUpperCase()
+  params.delete('ssl-mode')
+  params.delete('sslmode')
+  if (params.get('ssl') === 'true') params.set('ssl', '{}')
+  if (mode === undefined || mode === 'DISABLED') return { uri: parsed.href }
+  if (mode === 'REQUIRED') return { uri: parsed.href, ssl: { rejectUnauthorized: false } }
+  if (mode === 'VERIFY_CA' || mode === 'VERIFY_IDENTITY') return { uri: parsed.href, ssl: {} }
+  throw new Error(
+    `Unsupported MySQL ssl-mode ${mode}. Use DISABLED, REQUIRED, VERIFY_CA or VERIFY_IDENTITY`
+  )
+}
+
 export function mysqlPoolOptions(url: string): PoolOptions {
   return {
-    uri: url,
+    ...mysqlUrl(url),
     connectTimeout: 5000,
     // IDs are int8 like PostgreSQL. Return them as strings so no precision is lost.
     supportBigNumbers: true,
@@ -96,8 +126,9 @@ export async function openMysql(pool: Pool, { runMigrations = true } = {}): Prom
     if (runMigrations) {
       // Serialize startup migrations across replicas. MySQL DDL commits implicitly, so a
       // failed migration is not rolled back.
+      // GET_LOCK is server-wide, so scope it to this database. Lock names are at most 64 characters.
       const [[lock]] = (await connection.query(
-        "SELECT GET_LOCK('heyform_migrations', 300) AS l"
+        "SELECT GET_LOCK(CONCAT('heyform_migrations:', LEFT(SHA2(DATABASE(), 256), 40)), 300) AS l"
       )) as any
       if (Number(lock.l) !== 1) throw new Error('Timed out waiting for the MySQL migration lock')
       await migrate(drizzle(connection), { migrationsFolder: migrationsFolder() })

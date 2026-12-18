@@ -233,7 +233,7 @@ export const forms = mysqlTable(
       .notNull(),
     memberId: ref('member_id').references(() => users.id),
     name: varchar('name', { length: 1024 }).notNull().default('Untitled'),
-    description: text('description'),
+    description: longtext('description'),
     interactiveMode: int('interactive_mode').notNull().default(1),
     kind: int('kind').notNull().default(1),
     settings: json('settings'),
@@ -252,7 +252,8 @@ export const forms = mysqlTable(
     publishedAt: bigint('published_at', { mode: 'number' }).default(0),
     version: int('version').default(0),
     topic: text('topic'),
-    reference: text('reference'),
+    // AI generation input can exceed TEXT's 64 KB.
+    reference: longtext('reference'),
     generatedAt: bigint('generated_at', { mode: 'number' }).default(0),
     status: int('status').notNull().default(1),
     ...timestamps()
@@ -359,7 +360,8 @@ export const submissionIpLimits = mysqlTable(
     formId: ref('form_id')
       .references(() => forms.id, { onDelete: 'cascade' })
       .notNull(),
-    ip: varchar('ip', { length: 64 }).notNull(),
+    // An IP, or `device:` plus up to 64 characters of the anonymous ID.
+    ip: varchar('ip', { length: 191 }).notNull(),
     count: int('count').notNull(),
     expiredAt: bigint('expired_at', { mode: 'number' }).notNull(),
     ...timestamps()

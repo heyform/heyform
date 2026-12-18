@@ -14,7 +14,7 @@ import { BrandKitModel, BrandKitSchema, UserModel, UserSchema } from '@model'
 
 import { DuplicateKeyError, toDuplicateKeyError } from '../../src/database/duplicate-key-error'
 import { isValidEntityId, parsePgEntityId } from '../../src/database/entity-id'
-import { assertSupportedVersion, jsonEquals } from '../../src/database/mysql'
+import { assertSupportedVersion, jsonEquals, mysqlPoolOptions } from '../../src/database/mysql'
 import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import { brandKits, forms, projects, teams, users } from '../../src/database/schema'
@@ -181,6 +181,19 @@ async function mysql() {
     assert.equal(assertSupportedVersion(version), flavor)
   for (const version of ['8.0.40', '5.7.44', '10.11.8-MariaDB', '11.3.2-MariaDB'])
     assert.throws(() => assertSupportedVersion(version), /or later is required/)
+
+  // ssl-mode from MySQL clients maps to ssl, and the URL can't override fixed driver settings.
+  const options = (query: string) => mysqlPoolOptions('mysql://u:p@db:3306/heyform?' + query)
+  assert.equal(options('').ssl, undefined)
+  assert.equal(options('ssl-mode=DISABLED').ssl, undefined)
+  assert.deepEqual(options('ssl-mode=REQUIRED').ssl, { rejectUnauthorized: false })
+  assert.deepEqual(options('sslmode=verify_identity').ssl, {})
+  assert.throws(() => options('ssl-mode=PREFERRED'), /Unsupported MySQL ssl-mode/)
+  const uri = new URL(options('ssl=true&dateStrings=true&timezone=local&charset=utf8mb4').uri!)
+  assert.equal(uri.searchParams.get('ssl'), '{}')
+  assert.equal(uri.searchParams.get('dateStrings'), null)
+  assert.equal(uri.searchParams.get('timezone'), null)
+  assert.equal(uri.searchParams.get('charset'), 'utf8mb4')
 
   await withMysql('repo', async (db, { pool }) => {
     // Case-sensitive like PostgreSQL: nanoid uids differ only by case.

@@ -330,6 +330,14 @@ export async function mysqlUserContract(db: MysqlDatabase) {
     (await oauths.findExpiringBy('expiry', 10)).map(row => row.tokens.expiryDate).sort(),
     [0.5, 10]
   )
+  // MySQL types integers of 2^32 and above, like millisecond timestamps, as UNSIGNED INTEGER.
+  for (const [i, expiryDate] of [4294967296, 1797559395000].entries()) {
+    await oauths.create({ appId: 'expiry-large', openId: String(i), tokens: { expiryDate } })
+  }
+  assert.deepEqual(
+    (await oauths.findExpiringBy('expiry-large', 2e12)).map(row => row.tokens.expiryDate).sort(),
+    [1797559395000, 4294967296]
+  )
 
   // Deleting a member clears references, while a workspace owner's failed deletion rolls back.
   const owner = await repo.create({ name: 'Owner' })

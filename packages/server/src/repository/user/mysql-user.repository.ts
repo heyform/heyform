@@ -257,7 +257,7 @@ export class MysqlThirdPartyOauthRepository extends ThirdPartyOauthRepository {
       .where(
         and(
           eq(thirdPartyOauths.appId, appId),
-          sql`json_type(${expiry}) in ('INTEGER', 'DOUBLE') and ${expiry} > 0 and ${expiry} <= ${deadline}`
+          sql`json_type(${expiry}) in ('INTEGER', 'UNSIGNED INTEGER', 'DOUBLE') and ${expiry} > 0 and ${expiry} <= ${deadline}`
         )
       )
     return rows.map(oauthDomain)

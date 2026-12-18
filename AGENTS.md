@@ -19,7 +19,7 @@ cp packages/webapp/.env.example packages/webapp/.env.local
 
 - Server: see the [configuration docs](https://docs.heyform.net/configuration) for values. The example's `MONGO_URI` and `REDIS_*` defaults match the development Docker services.
 - Set `DATABASE_DIALECT=postgres` and `DATABASE_URL` to use the PostgreSQL repositories. The development Compose service listens on port 5432.
-- Set `DATABASE_DIALECT=mysql` and a `mysql://` `DATABASE_URL` for MySQL 8.4+ or MariaDB 11.4+. The development Compose services listen on port 3306 (MySQL) and 3307 (MariaDB). Without TLS, add `?allowPublicKeyRetrieval=true` for MySQL 8.4.
+- Set `DATABASE_DIALECT=mysql` and a `mysql://` `DATABASE_URL` for MySQL 8.4+ or MariaDB 11.4+. The development Compose services listen on port 3306 (MySQL) and 3307 (MariaDB). Use `?ssl-mode=REQUIRED` or `VERIFY_IDENTITY` for TLS, or `?allowPublicKeyRetrieval=true` without it for MySQL 8.4. The user needs ALTER on the database.
 - Webapp: the example already sets the values needed locally:
   - `VITE_HOMEPAGE_URL=http://127.0.0.1:3000`
   - `VITE_COOKIE_DOMAIN=127.0.0.1`

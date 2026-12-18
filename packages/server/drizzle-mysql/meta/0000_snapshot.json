@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "275b1bca-96c5-41ca-a31e-870e1d24cfde",
+  "id": "9d47bdb5-7483-44a4-a9c7-e6b7d86a97db",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "tables": {
     "api_key_workspaces": {
@@ -435,7 +435,7 @@
         },
         "description": {
           "name": "description",
-          "type": "text",
+          "type": "longtext",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -580,7 +580,7 @@
         },
         "reference": {
           "name": "reference",
-          "type": "text",
+          "type": "longtext",
           "primaryKey": false,
           "notNull": false,
           "autoincrement": false
@@ -1426,7 +1426,7 @@
         },
         "ip": {
           "name": "ip",
-          "type": "varchar(64)",
+          "type": "varchar(191)",
           "primaryKey": false,
           "notNull": true,
           "autoincrement": false

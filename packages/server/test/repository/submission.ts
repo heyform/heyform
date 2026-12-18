@@ -344,7 +344,13 @@ export async function runSubmissionContracts() {
         .$returningId()
       const uids = new MysqlUidResolver(db)
       const repo = new MysqlSubmissionRepository(db, uids)
-      await submissionContract(repo, new MysqlSubmissionIpLimitRepository(db, uids), uid, redis)
+      const ips = new MysqlSubmissionIpLimitRepository(db, uids)
+      await submissionContract(repo, ips, uid, redis)
+      // Per-device limits key on `device:` plus up to 64 characters of the anonymous ID.
+      const device = (c: string) => 'device:' + c.repeat(64)
+      await ips.create({ formId: uid, ip: device('a'), count: 1, expiredAt: 1 })
+      assert.equal((await ips.find(uid, device('a')))?.ip, device('a'))
+      assert.equal((await ips.rekey(uid, device('a'), device('b')))?.ip, device('b'))
       const id = await answerTransactionContract(repo, uid, () =>
         db.select().from(my.submissionAnswers)
       )

@@ -13,10 +13,13 @@ Use the abstract repository class as the Nest injection token. Methods accept bu
 The `mysql` dialect supports MySQL 8.4+ and MariaDB 11.4+, checked at startup. Inject `MYSQL_DB` as `MysqlDatabase` and `MysqlUidResolver`, and import tables from `database/mysql/schema`.
 
 - There is no `RETURNING` in MySQL. Use `$returningId()` for inserted IDs and select anything else. Multi-row `$returningId()` relies on consecutive auto-increment IDs, so prefer one row per insert when the IDs matter.
-- MariaDB has no `->`/`->>`. Use `json_extract`, `json_unquote(json_extract(...))` or `json_value`. `json_type` returns `INTEGER`, `DOUBLE`, `STRING`, `BOOLEAN`, `NULL`, `ARRAY` or `OBJECT` on both. Compare JSON documents with `jsonEquals(db, column, value)`.
+- MariaDB has no `->`/`->>`. Use `json_extract`, `json_unquote(json_extract(...))` or `json_value`. `json_type` returns `INTEGER`, `DOUBLE`, `STRING`, `BOOLEAN`, `NULL`, `ARRAY` or `OBJECT` on both, and MySQL also returns `UNSIGNED INTEGER` for integers of 2^32 and above. Compare JSON documents with `jsonEquals(db, column, value)`.
 - MySQL reorders JSON object keys like jsonb. MariaDB keeps them, so don't rely on key order either way.
 - Use `insert().onDuplicateKeyUpdate()` for upserts. It runs on any unique key, not a chosen target. Use `x <=> y` for `IS NOT DISTINCT FROM` and `x is null, x desc` for `NULLS LAST`.
 - An UPDATE or DELETE can't read the same table in a subquery, and `IN` subqueries can't use `LIMIT`. Select the IDs first.
-- The database collation is `utf8mb4_bin`, so comparisons are case-sensitive as in PostgreSQL. Sessions use UTC.
+- The database collation is `utf8mb4_bin`, so comparisons are case-sensitive as in PostgreSQL. Unlike PostgreSQL it ignores trailing spaces, so `'a'` equals `'a '`. Sessions use UTC and READ COMMITTED.
+- Size VARCHAR columns for the longest value the app writes: strict mode rejects longer values where PostgreSQL `text` accepts them.
+
+The first migration runs `ALTER DATABASE`, so the database user needs the ALTER privilege on the database. MySQL commits each DDL statement, so a migration that fails partway leaves its earlier statements applied and unrecorded. Restore a backup or drop the partial objects before restarting. Keep new migrations small. The migration lock (`GET_LOCK`) serializes replicas on one primary. Multi-primary clusters such as Galera aren't supported.
 
 The startup module runs migrations before supplying the connection. Integration records retain created_at for the scheduled expiry of completed attempts. FK deletion order belongs to the domain repository.
