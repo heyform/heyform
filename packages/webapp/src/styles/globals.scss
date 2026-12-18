@@ -270,49 +270,6 @@ body {
   }
 }
 
-
-.changelog {
-  @apply mt-4 font-medium text-secondary;
-
-  h2 {
-    @apply mb-1.5 mt-4 text-base/6 font-bold text-primary;
-  }
-
-  h3 {
-    @apply mb-1 mt-2 text-sm/6 font-bold text-primary;
-  }
-
-  hr {
-    @apply my-4;
-  }
-
-  p,
-  img {
-    @apply mb-4;
-  }
-
-  a {
-    @apply text-blue-700 underline underline-offset-2 dark:text-blue-400;
-    overflow-wrap: anywhere;
-
-    &:hover {
-      @apply text-primary;
-    }
-  }
-
-  img {
-    @apply mt-4 h-auto w-full rounded-lg shadow-lg;
-  }
-
-  figcaption {
-    @apply hidden;
-  }
-
-  ul {
-    @apply ml-4 list-disc;
-  }
-}
-
 @keyframes loader-blink {
   0% {
     opacity: 0.2;

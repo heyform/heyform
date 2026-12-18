@@ -8,8 +8,6 @@ import { ChangelogService } from '../src/services'
 
 import i18n from '../src/i18n'
 import ChangelogButton from '../src/layouts/Workspace/ChangelogButton'
-import ChangelogsModal from '../src/layouts/Workspace/ChangelogsModal'
-import { useAppStore } from '../src/store'
 
 vi.mock('@/consts', async importOriginal => ({
   ...(await importOriginal<typeof import('../src/consts')>()),
@@ -48,39 +46,7 @@ beforeEach(async () => {
 afterEach(() => {
   act(() => root.unmount())
   container.remove()
-  useAppStore.setState({ modals: new Map() })
   vi.restoreAllMocks()
-})
-
-test('the badge stays after opening the changelog of a newer version', async () => {
-  const latest = release('v3.0.10')
-  vi.spyOn(ChangelogService, 'latest').mockResolvedValue(latest)
-  await renderButton()
-  expect(badge()).not.toBeNull()
-
-  await act(async () => link().click())
-
-  expect(useAppStore.getState().modals.get('ChangelogsModal')).toEqual(latest)
-  expect(badge()).not.toBeNull()
-})
-
-test('the changelog renders bare URLs and Markdown links while preserving inline code', async () => {
-  const pullRequest = 'https://github.com/heyform/heyform/pull/385'
-  const compare = 'https://github.com/heyform/heyform/compare/v3.0.6...v3.0.7'
-  await act(async () => {
-    useAppStore.getState().openModal('ChangelogsModal', {
-      ...release('v3.0.10'),
-      changelog: `- Fixed notifications in ${pullRequest}.\n- [Full changelog](${compare})\n- \`${pullRequest}\``
-    })
-    root.render(<ChangelogsModal />)
-  })
-
-  const changelog = document.querySelector('.changelog')!
-  expect(Array.from(changelog.querySelectorAll('a'), a => [a.textContent, a.href])).toEqual([
-    [pullRequest, pullRequest],
-    ['Full changelog', compare]
-  ])
-  expect(changelog.querySelector('code')?.textContent).toBe(pullRequest)
 })
 
 test.each(['v3.0.9', 'v3.0.8'])('no badge when the latest release is %s', async version => {
@@ -90,17 +56,24 @@ test.each(['v3.0.9', 'v3.0.8'])('no badge when the latest release is %s', async 
   expect(badge()).toBeNull()
 })
 
-test('falls back to the GitHub releases page without a release to show', async () => {
-  vi.spyOn(ChangelogService, 'latest').mockResolvedValue(null)
-  await renderButton()
-  const event = new MouseEvent('click', { bubbles: true, cancelable: true })
+test.each([
+  { latest: release('v3.0.10'), hasBadge: true },
+  { latest: null, hasBadge: false }
+])(
+  'links directly to GitHub Releases with update badge set to $hasBadge',
+  async ({ latest, hasBadge }) => {
+    vi.spyOn(ChangelogService, 'latest').mockResolvedValue(latest)
+    await renderButton()
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true })
 
-  await act(async () => link().dispatchEvent(event))
+    await act(async () => link().dispatchEvent(event))
 
-  expect(badge()).toBeNull()
-  expect(event.defaultPrevented).toBe(false)
-  expect(useAppStore.getState().modals.has('ChangelogsModal')).toBe(false)
-})
+    expect(link().href).toBe('https://github.com/heyform/heyform/releases')
+    expect(link().target).toBe('_blank')
+    expect(event.defaultPrevented).toBe(false)
+    expect(Boolean(badge())).toBe(hasBadge)
+  }
+)
 
 test('latest returns null when the API has no changelog', async () => {
   vi.spyOn(axios, 'get').mockResolvedValue({ data: '' })

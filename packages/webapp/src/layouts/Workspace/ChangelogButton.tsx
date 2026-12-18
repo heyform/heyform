@@ -1,16 +1,14 @@
 import { IconGift } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
-import { MouseEvent, useMemo } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { ChangelogService } from '@/services'
 
 import { PACKAGE_VERSION } from '@/consts'
-import { useAppStore } from '@/store'
 
 export default function ChangelogButton() {
   const { t } = useTranslation()
-  const { openModal } = useAppStore()
 
   const { data } = useRequest(async () => ChangelogService.latest())
 
@@ -23,21 +21,12 @@ export default function ChangelogButton() {
     [data]
   )
 
-  function handleClick(event: MouseEvent) {
-    // Without a release to show, the link falls back to the GitHub releases page
-    if (data) {
-      event.preventDefault()
-      openModal('ChangelogsModal', data)
-    }
-  }
-
   return (
     <a
       href="https://github.com/heyform/heyform/releases"
       target="_blank"
       rel="noreferrer"
       className="hf-sidebar-link"
-      onClick={handleClick}
     >
       <div className="flex flex-1 items-center gap-3">
         <IconGift className="hf-sidebar-link-icon" />
