@@ -90,6 +90,8 @@ export const ReportList: FC<ReportListProps> = ({ isHideFieldEnabled }) => {
         row.kind = field.kind
         row.properties = pickValidValues((field.properties as any) || {}, [
           'tableColumns',
+          'matrixRows',
+          'matrixColumns',
           'total',
           'average',
           'leftLabel',

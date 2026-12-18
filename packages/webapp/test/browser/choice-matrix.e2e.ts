@@ -19,6 +19,7 @@ test(
       '@route:FormShare',
       '@route:FormRender',
       '@route:FormSubmissions',
+      '@route:FormAnalytics',
       '@field:CHOICE_MATRIX'
     ]
   },
@@ -95,5 +96,9 @@ test(
 
     await page.goto(`${formPath}/submissions`)
     await expect(page.getByText('Speed: Often, Support: Rarely')).toBeVisible()
+
+    await page.goto(`${formPath}/analytics`)
+    await expect(page.getByText('Speed: Often', { exact: true })).toBeVisible()
+    await expect(page.getByText('Support: Rarely', { exact: true })).toBeVisible()
   }
 )
