@@ -1,5 +1,7 @@
 /* eslint-disable no-console */
 // Load .env so the seed and verification helpers use the same Mongo and Redis as a local server
+import { build as buildGraphqlContract } from './graphql-contract.e2e.test'
+import { report } from './helpers/graphql-report'
 import '@environments'
 
 import { build as buildAuthFlows } from './auth-flows.e2e.test'
@@ -15,10 +17,12 @@ import { build as buildMcp } from './mcp.e2e.test'
 import { build as buildNavigation } from './navigation.e2e.test'
 import { build as buildPaymentWebhook } from './payment-webhook.e2e.test'
 import { build as buildPermissionMatrix } from './permission-matrix.e2e.test'
+import { build as buildProjectContract } from './project-contract.e2e.test'
 import { build as buildPseudonymIds } from './pseudonym-ids.e2e.test'
 import { build as buildRateLimit } from './rate-limit.e2e.test'
 import { build as buildRestApi } from './rest-api.e2e.test'
 import { build as buildStatefulEdges } from './stateful-edges.e2e.test'
+import { build as buildSubmissionContract } from './submission-contract.e2e.test'
 import { build as buildTeamFlow } from './team-flow.e2e.test'
 
 async function main() {
@@ -48,6 +52,9 @@ async function main() {
 
   const allSuites = [
     buildHealth(baseUrl),
+    buildGraphqlContract(baseUrl),
+    buildProjectContract(baseUrl),
+    buildSubmissionContract(baseUrl),
     buildAuth(baseUrl),
     buildCatalog(baseUrl),
     buildInputValidation(baseUrl),
@@ -78,6 +85,7 @@ async function main() {
   }
 
   const result = await runSuites(suites)
+  report?.save(process.env.E2E_GRAPHQL_REPORT!, result.failed)
   process.exit(result.failed > 0 ? 1 : 0)
 }
 

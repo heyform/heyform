@@ -157,7 +157,17 @@ jobs:
           echo $! > "$RUNNER_TEMP/server.pid"
 
       - name: Run e2e tests
+        env:
+          E2E_GRAPHQL_REPORT: ${{ runner.temp }}/${{ matrix.name }}.json
         run: pnpm --filter ./packages/server test:e2e
+
+      - name: Save GraphQL observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphql-${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.json
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Install Chromium for browser tests
         if: matrix.dialect == 'mongo'
@@ -179,3 +189,21 @@ jobs:
           if [ -f "$RUNNER_TEMP/server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/server.pid")" 2>/dev/null || true
           fi
+
+  graphql-parity:
+    name: GraphQL database parity
+    needs: e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: graphql-*
+          path: graphql-reports
+          merge-multiple: true
+      - name: Compare GraphQL contracts across four databases
+        run: node packages/server/test/e2e/scripts/compare-graphql.js graphql-reports
