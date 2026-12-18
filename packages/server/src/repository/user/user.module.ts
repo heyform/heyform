@@ -1,13 +1,18 @@
 import { Module } from '@nestjs/common'
 
-import { DATABASE_DIALECT } from '@environments'
-
+import { byDialect } from '../dialect'
 import {
   MongoSocialAccountRepository,
   MongoThirdPartyOauthRepository,
   MongoUserActivityRepository,
   MongoUserRepository
 } from './mongo-user.repository'
+import {
+  MysqlSocialAccountRepository,
+  MysqlThirdPartyOauthRepository,
+  MysqlUserActivityRepository,
+  MysqlUserRepository
+} from './mysql-user.repository'
 import {
   PgSocialAccountRepository,
   PgThirdPartyOauthRepository,
@@ -25,24 +30,35 @@ import {
   providers: [
     {
       provide: UserRepository,
-      useClass: DATABASE_DIALECT === 'postgres' ? PgUserRepository : MongoUserRepository
+      useClass: byDialect<UserRepository>({
+        mongo: MongoUserRepository,
+        postgres: PgUserRepository,
+        mysql: MysqlUserRepository
+      })
     },
     {
       provide: SocialAccountRepository,
-      useClass:
-        DATABASE_DIALECT === 'postgres' ? PgSocialAccountRepository : MongoSocialAccountRepository
+      useClass: byDialect<SocialAccountRepository>({
+        mongo: MongoSocialAccountRepository,
+        postgres: PgSocialAccountRepository,
+        mysql: MysqlSocialAccountRepository
+      })
     },
     {
       provide: UserActivityRepository,
-      useClass:
-        DATABASE_DIALECT === 'postgres' ? PgUserActivityRepository : MongoUserActivityRepository
+      useClass: byDialect<UserActivityRepository>({
+        mongo: MongoUserActivityRepository,
+        postgres: PgUserActivityRepository,
+        mysql: MysqlUserActivityRepository
+      })
     },
     {
       provide: ThirdPartyOauthRepository,
-      useClass:
-        DATABASE_DIALECT === 'postgres'
-          ? PgThirdPartyOauthRepository
-          : MongoThirdPartyOauthRepository
+      useClass: byDialect<ThirdPartyOauthRepository>({
+        mongo: MongoThirdPartyOauthRepository,
+        postgres: PgThirdPartyOauthRepository,
+        mysql: MysqlThirdPartyOauthRepository
+      })
     }
   ],
   exports: [

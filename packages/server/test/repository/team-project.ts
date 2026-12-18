@@ -1,3 +1,4 @@
+import { eq } from 'drizzle-orm'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
 import { randomUUID } from 'node:crypto'
@@ -5,6 +6,7 @@ import { setTimeout as delay } from 'node:timers/promises'
 import { Pool } from 'pg'
 import 'reflect-metadata'
 
+import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { DATABASE_URL, MONGO_URI } from '@environments'
 import {
@@ -22,6 +24,7 @@ import {
 } from '@model'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import {
   apiKeyWorkspaces,
@@ -31,11 +34,22 @@ import {
   users
 } from '../../src/database/schema'
 import { MongoProjectRepository } from '../../src/repository/project/mongo-project.repository'
+import { MysqlProjectRepository } from '../../src/repository/project/mysql-project.repository'
 import { PgProjectRepository } from '../../src/repository/project/pg-project.repository'
 import { ProjectRepository } from '../../src/repository/project/project.repository'
 import { MongoTeamRepository } from '../../src/repository/team/mongo-team.repository'
+import { MysqlTeamRepository } from '../../src/repository/team/mysql-team.repository'
 import { PgTeamRepository } from '../../src/repository/team/pg-team.repository'
 import { TeamRepository } from '../../src/repository/team/team.repository'
+import { withMysql } from './mysql'
+
+function duplicate(...fields: string[]) {
+  return (error: unknown) => {
+    assert(error instanceof DuplicateKeyError)
+    assert.deepEqual(error.fields, fields)
+    return true
+  }
+}
 
 export async function teamProjectContract(
   teams: TeamRepository,
@@ -262,6 +276,129 @@ export async function runTeamProjectRepositoryTests() {
   } finally {
     await admin.end()
   }
+  await withMysql('team_project', async db => {
+    const uids = new MysqlUidResolver(db)
+    const teamRepo = new MysqlTeamRepository(db, uids)
+    const projectRepo = new MysqlProjectRepository(db, uids)
+    const [{ id: a }] = await db.insert(my.users).values({ name: 'a' }).$returningId()
+    const [{ id: b }] = await db.insert(my.users).values({ name: 'b' }).$returningId()
+    const owner = String(a)
+    const guest = String(b)
+
+    await assert.rejects(
+      teamRepo.create({ name: 'Ownerless', ownerId: owner, ownerIds: [] }),
+      /at least one owner/
+    )
+    const uid = 'CaseTeam'
+    const [{ id: teamId }] = await db
+      .insert(my.teams)
+      .values({ uid, name: 'Case', ownerId: a, inviteCode: 'Invite' })
+      .$returningId()
+    const settings = { name: 'Case', ownerId: guest, inviteCode: 'invite' }
+    await assert.rejects(
+      teamRepo.create({ ...settings, ownerIds: [guest, guest] }),
+      duplicate('teamId', 'userId')
+    )
+    const other = await teamRepo.create(settings)
+    assert.deepEqual(await teamRepo.findByIds(['caseteam']), [])
+    assert.equal(await teamRepo.findJoinableByInvite(uid, 'invite', 0), null)
+    await assert.rejects(
+      teamRepo.create({ name: 'Duplicate', ownerId: owner, inviteCode: 'Invite' }),
+      duplicate('inviteCode')
+    )
+    await assert.rejects(
+      teamRepo.update([other], { inviteCode: 'Invite' }),
+      duplicate('inviteCode')
+    )
+    assert.equal((await teamRepo.findJoinableByInvite(other, 'invite', 0))?.id, other)
+    await teamRepo.delete(other)
+
+    const [legacy] = await teamRepo.findByIds([uid])
+    assert.equal(await teamRepo.replaceOwners(legacy, [guest, owner]), true)
+    const [team] = await teamRepo.findByIds([uid])
+    assert.deepEqual(team.ownerIds, [guest, owner])
+    await assert.rejects(
+      teamRepo.replaceOwners(team, [owner, owner]),
+      duplicate('teamId', 'userId')
+    )
+    const member = { teamId: uid, memberId: owner, role: 0 }
+    await teamRepo.createMember(member)
+    await assert.rejects(teamRepo.createMember(member), duplicate('teamId', 'memberId'))
+    const emails = ['z@example.test', 'a@example.test']
+    const invites = await teamRepo.createInvitations(uid, emails, 10)
+    assert.deepEqual(
+      invites.map(i => i.email),
+      emails
+    )
+    await assert.rejects(
+      teamRepo.createInvitations(uid, ['new@example.test', emails[0]], 10),
+      duplicate('teamId', 'email')
+    )
+    assert.deepEqual(await teamRepo.findInvitations(uid, ['new@example.test']), [])
+
+    const project = 'CaseProject'
+    const [{ id: projectId }] = await db
+      .insert(my.projects)
+      .values({ uid: project, teamId, name: 'Retained' })
+      .$returningId()
+    assert.equal(await projectRepo.findById('caseproject'), null)
+    assert.equal((await projectRepo.findById(project))?.ownerId, '')
+    const first = { projectId: project, memberId: owner }
+    const second = { projectId: project, memberId: guest }
+    await assert.rejects(
+      projectRepo.addMembers([first, { projectId: project, memberId: '999' }]),
+      (error: { cause?: { errno?: number } }) => error.cause?.errno === 1452
+    )
+    assert.equal(await projectRepo.memberCount(project), 0)
+    await assert.rejects(
+      projectRepo.addMembers([first, first, second]),
+      duplicate('projectId', 'memberId')
+    )
+    assert.equal(await projectRepo.memberCount(project), 2)
+
+    await db.insert(my.brandKits).values({ teamId })
+    await db
+      .insert(my.integrationConnections)
+      .values({ teamId, createdBy: b, provider: 'test', accountId: 'test' })
+    const [{ id: apiKeyId }] = await db
+      .insert(my.apiKeys)
+      .values({
+        name: 'selected',
+        ownerId: b,
+        tokenHash: 'test',
+        scopes: [],
+        workspaceAccess: 'selected'
+      })
+      .$returningId()
+    await db.insert(my.apiKeyWorkspaces).values({ apiKeyId, workspaceId: teamId })
+    await db.insert(my.forms).values({ projectId, teamId })
+    const restricted = (error: { cause?: { errno?: number } }) => error.cause?.errno === 1451
+    await assert.rejects(teamRepo.delete(uid), restricted)
+    await assert.rejects(projectRepo.delete(project), restricted)
+    assert.deepEqual(await teamRepo.findForMember(owner, true), [team])
+    assert.equal((await teamRepo.members([uid])).length, 1)
+    assert.deepEqual(await teamRepo.findInvitationById(invites[0].id), invites[0])
+    assert.equal(await projectRepo.memberCount(project), 2)
+    const related = [my.brandKits, my.integrationConnections, my.apiKeyWorkspaces]
+    for (const table of related) assert.equal((await db.select().from(table)).length, 1)
+
+    await db.delete(my.forms).where(eq(my.forms.projectId, projectId))
+    assert.equal(await projectRepo.delete(project), true)
+    assert.equal(await uids.resolve('projects', project), null)
+    assert.equal(await teamRepo.delete(uid), true)
+    assert.equal(await uids.resolve('teams', uid), null)
+    for (const table of [
+      my.projectMembers,
+      my.teamMembers,
+      my.teamOwners,
+      my.teamInvitations,
+      ...related
+    ])
+      assert.deepEqual(await db.select().from(table), [])
+    assert.equal((await db.select().from(my.apiKeys))[0].workspaceAccess, 'selected')
+
+    await teamProjectContract(teamRepo, projectRepo, owner, guest)
+  })
 }
 if (require.main === module)
   runTeamProjectRepositoryTests().catch(error => {

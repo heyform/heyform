@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 
-import { DATABASE_DIALECT } from '@environments'
-
+import { byDialect } from '../dialect'
 import { MongoProjectRepository } from './mongo-project.repository'
+import { MysqlProjectRepository } from './mysql-project.repository'
 import { PgProjectRepository } from './pg-project.repository'
 import { ProjectRepository } from './project.repository'
 
@@ -10,7 +10,11 @@ import { ProjectRepository } from './project.repository'
   providers: [
     {
       provide: ProjectRepository,
-      useClass: DATABASE_DIALECT === 'postgres' ? PgProjectRepository : MongoProjectRepository
+      useClass: byDialect<ProjectRepository>({
+        mongo: MongoProjectRepository,
+        postgres: PgProjectRepository,
+        mysql: MysqlProjectRepository
+      })
     }
   ],
   exports: [ProjectRepository]

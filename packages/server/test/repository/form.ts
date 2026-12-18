@@ -5,6 +5,7 @@ import { randomUUID } from 'node:crypto'
 import { Pool } from 'pg'
 import 'reflect-metadata'
 
+import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { FormService } from '../../src/service/form.service'
 import { DATABASE_URL, MONGO_URI } from '@environments'
@@ -18,6 +19,7 @@ import {
 } from '@model'
 
 import { DuplicateKeyError } from '../../src/database/duplicate-key-error'
+import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import {
   formAnalytics,
@@ -38,9 +40,13 @@ import { FormRepository, NewForm } from '../../src/repository/form/form.reposito
 import { MongoFormAnalyticRepository } from '../../src/repository/form/mongo-form-analytic.repository'
 import { MongoFormReportRepository } from '../../src/repository/form/mongo-form-report.repository'
 import { MongoFormRepository } from '../../src/repository/form/mongo-form.repository'
+import { MysqlFormAnalyticRepository } from '../../src/repository/form/mysql-form-analytic.repository'
+import { MysqlFormReportRepository } from '../../src/repository/form/mysql-form-report.repository'
+import { MysqlFormRepository } from '../../src/repository/form/mysql-form.repository'
 import { PgFormAnalyticRepository } from '../../src/repository/form/pg-form-analytic.repository'
 import { PgFormReportRepository } from '../../src/repository/form/pg-form-report.repository'
 import { PgFormRepository } from '../../src/repository/form/pg-form.repository'
+import { withMysql } from './mysql'
 
 async function contract(
   repo: FormRepository,
@@ -61,6 +67,11 @@ async function contract(
   assert.equal(id, 'a')
   await assert.rejects(repo.create({ ...data, id: 'a' }), DuplicateKeyError)
   const second = await repo.create({ ...data, name: 'Second' })
+  assert.deepEqual(
+    (await repo.list({ keyword: 'bUDGet' })).map(row => row.id),
+    [id]
+  )
+  assert.deepEqual(await repo.list({ keyword: '%' }), [])
   assert.equal(
     (await repo.list({ ids: [id], projectIds: [projectId], teamIds: [teamId], keyword: '.[' }))[0]
       .id,
@@ -190,6 +201,58 @@ async function contract(
   )
   return id
 }
+
+async function sqlContract(
+  repo: FormRepository,
+  reports: FormReportRepository,
+  analytics: FormAnalyticRepository,
+  data: NewForm
+) {
+  const id = await contract(repo, reports, analytics, data)
+  await assert.rejects(repo.create({ ...data, id }), { name: 'DuplicateKeyError', fields: ['uid'] })
+  await assert.rejects(reports.create({ formId: id, responses: [] }), {
+    name: 'DuplicateKeyError',
+    fields: ['formId']
+  })
+
+  // MariaDB keeps the inserted key order. Compare the same object in reverse order.
+  const path = ['q', 'title']
+  await repo.update([id], {
+    translations: [{ language: 'fr', path, value: { z: [1, 2], a: 'text' } }]
+  })
+  const reordered = await repo.writeTranslations(id, 'fr', [
+    { path, expected: { a: 'text', z: [1, 2] }, value: 'translated' }
+  ])
+  assert.deepEqual(reordered, { acknowledged: true, matchedCount: 1 })
+  const stale = await repo.writeTranslations(id, 'fr', [
+    { path, expected: 'translated', value: 'overwritten' },
+    { path: ['q', '_source', 'title'], expected: 'stale', value: 'changed' }
+  ])
+  assert.equal(stale.matchedCount, 0)
+  assert.equal((await repo.findById(id)).translations.fr.q.title, 'translated')
+
+  assert.equal(await repo.migrateLegacyPassword(id, 'NEW', 'bad'), false)
+  assert.equal(await repo.migrateLegacyPassword(id, 'new ', 'bad'), false)
+  assert.equal(await repo.migrateLegacyPassword(id, 'new', 'new'), false)
+  const passwords = ['one"quoted', 'two\\escaped']
+  const migrated = await Promise.all(passwords.map(p => repo.migrateLegacyPassword(id, 'new', p)))
+  assert.equal(migrated.filter(Boolean).length, 1)
+  assert.deepEqual((await repo.findById(id)).settings, {
+    active: true,
+    languages: ['it'],
+    password: passwords[migrated.indexOf(true)]
+  })
+  return id
+}
+
+async function concurrentVisits(analytics: FormAnalyticRepository, id: string) {
+  const start = new Date()
+  start.setHours(0, 0, 0, 0)
+  const end = new Date(Date.now() + 60_000)
+  await Promise.all(Array.from({ length: 16 }, () => analytics.incrementVisits(id, start, end)))
+  assert.equal(await analytics.averageVisits(id, start, end), 16)
+}
+
 export async function runFormContracts() {
   const name = 'form_' + randomUUID().replace(/-/g, '')
   const conn = await mongoose
@@ -258,20 +321,17 @@ export async function runFormContracts() {
         const repo = new PgFormRepository(db, uids),
           reports = new PgFormReportRepository(db, uids),
           analytics = new PgFormAnalyticRepository(db, uids)
-        const id = await contract(repo, reports, analytics, {
+        const id = await sqlContract(repo, reports, analytics, {
           teamId: team.uid,
           projectId: project.uid,
           memberId: String(owner.id)
         })
         const formId = await uids.resolve('forms', id)
-        const start = new Date()
-        start.setHours(0, 0, 0, 0)
         const lock = await pool.connect()
         try {
           await lock.query('BEGIN')
           await lock.query('SELECT id FROM forms WHERE id = $1 FOR KEY SHARE', [formId])
-          await Promise.all(Array.from({ length: 16 }, () => analytics.incrementVisits(id, start)))
-          assert.equal(await analytics.averageVisits(id, start, new Date(Date.now() + 1000)), 16)
+          await concurrentVisits(analytics, id)
         } finally {
           await lock.query('ROLLBACK')
           lock.release()
@@ -324,6 +384,93 @@ export async function runFormContracts() {
   } finally {
     await admin.end()
   }
+
+  await withMysql('form', async (db, { pool }) => {
+    const uids = new MysqlUidResolver(db)
+    const [{ id: ownerId }] = await db.insert(my.users).values({ name: 'Owner' }).$returningId()
+    const [{ id: teamId }] = await db
+      .insert(my.teams)
+      .values({ uid: 'team', name: 'team', ownerId })
+      .$returningId()
+    await db.insert(my.projects).values({ uid: 'project', name: 'project', ownerId, teamId })
+    const repo = new MysqlFormRepository(db, uids),
+      reports = new MysqlFormReportRepository(db, uids),
+      analytics = new MysqlFormAnalyticRepository(db, uids)
+    const id = await sqlContract(repo, reports, analytics, {
+      teamId: 'team',
+      projectId: 'project',
+      memberId: String(ownerId)
+    })
+    const formId = await uids.resolve('forms', id)
+    const lock = await pool.getConnection()
+    try {
+      await lock.beginTransaction()
+      await lock.query('SELECT id FROM forms WHERE id = ? LOCK IN SHARE MODE', [formId])
+      await concurrentVisits(analytics, id)
+    } finally {
+      await lock.rollback()
+      lock.release()
+    }
+
+    // The DATE key follows the caller's calendar day, even on a UTC connection.
+    await analytics.incrementVisits('missing', new Date(2020, 0, 1))
+    await analytics.incrementVisits(id, new Date(2020, 0, 1))
+    await analytics.incrementVisits(id, new Date(2020, 0, 1, 23, 59, 59))
+    await analytics.incrementVisits(id, new Date(2020, 0, 2))
+    const visits = await db
+      .select({ day: my.formAnalytics.day, visits: my.formAnalytics.totalVisits })
+      .from(my.formAnalytics)
+      .orderBy(my.formAnalytics.day)
+    assert.deepEqual(visits.slice(0, 2), [
+      { day: '2020-01-01', visits: 2 },
+      { day: '2020-01-02', visits: 1 }
+    ])
+    assert.equal(visits.length, 3)
+    assert.equal(
+      await analytics.averageVisits(id, new Date(2020, 0, 2), new Date(Date.now() + 1000)),
+      8.5
+    )
+
+    const [submission] = await db
+      .insert(my.submissions)
+      .values({ formId, title: 'response' })
+      .$returningId()
+    const [integration] = await db
+      .insert(my.integrations)
+      .values({ formId, appId: 'webhook' })
+      .$returningId()
+    await db.insert(my.integrationRecords).values({
+      formId,
+      integrationId: integration.id,
+      submissionId: submission.id,
+      appId: 'webhook',
+      status: 1,
+      attempt: 1,
+      maxAttempts: 1
+    })
+    await db
+      .insert(my.submissionAnswers)
+      .values({ formId, submissionId: submission.id, fieldId: 'name', kind: 'short_text' })
+    await db
+      .insert(my.submissionIpLimits)
+      .values({ formId, ip: '127.0.0.1', count: 1, expiredAt: 100 })
+    assert.equal(await repo.deleteTrashed([id]), false)
+    assert.equal((await db.select().from(my.integrationRecords)).length, 1)
+    await repo.update([id], { values: { status: FormStatusEnum.TRASH } })
+    assert.equal(await repo.deleteTrashed([id]), true)
+    assert.equal(await uids.resolve('forms', id), null)
+    for (const table of [
+      my.forms,
+      my.integrations,
+      my.integrationRecords,
+      my.submissions,
+      my.submissionAnswers,
+      my.submissionIpLimits,
+      my.formReports,
+      my.formAnalytics
+    ])
+      assert.equal((await db.select().from(table)).length, 0)
+  })
 }
 if (require.main === module)
   runFormContracts().catch(error => {

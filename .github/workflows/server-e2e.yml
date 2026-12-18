@@ -17,11 +17,24 @@ concurrency:
 
 jobs:
   e2e:
-    name: HTTP/GraphQL e2e (${{ matrix.dialect }})
+    name: HTTP/GraphQL e2e (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
-        dialect: [mongo, postgres]
+        include:
+          # The mongo job also runs the repository contracts, which use every database.
+          - name: mongo
+            dialect: mongo
+            database_url: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
+          - name: postgres
+            dialect: postgres
+            database_url: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
+          - name: mysql
+            dialect: mysql
+            database_url: mysql://heyform:heyform@127.0.0.1:3306/heyform_e2e?allowPublicKeyRetrieval=true
+          - name: mariadb
+            dialect: mysql
+            database_url: mysql://heyform:heyform@127.0.0.1:3307/heyform_e2e
     # Playwright 1.58.2 supports Ubuntu 24.04 for Chromium headless shell.
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -44,6 +57,33 @@ jobs:
         ports:
           - 5432:5432
 
+      # The server runs migrations at start-up, so wait until MySQL and MariaDB accept queries.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: heyform
+          MYSQL_USER: heyform
+          MYSQL_PASSWORD: heyform
+          MYSQL_DATABASE: heyform_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pheyform"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: heyform
+          MARIADB_USER: heyform
+          MARIADB_PASSWORD: heyform
+          MARIADB_DATABASE: heyform_e2e
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+
       keydb:
         image: eqalpha/keydb:latest
         ports:
@@ -59,7 +99,7 @@ jobs:
       FORM_ENCRYPTION_KEY: ci-form-encryption-key-32-chars-aa
       STRIPE_CONNECT_SECRET_KEY: whsec_ci_e2e
       DATABASE_DIALECT: ${{ matrix.dialect }}
-      DATABASE_URL: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
+      DATABASE_URL: ${{ matrix.database_url }}
       MONGO_URI: mongodb://127.0.0.1:27017/heyform_e2e
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: '6379'

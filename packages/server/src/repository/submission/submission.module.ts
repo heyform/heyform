@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 
-import { DATABASE_DIALECT } from '@environments'
-
+import { byDialect } from '../dialect'
 import { MongoSubmissionRepository } from './mongo-submission.repository'
+import { MysqlSubmissionRepository } from './mysql-submission.repository'
 import { PgSubmissionRepository } from './pg-submission.repository'
 import { SubmissionRepository } from './submission.repository'
 
@@ -10,7 +10,11 @@ import { SubmissionRepository } from './submission.repository'
   providers: [
     {
       provide: SubmissionRepository,
-      useClass: DATABASE_DIALECT === 'postgres' ? PgSubmissionRepository : MongoSubmissionRepository
+      useClass: byDialect<SubmissionRepository>({
+        mongo: MongoSubmissionRepository,
+        postgres: PgSubmissionRepository,
+        mysql: MysqlSubmissionRepository
+      })
     }
   ],
   exports: [SubmissionRepository]

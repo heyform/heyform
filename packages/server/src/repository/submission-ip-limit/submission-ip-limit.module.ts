@@ -1,8 +1,8 @@
 import { Module } from '@nestjs/common'
 
-import { DATABASE_DIALECT } from '@environments'
-
+import { byDialect } from '../dialect'
 import { MongoSubmissionIpLimitRepository } from './mongo-submission-ip-limit.repository'
+import { MysqlSubmissionIpLimitRepository } from './mysql-submission-ip-limit.repository'
 import { PgSubmissionIpLimitRepository } from './pg-submission-ip-limit.repository'
 import { SubmissionIpLimitRepository } from './submission-ip-limit.repository'
 
@@ -10,10 +10,11 @@ import { SubmissionIpLimitRepository } from './submission-ip-limit.repository'
   providers: [
     {
       provide: SubmissionIpLimitRepository,
-      useClass:
-        DATABASE_DIALECT === 'postgres'
-          ? PgSubmissionIpLimitRepository
-          : MongoSubmissionIpLimitRepository
+      useClass: byDialect<SubmissionIpLimitRepository>({
+        mongo: MongoSubmissionIpLimitRepository,
+        postgres: PgSubmissionIpLimitRepository,
+        mysql: MysqlSubmissionIpLimitRepository
+      })
     }
   ],
   exports: [SubmissionIpLimitRepository]
