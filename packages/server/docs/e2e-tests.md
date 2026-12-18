@@ -240,15 +240,15 @@ APP_HOMEPAGE_URL=http://localhost:9157
 
 ### Caller identities in `permission matrix`
 
-| Caller         | In team?     | Team role        | In project?  |
-| -------------- | ------------ | ---------------- | ------------ |
-| `admin`        | yes          | Workspace owner  | yes (owner)  |
-| `workspaceAdmin` | yes (seeded) | `ADMIN` without workspace ownership | yes (added) |
-| `collaborator` | yes (joined) | `COLLABORATOR`   | yes (added)  |
-| `member`       | yes (seeded) | `MEMBER`         | yes (added)  |
-| `teamOnly`     | yes (seeded) | `COLLABORATOR`   | **no**       |
-| `outsider`     | other workspace only | Owner of the other workspace | no |
-| `anonymous`    | no session   | _n/a_            | no           |
+| Caller           | In team?             | Team role                           | In project? |
+| ---------------- | -------------------- | ----------------------------------- | ----------- |
+| `admin`          | yes                  | Workspace owner                     | yes (owner) |
+| `workspaceAdmin` | yes (seeded)         | `ADMIN` without workspace ownership | yes (added) |
+| `collaborator`   | yes (joined)         | `COLLABORATOR`                      | yes (added) |
+| `member`         | yes (seeded)         | `MEMBER`                            | yes (added) |
+| `teamOnly`       | yes (seeded)         | `COLLABORATOR`                      | **no**      |
+| `outsider`       | other workspace only | Owner of the other workspace        | no          |
+| `anonymous`      | no session           | _n/a_                               | no          |
 
 #### Ops probed by the matrix
 
@@ -300,7 +300,7 @@ These are not test bugs — the suite intentionally documents the live behaviour
   `teammembermodels` (and `projectmembermodels` for project membership). This
   is the only piece of the suite that bypasses the public API.
 - **`signUpUser`** in `helpers/fixtures.ts` returns `{ client, id, name,
-  email, password }` so suites can use either the cookie-authenticated client
+email, password }` so suites can use either the cookie-authenticated client
   or the user id (for permission probes / seed targets).
 
 ## How the harness works
