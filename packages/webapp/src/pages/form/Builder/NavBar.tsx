@@ -38,9 +38,9 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
   const { form, updateForm } = useFormStore()
   const isSaving = state.isSyncing || !!state.pendingSaves
   const activity = isTranslating
-    ? t<string>('form.builder.navbar.translating')
+    ? t('form.builder.navbar.translating')
     : isSaving
-      ? t<string>('form.builder.navbar.syncing')
+      ? t('form.builder.navbar.syncing')
       : ''
 
   const { loading, run } = useRequest(
@@ -129,7 +129,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
 
   return (
     <div className="flex h-14 shrink-0 items-center justify-between px-2">
-      <nav aria-label={t<string>('components.breadcrumb')} className="flex min-w-0">
+      <nav aria-label={t('components.breadcrumb')} className="flex min-w-0">
         <ol className="text-secondary flex min-w-0 items-center gap-1.5 text-sm [&>li]:truncate">
           {window.heyform.device.mobile || !md ? (
             <li className="text-primary">
@@ -203,7 +203,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
             <Button.Link
               size="md"
               iconOnly
-              aria-label={t<string>('form.builder.preview.title')}
+              aria-label={t('form.builder.preview.title')}
               onClick={handlePreview}
             >
               <IconPlayerPlay className="h-5 w-5" aria-hidden="true" />
@@ -215,7 +215,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
               className="block lg:hidden"
               size="md"
               iconOnly
-              aria-label={t<string>('form.builder.sidebar.questions')}
+              aria-label={t('form.builder.sidebar.questions')}
               onClick={() => openModal('BuilderLeftSidebarModal')}
             >
               <IconListDetails className="h-5 w-5" />
@@ -227,7 +227,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
               className="hidden sm:block"
               size="md"
               iconOnly
-              aria-label={t<string>('form.share.title')}
+              aria-label={t('form.share.title')}
               onClick={handleShare}
             >
               <IconShare className="h-5 w-5" aria-hidden="true" />

@@ -1,8 +1,8 @@
 import { IconEye, IconEyeClosed } from '@tabler/icons-react'
 import {
-  ChangeEvent,
   CompositionEvent,
   FC,
+  InputEvent,
   InputHTMLAttributes,
   KeyboardEvent,
   ReactNode,
@@ -100,8 +100,8 @@ const InputComponent: FC<InputProps> = ({
   const [value, setValue] = useState<Any>((rawValue ?? '') as Any)
   const [length, setLength] = useState(String(rawValue ?? '').length)
 
-  function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    let newValue = getValue(event)
+  function handleChange(event: InputEvent<HTMLInputElement>) {
+    let newValue = getValue(event.currentTarget)
 
     if (isCountingEnabled) {
       let newLength = helper.isNil(newValue) ? 0 : String(newValue).length
@@ -123,15 +123,15 @@ const InputComponent: FC<InputProps> = ({
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
     if (!lock.current && event.key === 'Enter') {
-      onEnter?.(getValue(event as Any))
+      onEnter?.(getValue(event.currentTarget))
     }
   }
 
-  function getValue(event: ChangeEvent<HTMLInputElement>) {
-    let newValue: any = event.target.value
+  function getValue(input: HTMLInputElement) {
+    let newValue: InputProps['value'] | File = input.value
 
-    if (type === 'file' && helper.isValid(event.target.files)) {
-      newValue = event.target.files![0]
+    if (type === 'file' && input.files) {
+      newValue = input.files[0]
     }
 
     /**
@@ -145,11 +145,11 @@ const InputComponent: FC<InputProps> = ({
         newValue = Number(newValue)
 
         if (helper.isNan(newValue)) {
-          newValue = rawValue as Any
-        } else if (max && newValue > max) {
+          newValue = rawValue
+        } else if (max && newValue > Number(max)) {
           newValue = max
-        } else if (!helper.isNil(min) && newValue < min!) {
-          newValue = min!
+        } else if (min != null && newValue < Number(min)) {
+          newValue = min
         }
       }
     }
@@ -163,7 +163,7 @@ const InputComponent: FC<InputProps> = ({
 
   function handleCompositionEnd(event: CompositionEvent<HTMLInputElement>) {
     lock.current = false
-    onChange?.(getValue(event as Any))
+    onChange?.(getValue(event.currentTarget))
   }
 
   function handleMouseUp() {
@@ -376,8 +376,8 @@ const TextArea: FC<TextAreaProps> = ({
   const [value, setValue] = useState<Any>(normalizedRawValue as Any)
   const [length, setLength] = useState(String(normalizedRawValue).length)
 
-  function handleChange(event: ChangeEvent<HTMLTextAreaElement>) {
-    let newValue = getValue(event)
+  function handleChange(event: InputEvent<HTMLTextAreaElement>) {
+    let newValue = event.currentTarget.value
 
     if (isCountingEnabled) {
       let newLength = newValue.toString().length
@@ -399,12 +399,8 @@ const TextArea: FC<TextAreaProps> = ({
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (!lock.current && event.key === 'Enter') {
-      onEnter?.(getValue(event as Any))
+      onEnter?.(event.currentTarget.value)
     }
-  }
-
-  function getValue(event: ChangeEvent<HTMLTextAreaElement>) {
-    return event.target.value
   }
 
   function handleCompositionStart() {
@@ -413,7 +409,7 @@ const TextArea: FC<TextAreaProps> = ({
 
   function handleCompositionEnd(event: CompositionEvent<HTMLTextAreaElement>) {
     lock.current = false
-    onChange?.(getValue(event as Any))
+    onChange?.(event.currentTarget.value)
   }
 
   function handleMouseUp() {

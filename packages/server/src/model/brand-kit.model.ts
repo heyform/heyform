@@ -5,7 +5,9 @@ import { Document } from 'mongoose'
 import { nanoid } from '@heyform-inc/utils'
 
 @Schema()
-export class BrandKitModel extends Document {
+export class BrandKitModel extends Document<string> {
+  declare readonly id: string
+
   @Prop({ default: () => nanoid(8) })
   _id: string
 

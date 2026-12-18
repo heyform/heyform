@@ -43,7 +43,9 @@ class ServiceModule {}
     ThrottlerModule.forRoot([
       {
         ttl: hs('1m'),
-        limit: 1000
+        limit: 1000,
+        // Allow retries as hits expire without adding a second full TTL on overflow.
+        blockDuration: 0
       }
     ]),
     ServiceModule
@@ -81,18 +83,11 @@ class ResolverModule {}
 export class AppModule implements NestModule {
   public configure(consumer: MiddlewareConsumer): void {
     consumer
-      // Stripe signs the exact bytes it sends, so webhooks need the unparsed body. Nest 10's
-      // middleware matcher doesn't match `payment/(.*)`, which left req.body undefined.
+      // Stripe signs the exact bytes, so read payment POSTs before the form and JSON parsers.
       .apply(RawBodyMiddleware)
-      .forRoutes({
-        path: '/payment/*',
-        method: RequestMethod.POST
-      })
-      // `{*path}` is Nest 11 syntax and matches nothing on Nest 10 (#473). The object form
-      // registers with app.all, which leaves req.url and req.path unchanged, unlike app.use.
-      .apply(FormBodyMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL })
-      .apply(JsonBodyMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL })
+      .forRoutes({ path: '/payment/{*path}', method: RequestMethod.POST })
+      // The object form registers with app.all so req.url and req.path stay intact.
+      .apply(FormBodyMiddleware, JsonBodyMiddleware)
+      .forRoutes({ path: '/{*path}', method: RequestMethod.ALL })
   }
 }

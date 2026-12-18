@@ -14,6 +14,8 @@ export enum IntegrationStatusEnum {
   timestamps: true
 })
 export class IntegrationModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   formId: string
 

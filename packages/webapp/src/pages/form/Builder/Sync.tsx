@@ -32,7 +32,7 @@ function useSaveBuilderValue<T>(
       await save(formId, value ?? [])
     }).catch(err => {
       toast({
-        title: t<string>('components.error.title'),
+        title: t('components.error.title'),
         message: err instanceof Error ? err.message : undefined
       })
     })

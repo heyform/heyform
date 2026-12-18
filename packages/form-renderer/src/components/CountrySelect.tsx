@@ -1,7 +1,7 @@
 import type { Options as PopperOptions } from '@popperjs/core/lib/types'
 import { IconCheck, IconChevronDown, IconChevronUp } from '@tabler/icons-react'
 import clsx from 'clsx'
-import type { CSSProperties, FC, MouseEvent } from 'react'
+import type { CSSProperties, FC, JSX, MouseEvent } from 'react'
 import { startTransition, useCallback, useEffect, useMemo, useState } from 'react'
 
 import { stopEvent, useKey, useTranslation } from '../utils'

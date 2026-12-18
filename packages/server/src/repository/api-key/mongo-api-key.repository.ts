@@ -77,7 +77,11 @@ export class MongoApiKeyRepository extends ApiKeyRepository {
       ...(expectedHash === undefined ? {} : { tokenHash: expectedHash })
     }
     try {
-      const key = await this.model.findOneAndUpdate(filter, { $set: values }, { new: true })
+      const key = await this.model.findOneAndUpdate(
+        filter,
+        { $set: values },
+        { returnDocument: 'after' }
+      )
       return key && domain(key)
     } catch (err) {
       throw toDuplicateKeyError(err) ?? err

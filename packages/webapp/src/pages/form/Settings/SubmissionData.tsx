@@ -8,14 +8,14 @@ export default function FormSettingsSubmissionData() {
 
   return (
     <section id="submissionData" className="pt-10">
-      <h2 className="text-lg font-semibold">{t<string>('form.settings.submissionData.title')}</h2>
+      <h2 className="text-lg font-semibold">{t('form.settings.submissionData.title')}</h2>
 
       <div className="mt-4 space-y-8">
         <Form.Item
           className="[&_[data-slot=content]]:pt-1.5"
           name="allowArchive"
-          label={t<string>('form.settings.general.archive.headline')}
-          description={t<string>('form.settings.general.archive.subHeadline')}
+          label={t('form.settings.general.archive.headline')}
+          description={t('form.settings.general.archive.subHeadline')}
           isInline
         >
           <Switch />
@@ -25,8 +25,8 @@ export default function FormSettingsSubmissionData() {
           <Form.Item
             className="[&_[data-slot=content]]:pt-1.5"
             name="displayIpAddress"
-            label={t<string>('form.settings.access.displayIpAddress.headline')}
-            description={t<string>('form.settings.access.displayIpAddress.subHeadline')}
+            label={t('form.settings.access.displayIpAddress.headline')}
+            description={t('form.settings.access.displayIpAddress.subHeadline')}
             isInline
           >
             <Switch />
@@ -36,8 +36,8 @@ export default function FormSettingsSubmissionData() {
         <Form.Item
           className="[&_[data-slot=content]]:pt-1.5"
           name="generatePseudonymId"
-          label={t<string>('form.settings.general.pseudonymId.headline')}
-          description={t<string>('form.settings.general.pseudonymId.subHeadline')}
+          label={t('form.settings.general.pseudonymId.headline')}
+          description={t('form.settings.general.pseudonymId.subHeadline')}
           isInline
         >
           <Switch />

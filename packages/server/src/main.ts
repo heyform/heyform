@@ -20,7 +20,7 @@ import {
   VIEW_DIR
 } from '@environments'
 import { helper, ms } from '@heyform-inc/utils'
-import { Logger, hbs } from '@utils'
+import { Logger, renderView } from '@utils'
 
 import { AppModule } from './app.module'
 import { AllExceptionsFilter } from './common/filter'
@@ -32,7 +32,7 @@ async function bootstrap() {
 
   if (DATABASE_DIALECT !== 'mongo') app.enableShutdownHooks()
 
-  // Apollo Server 4 expects req.body to be populated before the GraphQL middleware runs.
+  // The Apollo Express adapter expects JSON parsing before the GraphQL middleware.
   app.use('/graphql', bodyParser.json({ limit: '1mb' }))
 
   // REST controllers require JSON parsing before Nest resolves @Body().
@@ -114,7 +114,7 @@ async function bootstrap() {
   )
 
   // Template rendering
-  app.engine('html', hbs.__express)
+  app.engine('html', renderView)
   app.setBaseViewsDir(VIEW_DIR)
   app.setViewEngine('html')
 

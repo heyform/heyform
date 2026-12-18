@@ -84,7 +84,7 @@ export class MongoUserRepository extends UserRepository {
 
   async create(user: NewUser): Promise<string> {
     try {
-      return (await this.users.create(user)).id
+      return (await new this.users(user).save()).id
     } catch (error) {
       throw toDuplicateKeyError(error) ?? error
     }
@@ -221,7 +221,7 @@ export class MongoThirdPartyOauthRepository extends ThirdPartyOauthRepository {
           // grant when both forms exist, keeping existing integration IDs valid.
           { appId, openId, scope: scope || { $in: ['', null] } },
           { $set: { ...changes, scope: scope ?? '' } },
-          { upsert: true, new: true, sort: { scope: -1 } }
+          { upsert: true, returnDocument: 'after', sort: { scope: -1 } }
         )
       ).id
     } catch (error) {

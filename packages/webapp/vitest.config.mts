@@ -17,10 +17,7 @@ export default defineConfig({
       VITE_HOMEPAGE_URL: 'http://localhost',
       VITE_DASHBOARD_URL: 'http://localhost'
     },
-    poolOptions: {
-      threads: {
-        singleThread: true
-      }
-    }
+    pool: 'threads',
+    maxWorkers: 1
   }
 })

@@ -5,6 +5,8 @@ import { Document } from 'mongoose'
   timestamps: true
 })
 export class ThirdPartyOauthModel extends Document {
+  declare readonly id: string
+
   @Prop({
     type: String,
     required: true

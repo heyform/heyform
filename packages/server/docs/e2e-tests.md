@@ -67,7 +67,7 @@ Pass `E2E_KEEP_UP=1` to keep the stack running afterwards.
 ### Option C — CI (GitHub Actions)
 
 `.github/workflows/server-e2e.yml` runs on every pull request and push targeting
-`next` or `main`, and on merge-queue events. It uses Node 22 and pnpm 9 and runs
+`next` or `main`, and on merge-queue events. It uses Node 22 and pnpm 12 and runs
 shared-library, renderer, webapp and server unit tests, server type-checking,
 the production build, and HTTP/GraphQL E2E tests. Server logs are printed on failure.
 There are no path filters, so documentation-only PRs also produce the check.
