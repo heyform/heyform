@@ -11,7 +11,7 @@ import { Button } from './Button'
 interface SignaturePadProps extends Omit<IComponentProps, 'onChange'> {
   value?: string
   penColor?: string
-  onChange?: (value: string) => void
+  onChange?: (value?: string) => void
 }
 
 export const SignaturePad: FC<SignaturePadProps> = ({ value, penColor, onChange }) => {
@@ -25,6 +25,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({ value, penColor, onChange 
 
   function handleClear() {
     signaturePad?.clear()
+    onChange?.(undefined)
   }
 
   function handleEndStroke() {
