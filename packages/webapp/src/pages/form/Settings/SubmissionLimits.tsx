@@ -11,17 +11,17 @@ export default function FormSettingsSubmissionLimits() {
   const countdownItems = useMemo(
     () => [
       {
-        label: t<string>('form.settings.access.countdown.hours'),
+        label: t('form.settings.access.countdown.hours'),
         value: 'h',
         min: 1
       },
       {
-        label: t<string>('form.settings.access.countdown.minutes'),
+        label: t('form.settings.access.countdown.minutes'),
         value: 'm',
         min: 1
       },
       {
-        label: t<string>('form.settings.access.countdown.seconds'),
+        label: t('form.settings.access.countdown.seconds'),
         value: 's',
         min: 1
       }
@@ -32,17 +32,17 @@ export default function FormSettingsSubmissionLimits() {
   const ipLimitTimeItems = useMemo(
     () => [
       {
-        label: t<string>('form.settings.access.countdown.days'),
+        label: t('form.settings.access.countdown.days'),
         value: 'd',
         min: 1
       },
       {
-        label: t<string>('form.settings.access.countdown.hours'),
+        label: t('form.settings.access.countdown.hours'),
         value: 'h',
         min: 1
       },
       {
-        label: t<string>('form.settings.access.countdown.minutes'),
+        label: t('form.settings.access.countdown.minutes'),
         value: 'm',
         min: 1
       }
@@ -52,15 +52,15 @@ export default function FormSettingsSubmissionLimits() {
 
   return (
     <section id="submissionLimits" className="pt-10">
-      <h2 className="text-lg font-semibold">{t<string>('form.settings.submissionLimits.title')}</h2>
+      <h2 className="text-lg font-semibold">{t('form.settings.submissionLimits.title')}</h2>
 
       <div className="mt-4 space-y-8">
         <div>
           <Form.Item
             className="[&_[data-slot=content]]:pt-1.5"
             name="enableTimeLimit"
-            label={t<string>('form.settings.access.countdown.headline')}
-            description={t<string>('form.settings.access.countdown.subHeadline')}
+            label={t('form.settings.access.countdown.headline')}
+            description={t('form.settings.access.countdown.subHeadline')}
             isInline
           >
             <Switch />
@@ -77,8 +77,8 @@ export default function FormSettingsSubmissionLimits() {
           <Form.Item
             className="[&_[data-slot=content]]:pt-1.5"
             name="enableIpLimit"
-            label={t<string>('form.settings.access.limitIP.headline')}
-            description={t<string>('form.settings.access.limitIP.subHeadline')}
+            label={t('form.settings.access.limitIP.headline')}
+            description={t('form.settings.access.limitIP.subHeadline')}
             isInline
           >
             <Switch />
@@ -90,11 +90,11 @@ export default function FormSettingsSubmissionLimits() {
                 <Input
                   type="number"
                   className="[&_[data-slot=number]]:w-16"
-                  trailing={t<string>('form.settings.access.limitIP.times')}
+                  trailing={t('form.settings.access.limitIP.times')}
                 />
               </Form.Item>
 
-              <div>{t<string>('form.settings.access.limitIP.inEvery')}</div>
+              <div>{t('form.settings.access.limitIP.inEvery')}</div>
 
               <Form.Item name="_ipLimitTime">
                 <Input.TypeNumber
@@ -109,8 +109,8 @@ export default function FormSettingsSubmissionLimits() {
             <Form.Item
               className="mt-4 [&_[data-slot=content]]:pt-1.5"
               name="ipLimitByDevice"
-              label={t<string>('form.settings.access.limitIP.byDevice.headline')}
-              description={t<string>('form.settings.access.limitIP.byDevice.subHeadline')}
+              label={t('form.settings.access.limitIP.byDevice.headline')}
+              description={t('form.settings.access.limitIP.byDevice.subHeadline')}
               isInline
             >
               <Switch />
@@ -122,8 +122,8 @@ export default function FormSettingsSubmissionLimits() {
           <Form.Item
             className="[&_[data-slot=content]]:pt-1.5"
             name="enableQuotaLimit"
-            label={t<string>('form.settings.access.quotaLimit.headline')}
-            description={t<string>('form.settings.access.quotaLimit.subHeadline')}
+            label={t('form.settings.access.quotaLimit.headline')}
+            description={t('form.settings.access.quotaLimit.subHeadline')}
             isInline
           >
             <Switch />
@@ -137,7 +137,7 @@ export default function FormSettingsSubmissionLimits() {
                   type: 'number',
                   required: true,
                   min: 1,
-                  message: t<string>('form.settings.access.quotaLimit.invalid')
+                  message: t('form.settings.access.quotaLimit.invalid')
                 }
               ]}
             >

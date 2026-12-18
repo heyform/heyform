@@ -137,12 +137,12 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
     <div data-status={row.status}>
       {row.status === 'outdated' && (
         <Tooltip
-          label={t<string>('form.builder.translations.outdatedTip', {
+          label={t('form.builder.translations.outdatedTip', {
             text: htmlUtils.plain(row.translatedFrom || '')
           })}
         >
           <span>
-            <Badge color="amber">{t<string>('form.builder.translations.outdated')}</Badge>
+            <Badge color="amber">{t('form.builder.translations.outdated')}</Badge>
           </span>
         </Tooltip>
       )}

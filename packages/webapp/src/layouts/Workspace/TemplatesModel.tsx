@@ -161,44 +161,32 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
   const [templateGroups, setTemplateGroups] = useState<TemplateGroupType[]>([])
   const [template, setTemplate] = useState<TemplateType>()
 
-  const { run: importForm } = useRequest(
+  const { loading: importing, run: importForm } = useRequest(
     async (formJson: string) => {
-      try {
-        const result = await FormService.importFromJSON(projectId, formJson)
-        closeModal('CreateFormModal')
-        router.push(`/workspace/${workspaceId}/project/${projectId}/form/${result}/create`)
-      } catch (error) {
+      const formId = await FormService.importFromJSON(projectId, formJson)
+      closeModal('CreateFormModal')
+      router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/create`)
+    },
+    {
+      manual: true,
+      onError: error =>
         toast({
           title: t('components.error.title'),
           message: t(
-            'form.template.importError',
-            'Failed to import form. Please check the JSON format.'
+            error instanceof SyntaxError ? 'form.template.invalidJson' : 'form.template.importError'
           )
         })
-      }
-    },
-    {
-      manual: true
     }
   )
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    event.target.value = ''
 
     const reader = new FileReader()
-    reader.onload = e => {
-      try {
-        const json = e.target?.result as string
-
-        JSON.parse(json)
-        importForm(json)
-      } catch (error) {
-        toast({
-          title: t('components.error.title'),
-          message: t('form.template.invalidJson', 'Invalid JSON format. Please check your file.')
-        })
-      }
+    reader.onload = () => {
+      if (typeof reader.result === 'string') importForm(reader.result)
     }
     reader.onerror = () => {
       toast({
@@ -262,6 +250,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
           ref={fileInputRef}
           className="hidden"
           accept=".json"
+          disabled={importing}
           onChange={handleFileChange}
           aria-label={t('form.template.importJson')}
         />

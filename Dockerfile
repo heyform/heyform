@@ -9,7 +9,7 @@ WORKDIR $APP_PATH
 
 # Keep the package manager and native build toolchain in a shared layer. Both
 # dependency stages inherit this layer, while the final runtime image does not.
-RUN npm install -g pnpm@9.15.9
+RUN npm install -g pnpm@12.29.0
 RUN apk add --no-cache python3 make g++
 
 FROM toolchain AS fetched

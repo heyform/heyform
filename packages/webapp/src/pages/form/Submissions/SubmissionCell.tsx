@@ -385,12 +385,12 @@ const PaymentItem: FC<SubmissionCellProps> = ({ answer, field }) => {
         {isCompleted ? (
           <div className="flex h-6 items-center rounded bg-green-100 pe-2 ps-1 text-sm text-green-800 dark:bg-green-500/15 dark:text-green-400">
             <IconCheck className="h-4 w-4" />
-            <span className="ms-1">{t<string>('form.submissions.paymentSucceeded')}</span>
+            <span className="ms-1">{t('form.submissions.paymentSucceeded')}</span>
           </div>
         ) : (
           <div className="text-primary flex h-6 items-center rounded bg-gray-100 pe-2 ps-1 text-sm dark:bg-white/10">
             <IconClock className="h-4 w-4" />
-            <span className="ms-1">{t<string>('form.submissions.paymentIncomplete')}</span>
+            <span className="ms-1">{t('form.submissions.paymentIncomplete')}</span>
           </div>
         )}
         <bdi className="ms-2" dir="ltr">

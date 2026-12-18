@@ -38,7 +38,7 @@ export default function BuilderSettings() {
       await before
       try {
         const success = await FormService.update(state.formId, change)
-        if (!success) throw new Error(t<string>('components.error.title'))
+        if (!success) throw new Error(t('components.error.title'))
         saved.current[key] = value
       } catch (error) {
         const current = useFormStore.getState().form
@@ -46,7 +46,7 @@ export default function BuilderSettings() {
           updateSettings({ [key]: saved.current[key] })
         }
         toast({
-          title: t<string>('components.error.title'),
+          title: t('components.error.title'),
           message: error instanceof Error ? error.message : undefined
         })
       }
@@ -81,27 +81,27 @@ export default function BuilderSettings() {
             className="-ms-2 lg:hidden"
             iconOnly
             size="sm"
-            aria-label={t<string>('form.builder.views.questions')}
+            aria-label={t('form.builder.views.questions')}
             onClick={() =>
               dispatch({ type: 'setActiveTabName', payload: { activeTabName: 'question' } })
             }
           >
             <IconChevronLeft className="size-5 rtl:rotate-180" />
           </Button.Link>
-          {t<string>('form.settings.title')}
+          {t('form.settings.title')}
         </h2>
         <div className="scrollbar divide-accent-light flex-1 divide-y px-4">
           {GENERAL_SETTING_GROUPS.map(group => (
             <section key={group.title} className="space-y-3 py-4 text-sm/6">
-              <h3 className="font-medium">{t<string>(group.title)}</h3>
+              <h3 className="font-medium">{t(group.title)}</h3>
               {group.controls.map(([name, key]) => {
-                const label = t<string>(`form.settings.${key}.headline`)
+                const label = t(`form.settings.${key}.headline`)
                 const submit = name === 'enableSubmitButtonText'
                 return (
                   <div key={name} className="space-y-2">
                     <div className="flex items-center justify-between gap-3">
                       <Tooltip
-                        label={t<string>(`form.settings.${key}.subHeadline`)}
+                        label={t(`form.settings.${key}.subHeadline`)}
                         contentProps={{
                           side: i18n.dir() === 'rtl' ? 'left' : 'right',
                           className: 'max-w-64'
@@ -126,7 +126,7 @@ export default function BuilderSettings() {
                         <Input
                           aria-label={label}
                           maxLength={40}
-                          placeholder={t<string>('Submit', { lng: state.locale })}
+                          placeholder={t('Submit', { lng: state.locale })}
                           value={draft ?? settings.submitButtonText ?? ''}
                           onFocus={() => setShowSubmit(true)}
                           onChange={(value: string) => {

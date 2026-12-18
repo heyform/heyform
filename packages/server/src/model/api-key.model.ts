@@ -20,6 +20,8 @@ export type WorkspaceAccess = 'all' | 'selected'
 
 @Schema({ collection: 'apikeys' })
 export class ApiKey extends Document {
+  declare readonly id: string
+
   @Prop({ required: true, index: true })
   ownerId: string
 

@@ -37,7 +37,7 @@ export const BuilderLeftSidebarModal = () => {
           className="border-accent-light bg-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 ltr:data-[state=open]:slide-in-from-bottom-[80%] rtl:data-[state=open]:slide-in-from-right-[80%] fixed z-10 flex flex-col rounded-lg border shadow-lg duration-200 ltr:inset-x-0 ltr:bottom-0 ltr:h-[80vh] rtl:inset-y-2 rtl:start-2 rtl:w-72 rtl:max-w-[calc(100vw-1rem)]"
         >
           <Title>
-            <VisuallyHidden>{t<string>('form.builder.sidebar.questions')}</VisuallyHidden>
+            <VisuallyHidden>{t('form.builder.sidebar.questions')}</VisuallyHidden>
           </Title>
           <Description>
             <VisuallyHidden />
@@ -51,7 +51,7 @@ export const BuilderLeftSidebarModal = () => {
             }}
           >
             <IconSettings className="size-5" />
-            {t<string>('form.settings.title')}
+            {t('form.settings.title')}
           </Button.Link>
         </Content>
       </Portal>

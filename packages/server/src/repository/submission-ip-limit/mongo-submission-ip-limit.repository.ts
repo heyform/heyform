@@ -26,7 +26,9 @@ export class MongoSubmissionIpLimitRepository extends SubmissionIpLimitRepositor
   async rekey(formId: string, previousIp: string, ip: string) {
     try {
       return domain(
-        await this.limits.findOneAndUpdate({ formId, ip: previousIp }, { ip }, { new: true })
+        await this.limits
+          .findOneAndUpdate({ formId, ip: previousIp }, { ip }, { returnDocument: 'after' })
+          .exec()
       )
     } catch (error) {
       throw toDuplicateKeyError(error) ?? error

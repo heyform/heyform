@@ -78,7 +78,7 @@ export function MobilePreview({
         className="bg-foreground border-accent-light flex min-h-12 items-center justify-between gap-2 border-b px-4 text-sm"
         onKeyDown={event => event.stopPropagation()}
       >
-        <h2 className="font-medium">{t<string>('form.builder.translations.preview')}</h2>
+        <h2 className="font-medium">{t('form.builder.translations.preview')}</h2>
         <Select
           aria-label={t('form.builder.translations.preview')}
           value={language}

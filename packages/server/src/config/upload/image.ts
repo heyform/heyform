@@ -1,4 +1,4 @@
-import sharp from 'sharp'
+import sharp, { type Sharp } from 'sharp'
 
 export const MAX_REMOTE_IMAGE_BYTES = 10 * 1024 * 1024
 
@@ -21,7 +21,7 @@ export interface SafeImageResult {
   extension: string
 }
 
-function setOutputFormat(pipeline: sharp.Sharp, format: SafeImageFormat): sharp.Sharp {
+function setOutputFormat(pipeline: Sharp, format: SafeImageFormat): Sharp {
   switch (format) {
     case 'gif':
       return pipeline.gif()
@@ -45,7 +45,6 @@ export async function sanitizeRemoteImage(
 
   const image = sharp(buffer, {
     animated: true,
-    failOnError: true,
     limitInputPixels: MAX_INPUT_IMAGE_PIXELS,
     sequentialRead: true
   })

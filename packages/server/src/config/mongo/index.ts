@@ -55,7 +55,7 @@ export class MongoService implements MongooseOptionsFactory {
       uri: MONGO_URI,
       user: MONGO_USER,
       pass: MONGO_PASSWORD,
-      sslCA: MONGO_SSL_CA_PATH as any
+      ca: MONGO_SSL_CA_PATH
     }
   }
 }

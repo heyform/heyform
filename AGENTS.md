@@ -5,7 +5,7 @@ Based on the [local development guide](https://docs.heyform.net/open-source/loca
 ## Requirements
 
 - Node.js 22
-- pnpm 9
+- pnpm 12
 - Docker and Docker Compose
 
 ## Environment variables

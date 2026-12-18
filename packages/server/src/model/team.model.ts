@@ -10,7 +10,9 @@ import type { BrandKit } from '../repository/brand-kit/brand-kit.repository'
 @Schema({
   timestamps: true
 })
-export class TeamModel extends Document {
+export class TeamModel extends Document<string> {
+  declare readonly id: string
+
   @Prop({ default: () => nanoid(8) })
   _id: string
 

@@ -29,13 +29,7 @@ interface RichTextProps extends Omit<ComponentProps, 'onChange'> {
 const MENTION_TRIGGER = '@'
 const RICH_TEXT_TOOLBAR_SELECTOR = '[data-rich-text-toolbar="true"]'
 
-export const RichText: FC<RichTextProps> = ({
-  className,
-  innerRef,
-  placeholder,
-  onChange,
-  ...restProps
-}) => {
+export const RichText: FC<RichTextProps> = ({ className, innerRef, onChange, ...restProps }) => {
   const [keyword, setKeyword] = useState<string>()
   const [inputKey, setInputKey] = useState<string>()
   const [isCompositing, setIsCompositing] = useState(false)
@@ -258,7 +252,6 @@ export const RichText: FC<RichTextProps> = ({
       <div
         ref={innerRef}
         className={cn('rich-text', className)}
-        placeholder={placeholder}
         contentEditable={true}
         suppressContentEditableWarning={true}
         tabIndex={0}

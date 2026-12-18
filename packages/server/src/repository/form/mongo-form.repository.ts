@@ -25,7 +25,11 @@ import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { Form, FormFilter, FormPatch, FormRepository, NewForm } from './form.repository'
 
 function domain(row: FormModel): Form {
-  const result = row.toObject({ virtuals: true, flattenMaps: true, versionKey: false })
+  const result = row.toObject<Form & { _id: string }>({
+    virtuals: true,
+    flattenMaps: true,
+    versionKey: false
+  })
   delete result._id
   return result
 }
