@@ -42,6 +42,7 @@ import { MysqlIntegrationRepository } from '../../src/repository/integration/mys
 import { PgConnectionRepository } from '../../src/repository/integration/pg-connection.repository'
 import { PgIntegrationRepository } from '../../src/repository/integration/pg-integration.repository'
 import { MongoThirdPartyOauthRepository } from '../../src/repository/user/mongo-user.repository'
+import { MysqlThirdPartyOauthRepository } from '../../src/repository/user/mysql-user.repository'
 import { PgThirdPartyOauthRepository } from '../../src/repository/user/pg-user.repository'
 import { ThirdPartyOauthRepository } from '../../src/repository/user/user.repository'
 import { withMysql } from './mysql'
@@ -341,26 +342,7 @@ export async function runIntegrationApiKeyContracts() {
       .values({ formId, title: 'Submission' })
       .$returningId()
     const owner = String(ownerId)
-    // The user domain owns OAuth grants. Only seed and remove the referenced grant here.
-    const oauths: Pick<ThirdPartyOauthRepository, 'create' | 'delete'> = {
-      async create(data) {
-        const [row] = await db.insert(my.thirdPartyOauths).values(data).$returningId()
-        return String(row.id)
-      },
-      async delete(id) {
-        return db.transaction(async tx => {
-          const key = BigInt(id)
-          await tx
-            .update(my.integrations)
-            .set({ thirdPartyOauthId: null })
-            .where(eq(my.integrations.thirdPartyOauthId, key))
-          const [result] = await tx
-            .delete(my.thirdPartyOauths)
-            .where(eq(my.thirdPartyOauths.id, key))
-          return result.affectedRows > 0
-        })
-      }
-    }
+    const oauths = new MysqlThirdPartyOauthRepository(db)
     await contract(
       integrations,
       connections,

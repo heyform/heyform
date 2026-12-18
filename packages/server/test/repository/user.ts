@@ -30,6 +30,7 @@ import {
 } from '../../src/database/schema'
 import { NewApiKey } from '../../src/repository/api-key/api-key.repository'
 import { MongoApiKeyRepository } from '../../src/repository/api-key/mongo-api-key.repository'
+import { MysqlApiKeyRepository } from '../../src/repository/api-key/mysql-api-key.repository'
 import { PgApiKeyRepository } from '../../src/repository/api-key/pg-api-key.repository'
 import {
   MongoSocialAccountRepository,
@@ -289,25 +290,7 @@ export async function mysqlUserContract(db: MysqlDatabase) {
   const oauths = new MysqlThirdPartyOauthRepository(db)
   const count = (id: string) =>
     db.$count(my.userActivities, eq(my.userActivities.userId, BigInt(id)))
-  await contract(
-    repo,
-    activities,
-    accounts,
-    oauths,
-    {
-      create: key => db.insert(my.apiKeys).values({ ...key, ownerId: BigInt(key.ownerId) }),
-      listOwned: id =>
-        db
-          .select()
-          .from(my.apiKeys)
-          .where(eq(my.apiKeys.ownerId, BigInt(id))),
-      findActiveByHash: async hash => {
-        const [key] = await db.select().from(my.apiKeys).where(eq(my.apiKeys.tokenHash, hash))
-        return key ?? null
-      }
-    },
-    count
-  )
+  await contract(repo, activities, accounts, oauths, new MysqlApiKeyRepository(db), count)
 
   // Exercise the startup diagnostic without the generated email key's unique index.
   const legacy = { name: 'Legacy', email: 'legacy@example.test' }
