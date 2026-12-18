@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
-import { MemoryRouter, Route, Routes } from 'react-router-dom'
+import { MemoryRouter, Route, RouterProvider, Routes, createMemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import {
@@ -18,6 +18,7 @@ import { FormService, IntegrationService } from '../src/services'
 
 import { Form } from '../src/components'
 import i18n from '../src/i18n'
+import OAuth from '../src/pages/auth/OAuth'
 import {
   ApiKeyItem,
   ConnectAccount,
@@ -425,6 +426,25 @@ test('builds the authorize URL for the form and app', () => {
   expect(getIntegrationAuthorizeUrl('form 1', 'sheets')).toBe(
     '/api/integrations/oauth/authorize?formId=form+1&appId=sheets'
   )
+})
+
+test('the legacy OAuth route denies access and drops client parameters on return', async () => {
+  const router = createMemoryRouter(
+    [
+      { path: '/oauth/authorize', element: <OAuth /> },
+      { path: '/', element: <div /> }
+    ],
+    {
+      initialEntries: ['/oauth/authorize?client_id=app&redirect_uri=https://example.org&state=123']
+    }
+  )
+  await act(async () => root.render(<RouterProvider router={router} />))
+  expect(container.textContent).toContain(
+    i18n.t('form.integrations.auth.accessDenied', { name: 'HeyForm' })
+  )
+  expect(container.querySelector('button')?.textContent).toBe(i18n.t('dashboard.title'))
+  await act(async () => container.querySelector('button')!.click())
+  expect(router.state.location).toMatchObject({ pathname: '/', search: '' })
 })
 
 // --- delivery log -----------------------------------------------------------
