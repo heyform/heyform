@@ -7,12 +7,14 @@ on:
     branches: [next, main]
   merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
 
 permissions:
   contents: read
 
 concurrency:
-  group: server-e2e-${{ github.ref }}
+  group: server-e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -35,9 +37,8 @@ jobs:
           - name: mariadb
             dialect: mysql
             database_url: mysql://heyform:heyform@127.0.0.1:3307/heyform_e2e
-    # Playwright 1.58.2 supports Ubuntu 24.04 for Chromium headless shell.
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     services:
       # Mongo and KeyDB don't ship dependable healthchecks across image
@@ -169,13 +170,29 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Install Chromium for browser tests
+      - name: Install browsers
         if: matrix.dialect == 'mongo'
-        run: pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium firefox webkit
+          else
+            pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium
+          fi
 
-      - name: Run browser e2e tests
+      - name: Run UI state matrix
         if: matrix.dialect == 'mongo'
+        env:
+          UI_REQUIRE_FULL: '1'
+          UI_ALL_BROWSERS: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: pnpm --filter ./packages/webapp test:browser
+
+      - name: Save UI matrix and browser report
+        if: always() && matrix.dialect == 'mongo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-matrix
+          path: coverage-e2e/ui-matrix/
+          retention-days: 7
 
       - name: Server logs (on failure)
         if: failure()
