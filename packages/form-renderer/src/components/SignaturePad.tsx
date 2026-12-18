@@ -25,6 +25,7 @@ export const SignaturePad: FC<SignaturePadProps> = ({ value, penColor, onChange 
 
   function handleClear() {
     signaturePad?.clear()
+    onChange?.('')
   }
 
   function handleEndStroke() {
