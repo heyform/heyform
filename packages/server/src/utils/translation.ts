@@ -29,6 +29,7 @@ export const TRANSLATION_LANGUAGE_NAMES = {
   pl: 'Polish',
   'pt-br': 'Brazilian Portuguese',
   ru: 'Russian',
+  sv: 'Swedish',
   tr: 'Turkish',
   'zh-cn': 'Simplified Chinese',
   'zh-tw': 'Traditional Chinese'

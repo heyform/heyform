@@ -10,6 +10,7 @@ import ja from './ja'
 import pl from './pl'
 import ptBr from './pt-br'
 import ru from './ru'
+import sv from './sv'
 import tr from './tr'
 import zhCn from './zh-cn'
 import zhTw from './zh-tw'
@@ -45,6 +46,9 @@ export const locales: Record<string, any> = {
   },
   ru: {
     translation: ru
+  },
+  sv: {
+    translation: sv
   },
   tr: {
     translation: tr

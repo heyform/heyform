@@ -74,12 +74,10 @@ function testSpanishIsATranslationLanguage() {
 
 // Every language the form renderer has text for can be a translation
 function testRendererLanguagesAreTranslationLanguages() {
-  assert.deepStrictEqual(normalizeTranslationLanguages(['id', 'cs', 'tr', 'ru', 'RU']), [
-    'id',
-    'cs',
-    'tr',
-    'ru'
-  ])
+  assert.deepStrictEqual(
+    normalizeTranslationLanguages(['id', 'cs', 'tr', 'ru', 'RU', 'sv', 'SV']),
+    ['id', 'cs', 'tr', 'ru', 'sv']
+  )
   assert.deepStrictEqual(normalizeTranslationLanguages(['en-GB']), ['en-gb'])
 }
 
