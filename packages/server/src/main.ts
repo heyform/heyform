@@ -4,11 +4,15 @@ import { NestExpressApplication } from '@nestjs/platform-express'
 import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
 import rateLimit from 'express-rate-limit'
-import helmet from 'helmet'
 import { extname } from 'path'
 import serveStatic from 'serve-static'
 
-import { corsOrigin, getUploadContentDisposition, sanitizeUploadFilename } from '@config'
+import {
+  configureSecurityHeaders,
+  corsOrigin,
+  getUploadContentDisposition,
+  sanitizeUploadFilename
+} from '@config'
 import {
   APP_LISTEN_HOSTNAME,
   APP_LISTEN_PORT,
@@ -148,16 +152,7 @@ async function bootstrap() {
     })
   )
 
-  // Security
-  app.use(
-    helmet({
-      // see https://github.com/helmetjs/helmet#reference
-      frameguard: false,
-      contentSecurityPolicy: false,
-      dnsPrefetchControl: false,
-      referrerPolicy: false
-    })
-  )
+  configureSecurityHeaders(app.getHttpAdapter())
 
   await app.listen(APP_LISTEN_PORT, APP_LISTEN_HOSTNAME, () => {
     Logger.info(
