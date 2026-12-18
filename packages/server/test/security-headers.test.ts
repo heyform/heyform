@@ -36,9 +36,21 @@ async function run() {
     assert.strictEqual(res.getHeader('X-Frame-Options'), 'SAMEORIGIN', path)
     assert.match(csp, /frame-ancestors 'self'/, path)
     assert.match(csp, /object-src 'none'/, path)
-    assert.match(csp, /script-src [^;]*'unsafe-inline'/, path)
-    assert.ok(csp.includes('https://js.stripe.com'))
-    assert.ok(csp.includes('https://www.unpkg.com/@heyform-inc/'))
+    const scriptSrc = csp
+      .split(';')
+      .map(directive => directive.trim().split(/\s+/))
+      .find(([name]) => name === 'script-src')
+    assert.deepStrictEqual(
+      new Set(scriptSrc?.slice(1)),
+      new Set([
+        "'self'",
+        "'unsafe-inline'",
+        'https://js.stripe.com',
+        'https://www.unpkg.com/@heyform-inc/',
+        'https://unpkg.com/@heyform-inc/'
+      ]),
+      path
+    )
     assert.strictEqual(res.getHeader('Referrer-Policy'), 'strict-origin-when-cross-origin')
     assert.strictEqual(res.getHeader('X-DNS-Prefetch-Control'), 'off')
   }
