@@ -17,7 +17,7 @@ export class ScheduleService implements OnApplicationBootstrap {
     private readonly deleteUserAccountSchedule: Queue
   ) {}
   async onApplicationBootstrap(): Promise<any> {
-    if (DATABASE_DIALECT === 'postgres')
+    if (DATABASE_DIALECT !== 'mongo')
       await this.expireIntegrationRecords.add(null, { repeat: { cron: '0 0 * * * *' } })
     await Promise.all([
       this.deleteFormInTrashSchedule.add(null, {

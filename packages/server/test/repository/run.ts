@@ -7,19 +7,24 @@ import { resolve } from 'node:path'
 import { Pool } from 'pg'
 import 'reflect-metadata'
 
+import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { DATABASE_URL, MONGO_URI } from '@environments'
 import { BrandKitModel, BrandKitSchema, UserModel, UserSchema } from '@model'
 
 import { DuplicateKeyError, toDuplicateKeyError } from '../../src/database/duplicate-key-error'
 import { isValidEntityId, parsePgEntityId } from '../../src/database/entity-id'
+import { assertSupportedVersion, jsonEquals } from '../../src/database/mysql'
+import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
 import { brandKits, forms, projects, teams, users } from '../../src/database/schema'
 import { BrandKitRepository } from '../../src/repository/brand-kit/brand-kit.repository'
 import { MongoBrandKitRepository } from '../../src/repository/brand-kit/mongo-brand-kit.repository'
+import { MysqlBrandKitRepository } from '../../src/repository/brand-kit/mysql-brand-kit.repository'
 import { PgBrandKitRepository } from '../../src/repository/brand-kit/pg-brand-kit.repository'
 import { runFormContracts } from './form'
 import { runIntegrationApiKeyContracts } from './integration-api-key'
+import { withMysql } from './mysql'
 import { runSubmissionContracts } from './submission'
 import { runTeamProjectRepositoryTests } from './team-project'
 import { mongoUserContract, pgUserContract } from './user'
@@ -166,10 +171,89 @@ async function postgres(name: string) {
   }
 }
 
+async function mysql() {
+  for (const [version, flavor] of [
+    ['8.4.0', 'mysql'],
+    ['9.1.0', 'mysql'],
+    ['11.4.2-MariaDB-ubu2404', 'mariadb'],
+    ['12.0.1-MariaDB', 'mariadb']
+  ])
+    assert.equal(assertSupportedVersion(version), flavor)
+  for (const version of ['8.0.40', '5.7.44', '10.11.8-MariaDB', '11.3.2-MariaDB'])
+    assert.throws(() => assertSupportedVersion(version), /or later is required/)
+
+  await withMysql('repo', async (db, { pool }) => {
+    // Case-sensitive like PostgreSQL: nanoid uids differ only by case.
+    const [[collation]] = (await pool.query(
+      'SELECT @@collation_database AS c, @@session.time_zone AS tz'
+    )) as any
+    assert.deepEqual(collation, { c: 'utf8mb4_bin', tz: '+00:00' })
+
+    const uids = new MysqlUidResolver(db)
+    assert.equal(await uids.resolve('teams', 'invalid!'), null)
+    assert.equal(await uids.resolve('teams', 'missing'), null)
+    const user = { name: 'Owner', email: 'owner@example.test' }
+    const [{ id: ownerId }] = await db.insert(my.users).values(user).$returningId()
+    await assert.rejects(db.insert(my.users).values(user).execute(), emailCollision)
+    // Empty and differently cased emails don't collide.
+    await db.insert(my.users).values([
+      { name: 'Blank', email: '' },
+      { name: 'Blank', email: '' },
+      { name: 'Cased', email: 'OWNER@example.test' }
+    ])
+    const [{ id: teamId }] = await db
+      .insert(my.teams)
+      .values({ ownerId, name: 'Workspace', uid: 'CaseUid' })
+      .$returningId()
+    await db.insert(my.teams).values({ ownerId, name: 'Other case', uid: 'caseuid' })
+    await assert.rejects(
+      db.insert(my.teams).values({ ownerId, name: 'Duplicate', uid: 'CaseUid' }).execute(),
+      (err: unknown) => {
+        assert.deepEqual(toDuplicateKeyError(err)?.fields, ['uid'])
+        return true
+      }
+    )
+    // Long OAuth scopes are unique through a hash column.
+    const oauth = { appId: 'app', openId: 'user', scope: 'scope '.repeat(500) }
+    await db.insert(my.thirdPartyOauths).values(oauth)
+    await assert.rejects(db.insert(my.thirdPartyOauths).values(oauth).execute(), (err: unknown) => {
+      assert.deepEqual(toDuplicateKeyError(err)?.fields, ['appId', 'openId', 'scope'])
+      return true
+    })
+
+    const [row] = await db
+      .select({ uid: my.teams.uid, createdAt: my.teams.createdAt })
+      .from(my.teams)
+      .where(eq(my.teams.id, teamId))
+    assert(Math.abs(row.createdAt.getTime() - Date.now()) < 60_000, 'created_at is stored in UTC')
+    await contract(new MysqlBrandKitRepository(db, uids), row.uid)
+    const [{ id: kitTeamId }] = await db
+      .select({ id: my.teams.id })
+      .from(my.teams)
+      .where(eq(my.teams.uid, row.uid))
+    await db.insert(my.brandKits).values({ teamId: kitTeamId, theme: { b: 1, a: [1, 'x'] } as any })
+    const [match] = await db
+      .select({ id: my.brandKits.id })
+      .from(my.brandKits)
+      .where(jsonEquals(db, my.brandKits.theme, { a: [1, 'x'], b: 1 }))
+    assert(match, 'jsonEquals ignores key order')
+    await db.delete(my.teams).where(eq(my.teams.id, kitTeamId))
+    assert.deepEqual(
+      await db.select().from(my.brandKits).where(eq(my.brandKits.teamId, kitTeamId)),
+      []
+    )
+    assert.equal(await uids.resolve('teams', row.uid), kitTeamId)
+    uids.invalidate('teams', row.uid)
+    assert.equal(await uids.resolve('teams', row.uid), null)
+  })
+}
+
 async function main() {
   assert.equal(isValidEntityId('abcdefABCDEF012345678901', 'mongo'), true)
   assert.equal(isValidEntityId('12', 'mongo'), false)
   assert.equal(isValidEntityId('9223372036854775807', 'postgres'), true)
+  assert.equal(isValidEntityId('9223372036854775807', 'mysql'), true)
+  assert.equal(isValidEntityId('abcdefABCDEF012345678901', 'mysql'), false)
   for (const value of ['9223372036854775808', '0', '-1', '1.2', 'abc', '', '01']) {
     assert.equal(parsePgEntityId(value), null)
     assert.equal(isValidEntityId(value, 'postgres'), false)
@@ -177,11 +261,12 @@ async function main() {
   const name = 'repo_' + randomUUID().replace(/-/g, '')
   await mongo(name)
   await postgres(name)
+  await mysql()
   await runTeamProjectRepositoryTests()
   await runFormContracts()
   await runSubmissionContracts()
   await runIntegrationApiKeyContracts()
-  console.log('MongoDB and PostgreSQL repository contracts passed')
+  console.log('MongoDB, PostgreSQL, MySQL and MariaDB repository contracts passed')
 }
 
 main().catch(err => {

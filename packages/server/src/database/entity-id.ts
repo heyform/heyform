@@ -7,7 +7,8 @@ export function parsePgEntityId(id: string): bigint | null {
 }
 
 export function isValidEntityId(id: string, driver = DATABASE_DIALECT): boolean {
-  return driver === 'postgres'
+  // MySQL uses the same int8 IDs as PostgreSQL.
+  return driver === 'postgres' || driver === 'mysql'
     ? parsePgEntityId(id) !== null
     : typeof id === 'string' && /^[\da-f]{24}$/i.test(id)
 }

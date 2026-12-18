@@ -30,7 +30,7 @@ async function bootstrap() {
     bodyParser: false
   })
 
-  if (DATABASE_DIALECT === 'postgres') app.enableShutdownHooks()
+  if (DATABASE_DIALECT !== 'mongo') app.enableShutdownHooks()
 
   // Apollo Server 4 expects req.body to be populated before the GraphQL middleware runs.
   app.use('/graphql', bodyParser.json({ limit: '1mb' }))

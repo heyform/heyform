@@ -1,3 +1,5 @@
+import { duplicateKeyFields } from './mysql/unique-keys'
+
 export class DuplicateKeyError extends Error {
   constructor(
     readonly fields: string[],
@@ -17,6 +19,8 @@ export function toDuplicateKeyError(err: unknown): DuplicateKeyError | null {
     keyValue?: object
     detail?: string
     constraint?: string
+    errno?: number
+    message?: string
     cause?: unknown
   }
   if (error.code === 11000) {
@@ -28,6 +32,11 @@ export function toDuplicateKeyError(err: unknown): DuplicateKeyError | null {
       ?.split(', ')
       .map(name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase()))
     return new DuplicateKeyError(fields || [], error.constraint)
+  }
+  // MySQL and MariaDB ER_DUP_ENTRY
+  if (error.errno === 1062) {
+    const { fields, constraint } = duplicateKeyFields(error.message || '')
+    return new DuplicateKeyError(fields, constraint)
   }
   return error.cause && error.cause !== err ? toDuplicateKeyError(error.cause) : null
 }

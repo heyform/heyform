@@ -14,6 +14,30 @@ services:
     volumes:
       - postgres_data:/var/lib/postgresql/data
 
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: heyform
+      MYSQL_USER: heyform
+      MYSQL_PASSWORD: heyform
+      MYSQL_DATABASE: heyform
+    ports:
+      - '127.0.0.1:3306:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  mariadb:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: heyform
+      MARIADB_USER: heyform
+      MARIADB_PASSWORD: heyform
+      MARIADB_DATABASE: heyform
+    ports:
+      - '127.0.0.1:3307:3306'
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
   mongo:
     image: percona/percona-server-mongodb:latest
     restart: always
@@ -35,5 +59,7 @@ services:
 
 volumes:
   postgres_data:
+  mysql_data:
+  mariadb_data:
   mongodb_data:
   redis_data:

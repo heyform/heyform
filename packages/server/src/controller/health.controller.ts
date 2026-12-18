@@ -6,7 +6,7 @@ import type { Connection } from 'mongoose'
 import { DATABASE_DIALECT } from '@environments'
 import { RedisService } from '@service'
 
-import { PostgresPool } from '../database/database.module'
+import { MysqlPool, PostgresPool } from '../database/database.module'
 
 interface HealthResponse {
   status: 'ok' | 'down'
@@ -19,6 +19,7 @@ interface ReadinessResponse extends HealthResponse {
   checks: {
     mongo?: 'up' | 'down'
     postgres?: 'up' | 'down'
+    mysql?: 'up' | 'down'
     redis: 'up' | 'down'
   }
 }
@@ -27,8 +28,10 @@ interface ReadinessResponse extends HealthResponse {
 export class HealthController {
   constructor(
     private readonly redisService: RedisService,
-    @Inject(DATABASE_DIALECT === 'postgres' ? PostgresPool : getConnectionToken())
-    private readonly database: Connection | PostgresPool
+    @Inject(
+      { postgres: PostgresPool, mysql: MysqlPool, mongo: getConnectionToken() }[DATABASE_DIALECT]
+    )
+    private readonly database: Connection | PostgresPool | MysqlPool
   ) {}
 
   @Get('/health')
@@ -50,6 +53,9 @@ export class HealthController {
       if (DATABASE_DIALECT === 'postgres') {
         const probe = { text: 'SELECT 1', query_timeout: 3000 }
         await (this.database as PostgresPool).query(probe)
+        database = 'up'
+      } else if (DATABASE_DIALECT === 'mysql') {
+        await (this.database as MysqlPool).query({ sql: 'SELECT 1', timeout: 3000 })
         database = 'up'
       } else if ((this.database as Connection).readyState === 1) {
         database = 'up'
