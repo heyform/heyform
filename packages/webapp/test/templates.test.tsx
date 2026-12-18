@@ -5,7 +5,16 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { FormService } from '../src/services'
+import { apollo } from '../src/utils'
 
+import {
+  CREATE_FORM_GQL,
+  MOVE_FORM_TO_TRASH_GQL,
+  UPDATE_FORM_HIDDEN_FIELDS_GQL,
+  UPDATE_FORM_SCHEMAS_GQL,
+  UPDATE_FORM_THEME_GQL,
+  UPDATE_FORM_VARIABLES_GQL
+} from '../src/consts'
 import i18n from '../src/i18n'
 import TemplatesModel from '../src/layouts/Workspace/TemplatesModel'
 import type { TemplateType } from '../src/types'
@@ -40,6 +49,7 @@ async function render() {
             path="/workspace/:workspaceId/project/:projectId/"
             element={<TemplatesModel onBack={() => {}} />}
           />
+          <Route path="/workspace/w/project/p/form/new-form/create" element={<div>Builder</div>} />
         </Routes>
       </MemoryRouter>
     )
@@ -52,6 +62,88 @@ test('an empty library offers JSON import without empty category sections', asyn
   expect(container.querySelectorAll('ul')).toHaveLength(0)
   expect(container.querySelector('input[type=file]')).not.toBeNull()
 })
+
+test('importing JSON creates a draft in the current project and opens the builder', async () => {
+  vi.spyOn(FormService, 'templates').mockResolvedValue([])
+  const mutate = vi
+    .spyOn(apollo, 'mutate')
+    .mockResolvedValueOnce('new-form')
+    .mockResolvedValue(true)
+  const data = {
+    id: 'old-form',
+    projectId: 'old-project',
+    name: 'Survey',
+    fields: [{ id: 'q', kind: 'short_text', title: ['Name'] }],
+    settings: { active: true, locale: 'fr' },
+    logics: [{ fieldId: 'q', payloads: [] }],
+    hiddenFields: [{ id: 'source', name: 'Source' }],
+    variables: [{ id: 'score', name: 'Score', kind: 'number', value: 0 }],
+    themeSettings: {
+      formId: 'old-form',
+      theme: { backgroundColor: '#ffffff' },
+      logo: 'https://example.org/logo.png'
+    }
+  }
+  await render()
+  const input = container.querySelector<HTMLInputElement>('input[type=file]')!
+  Object.defineProperty(input, 'files', { value: [new File([JSON.stringify(data)], 'form.json')] })
+  await act(async () => {
+    input.dispatchEvent(new Event('change', { bubbles: true }))
+    await vi.waitFor(() => expect(mutate).toHaveBeenCalled())
+  })
+
+  expect(
+    mutate.mock.calls.map(([options]) => [options.mutation, options.variables?.input])
+  ).toEqual([
+    [
+      CREATE_FORM_GQL,
+      { projectId: 'p', name: 'Survey', locale: 'fr', kind: 1, interactiveMode: 1 }
+    ],
+    [
+      UPDATE_FORM_SCHEMAS_GQL,
+      { formId: 'new-form', version: 0, drafts: data.fields, logics: data.logics }
+    ],
+    [UPDATE_FORM_HIDDEN_FIELDS_GQL, { formId: 'new-form', hiddenFields: data.hiddenFields }],
+    [UPDATE_FORM_VARIABLES_GQL, { formId: 'new-form', variables: data.variables }],
+    [
+      UPDATE_FORM_THEME_GQL,
+      { formId: 'new-form', theme: data.themeSettings.theme, logo: data.themeSettings.logo }
+    ]
+  ])
+  expect(container.textContent).toBe('Builder')
+})
+
+test('invalid JSON and malformed form fields do not create a form', async () => {
+  const mutate = vi.spyOn(apollo, 'mutate').mockRejectedValue(new Error('Unexpected mutation'))
+  for (const json of [
+    '{',
+    'null',
+    '{"name":"Survey","fields":[]}',
+    '{"name":"Survey","fields":[{}]}'
+  ]) {
+    await expect(FormService.importFromJSON('p', json)).rejects.toThrow()
+  }
+  expect(mutate).not.toHaveBeenCalled()
+})
+
+test('a rejected draft moves only the new form to the trash', async () => {
+  const mutate = vi
+    .spyOn(apollo, 'mutate')
+    .mockResolvedValueOnce('new-form')
+    .mockRejectedValueOnce(new Error('Invalid draft'))
+    .mockResolvedValue(true)
+  const json = JSON.stringify({
+    id: 'old-form',
+    name: 'Survey',
+    fields: [{ id: 'q', kind: 'short_text' }]
+  })
+  await expect(FormService.importFromJSON('p', json)).rejects.toThrow('Invalid draft')
+  expect(mutate).toHaveBeenLastCalledWith({
+    mutation: MOVE_FORM_TO_TRASH_GQL,
+    variables: { input: { formId: 'new-form' } }
+  })
+})
+
 test('available templates appear as accessible cards under their populated category', async () => {
   vi.spyOn(FormService, 'templates').mockResolvedValue([
     { id: 'survey', name: 'Market Research Survey', category: 'Survey' } as TemplateType
