@@ -14,6 +14,7 @@ import ja from '@/locales/ja.json'
 import pl from '@/locales/pl.json'
 import ptBR from '@/locales/pt-br.json'
 import ru from '@/locales/ru.json'
+import sv from '@/locales/sv.json'
 import zhCN from '@/locales/zh-cn.json'
 import zhTW from '@/locales/zh-tw.json'
 
@@ -77,6 +78,12 @@ const resources = {
     translation: {
       ...ru,
       ...locales.ru.translation
+    }
+  },
+  sv: {
+    translation: {
+      ...sv,
+      ...locales.sv.translation
     }
   },
   'zh-cn': {

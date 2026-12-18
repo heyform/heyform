@@ -1765,6 +1765,13 @@ export const DATE_FORMATS = {
     time: 'HH:mm',
     date: 'DD.MM.YYYY HH:mm'
   },
+  sv: {
+    year: 'YYYY',
+    month: 'MMMM',
+    day: 'YYYY-MM-DD',
+    time: 'HH:mm',
+    date: 'YYYY-MM-DD HH:mm'
+  },
   'zh-cn': {
     year: 'YYYY年',
     month: 'MMMM',

@@ -1,0 +1,1926 @@
+{
+  "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Ryska"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "Svenska"
+    },
+    "de": {
+      "original": "Deutsch",
+      "translated": "Tyska"
+    },
+    "en": {
+      "original": "English",
+      "translated": "Engelska"
+    },
+    "fr": {
+      "original": "Français",
+      "translated": "Franska"
+    },
+    "it": {
+      "original": "Italiano",
+      "translated": "Italienska"
+    },
+    "ja": {
+      "original": "日本語",
+      "translated": "Japanska"
+    },
+    "pl": {
+      "original": "Polski",
+      "translated": "Polska"
+    },
+    "zh-cn": {
+      "original": "简体中文",
+      "translated": "Förenklad kinesiska"
+    },
+    "zh-tw": {
+      "original": "繁體中文",
+      "translated": "Traditionell kinesiska"
+    },
+    "pt-br": {
+      "original": "Português (Brasil)",
+      "translated": "Brasiliansk portugisiska"
+    },
+    "es": {
+      "original": "Español",
+      "translated": "Spanska"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "Tjeckiska"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "Indonesiska"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "Turkiska"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "Engelska (USA)"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "Engelska (Storbritannien)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabiska"
+    }
+  },
+  "timezones": {
+    "niue": "Niue",
+    "samoa": "Samoa",
+    "cookislands": "Cooköarna",
+    "hawaiialeutian": "Hawaii-Aleuterna",
+    "tahiti": "Tahiti",
+    "marquesas": "Marquesasöarna",
+    "gambier": "Gambieröarna",
+    "hawaiialeutianadak": "Hawaii-Aleuterna (Adak)",
+    "anchorage": "Anchorage",
+    "juneau": "Juneau",
+    "metlakatla": "Metlakatla",
+    "nome": "Nome",
+    "sitka": "Sitka",
+    "yakutat": "Yakutat",
+    "pitcairn": "Pitcairnöarna",
+    "mexicanpacific": "Mexikansk stillahavstid",
+    "dawsoncreek": "Dawson Creek",
+    "fortnelson": "Fort Nelson",
+    "phoenix": "Phoenix",
+    "losangeles": "Los Angeles",
+    "tijuana": "Tijuana",
+    "vancouver": "Vancouver",
+    "dawson": "Dawson",
+    "whitehorse": "Whitehorse",
+    "belize": "Belize",
+    "costarica": "Costa Rica",
+    "elsalvador": "El Salvador",
+    "guatemala": "Guatemala",
+    "managua": "Managua",
+    "regina": "Regina",
+    "swiftcurrent": "Swift Current",
+    "tegucigalpa": "Tegucigalpa",
+    "easterisland": "Påskön",
+    "galapagos": "Galápagosöarna",
+    "chihuahua": "Chihuahua",
+    "mazatlan": "Mazatlán",
+    "boise": "Boise",
+    "cambridgebay": "Cambridge Bay",
+    "denver": "Denver",
+    "edmonton": "Edmonton",
+    "inuvik": "Inuvik",
+    "ojinaga": "Ojinaga",
+    "yellowknife": "Yellowknife",
+    "eirunepe": "Eirunepé",
+    "riobranco": "Rio Branco",
+    "bahiabanderas": "Bahía de Banderas",
+    "beulahnorthdakota": "Beulah, North Dakota",
+    "centernorthdakota": "Center, North Dakota",
+    "chicago": "Chicago",
+    "knoxindiana": "Knox, Indiana",
+    "matamoros": "Matamoros",
+    "menominee": "Menominee",
+    "merida": "Mérida",
+    "mexicocity": "Mexico City",
+    "monterrey": "Monterrey",
+    "newsalemnorthdakota": "New Salem, North Dakota",
+    "rainyriver": "Rainy River",
+    "rankininlet": "Rankin Inlet",
+    "resolute": "Resolute",
+    "tellcityindiana": "Tell City, Indiana",
+    "winnipeg": "Winnipeg",
+    "colombia": "Colombia",
+    "cancun": "Cancún",
+    "jamaica": "Jamaica",
+    "panama": "Panama",
+    "ecuador": "Ecuador",
+    "peru": "Peru",
+    "boavista": "Boa Vista",
+    "campogrande": "Campo Grande",
+    "cuiaba": "Cuiabá",
+    "manaus": "Manaus",
+    "portovelho": "Porto Velho",
+    "barbados": "Barbados",
+    "martinique": "Martinique",
+    "puertorico": "Puerto Rico",
+    "santodomingo": "Santo Domingo",
+    "bolivia": "Bolivia",
+    "chile": "Chile",
+    "cuba": "Kuba",
+    "detroit": "Detroit",
+    "grandturk": "Grand Turk",
+    "indianapolis": "Indianapolis",
+    "iqaluit": "Iqaluit",
+    "louisville": "Louisville",
+    "marengoindiana": "Marengo, Indiana",
+    "monticellokentucky": "Monticello, Kentucky",
+    "newyork": "New York",
+    "nipigon": "Nipigon",
+    "pangnirtung": "Pangnirtung",
+    "petersburgindiana": "Petersburg, Indiana",
+    "portauprince": "Port-au-Prince",
+    "thunderbay": "Thunder Bay",
+    "toronto": "Toronto",
+    "vevayindiana": "Vevay, Indiana",
+    "vincennesindiana": "Vincennes, Indiana",
+    "winamacindiana": "Winamac, Indiana",
+    "guyana": "Guyana",
+    "paraguay": "Paraguay",
+    "venezuela": "Venezuela",
+    "buenosaires": "Buenos Aires",
+    "catamarca": "Catamarca",
+    "cordoba": "Córdoba",
+    "jujuy": "Jujuy",
+    "larioja": "La Rioja",
+    "mendoza": "Mendoza",
+    "riogallegos": "Río Gallegos",
+    "salta": "Salta",
+    "sanjuan": "San Juan",
+    "sanluis": "San Luis",
+    "tucuman": "Tucumán",
+    "ushuaia": "Ushuaia",
+    "bermuda": "Bermuda",
+    "glacebay": "Glace Bay",
+    "goosebay": "Goose Bay",
+    "halifax": "Halifax",
+    "moncton": "Moncton",
+    "thule": "Thule",
+    "araguaina": "Araguaína",
+    "bahia": "Bahia",
+    "belem": "Belém",
+    "fortaleza": "Fortaleza",
+    "maceio": "Maceió",
+    "recife": "Recife",
+    "santarem": "Santarém",
+    "saopaulo": "São Paulo",
+    "falklandislands": "Falklandsöarna",
+    "frenchguiana": "Franska Guyana",
+    "palmer": "Palmer",
+    "puntaarenas": "Punta Arenas",
+    "rothera": "Rothera",
+    "suriname": "Surinam",
+    "uruguay": "Uruguay",
+    "newfoundland": "Newfoundland",
+    "fernandodenoronha": "Fernando de Noronha",
+    "southgeorgia": "Sydgeorgien",
+    "stpierremiquelon": "Saint-Pierre och Miquelon",
+    "westgreenland": "Västgrönland",
+    "capeverde": "Kap Verde",
+    "azores": "Azorerna",
+    "coordinateduniversal": "Koordinerad universell tid",
+    "eastgreenland": "Östgrönland",
+    "greenwichmean": "Greenwichtid",
+    "abidjan": "Abidjan",
+    "bissau": "Bissau",
+    "danmarkshavn": "Danmarkshavn",
+    "monrovia": "Monrovia",
+    "reykjavik": "Reykjavik",
+    "sãotomé": "São Tomé",
+    "algiers": "Alger",
+    "tunis": "Tunis",
+    "ireland": "Irland",
+    "morocco": "Marocko",
+    "unitedkingdom": "Storbritannien",
+    "lagos": "Lagos",
+    "ndjamena": "N'Djamena",
+    "canary": "Kanarieöarna",
+    "faroe": "Färöarna",
+    "lisbon": "Lissabon",
+    "madeira": "Madeira",
+    "westernsahara": "Västsahara",
+    "juba": "Juba",
+    "khartoum": "Khartoum",
+    "maputo": "Maputo",
+    "windhoek": "Windhoek",
+    "amsterdam": "Amsterdam",
+    "andorra": "Andorra",
+    "belgrade": "Belgrad",
+    "berlin": "Berlin",
+    "brussels": "Bryssel",
+    "budapest": "Budapest",
+    "ceuta": "Ceuta",
+    "copenhagen": "Köpenhamn",
+    "gibraltar": "Gibraltar",
+    "luxembourg": "Luxemburg",
+    "madrid": "Madrid",
+    "malta": "Malta",
+    "monaco": "Monaco",
+    "oslo": "Oslo",
+    "paris": "Paris",
+    "prague": "Prag",
+    "rome": "Rom",
+    "stockholm": "Stockholm",
+    "tirane": "Tirana",
+    "vienna": "Wien",
+    "warsaw": "Warszawa",
+    "zurich": "Zürich",
+    "cairo": "Kairo",
+    "kaliningrad": "Kaliningrad",
+    "tripoli": "Tripoli",
+    "southafrica": "Sydafrika",
+    "troll": "Troll",
+    "baghdad": "Bagdad",
+    "qatar": "Qatar",
+    "riyadh": "Riyadh",
+    "eastAfrica": "Östafrika",
+    "amman": "Amman",
+    "athens": "Aten",
+    "beirut": "Beirut",
+    "bucharest": "Bukarest",
+    "chisinau": "Chișinău",
+    "damascus": "Damaskus",
+    "gaza": "Gaza",
+    "hebron": "Hebron",
+    "helsinki": "Helsingfors",
+    "kiev": "Kyiv",
+    "nicosia": "Nicosia",
+    "riga": "Riga",
+    "sofia": "Sofia",
+    "tallinn": "Tallinn",
+    "uzhhorod": "Uzjhorod",
+    "vilnius": "Vilnius",
+    "zaporozhye": "Zaporizjzja",
+    "famagusta": "Famagusta",
+    "israel": "Israel",
+    "kirov": "Kirov",
+    "minsk": "Minsk",
+    "moscow": "Moskva",
+    "simferopol": "Simferopol",
+    "turkey": "Turkiet",
+    "volgograd": "Volgograd",
+    "armenia": "Armenien",
+    "astrakhan": "Astrachan",
+    "azerbaijan": "Azerbajdzjan",
+    "georgia": "Georgien",
+    "gulf": "Persiska viken",
+    "mauritius": "Mauritius",
+    "réunion": "Réunion",
+    "samara": "Samara",
+    "saratov": "Saratov",
+    "seychelles": "Seychellerna",
+    "ulyanovsk": "Uljanovsk",
+    "afghanistan": "Afghanistan",
+    "iran": "Iran",
+    "frenchSouthernAntarctic": "Franska sydterritorierna",
+    "maldives": "Maldiverna",
+    "mawson": "Mawson",
+    "pakistan": "Pakistan",
+    "tajikistan": "Tadzjikistan",
+    "turkmenistan": "Turkmenistan",
+    "samarkand": "Samarkand",
+    "tashkent": "Tasjkent",
+    "aktau": "Aktau",
+    "aqtobe": "Aqtöbe",
+    "atyrau": "Atyrau",
+    "oral": "Oral",
+    "qyzylorda": "Qyzylorda",
+    "yekaterinburg": "Jekaterinburg",
+    "colombo": "Colombo",
+    "kolkata": "Kolkata",
+    "nepal": "Nepal",
+    "bangladesh": "Bangladesh",
+    "bhutan": "Bhutan",
+    "almaty": "Almaty",
+    "kostanay": "Kostanaj",
+    "indianOcean": "Indiska oceanen",
+    "kyrgyzstan": "Kirgizistan",
+    "omsk": "Omsk",
+    "urumqi": "Ürümqi",
+    "vostok": "Vostok",
+    "cocosIslands": "Kokosöarna",
+    "myanmar": "Myanmar",
+    "barnaul": "Barnaul",
+    "christmasIsland": "Julön",
+    "davis": "Davis",
+    "hovd": "Chovd",
+    "bangkok": "Bangkok",
+    "hoChiMinhCity": "Ho Chi Minh-staden",
+    "krasnoyarsk": "Krasnojarsk",
+    "novokuznetsk": "Novokuznetsk",
+    "novosibirsk": "Novosibirsk",
+    "tomsk": "Tomsk",
+    "jakarta": "Jakarta",
+    "pontianak": "Pontianak",
+    "australianWestern": "Västaustralisk tid",
+    "bruneiDarussalam": "Brunei Darussalam",
+    "centralIndonesia": "Centrala Indonesien",
+    "macao": "Macao",
+    "shanghai": "Shanghai",
+    "hongKong": "Hongkong",
+    "irkutsk": "Irkutsk",
+    "kualaLumpur": "Kuala Lumpur",
+    "kuching": "Kuching",
+    "philippine": "Filippinerna",
+    "singapore": "Singapore",
+    "taipei": "Taipei",
+    "choibalsan": "Tjojbalsan",
+    "ulaanbaatar": "Ulaanbaatar",
+    "australianCentralWestern": "Västcentralaustralisk tid",
+    "eastTimor": "Östtimor",
+    "easternIndonesia": "Östra Indonesien",
+    "japan": "Japan",
+    "pyongyang": "Pyongyang",
+    "seoul": "Seoul",
+    "palau": "Palau",
+    "chita": "Tjita",
+    "khandyga": "Chandyga",
+    "yakutsk": "Jakutsk",
+    "australianCentral": "Centralaustralisk tid",
+    "adelaide": "Adelaide",
+    "brokenHill": "Broken Hill",
+    "brisbane": "Brisbane",
+    "lindeman": "Lindeman",
+    "chamorro": "Chamorro",
+    "chuuk": "Chuuk",
+    "hobart": "Hobart",
+    "macquarie": "Macquarie",
+    "melbourne": "Melbourne",
+    "sydney": "Sydney",
+    "papuaNewGuinea": "Papua Nya Guinea",
+    "ustNera": "Ust-Nera",
+    "vladivostok": "Vladivostok",
+    "lordHowe": "Lord Howe",
+    "bougainville": "Bougainville",
+    "casey": "Casey",
+    "kosrae": "Kosrae",
+    "magadan": "Magadan",
+    "newCaledonia": "Nya Kaledonien",
+    "norfolkIsland": "Norfolkön",
+    "ponape": "Pohnpei",
+    "sakhalin": "Sachalin",
+    "solomonIslands": "Salomonöarna",
+    "srednekolymsk": "Srednekolymsk",
+    "vanuatu": "Vanuatu",
+    "anadyr": "Anadyr",
+    "fiji": "Fiji",
+    "gilbertIslands": "Gilbertöarna",
+    "kwajalein": "Kwajalein",
+    "majuro": "Majuro",
+    "nauru": "Nauru",
+    "newZealand": "Nya Zeeland",
+    "petropavlovskKamchatski": "Petropavlovsk-Kamtjatskij",
+    "tuvalu": "Tuvalu",
+    "wakeIsland": "Wakeön",
+    "wallisFutuna": "Wallis- och Futunaöarna",
+    "chatham": "Chathamöarna",
+    "apia": "Apia",
+    "phoenixIslands": "Phoenixöarna",
+    "tokelau": "Tokelau",
+    "tonga": "Tonga",
+    "lineIsLands": "Lineöarna"
+  },
+  "components": {
+    "breadcrumb": "Länkstig",
+    "add": "Lägg till",
+    "apply": "Verkställ",
+    "cancel": "Avbryt",
+    "change": "Ändra",
+    "close": "Stäng",
+    "confirm": "Bekräfta",
+    "continue": "Fortsätt",
+    "copy": "Kopiera",
+    "copied": "Kopierat",
+    "delete": "Ta bort",
+    "enabled": "Aktiverad",
+    "disabled": "Inaktiverad",
+    "duplicate": "Duplicera",
+    "expand": "Expandera",
+    "edit": "Redigera",
+    "moveto": "Flytta till",
+    "next": "Nästa",
+    "optional": "valfritt",
+    "permanentlyDelete": "Ta bort permanent",
+    "previous": "Föregående",
+    "publish": "Publicera",
+    "print": "Skriv ut",
+    "revert": "Återställ",
+    "refresh": "Uppdatera",
+    "rename": "Byt namn",
+    "restore": "Återställ",
+    "remove": "Ta bort",
+    "send": "Skicka",
+    "save": "Spara",
+    "share": "Dela",
+    "saveChanges": "Spara ändringar",
+    "pagination": {
+      "title": "Sida {{page}} av {{maxPage}}",
+      "previous": "Föregående",
+      "next": "Nästa"
+    },
+    "uploader": {
+      "headline": "Ladda upp en fil eller dra och släpp hit",
+      "subHeadline": "{{fileTypes}} upp till {{maxSize}}",
+      "reselectFile": "Välj en annan fil att ladda upp",
+      "invalidType": "Filtypen stöds inte",
+      "exceedsMaxSize": "Den valda filen överskrider gränsen på {{maxSize}}",
+      "uploading": "Laddar upp..."
+    },
+    "password": {
+      "invalid": "Lösenordet måste bestå av minst 8 tecken och innehålla minst 1 stor bokstav, 1 liten bokstav och 1 siffra.",
+      "show": "Visa lösenord"
+    },
+    "imagePicker": {
+      "image": "Bild",
+      "unsplash": {
+        "title": "Unsplash",
+        "search": "Sök bilder på Unsplash",
+        "emptyState": "Inga resultat hittades"
+      },
+      "gradient": {
+        "title": "Färgövergång"
+      }
+    },
+    "datePicker": {
+      "time": "Tid"
+    },
+    "error": {
+      "title": "Något gick fel",
+      "message": "Vänta en stund och försök igen. Kontakta oss om felet kvarstår.",
+      "retry": "Försök igen"
+    }
+  },
+  "login": {
+    "title": "Logga in",
+    "headline": "👋 Välkommen tillbaka!",
+    "subHeadline": "Logga in på ditt konto eller <a>skapa ett konto</a>",
+    "continueWith": "Eller fortsätt med",
+    "email": {
+      "label": "E-postadress",
+      "required": "E-postadressen får inte vara tom",
+      "invalid": "E-postadressen är inte giltig"
+    },
+    "password": {
+      "label": "Lösenord",
+      "required": "Lösenordet får inte vara tomt",
+      "maxLength": "Lösenordet måste vara kortare än 100 tecken."
+    },
+    "forgotPassword": "Glömt lösenordet?",
+    "socialLoginFailed": "Det gick inte att logga in. Försök igen eller använd en annan inloggningsmetod."
+  },
+  "signUp": {
+    "title": "Skapa konto",
+    "name": {
+      "label": "Namn",
+      "required": "Namnet får inte vara tomt"
+    },
+    "haveAccount": "Har du redan ett konto? <a>Logga in</a>."
+  },
+  "forgotPassword": {
+    "title": "Glömt lösenordet?",
+    "subHeadline": "Vi skickar ett e-postmeddelande med en verifieringskod till dig",
+    "toLogin": "Tillbaka till <a>inloggningen</a>"
+  },
+  "resetPassword": {
+    "title": "Återställ lösenord",
+    "subHeadline": "Vi har skickat ett e-postmeddelande med en 6-siffrig verifieringskod. Kontrollera din inkorg på {{email}}.",
+    "verificationCode": {
+      "label": "Verifieringskod",
+      "required": "Verifieringskoden får inte vara tom"
+    },
+    "newPassword": {
+      "label": "Nytt lösenord"
+    },
+    "repeatPassword": {
+      "label": "Upprepa nytt lösenord",
+      "invalid": "Det nya lösenordet och det upprepade lösenordet stämmer inte överens."
+    }
+  },
+  "verifyEmail": {
+    "title": "Verifiera e-postadress",
+    "subHeadline": "Vi har skickat ett e-postmeddelande med en 6-siffrig verifieringskod. Kontrollera din inkorg på {{email}}.",
+    "resend": "Har du inte fått koden? <button>Skicka igen</button>",
+    "resendLabel": "Har du inte fått koden?",
+    "resendAction": "Skicka igen",
+    "resendCountdown": "Skicka igen om {{seconds}} s",
+    "resendCooldown": "Du kan begära en ny kod om {{seconds}} s."
+  },
+  "oauth": {
+    "title": "Auktorisera",
+    "headline": "Anslut till {{name}}",
+    "subHeadline": "Använd {{name}} för att integrera HeyForm med dina favoritappar, som chatt, e-post eller SMS.",
+    "would": "{{name}} vill:",
+    "scopes": [
+      "Läsa arbetsytor",
+      "Hämta data om alla arbetsytor i ditt konto i HeyForm",
+      "Läsa projekt",
+      "Hämta data om alla projekt i din arbetsyta i HeyForm",
+      "Läsa formulär",
+      "Hämta data om alla formulär i ditt projekt i HeyForm",
+      "Läsa svar",
+      "Hämta insamlade formulärsvar",
+      "Läsa konton",
+      "Hämta din kontoinformation i HeyForm"
+    ]
+  },
+  "workspace": {
+    "notExist": "Den här arbetsytan finns inte.",
+    "noAccess": "Du har inte åtkomst till den här arbetsytan.",
+    "appearance": {
+      "title": "Utseende",
+      "system": "Systeminställning",
+      "light": "Ljust",
+      "dark": "Mörkt"
+    },
+    "sidebar": {
+      "workspaces": "Arbetsytor",
+      "projects": "Projekt",
+      "noProjects": "Du kan kontakta ägaren av arbetsytan för att bli tillagd i ett projekt, eller skapa ett nytt själv.",
+      "search": "Sök",
+      "viewProfile": "Visa profil",
+      "accountSettings": "Inställningar",
+      "language": "Språk",
+      "version": "Version {{version}}",
+      "logout": "Logga ut",
+      "resources": "Resurser",
+      "gettingStarted": "Kom igång",
+      "help": "Hjälpcenter",
+      "template": "Mallar",
+      "whatsNew": "Nyheter"
+    },
+    "creation": {
+      "title": "Skapa arbetsyta",
+      "headline": "Skapa en ny arbetsyta",
+      "subHeadline": "Arbetsytor är delade miljöer där medlemmar kan samarbeta. När du har skapat en arbetsyta kan du bjuda in andra att gå med.",
+      "name": {
+        "label": "Namn på arbetsyta",
+        "required": "Arbetsytans namn får inte vara tomt"
+      },
+      "logo": "Logotyp <span>($t(components.optional))</span>"
+    },
+    "invitation": {
+      "title": "Inbjudan",
+      "headline": "<span1>{{owner}}</span1> har bjudit in dig till arbetsytan <span2>{{name}}</span2>",
+      "subHeadline": "Gå med i arbetsytan och börja samarbeta redan idag!",
+      "join": "Gå med"
+    }
+  },
+  "dashboard": {
+    "title": "Översikt",
+    "morning": "God morgon, {{name}}",
+    "afternoon": "God eftermiddag, {{name}}",
+    "evening": "God kväll, {{name}}",
+    "overview": "Översikt",
+    "forms": "Formulär",
+    "submission": "Svar",
+    "resetsOn": "Återställs {{date}}",
+    "members": "Medlemmar",
+    "storage": "Lagring",
+    "recentForms": "Senaste formulär",
+    "noForms": "Det finns inga formulär i arbetsytan",
+    "pickTemplate": "Välj helt enkelt en mall eller börja från grunden.",
+    "search": {
+      "actions": "Åtgärder",
+      "navigation": "Navigering",
+      "newWorkspace": "Ny arbetsyta",
+      "newProject": "Nytt projekt",
+      "newForm": "Nytt formulär",
+      "forms": "Formulär",
+      "selectProject": "Skapa ett formulär i projekt",
+      "placeholder": "Sök efter formulär och hjälpdokument",
+      "emptyState": "Inga resultat hittades."
+    }
+  },
+  "members": {
+    "title": "Medlemmar",
+    "name": "Namn",
+    "role": "Roll",
+    "you": "Du",
+    "owner": "Ägare",
+    "member": "Medlem",
+    "lastSeen": "Senast aktiv",
+    "menuTip": "Överför, ta bort med mera...",
+    "remove": {
+      "title": "Ta bort",
+      "headline": "Vill du ta bort {{name}} från den här arbetsytan?",
+      "subHeadline": "När du bekräftar har medlemmen inte längre åtkomst till arbetsytans data.",
+      "confirm": "Ta bort"
+    },
+    "grantOwner": {
+      "title": "Gör till ägare",
+      "headline": "Gör {{name}} till ägare av arbetsytan?",
+      "subHeadline": "Det ger full åtkomst till arbetsytan, inklusive alla projekt och ägarinställningar."
+    },
+    "revokeOwner": {
+      "title": "Återkalla ägarskap",
+      "headline": "Återkalla ägarskapet för {{name}}?",
+      "subHeadline": "Personen förblir medlem i arbetsytan och behåller den åtkomst till projekt som getts direkt."
+    },
+    "transfer": {
+      "title": "Överför ägarskap",
+      "headline": "Vill du överföra den här arbetsytan till {{name}}?",
+      "subHeadline": "När du bekräftar överföringen är du inte längre ägare av den här arbetsytan.",
+      "confirm": "Överför"
+    },
+    "leave": {
+      "title": "Lämna arbetsyta",
+      "headline": "Vill du lämna arbetsytan?",
+      "subHeadline": "När du bekräftar att du vill lämna den här arbetsytan har du inte längre åtkomst till dess data.",
+      "confirm": "Lämna"
+    },
+    "invite": {
+      "title": "Bjud in medlem",
+      "headline": "Bjud in medlemmar",
+      "subHeadline": "Bjud in dina kollegor till arbetsytan via e-post. Inbjudan gäller i 7 dagar.",
+      "addMore": "Lägg till fler",
+      "required": "E-postadressen får inte vara tom",
+      "sentSuccess_one": "{{count}} inbjudan skickad",
+      "sentSuccess_other": "{{count}} inbjudningar skickade",
+      "sentSuccessMessage": "Inbjudna medlemmar har fått e-post om att skapa ett konto i HeyForm"
+    }
+  },
+  "settings": {
+    "title": "Inställningar för arbetsyta",
+    "general": {
+      "title": "Allmänt",
+      "name": "Namn",
+      "logo": "Logotyp",
+      "pickLogo": "Välj en logotyp för din arbetsyta."
+    },
+    "branding": {
+      "title": "Varumärke",
+      "removeBrandingHeadline": "Ta bort märkning från HeyForm",
+      "removeBrandingSubHeadline": "För att HeyForm ska kännas helt anpassat efter ditt eget varumärke kan du ta bort logotypen för HeyForm i formulärets sidfot.",
+      "viewBrandKit": "Visa",
+      "logo": {
+        "title": "Logotyp",
+        "required": "Logotypen får inte vara tom",
+        "invalid": "Logotypens URL är inte giltig"
+      },
+      "theme": "Tema",
+      "presetThemes": "Förinställda teman",
+      "brandKitHeadline": "Varumärkesprofil",
+      "brandKitSubHeadline": "Tillämpa arbetsytans visuella element på dina formulär med varumärkesprofilen. Ladda upp din logotyp och skapa ett tema som alla medlemmar i arbetsytan kan använda.",
+      "brandKitPreview": {
+        "number": "Fråga 1",
+        "title": "Vad heter du?",
+        "description": "Skriv ditt namn här",
+        "input": "Skriv ditt svar här",
+        "next": "Nästa"
+      }
+    },
+    "connectedAccounts": {
+      "title": "Anslutna konton",
+      "description": "Konton som är anslutna för integrationer. Alla i arbetsytan kan använda dem i valfritt formulär.",
+      "empty": "Inga konton är anslutna ännu. Anslut ett konto via ett formulärs integrationer.",
+      "connectedBy": "Anslutet av {{name}}",
+      "active": "Anslutet",
+      "needsReconnect": "Behöver återanslutas",
+      "forms_one": "Används av {{count}} formulär: {{names}}",
+      "forms_other": "Används av {{count}} formulär: {{names}}",
+      "unused": "Används inte av något formulär",
+      "disconnect": "Koppla från",
+      "disconnectHeadline": "Koppla från {{account}}?",
+      "disconnectDescription": "HeyForm slutar använda det här kontot och ber {{provider}} att återkalla åtkomsten. Integrationer som använder kontot pausas och deras svar väntar tills någon väljer ett annat konto eller ansluter det här igen."
+    },
+    "exportData": {
+      "title": "Exportera data",
+      "description": "Få ett e-postmeddelande med alla dina formulär och inställningar i en enda fil.",
+      "button": "Begär dina data",
+      "successTip": "När exporten är klar får du ett e-postmeddelande med en nedladdningslänk."
+    },
+    "deletion": {
+      "title": "Ta bort arbetsyta",
+      "description": "Om du tar bort arbetsytan raderas alla formulär och data permanent. Var försiktig!",
+      "button": "Ta bort den här arbetsytan",
+      "headline": "Bekräfta borttagning av arbetsyta",
+      "sentSuccess": "Verifieringskod för borttagning skickad",
+      "sentFailed": "Det gick inte att skicka verifieringskoden för borttagning",
+      "tip1": "Om du är säker på att du vill ta bort arbetsytan <strong>{{name}}</strong> fortsätter du nedan.",
+      "tip2": "Tänk på att åtgärden inte kan ångras och permanent raderar alla data som är kopplade till den här arbetsytan.",
+      "tip3": "När du har bekräftat borttagningen av arbetsytan har du inte längre åtkomst till arbetsytans data.",
+      "code": {
+        "label": "Ange borttagningskoden som skickades till <strong>{{email}}</strong>.",
+        "required": "Verifieringskoden får inte vara tom"
+      }
+    },
+    "form": {
+      "exportImport": "Exportera/importera",
+      "exportImportDescription": "Exportera det här formuläret som en JSON-fil eller importera en JSON-fil för att skapa ett nytt formulär.",
+      "exportJson": "Exportera som JSON"
+    }
+  },
+  "project": {
+    "menuTip": "Byt namn, ta bort med mera...",
+    "forms": {
+      "title": "Formulär",
+      "headline": "Det finns inga formulär i projektet"
+    },
+    "trash": {
+      "title": "Papperskorg",
+      "headline": "Det finns inga formulär i papperskorgen",
+      "subHeadline": "Formulär tas bort permanent från papperskorgen efter 30 dagar.",
+      "delete": {
+        "headline": "Är du säker på att du vill ta bort formuläret {{name}} permanent?",
+        "subHeadline": "När du bekräftar borttagningen av formuläret tas alla data som hör till formuläret bort permanent."
+      },
+      "tip": "Du kan återställa alla formulär som har tagits bort under de senaste 30 dagarna. <a>Läs mer <icon /></a>"
+    },
+    "members": {
+      "title": "Medlemmar",
+      "headline": "Medlemmar i det här projektet",
+      "subHeadline": "Endast användare som har <strong>lagts till i det här projektet</strong> har åtkomst till dess data, inklusive formulär och svar.",
+      "addMember": "Lägg till medlem i det här projektet",
+      "unjoinedMembers": "Ej tillagda medlemmar",
+      "add": "Lägg till",
+      "addSuccess": "Medlemmen har lagts till",
+      "addFailed": "Det gick inte att lägga till medlemmen",
+      "remove": "Ta bort",
+      "removeSuccess": "Medlemmen har tagits bort",
+      "removeFailed": "Det gick inte att ta bort medlemmen",
+      "leave": "Lämna",
+      "leaveSuccess": "Du har lämnat projektet",
+      "leaveFailed": "Det gick inte att lämna projektet"
+    },
+    "creation": {
+      "title": "Skapa projekt",
+      "headline": "Skapa ett nytt projekt",
+      "subHeadline": "Projekt är undergrupper i en arbetsyta där du kan lägga till medlemmar för att samarbeta kring formulär och integrationer.",
+      "name": {
+        "label": "Projektnamn",
+        "required": "Projektnamnet får inte vara tomt"
+      },
+      "logo": "Logotyp <span>($t(components.optional))</span>",
+      "addMembers": "Lägg till medlemmar i det här projektet"
+    },
+    "rename": {
+      "headline": "Byt namn på det här projektet",
+      "name": {
+        "label": "Namn",
+        "required": "Namnet får inte vara tomt"
+      }
+    },
+    "moveto": {
+      "headline": "Flytta '{{name}}' till",
+      "project": {
+        "required": "Välj ett projekt"
+      }
+    },
+    "delete": {
+      "headline": "Bekräfta borttagning av projekt",
+      "sentSuccess": "Verifieringskod för borttagning skickad",
+      "sentFailed": "Det gick inte att skicka verifieringskoden för borttagning",
+      "tip1": "Om du är säker på att du vill ta bort projektet <strong>{{name}}</strong> fortsätter du nedan.",
+      "tip2": "Tänk på att åtgärden inte kan ångras och permanent raderar alla data som är kopplade till det här projektet.",
+      "tip3": "När du har bekräftat borttagningen av projektet har du inte längre åtkomst till projektets data.",
+      "code": {
+        "label": "Ange borttagningskoden som skickades till <strong>{{email}}</strong>.",
+        "required": "Verifieringskoden får inte vara tom"
+      },
+      "name": {
+        "label": "Ange projektnamnet <strong>{{name}}</strong> för att bekräfta.",
+        "required": "Projektnamnet får inte vara tomt",
+        "invalid": "Ange exakt {{name}} för att bekräfta."
+      },
+      "confirm": "Ta bort projekt"
+    }
+  },
+  "form": {
+    "render": {
+      "title": "Formulär"
+    },
+    "menuTip": "Byt namn, duplicera med mera...",
+    "metadata_zero": "Inga svar ännu · Redigerat {{date}}",
+    "metadata_one": "{{count}} svar · Redigerat {{date}}",
+    "metadata_other": "{{count}} svar · Redigerat {{date}}",
+    "metadata2_zero": "Inga svar ännu · {{date}} kvar",
+    "metadata2_one": "{{count}} svar · {{date}} kvar",
+    "metadata2_other": "{{count}} svar · {{date}} kvar",
+    "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
+    "editForm": "Redigera formulär",
+    "active": "Aktivt",
+    "draft": "Utkast",
+    "suspended": "Avstängt",
+    "closed": "Stängt",
+    "duplicate": "{{name}} (kopia)",
+    "moveToTrash": "Flytta till papperskorgen",
+    "copyLinkToShare": "Kopiera delningslänk",
+    "creation": {
+      "title": "Skapa formulär",
+      "headline": "Skapa ett nytt formulär",
+      "defaultName": "Namnlöst",
+      "scratch": {
+        "headline": "Börja från grunden",
+        "subHeadline": "Bygg utifrån tillgängliga frågetyper"
+      },
+      "template": {
+        "headline": "Välj en mall",
+        "subHeadline": "Välj bland färdiga mallar för att komma igång direkt"
+      },
+      "ai": {
+        "headline": "Skapa med AI",
+        "subHeadline": "Generera anpassade frågor med AI på några sekunder"
+      },
+      "project": {
+        "label": "Projekt",
+        "required": "Projekt får inte vara tomt"
+      }
+    },
+    "template": {
+      "headline": "Mallar",
+      "emptyHeadline": "Inga mallar tillgängliga",
+      "emptyDescription": "Du kan importera ett formulär från JSON eller gå tillbaka och skapa ett från grunden.",
+      "loadError": "Det gick inte att läsa in mallarna. Öppna fönstret igen för att försöka på nytt.",
+      "importJson": "Importera från JSON",
+      "importError": "Det gick inte att importera formuläret. Kontrollera JSON-formatet.",
+      "invalidJson": "Ogiltigt JSON-format. Kontrollera din fil.",
+      "fileReadError": "Det gick inte att läsa filen. Försök igen.",
+      "categories": [
+        "Enkät",
+        "Leadgenerering",
+        "Kundsupport",
+        "Feedback",
+        "Medarbetare/jobb",
+        "Bokning & beställning",
+        "Marknadsföring",
+        "Registrering",
+        "Utbildning",
+        "Evenemang",
+        "Hälso- och sjukvård",
+        "Ansökan",
+        "Frågeformulär & quiz",
+        "Distansarbete",
+        "Kontakt",
+        "Företag",
+        "COVID-19",
+        "Omröstning",
+        "Förfrågan",
+        "Bank & finans",
+        "Donation & välgörenhet",
+        "Allmänt",
+        "Kreatörer",
+        "IT",
+        "Övrigt"
+      ],
+      "use": "Använd den här mallen"
+    },
+    "ai": {
+      "topic": {
+        "label": "Vad vill du skapa?",
+        "description": "Beskriv så detaljerat som möjligt vilket formulär du vill skapa.",
+        "ideasForYou": "Förslag till dig",
+        "examples": [
+          "Skapa ett jobbansökningsformulär för att samla in kandidatuppgifter och CV:n.",
+          "Kundnöjdhetsenkät för att utvärdera produktkvalitet och kundservice.",
+          "Skapa ett anmälningsformulär för evenemang för att samla in deltagaruppgifter."
+        ],
+        "required": "Det här fältet får inte vara tomt"
+      },
+      "reference": {
+        "label": "Referens (valfritt)",
+        "description": "Om du anger en referens genererar AI:n enbart frågor och svarsalternativ utifrån det underlag som anges i referensen."
+      },
+      "submit": "Generera frågor"
+    },
+    "chat": {
+      "title": "AI-assistent i HeyForm",
+      "welcome": "Välkommen till AI-assistenten i HeyForm! Det här är en smart funktion som drivs av modern AI-teknik och hjälper dig att skapa frågor och logik för dina formulär.",
+      "compose": "Fråga mig vad som helst...",
+      "fieldsUpdated": "Frågorna i ditt formulär har uppdaterats.",
+      "logicUpdated": "Logiken i ditt formulär har uppdaterats.",
+      "themeUpdated": "Temat i ditt formulär har uppdaterats."
+    },
+    "rename": {
+      "headline": "Byt namn på formuläret",
+      "name": {
+        "label": "Namn",
+        "required": "Namnet får inte vara tomt"
+      }
+    },
+    "analytics": {
+      "title": "Analys",
+      "views": "Visningar",
+      "submissions": "Svar",
+      "completeRate": "Slutförandegrad",
+      "averageDuration": "Genomsnittlig tid",
+      "7d": "Senaste veckan",
+      "1m": "Senaste månaden",
+      "3m": "Senaste 3 månaderna",
+      "6m": "Senaste 6 månaderna",
+      "1y": "Senaste året",
+      "7dTrend": "{{change}} % från förra veckan",
+      "1mTrend": "{{change}} % från förra månaden",
+      "3mTrend": "{{change}} % från föregående 3 månader",
+      "6mTrend": "{{change}} % från föregående 6 månader",
+      "1yTrend": "{{change}} % från förra året",
+      "report": {
+        "headline": "Rapport",
+        "submission_zero": "Inga svar ännu",
+        "submission_one": "{{count}} svar",
+        "submission_other": "{{count}} svar",
+        "submission2_zero": "Inga svar ännu · {{average}} i snitt",
+        "submission2_one": "{{count}} svar · {{average}} i snitt",
+        "submission2_other": "{{count}} svar · {{average}} i snitt",
+        "noOtherText": "Alla som valde ”Annat” lämnade fältet tomt."
+      }
+    },
+    "customReport": {
+      "title": "Anpassad rapport",
+      "metadata_zero": "Inga svar ännu",
+      "metadata_one": "{{count}} svar",
+      "metadata_other": "{{count}} svar",
+      "enablePublicAccess": "Aktivera offentlig åtkomst",
+      "copyLink": "Kopiera rapportlänk",
+      "theme": "Tema",
+      "heading": "Rubrik",
+      "question": "Fråga",
+      "showQuestion": "Visa fråga",
+      "hideQuestion": "Dölj fråga",
+      "chart": "Diagram",
+      "background": "Bakgrund"
+    },
+    "submissions": {
+      "paymentSucceeded": "Genomförd",
+      "paymentIncomplete": "Ofullständig",
+      "title": "Svar",
+      "headline": "Inga svar ännu",
+      "subHeadline": "Dela formuläret på webben för att nå en större publik.",
+      "inbox": "Inkorg",
+      "spam": "Skräppost",
+      "archive": "Arkiv",
+      "view": "Visa",
+      "downloadCSV": "Ladda ner CSV",
+      "maximize": "Maximera tabell",
+      "minimize": "Minimera tabell",
+      "moveTo": "Flytta till {{name}}",
+      "detail": {
+        "headline": "Svarsdetaljer",
+        "menuTip": "Skriv ut med mera..."
+      }
+    },
+    "integrations": {
+      "title": "Integrationer",
+      "connect": "Anslut",
+      "connectWith": "Anslut till {{name}}",
+      "readMore": "Läs mer om integrationen med {{name}} <icon />",
+      "reporting": "Rapportering",
+      "analytics": "Analys",
+      "marketing": "Marknadsföring",
+      "automation": "Automatisering",
+      "customerSupport": "Kundsupport",
+      "developerTools": "Utvecklarverktyg",
+      "productivity": "Produktivitet",
+      "itEngineering": "IT & teknik",
+      "fileManagement": "Filhantering",
+      "mapFields": {
+        "headline": "Koppla fält",
+        "subHeadline": "Koppla frågor i HeyForm till kolumner i {{name}}. Om du ändrar en kolumn i {{name}} behöver du även uppdatera den här, annars fungerar inte integrationen som förväntat.",
+        "requried": "Fältkopplingen får inte vara tom",
+        "leftPlaceholder": "Välj en fråga i HeyForm",
+        "rightPlaceholder": "Kolumn i {{name}}",
+        "requireLeft": "Vänster sida av fält {{index}} får inte vara tom",
+        "requireRight": "Höger sida av fält {{index}} får inte vara tom",
+        "addMore": "Lägg till fält"
+      },
+      "authorization": {
+        "headline": "Auktorisering",
+        "subHeadline": "Börja med att ge HeyForm behörighet till dina data.",
+        "loginWith": "Logga in med {{name}}"
+      },
+      "webhook": {
+        "label": "Slutpunkts-URL",
+        "invalid": "Slutpunkts-URL:en är ogiltig"
+      },
+      "telegram": {
+        "label": "Chatt-ID",
+        "required": "Chatt-ID får inte vara tomt",
+        "footer": "Lägg till <a>@HeyForm_bot</a> i din Telegram-grupp och skriv <code>/start@HeyForm_bot</code> i gruppen. Du får då ett meddelande med ett chatt-ID."
+      },
+      "legacyslack": {
+        "label": "Webhook-URL",
+        "invalid": "Webhook-URL:en är ogiltig",
+        "footer": "Skapa din <a1>Slack-app</a1>, aktivera <a2>inkommande webhooks</a2> och klistra sedan in webhook-URL:en här."
+      },
+      "slack": {
+        "channel": {
+          "headline": "Kanal"
+        }
+      },
+      "lark": {
+        "label": "Webhook-URL",
+        "invalid": "Webhook-URL:en är ogiltig",
+        "footer": "Lägg till en <a>anpassad bot</a> i din grupp och klistra sedan in webhook-URL:en här."
+      },
+      "email": {
+        "label": "E-postadress",
+        "invalid": "E-postadressen är ogiltig",
+        "deprecation": "Den här integrationen är utfasad. Ställ in den i <a>Formulärinställningar</a> i stället."
+      },
+      "facebookpixel": {
+        "label": "Pixel-ID",
+        "required": "Pixel-ID får inte vara tomt",
+        "placeholder": "t.ex. 100xxxxxxxxxxxxx",
+        "footer": "Kopiera och klistra in ditt Pixel-ID från Facebook här. <a>Hur hittar jag mitt Pixel-ID</a>?"
+      },
+      "googleanalytics": {
+        "label": "Spårningskod",
+        "required": "Spårningskoden får inte vara tom",
+        "placeholder": "t.ex. UA-XXXXX-Y",
+        "footer": "Kopiera och klistra in din spårningskod från Google Analytics nedan. <a>Hur hittar jag min spårningskod</a>?"
+      },
+      "googledrive": {
+        "drive": {
+          "headline": "Välj en enhet",
+          "footer": "Du kan välja din egen Google Drive eller <a>delade enheter i Google Drive</a> som du har åtkomst till."
+        },
+        "folder": {
+          "headline": "Välj en mapp",
+          "footer": "Du kan välja en mapp där filer som laddas upp via ditt formulär i HeyForm ska sparas."
+        }
+      },
+      "googlesheets": {
+        "spreadsheet": "Välj ett kalkylark",
+        "worksheet": "Välj ett arbetsblad"
+      },
+      "osticket": {
+        "serverURL": {
+          "headline": "Server-URL",
+          "footer": "Server-URL:en är webbadressen som används för att nå systemets gränssnitt, t.ex. <span>https://support.domain.com</span>."
+        },
+        "apiKey": {
+          "headline": "API-nyckel",
+          "footer": "Skapa en API-token genom att gå till <a>Hantera -> API-nycklar</a> i administratörspanelen och se till att den har behörighet att skapa ärenden."
+        },
+        "userName": {
+          "headline": "Användarnamn"
+        },
+        "emailAddress": {
+          "headline": "E-postadress"
+        },
+        "phoneNumber": {
+          "headline": "Telefonnummer (valfritt)"
+        },
+        "subject": {
+          "headline": "Ämne"
+        },
+        "message": {
+          "headline": "Meddelande"
+        }
+      },
+      "hubspot": {
+        "fullName": {
+          "headline": "Fullständigt namn"
+        },
+        "jobTitle": {
+          "headline": "Yrkestitel (valfritt)"
+        }
+      },
+      "mailChimp": {
+        "audience": {
+          "headline": "Målgrupp",
+          "placeholder": "Välj en målgrupp"
+        },
+        "subscriberEmail": {
+          "headline": "Prenumerantens e-postadress"
+        },
+        "address": {
+          "headline": "Adress"
+        }
+      },
+      "airtable": {
+        "base": {
+          "headline": "Base"
+        },
+        "table": {
+          "headline": "Tabell"
+        }
+      },
+      "monday": {
+        "board": {
+          "headline": "Tavla"
+        },
+        "group": {
+          "headline": "Grupp (valfritt)"
+        },
+        "itemName": {
+          "headline": "Objektnamn"
+        },
+        "columnValues": {
+          "headline": "Kolumnvärden (valfritt)"
+        }
+      },
+      "supportPal": {
+        "systemURL": {
+          "headline": "System-URL",
+          "subHeadline": "Server-URL:en är webbadressen som används för att nå systemets gränssnitt, t.ex. <span>https://support.domain.com</span>."
+        },
+        "token": {
+          "headline": "API-token",
+          "subHeadline": "Skapa en API-token genom att gå till Inställningar -> Allmänt -> API-tokens i operatörspanelen och se till att den har läs- och skrivbehörighet."
+        },
+        "userName": {
+          "headline": "Användarnamn (valfritt)"
+        },
+        "email": {
+          "headline": "E-postadress (valfritt)"
+        },
+        "subject": {
+          "headline": "Ämne"
+        },
+        "text": {
+          "headline": "Text"
+        },
+        "department": {
+          "headline": "Avdelning"
+        },
+        "priority": {
+          "headline": "Prioritet"
+        },
+        "status": {
+          "headline": "Status"
+        }
+      },
+      "notion": {
+        "database": {
+          "headline": "Databas"
+        }
+      },
+      "auth": {
+        "apiKey": "API-nyckel",
+        "apiKeySaved": "En nyckel är sparad ({{hint}}). Lämna fältet tomt för att behålla den.",
+        "connectDescription": "Anslut ditt konto hos {{name}} så att HeyForm kan skicka svar dit.",
+        "connectAccount": "Anslut konto hos {{name}}",
+        "reconnect": "Anslut igen",
+        "reconnectAccount": "Anslut konto hos {{name}} igen",
+        "needsReconnect": "Ditt konto hos {{name}} behöver anslutas igen. Leveranser är pausade fram till dess.",
+        "accessDenied": "Åtkomst till ditt konto hos {{name}} beviljades inte.",
+        "connectFailed": "Det gick inte att ansluta ditt konto hos {{name}}. Försök igen.",
+        "account": "Konto",
+        "accountLabel": "{{email}} (anslutet av {{name}})",
+        "accountNeedsReconnect": "{{label}} · behöver anslutas igen",
+        "accountMissingAccess": "{{label}} · tillåter inte {{app}} ännu",
+        "connectAnother": "Anslut ett annat konto hos {{name}}",
+        "accountShared": "Konton delas med alla på den här arbetsytan.",
+        "accountsFailed": "Det gick inte att läsa in arbetsytans konton."
+      },
+      "records": {
+        "title": "Senaste leveranser",
+        "empty": "Inga svar har skickats ännu.",
+        "succeeded": "Levererad",
+        "failed": "Misslyckades",
+        "retrying": "Försöker igen",
+        "attempt": "Försök {{attempt}} av {{maxAttempts}}",
+        "waiting": "Väntar",
+        "waitingCount_one": "{{count}} svar väntar på att skickas.",
+        "waitingCount_other": "{{count}} svar väntar på att skickas."
+      },
+      "apps": {
+        "privatusanalytics": {
+          "description": "Se hur många som visar och skickar in ditt formulär och varifrån de kommer. Privatus Analytics använder inga kakor, så besökarna behöver inte godkänna några.",
+          "settings": {
+            "siteId": {
+              "label": "Webbplats-ID",
+              "description": "Kopiera värdet för data-site från spårningskoden du får från Privatus Analytics. Det börjar med pa_."
+            }
+          }
+        },
+        "webhook": {
+          "description": "Med webhook-integrationen kan du skicka varje svar direkt till valfri URL så snart det skickas in.",
+          "settings": {
+            "endpointUrl": {
+              "label": "Slutpunkts-URL"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Lägger till en rad i ett kalkylark i Google Sheets för varje svar, med en kolumn för varje fråga.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Skapa ett nytt kalkylark",
+              "description": "När du sparar skapas ett kalkylark med samma namn som det här formuläret på det anslutna Google-kontot."
+            },
+            "spreadsheet": {
+              "label": "Kalkylarkets URL",
+              "description": "URL eller ID för ett kalkylark som det anslutna kontot kan redigera.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Flik",
+              "description": "Rad 1 innehåller kolumnrubrikerna. HeyForm lägger till en för varje ny fråga.",
+              "placeholder": "Första fliken"
+            }
+          }
+        }
+      }
+    },
+    "share": {
+      "title": "Dela",
+      "unpublishedTip": "Det här formuläret har opublicerade ändringar. Publicera den senaste versionen innan du delar formuläret.",
+      "link": {
+        "headline": "Dela länk",
+        "viaX": "Dela på X",
+        "viaFacebook": "Dela på Facebook",
+        "viaLinkedIn": "Dela på LinkedIn",
+        "qrcode": {
+          "title": "Dela via QR-kod",
+          "headline": "Bädda in formulär",
+          "subHeadline": "Här finns flera alternativ för att integrera ditt formulär på din webbplats.",
+          "download": "Ladda ner"
+        },
+        "email": {
+          "title": "Dela via e-post",
+          "subject": "Skulle du kunna ta en stund och fylla i det här formuläret?",
+          "body": "Vi skulle verkligen uppskatta om du ville fylla i det här formuläret: {{url}}. Tack på förhand."
+        },
+        "useCustomDomain": "Använd anpassad domän"
+      },
+      "settings": {
+        "headline": "Länkinställningar",
+        "subHeadline": "Ställ in hur ditt formulär visas när du delar länken i sociala medier.",
+        "title": "Titel",
+        "description": "Beskrivning",
+        "preview": {
+          "headline": "Förhandsgranskning",
+          "subHeadline": "HeyForm skapar automatiskt en <a>Open Graph</a>-bild åt dig. Du kan också <button>ladda upp en egen bild</button>.",
+          "uploadTitle": "Ladda upp en egen Open Graph-bild",
+          "uploadDescription": "Rekommenderad storlek: 1200x630 | JPG, PNG."
+        }
+      },
+      "embed": {
+        "title": "Bädda in",
+        "headline": "Bädda in formulär",
+        "subHeadline": "Här finns flera alternativ för att integrera ditt formulär på din webbplats.",
+        "standard": "Standard",
+        "modal": "Modal",
+        "popup": "Popup",
+        "fullpage": "Helsida",
+        "getCode": "Hämta koden",
+        "settings": "Inställningar",
+        "width": "Bredd",
+        "height": "Höjd",
+        "auto": "Auto",
+        "fixed": "Fast",
+        "size": "Modalstorlek",
+        "small": "Liten",
+        "medium": "Medel",
+        "large": "Stor",
+        "launch": "Öppnas",
+        "click": "Vid knapptryckning",
+        "load": "Vid sidladdning",
+        "delay": "Efter viss tid",
+        "exit": "När besökaren lämnar sidan",
+        "scroll": "Efter skrollning",
+        "triggerBackground": "Knappbakgrund",
+        "triggerText": "Knapptext",
+        "hideAfterSubmit": "Stäng efter inskickning",
+        "secondsDelay": "sekunders fördröjning",
+        "pageScrolled": "% av sidan skrollad",
+        "position": "Position",
+        "bottomLeft": "Nedre vänstra hörnet",
+        "bottomRight": "Nedre högra hörnet",
+        "transparentBackground": "Genomskinlig bakgrund",
+        "code": {
+          "headline": "Lägg till HeyForm på din webbplats",
+          "subHeadline": "Klistra in följande kodavsnitt i body-delen på din webbplats."
+        }
+      }
+    },
+    "settings": {
+      "title": "Formulärinställningar",
+      "general": {
+        "title": "Allmänt",
+        "archive": {
+          "headline": "Svarsarkiv",
+          "subHeadline": "Stäng av svarsarkivet om du föredrar att HeyForm inte sparar dina svar."
+        },
+        "redirect": {
+          "headline": "Omdirigera efter slutförande",
+          "subHeadline": "Omdirigera till en egen URL när formuläret skickas in.",
+          "placeholder": "Ange omdirigerings-URL här, t.ex. https://example.com",
+          "invalidUrl": "Omdirigerings-URL:en är ogiltig"
+        },
+        "pseudonymId": {
+          "headline": "Pseudonym-ID:n",
+          "subHeadline": "Generera ett unikt svars-ID och visa det när formuläret har skickats in.",
+          "column": "Svars-ID"
+        },
+        "progressBar": {
+          "headline": "Förloppsindikator",
+          "subHeadline": "Visa svarande hur nära de är att slutföra ditt formulär."
+        },
+        "viewQuestions": {
+          "headline": "Visa alla frågor",
+          "subHeadline": "Aktivera för att låta svarande bläddra igenom alla frågor."
+        },
+        "navigationArrows": {
+          "headline": "Navigeringspilar",
+          "subHeadline": "Aktivera för att låta svarande navigera mellan frågorna."
+        },
+        "autoAdvance": {
+          "headline": "Gå vidare automatiskt",
+          "subHeadline": "Gå vidare så snart den svarande väljer ett svar på en envals-, ja/nej-, betygs- eller liknande fråga, utan någon Nästa-knapp."
+        },
+        "submitButtonText": {
+          "headline": "Text på skicka-knappen",
+          "subHeadline": "Texten på knappen som skickar in formuläret. Lämna fältet tomt för att använda standardtexten."
+        }
+      },
+      "submissionLimits": {
+        "title": "Svarsbegränsningar"
+      },
+      "submissionData": {
+        "title": "Svarsdata"
+      },
+      "access": {
+        "title": "Åtkomst",
+        "closeForm": {
+          "headline": "Stäng formulär",
+          "subHeadline": "Du kan stänga det här formuläret för att sluta ta emot nya svar och förhindra offentlig åtkomst till formuläret."
+        },
+        "scheduledDate": {
+          "headline": "Stäng formulär vid schemalagt datum",
+          "subHeadline": "Om du vill ta emot svar under en viss tidsperiod kan du ange start- och slutdatum här.",
+          "startDate": "Startdatum",
+          "endDate": "Slutdatum"
+        },
+        "countdown": {
+          "headline": "Nedräkning",
+          "subHeadline": "Ange en tidsgräns här om du vill blockera inskickning när nedräkningen har löpt ut.",
+          "days": "Dagar",
+          "seconds": "Sekunder",
+          "minutes": "Minuter",
+          "hours": "Timmar"
+        },
+        "limitIP": {
+          "headline": "Begränsa hur ofta varje svarande kan skicka in",
+          "subHeadline": "Begränsa hur många gånger samma IP-adress, eller samma enhet om du räknar enheter, kan skicka in svar under en period.",
+          "times": "gånger",
+          "inEvery": "per",
+          "byDevice": {
+            "headline": "Räkna enheter i stället för IP-adresser",
+            "subHeadline": "Personer på samma nätverk, till exempel en lokals Wi-Fi, kan då skicka in var sitt svar. Gränsen återställs om webbläsardata rensas eller ett privat fönster används."
+          }
+        },
+        "displayIpAddress": {
+          "headline": "Visa svarandes IP-adresser",
+          "subHeadline": "Visa varje svarandes IP-adress i svarstabellen, CSV-exporter och webhooks."
+        },
+        "quotaLimit": {
+          "headline": "Begränsa antalet svar",
+          "subHeadline": "Här kan du ange ett högsta totalt antal svar som tillåts för ditt formulär.",
+          "invalid": "Antalet svar är ogiltigt"
+        },
+        "closedMessage": {
+          "headline": "Meddelande vid stängt formulär",
+          "subHeadline": "Det här visas för besökare om du har stängt formuläret med något av alternativen ovan.",
+          "title": "Rubrik för stängningsmeddelande",
+          "description": "Beskrivning för stängningsmeddelande"
+        }
+      },
+      "translations": {
+        "title": "Översättningar",
+        "primaryLanguage": {
+          "headline": "Huvudspråk",
+          "subHeadline": "Välj det huvudspråk som formuläret ska visas på för svarande. Gäller text som inte har anpassats, till exempel standardknappar och valideringsfel."
+        },
+        "translations": {
+          "headline": "Översättningar",
+          "subHeadline": "Översätt formulärets frågor automatiskt till dina valda språk med <a>OpenAI ChatGPT</a>.",
+          "placeholder": "Välj språk"
+        },
+        "languageSwitcher": {
+          "headline": "Språkväljare",
+          "subHeadline": "Visa en meny i formulärets sidfot där svarande kan välja mellan formulärets språk."
+        }
+      },
+      "emailNotification": {
+        "title": "E-postaviseringar",
+        "self": {
+          "headline": "Egna e-postaviseringar",
+          "subHeadline": "Få ett e-postmeddelande när någon fyller i det här formuläret."
+        },
+        "respondent": {
+          "headline": "E-postaviseringar till svarande",
+          "subHeadline": "Skicka ett anpassat e-postmeddelande till svarande efter att formuläret skickats in."
+        },
+        "recipients": {
+          "headline": "Ytterligare mottagare",
+          "subHeadline": "Skicka även svar via e-post till dessa adresser, även om de inte har något konto i HeyForm. En adress per rad, högst {{max}}.",
+          "placeholder": "namn@example.com",
+          "invalid": "{{email}} är inte en giltig e-postadress",
+          "tooMany": "Lägg till högst {{max}} mottagare"
+        },
+        "replyToRespondent": {
+          "headline": "Svara till den svarande",
+          "subHeadline": "Svar på e-postaviseringen skickas till den adress som den svarande angav i sitt första giltiga e-postsvar."
+        },
+        "subjectRespondent": {
+          "headline": "Svarande i ämnesraden",
+          "subHeadline": "Lägg till den svarandes namn (första svaret på fullständigt namn eller kort text) i e-postens ämnesrad."
+        },
+        "skipOwner": {
+          "headline": "Skicka inte till mig",
+          "subHeadline": "Hoppa över din egen kopia när ytterligare mottagare har angetts. Du får fortfarande e-postmeddelandet om inga andra mottagare finns."
+        }
+      },
+      "protection": {
+        "title": "Skydd",
+        "password": {
+          "headline": "Lösenordsskydd",
+          "subHeadline": "Skydda ditt formulär med ett lösenord som är lätt att komma ihåg."
+        },
+        "bot": {
+          "headline": "Botskydd",
+          "subHeadline": "Förhindra botsvar genom att aktivera CAPTCHA."
+        },
+        "antiSpam": {
+          "headline": "Skräppostskydd",
+          "subHeadline": "Aktivera för att förhindra skräppostsvar."
+        }
+      }
+    },
+    "builder": {
+      "title": "Formulärbyggare",
+      "navbar": {
+        "syncing": "Sparar ändringar…",
+        "translating": "Översätter…"
+      },
+      "question": {
+        "menuTip": "Duplicera, ta bort med mera...",
+        "title": "Fråga",
+        "answer": "Svar",
+        "recommended": "Rekommenderade",
+        "welcome": "Välkomstskärm",
+        "thankYou": "Slutskärm",
+        "multipleChoice": "Flerval",
+        "phoneNumber": "Telefonnummer",
+        "shortText": "Kort text",
+        "longText": "Lång text",
+        "questionGroup": "Frågegrupp",
+        "statement": "Påstående",
+        "pictureChoice": "Bildval",
+        "yesNo": "Ja/Nej",
+        "email": "E-post",
+        "fullName": "Fullständigt namn",
+        "opinionScale": "Åsiktsskala",
+        "dateTime": "Datum och tid",
+        "dateRange": "Datumintervall",
+        "fileUpload": "Filuppladdning",
+        "address": "Adress",
+        "country": "Land",
+        "legalTerms": "Juridiska villkor",
+        "signature": "Signatur",
+        "website": "Webbplats",
+        "choiceMatrix": "Valmatris",
+        "inputTable": "Inmatningstabell",
+        "submitDate": "Inskickningsdatum",
+        "ipAddress": "IP-adress",
+        "language": "Språk",
+        "hiddenFields": "Dolda fält",
+        "contactInfo": "Kontaktuppgifter",
+        "choices": "Valmöjligheter",
+        "text": "Text",
+        "number": "Tal",
+        "rating": "Betyg",
+        "data": "Data",
+        "formStructure": "Formulärstruktur",
+        "legalConsent": "Juridik och samtycke",
+        "date": "Datum",
+        "payment": "Betalning",
+        "string": "Textsträng"
+      },
+      "mention": {
+        "mention": "Nämn en fråga",
+        "hiddenfield": "Nämn ett dolt fält",
+        "variable": "Nämn en variabel",
+        "emptyState": "Inga resultat hittades."
+      },
+      "sidebar": {
+        "questions": "Frågor",
+        "addQuestion": "Lägg till fråga",
+        "collapseQuestions": "Fäll ihop frågor",
+        "expandQuestions": "Fäll ut frågor",
+        "hideSettings": "Dölj inställningspanelen",
+        "showSettings": "Visa inställningspanelen",
+        "endings": "Avslutningar",
+        "addEndingTip": "Lägg till en ny avslutning. Du kan skapa flera avslutningar och använda logik för att avgöra vilken som visas."
+      },
+      "compose": {
+        "question": "Skriv en fråga",
+        "description": "Lägg till en beskrivning (valfritt)",
+        "pasteLink": "Klistra in eller ange en länk här",
+        "choicePlaceholder": "Alternativ",
+        "otherChoice": "Annat",
+        "addChoice": "Lägg till alternativ",
+        "dateRangeTo": "till",
+        "addRow": "Lägg till rad",
+        "rowPlaceholder": "Rad {{index}}",
+        "removeMatrixLabel": "Ta bort {{label}}",
+        "addColumn": "Lägg till kolumn",
+        "columnPlaceholder": "Kolumn {{index}}"
+      },
+      "settings": {
+        "title": "Inställningar",
+        "required": "Obligatorisk",
+        "dateFormat": "Datumformat",
+        "timeField": "Tidsfält",
+        "multipleSelection": "Flera val",
+        "randomize": "Slumpa ordning",
+        "allowOther": "Alternativet \"Annat\"",
+        "requireOtherText": "Kräv text för \"Annat\"",
+        "total": "Antal",
+        "labels": "Etiketter",
+        "leftLabel": "Vänsteretikett",
+        "centerLabel": "Mittenetikett",
+        "rightLabel": "Högeretikett",
+        "defaultCountry": "Standardland",
+        "buttonText": "Knapptext",
+        "redirect": "Omdirigera vid slutförande",
+        "discardSubmission": "Spara inte svar",
+        "discardSubmissionDescription": "Svar som avslutas här sparas inte. Aviseringar, webhooks och integrationer körs inte, och svaren räknas inte in i svarsgränsen.",
+        "discardSubmissionFirstEnding": "Det här är den första avslutningen, så alla vägar som inte hoppar till en annan avslutning stannar också här och sparas inte.",
+        "shape": "Form",
+        "star": "Stjärna",
+        "heart": "Hjärta",
+        "crown": "Krona",
+        "happy": "Smiley",
+        "thumb_up": "Tummen upp",
+        "layout": "Layout",
+        "brightness": "Ljusstyrka",
+        "questionType": {
+          "headline": "Byta frågetyp?",
+          "subHeadline": "Olika frågetyper har olika datastrukturer för sina svar. Om du byter mellan dem kan vissa svar gå förlorade.\nExportera gärna dina svar innan du fortsätter."
+        },
+        "payment": {
+          "title": "Betalning",
+          "headline": "Anslut till Stripe",
+          "subHeadline": "<div>Ta emot betalningar direkt till ditt bankkonto via Stripe.</div><div>Med gratiskontot i HeyForm tar du emot betalningar mot <a>5 % provision till HeyForm + transaktionsavgift hos Stripe.</a></div><div>För att ta bort provisionen på 5 % till HeyForm på betalningar uppgraderar du till <button>HeyForm Premium</button>.</div>",
+          "stripeAccount": "Stripe-konto",
+          "revoke": "Återkalla",
+          "price": "Pris",
+          "currency": "Valuta",
+          "eur": "EUR — Euro",
+          "gbp": "GBP — Brittiskt pund",
+          "usd": "USD — Amerikansk dollar",
+          "aud": "AUD — Australisk dollar",
+          "cad": "CAD — Kanadensisk dollar",
+          "chf": "CHF — Schweizisk franc",
+          "nok": "NOK — Norsk krona",
+          "sek": "SEK — Svensk krona",
+          "dkk": "DKK — Dansk krona",
+          "mxn": "MXN — Mexikansk peso",
+          "nzd": "NZD — Nyzeeländsk dollar",
+          "brl": "BRL — Brasiliansk real"
+        },
+        "multipleChoice": {
+          "unlimited": "Obegränsat",
+          "exactNumber": "Exakt antal",
+          "range": "Intervall",
+          "badge": {
+            "title": "Beteckning",
+            "letter": "Bokstav",
+            "number": "Siffra"
+          },
+          "verticalAlignment": "Vertikal justering",
+          "limit": {
+            "title": "Svarsgräns per alternativ",
+            "description": "Lämna tomt för obegränsat antal. När ett alternativ har nått sin gräns kan det inte längre väljas i nya svar.",
+            "option": "Alternativ {{index}}"
+          }
+        }
+      },
+      "design": {
+        "title": "Design",
+        "theme": {
+          "title": "Tema",
+          "success": "Temat har uppdaterats.",
+          "failed": "Det gick inte att uppdatera temat"
+        },
+        "customize": {
+          "title": "Anpassa",
+          "favicon": "Favicon",
+          "systemFonts": "Systemtypsnitt",
+          "question": "Frågor",
+          "answer": "Svar",
+          "buttons": "Knappar",
+          "buttonText": "Knapptext",
+          "background": "Bakgrund",
+          "backgroundImage": "Bakgrundsbild",
+          "brightness": "Ljusstyrka",
+          "customCSS": "Anpassad CSS"
+        }
+      },
+      "logic": {
+        "title": "Logik",
+        "hiddenFields": {
+          "menuTip": "Redigera, ta bort med mera...",
+          "headline": "Dolda fält",
+          "subHeadline": "Dolda fält låter dig spåra data kopplad till den som svarar. De är osynliga för alla som fyller i formuläret, men möjliggör effektiv insamling och användning av data.",
+          "addHiddenField": "Lägg till dolt fält",
+          "updateHiddenField": "Uppdatera dolt fält",
+          "emptyState": "Dolda fält möjliggör osynlig och effektiv datainsamling. <a>Läs mer <icon /></a>",
+          "name": "Namn"
+        },
+        "variable": {
+          "headline": "Variabler",
+          "subHeadline": "En formulärvariabel representerar ett dolt, beräknat värde som bygger på svaren i ditt formulär. Den kan till exempel användas för att räkna ut poängen i ett quiz.",
+          "addVariable": "Lägg till variabel",
+          "updateVariable": "Uppdatera variabel",
+          "emptyState": "Variabler beräknar dolda värden utifrån inskickade svar. <a>Läs mer <icon /></a>",
+          "type": "Typ",
+          "name": "Namn",
+          "defaultValue": "Standardvärde"
+        },
+        "rule": {
+          "variable": "Variabel",
+          "operator": "Operator",
+          "value": "Värde",
+          "headline": "Regler",
+          "bulkEdit": {
+            "headline": "Massredigering",
+            "subHeadline": "Redigera logiken för flera frågor samtidigt."
+          },
+          "removeAll": "Ta bort alla",
+          "when": "När",
+          "then": "Då",
+          "deleteRule": "Ta bort regel",
+          "emptyState": "Med logik kan formulär reagera på svar. <a>Läs mer <icon /></a>",
+          "singleRule": "1 regel har angetts",
+          "multipleRules": "{{count}} regler har angetts",
+          "redirect": "Omdirigera vid slutförande",
+          "required": "Logikregeln får inte vara tom",
+          "addRule": "Lägg till regel",
+          "ruleCount_one": "1 regel har angetts",
+          "ruleCount_other": "{{count}} regler har angetts",
+          "is": "Är lika med",
+          "isNot": "Är inte lika med",
+          "contains": "Innehåller",
+          "doesNotContain": "Innehåller inte",
+          "startsWith": "Börjar med",
+          "endsWith": "Slutar med",
+          "equal": "=",
+          "notEqual": "!=",
+          "greaterThan": ">",
+          "lessThan": "<",
+          "greaterOrEqualThan": ">=",
+          "lessOrEqualThan": "<=",
+          "isBefore": "Är före",
+          "isAfter": "Är efter",
+          "isEmpty": "Är tomt",
+          "isNotEmpty": "Är inte tomt",
+          "addition": "Addera (+)",
+          "subtraction": "Subtrahera (-)",
+          "multiplication": "Multiplicera (×)",
+          "division": "Dividera (÷)",
+          "assignment": "Tilldela (=)",
+          "navigate": "Hoppa till",
+          "calculate": "Beräkna"
+        },
+        "nextQuestion": {
+          "label": "Nästa fråga",
+          "formOrder": "Nästa i formulärordningen",
+          "untitled": "Namnlös fråga",
+          "description": "Används när inget villkorligt hopp matchar. Välj ”Nästa i formulärordningen” för att återställa den normala ordningen."
+        },
+        "branching": {
+          "label": "Förgrena efter svar",
+          "description": "Skicka varje svar till en egen fråga. Varje svar måste ha ett mål och frågan blir obligatorisk.",
+          "incompatible": "Stäng av flera val för att förgrena efter svar.",
+          "destinationPlaceholder": "Välj ett mål",
+          "destinationRequired": "Välj vart det här svaret leder",
+          "untitledOption": "Alternativ {{index}}",
+          "droppedRules_one": "1 befintlig hoppregel kan inte kopplas till ett enskilt alternativ och tas bort när du sparar.",
+          "droppedRules_other": "{{count}} befintliga hoppregler kan inte kopplas till ett enskilt alternativ och tas bort när du sparar.",
+          "incomplete": "Vissa svar saknar mål",
+          "requiredLocked": "Obligatorisk medan den här frågan förgrenas efter svar",
+          "settingLocked": "Inte tillgängligt medan den här frågan förgrenas efter svar",
+          "publishError": "”{{title}}” förgrenas efter svar och måste därför vara obligatorisk, bara tillåta ett val och ha ett mål för varje svar. Öppna frågans logik för att slutföra inställningarna."
+        }
+      },
+      "preview": {
+        "title": "Förhandsgranska",
+        "desktop": "Dator",
+        "mobile": "Mobil"
+      },
+      "views": {
+        "questions": "Frågor",
+        "logic": "Logik",
+        "translations": "Översättningar"
+      },
+      "translations": {
+        "title": "Översättningar",
+        "assignLanguage": "Ange språk",
+        "setPrimaryLanguage": "Ange ditt huvudspråk",
+        "selectLanguage": "Välj ett språk",
+        "addLanguage": "Lägg till språk",
+        "removeLanguage": "Ta bort {{language}}",
+        "autoTranslate": "Översätt automatiskt",
+        "autoTranslateStarted": "Översätter tomma celler på alla språk.",
+        "preview": "Förhandsgranskning",
+        "importExport": "Import / export",
+        "export": "Exportera som CSV",
+        "import": "Importera CSV",
+        "importDone": "Importerade översättningar: {{count}}",
+        "importNothing": "Filen ändrar inga översättningar",
+        "importSkipped": "Överhoppade rader som inte matchar någon text i formuläret: {{count}}",
+        "languageMenu": "Alternativ för {{language}}",
+        "importInvalid": "Använd den exporterade filen som mall: först kolumnen Key och sedan en kolumn per språk med rubriker som English (en-us), där källspråket står först.",
+        "original": "Original",
+        "emptyHeadline": "Översätt ditt formulär",
+        "emptySubHeadline": "Lägg till ett språk och skriv varje översättning själv, eller fyll i resten med Översätt automatiskt. Svarande ser ett språk när formulärlänken slutar med ?lang= följt av språkkoden, till exempel ?lang=fr.",
+        "noTexts": "Det här formuläret har ingen text att översätta ännu.",
+        "placeholder": "Lägg till en översättning",
+        "outdated": "Inaktuell",
+        "outdatedTip": "Översatt från ”{{text}}”. Formuläret visar originalet tills du uppdaterar den här texten.",
+        "untranslated": "{{count}} att översätta",
+        "closedMessage": "Meddelande för stängt formulär",
+        "untitled": "Namnlös",
+        "keys": {
+          "title": "Titel",
+          "description": "Beskrivning",
+          "buttonText": "Knapptext",
+          "leftLabel": "Vänsteretikett",
+          "centerLabel": "Mittenetikett",
+          "rightLabel": "Högeretikett",
+          "choices": "Alternativ",
+          "matrixRows": "Rad",
+          "matrixColumns": "Kolumn",
+          "tableColumns": "Kolumn",
+          "closedFormTitle": "Titel",
+          "closedFormDescription": "Beskrivning",
+          "submitButtonText": "Skicka-knapp"
+        }
+      }
+    },
+    "suspend": {
+      "headline": "Formuläret har stängts av",
+      "subHeadline": "Om du har frågor om avstängningen kan du klicka på knappen nedan för att kontakta oss.",
+      "contactUs": "Kontakta oss"
+    }
+  },
+  "template": {
+    "use": {
+      "title": "Mall",
+      "workspace": "Arbetsyta",
+      "createWorkspace": "Skapa en arbetsyta",
+      "project": "Projekt",
+      "createProject": "Skapa ett projekt",
+      "submit": "Börja med den här mallen"
+    }
+  },
+  "apiAccess": {
+    "account": "Konto",
+    "keys": "API-nycklar",
+    "description": "Se <a>dokumentationen för REST API</a>.",
+    "create": "Skapa API-nyckel",
+    "name": "Nyckelnamn",
+    "workspaceAccess": "Åtkomst till arbetsytor",
+    "all": "Alla arbetsytor",
+    "allHint": "Omfattar nuvarande och framtida arbetsytor som du tillhör.",
+    "selected": "Endast valda arbetsytor",
+    "selectedHint": "Välj minst en arbetsyta som du tillhör.",
+    "noWorkspaces": "Du tillhör inga arbetsytor ännu.",
+    "chooseWorkspaces": "Välj arbetsytor",
+    "removeWorkspace": "Ta bort {{name}}",
+    "permissions": "Behörigheter",
+    "permissionAvailability": "Du kan endast välja behörigheter som du har i samtliga valda arbetsytor.",
+    "permissionCount": "Valda: {{count}} av {{total}}",
+    "expiration": "Giltighetstid",
+    "lifetime": {
+      "1m": "1 månad",
+      "1y": "1 år",
+      "custom": "Anpassat datum",
+      "never": "Löper aldrig ut"
+    },
+    "expiresOn": "Utgångsdatum",
+    "expiresOnHint": "Giltig till och med detta datum i UTC.",
+    "expiresAt": "Löper ut {{date}} UTC",
+    "expired": "Utgången",
+    "createError": "Det gick inte att skapa API-nyckeln. Kontrollera giltighetstiden och åtkomsten till arbetsytor och försök igen.",
+    "loadError": "Det gick inte att läsa in inställningarna för API-åtkomst.",
+    "retry": "Försök igen",
+    "copyHint": "Kopiera den här nyckeln nu. Den visas bara den här enda gången.",
+    "newKey": "Ny API-nyckel",
+    "done": "Klar",
+    "empty": "Du har inga API-nycklar.",
+    "accessSummary": "{{workspaces}}, {{permissions}}",
+    "workspaceCount_one": "{{count}} arbetsyta",
+    "workspaceCount_other": "{{count}} arbetsytor",
+    "scopeCount_one": "{{count}} behörighet",
+    "scopeCount_other": "{{count}} behörigheter",
+    "revoked": "Återkallad",
+    "actions": "Hantera {{name}}",
+    "edit": "Redigera åtkomst",
+    "editError": "Det gick inte att spara åtkomsten. Kontrollera dina behörigheter i arbetsytorna och försök igen.",
+    "delete": "Ta bort",
+    "deleteTitle": "Ta bort API-nyckel?",
+    "deleteHint": "Anrop som använder {{name}} slutar fungera omedelbart.",
+    "deleteError": "Det gick inte att ta bort API-nyckeln.",
+    "regenerate": "Rotera",
+    "regenerateTitle": "Rotera API-nyckel?",
+    "regenerateHint": "Den nuvarande nyckeln för {{name}} slutar fungera omedelbart. Dess giltighetstid, behörigheter och åtkomst till arbetsytor förs över.",
+    "regenerateError": "Det gick inte att rotera API-nyckeln.",
+    "groups": {
+      "workspaces": "Arbetsytor",
+      "users": "Användare",
+      "projects": "Projekt",
+      "forms": "Formulär",
+      "members": "Medlemmar",
+      "submissions": "Svar",
+      "webhooks": "Webhooks"
+    },
+    "scopes": {
+      "workspaces:read": "Visa arbetsytor",
+      "workspaces:write": "Redigera inställningar för arbetsytor",
+      "users:read": "Visa användare i arbetsytor",
+      "projects:read": "Visa projekt",
+      "projects:write": "Skapa och byta namn på projekt",
+      "forms:read": "Visa formulär",
+      "forms:write": "Skapa, redigera och publicera formulär",
+      "members:read": "Visa medlemmar i arbetsytor",
+      "members:write": "Bjuda in och ta bort medlemmar i arbetsytor",
+      "submissions:read": "Visa svar",
+      "submissions:write": "Redigera och arkivera svar"
+    }
+  },
+  "user": {
+    "headline": "Inställningar",
+    "subHeadline": "Ändringar i kontoinställningarna gäller för alla dina arbetsytor.",
+    "avatar": {
+      "headline": "Profilbild",
+      "subHeadline": "Gravatar används som standard för din profilbild i HeyForm. Du kan ladda upp en egen profilbild här."
+    },
+    "name": "Ditt namn",
+    "managedBy": "Hanteras av {{provider}}. Ändringar där visas nästa gång du loggar in.",
+    "email": {
+      "headline": "E-postadress",
+      "subHeadline": "Vi skickar ett e-postmeddelande med en 6-siffrig verifieringskod till dig.",
+      "label": "E-postadress",
+      "invalid": "E-postadressen är inte giltig",
+      "code": {
+        "label": "Ange koden som skickades till <strong>{{email}}</strong>.",
+        "required": "Verifieringskoden får inte vara tom"
+      },
+      "button": "Ändra e-postadress"
+    },
+    "password": {
+      "headline": "Lösenord",
+      "subHeadline": "Vi skickar ett e-postmeddelande med en 6-siffrig verifieringskod till dig.",
+      "button": "Ändra lösenord"
+    },
+    "deletion": {
+      "headline": "Ta bort konto",
+      "subHeadline": "Ditt konto och alla arbetsytor där du är ensam ägare tas bort permanent.",
+      "tip": "Den här åtgärden kan inte ångras. Arbetsytor där du är ensam ägare tas bort tillsammans med sina formulär och svar. Du tas bort från alla andra arbetsytor.",
+      "code": {
+        "label": "Ange borttagningskoden som skickades till <strong>{{email}}</strong>.",
+        "required": "Verifieringskoden får inte vara tom"
+      },
+      "sentSuccess": "Verifieringskod för borttagning skickad",
+      "sentFailed": "Det gick inte att skicka verifieringskoden för borttagning",
+      "button": "Ta bort mitt konto",
+      "scheduled": {
+        "title": "Ditt konto är schemalagt för borttagning",
+        "description": "Alla dina kontodata, inklusive arbetsytor, projekt, formulär och svar, kommer att tas bort permanent inom {{remainingTime}} tim. från begäran om borttagning.\nOm detta skedde av misstag kan du avbryta borttagningen av ditt konto nedan.",
+        "cancel": "Avbryt schemalagd borttagning"
+      }
+    }
+  }
+}
