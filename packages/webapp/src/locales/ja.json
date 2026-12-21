@@ -582,7 +582,8 @@
       "gettingStarted": "入門ガイド",
       "help": "ヘルプセンター",
       "template": "テンプレート",
-      "whatsNew": "新機能"
+      "whatsNew": "新機能",
+      "sendFeedback": "フィードバックを送信"
     },
     "creation": {
       "title": "ワークスペースの作成",

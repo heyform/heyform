@@ -582,7 +582,8 @@
       "gettingStarted": "Commencer",
       "help": "Centre d'aide",
       "template": "Modèle",
-      "whatsNew": "Nouveautés"
+      "whatsNew": "Nouveautés",
+      "sendFeedback": "Envoyer des commentaires"
     },
     "creation": {
       "title": "Créer un espace de travail",

@@ -581,7 +581,8 @@
       "gettingStarted": "البدء",
       "help": "مركز المساعدة",
       "template": "القالب",
-      "whatsNew": "ما الجديد"
+      "whatsNew": "ما الجديد",
+      "sendFeedback": "إرسال ملاحظات"
     },
     "creation": {
       "title": "إنشاء مساحة عمل",

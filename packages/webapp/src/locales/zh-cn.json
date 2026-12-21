@@ -581,7 +581,8 @@
       "gettingStarted": "入门指南",
       "help": "帮助中心",
       "template": "模板",
-      "whatsNew": "新功能"
+      "whatsNew": "新功能",
+      "sendFeedback": "发送反馈"
     },
     "creation": {
       "title": "创建工作空间",

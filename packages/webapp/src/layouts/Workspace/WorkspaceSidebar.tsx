@@ -3,6 +3,7 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import {
   IconHome,
   IconLocation,
+  IconMessage,
   IconPlus,
   IconSearch,
   IconSettings,
@@ -151,6 +152,17 @@ const WorkspaceSidebarComponent = () => {
 
           {/* Changelog */}
           <ChangelogButton />
+
+          <a
+            href="https://github.com/heyform/heyform/issues"
+            target="_blank"
+            rel="noreferrer"
+            className="hf-sidebar-link"
+            data-state="inactive"
+          >
+            <IconMessage className="hf-sidebar-link-icon" />
+            <span className="truncate">{t('workspace.sidebar.sendFeedback')}</span>
+          </a>
         </nav>
       </div>
 

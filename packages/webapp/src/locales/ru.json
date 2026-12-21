@@ -581,7 +581,8 @@
       "gettingStarted": "Начало работы",
       "help": "Справка",
       "template": "Шаблон",
-      "whatsNew": "Что нового"
+      "whatsNew": "Что нового",
+      "sendFeedback": "Отправить отзыв"
     },
     "creation": {
       "title": "Создать рабочее пространство",

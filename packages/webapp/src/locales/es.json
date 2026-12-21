@@ -581,7 +581,8 @@
       "gettingStarted": "Primeros pasos",
       "help": "Centro de ayuda",
       "template": "Plantillas",
-      "whatsNew": "Novedades"
+      "whatsNew": "Novedades",
+      "sendFeedback": "Enviar comentarios"
     },
     "creation": {
       "title": "Crear espacio de trabajo",
