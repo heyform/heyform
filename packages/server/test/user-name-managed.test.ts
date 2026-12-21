@@ -70,6 +70,7 @@ async function testDashboardLanguagesCanBeSaved() {
     'pl',
     'pt-br',
     'ru',
+    'sv',
     'zh-cn',
     'zh-tw'
   ]
