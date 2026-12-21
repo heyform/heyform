@@ -28,6 +28,7 @@ const LANGUAGE_COUNTRIES: Record<string, string> = {
   pl: 'pl',
   'pt-br': 'br',
   ru: 'ru',
+  sv: 'se',
   tr: 'tr',
   'zh-cn': 'cn'
 }

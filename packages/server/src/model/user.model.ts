@@ -12,6 +12,7 @@ export enum UserLangEnum {
   PL = 'pl',
   PT_BR = 'pt-br',
   RU = 'ru',
+  SV = 'sv',
   ZH_CN = 'zh-cn',
   ZH_TW = 'zh-tw'
 }
