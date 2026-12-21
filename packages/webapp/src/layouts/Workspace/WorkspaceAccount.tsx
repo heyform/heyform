@@ -1,7 +1,7 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { IconCheck, IconChevronRight } from '@tabler/icons-react'
 import { useLocalStorageState } from 'ahooks'
-import { useCallback, useEffect } from 'react'
+import { PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { UserService } from '@/services'
@@ -36,6 +36,42 @@ export default function WorkspaceAccount({
     defaultValue: 'system',
     listenStorageChange: true
   })
+
+  // The open submenu, so moving the pointer up or down the menu can switch it at once
+  const [openSub, setOpenSub] = useState<string>()
+  const triggerLeavePointRef = useRef<{ x: number; y: number }>(undefined)
+
+  // Radix keeps a submenu open for 300ms while the pointer might be heading to it, and the tall
+  // language list covers the whole menu, so moving straight down to the next row felt laggy.
+  // Moving mostly vertically since leaving the trigger means the pointer is moving along the
+  // menu, not to the submenu.
+  function handleItemPointerMove(sub?: string) {
+    return (event: PointerEvent<HTMLElement>) => {
+      const point = triggerLeavePointRef.current
+
+      if (
+        event.pointerType !== 'mouse' ||
+        openSub === sub ||
+        !point ||
+        Math.abs(event.clientY - point.y) <= Math.abs(event.clientX - point.x)
+      ) {
+        return
+      }
+
+      setOpenSub(sub)
+      event.currentTarget.focus()
+    }
+  }
+
+  function handleTriggerPointerLeave(event: PointerEvent<HTMLElement>) {
+    triggerLeavePointRef.current = { x: event.clientX, y: event.clientY }
+  }
+
+  // Closing one submenu, such as when focus moves to the next trigger, must not close the next one
+  function handleSubOpenChange(sub: string) {
+    return (open: boolean) =>
+      setOpenSub(current => (open ? sub : current === sub ? undefined : current))
+  }
 
   function handleLogout() {
     clearAuthState()
@@ -88,7 +124,7 @@ export default function WorkspaceAccount({
 
   return (
     <div className={cn('border-accent-light border-t px-2.5 py-2.5 sm:py-2.5', containerClassName)}>
-      <DropdownMenu.Root>
+      <DropdownMenu.Root onOpenChange={open => !open && setOpenSub(undefined)}>
         <DropdownMenu.Trigger asChild>
           <Button.Link
             className={cn(
@@ -118,7 +154,10 @@ export default function WorkspaceAccount({
             align="start"
             sideOffset={8}
           >
-            <DropdownMenu.Item className="focus-visible:outline-none">
+            <DropdownMenu.Item
+              className="focus-visible:outline-none"
+              onPointerMove={handleItemPointerMove()}
+            >
               <Button.Link
                 className="data-[highlighted]:bg-accent-light w-full [&_[data-slot=button]]:justify-start"
                 size="md"
@@ -129,8 +168,15 @@ export default function WorkspaceAccount({
             </DropdownMenu.Item>
 
             {/* Locale switcher */}
-            <DropdownMenu.Sub>
-              <DropdownMenu.SubTrigger asChild>
+            <DropdownMenu.Sub
+              open={openSub === 'language'}
+              onOpenChange={handleSubOpenChange('language')}
+            >
+              <DropdownMenu.SubTrigger
+                asChild
+                onPointerMove={handleItemPointerMove('language')}
+                onPointerLeave={handleTriggerPointerLeave}
+              >
                 <Button.Link
                   className="data-[highlighted]:bg-accent-light data-[state=open]:bg-accent-light hidden w-full sm:block [&_[data-slot=button]]:justify-between"
                   size="md"
@@ -177,8 +223,15 @@ export default function WorkspaceAccount({
             </DropdownMenu.Sub>
 
             {/* Appearance switcher */}
-            <DropdownMenu.Sub>
-              <DropdownMenu.SubTrigger asChild>
+            <DropdownMenu.Sub
+              open={openSub === 'appearance'}
+              onOpenChange={handleSubOpenChange('appearance')}
+            >
+              <DropdownMenu.SubTrigger
+                asChild
+                onPointerMove={handleItemPointerMove('appearance')}
+                onPointerLeave={handleTriggerPointerLeave}
+              >
                 <Button.Link
                   className="data-[highlighted]:bg-accent-light data-[state=open]:bg-accent-light hidden w-full sm:block [&_[data-slot=button]]:justify-between"
                   size="md"
@@ -215,7 +268,11 @@ export default function WorkspaceAccount({
               </DropdownMenu.Portal>
             </DropdownMenu.Sub>
 
-            <DropdownMenu.Item className="focus-visible:outline-none" onClick={handleLogout}>
+            <DropdownMenu.Item
+              className="focus-visible:outline-none"
+              onClick={handleLogout}
+              onPointerMove={handleItemPointerMove()}
+            >
               <Button.Link className="data-[highlighted]:bg-accent-light w-full [&_[data-slot=button]]:justify-start">
                 {t('workspace.sidebar.logout')}
               </Button.Link>
