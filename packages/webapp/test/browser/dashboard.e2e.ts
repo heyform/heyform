@@ -44,7 +44,7 @@ test(
   async ({ ownerPage: page, survey }) => {
     await page.goto(survey.workspacePath)
     await expect(page.getByRole('heading', { name: 'Recent forms' })).toBeVisible()
-    await page.getByRole('link', { name: 'Feedback' }).click()
+    await page.getByRole('main').getByRole('link', { name: 'Feedback' }).click()
     await expect(page).toHaveURL(`${survey.formPath}/analytics`)
     await expect(page.getByRole('heading', { name: 'Report' })).toBeVisible()
   }
@@ -97,7 +97,9 @@ test(
   async ({ ownerPage: page, survey }) => {
     await page.goto(survey.projectPath)
     await expect(page.getByRole('heading', { name: 'Research' })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Feedback' })).toContainText('Active')
+    await expect(page.getByRole('main').getByRole('link', { name: 'Feedback' })).toContainText(
+      'Active'
+    )
     await page.getByRole('button', { name: 'Create Form' }).click()
     const dialog = page.getByRole('dialog')
     await expect(dialog.getByRole('button', { name: 'Start from scratch' })).toBeVisible()
@@ -115,7 +117,7 @@ test(
     ).toBeVisible()
     await page.getByRole('link', { name: 'Forms', exact: true }).click()
     await expect(page).toHaveURL(`${survey.projectPath}/`)
-    await expect(page.getByRole('link', { name: 'Feedback' })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: 'Feedback' })).toBeVisible()
   }
 )
 
