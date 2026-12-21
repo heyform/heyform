@@ -9,7 +9,7 @@ import {
   IconSettings,
   IconUsers
 } from '@tabler/icons-react'
-import { FC, ForwardRefExoticComponent } from 'react'
+import { FC, ForwardRefExoticComponent, PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 
@@ -17,6 +17,7 @@ import { cn, useParam } from '@/utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Button, Tooltip } from '@/components'
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/consts'
 import { useAppStore, useModal, useWorkspaceStore } from '@/store'
 
 import ChangelogButton from './ChangelogButton'
@@ -192,13 +193,49 @@ export const WorkspaceSidebarModal = () => {
   )
 }
 
-const WorkspaceSidebar = () => {
+interface WorkspaceSidebarProps {
+  onResize: (width: number) => void
+}
+
+const WorkspaceSidebar: FC<WorkspaceSidebarProps> = ({ onResize }) => {
+  // Drag the sidebar's inner edge to resize it, from the left in LTR and from the right in RTL
+  function handleResizeStart(event: ReactPointerEvent) {
+    event.preventDefault()
+
+    const isRTL = document.documentElement.dir === 'rtl'
+    const { style } = document.body
+
+    function handleMove(e: PointerEvent) {
+      const width = isRTL ? window.innerWidth - e.clientX : e.clientX
+      onResize(Math.round(Math.min(Math.max(width, SIDEBAR_MIN_WIDTH), SIDEBAR_MAX_WIDTH)))
+    }
+
+    function handleEnd() {
+      style.removeProperty('cursor')
+      style.removeProperty('user-select')
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleEnd)
+    }
+
+    style.cursor = 'col-resize'
+    style.userSelect = 'none'
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleEnd)
+  }
+
   return (
     <div
-      className="fixed inset-y-0 start-0 w-64 transition-transform duration-300 max-lg:hidden"
+      className="fixed inset-y-0 start-0 w-[var(--sidebar-width)] transition-transform duration-300 max-lg:hidden"
       data-slot="layout-sidebar"
     >
       <WorkspaceSidebarComponent />
+
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        className="hover:bg-accent-light absolute inset-y-0 -end-1 w-2 cursor-col-resize transition-colors"
+        onPointerDown={handleResizeStart}
+      />
     </div>
   )
 }

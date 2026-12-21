@@ -1,7 +1,7 @@
 import { LayoutProps } from '@heyooo-inc/react-router'
 import { IconMenu } from '@tabler/icons-react'
-import { useAsyncEffect } from 'ahooks'
-import { FC, useEffect, useState } from 'react'
+import { useAsyncEffect, useLocalStorageState } from 'ahooks'
+import { CSSProperties, FC, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
@@ -11,7 +11,12 @@ import { helper, timestamp } from '@heyform-inc/utils'
 
 import Logo from '@/assets/logo.svg?react'
 import { Button, useAlert } from '@/components'
-import { REDIRECT_COOKIE_NAME, VERIFY_USER_EMAIL } from '@/consts'
+import {
+  REDIRECT_COOKIE_NAME,
+  SIDEBAR_MIN_WIDTH,
+  SIDEBAR_WIDTH_STORAGE_KEY,
+  VERIFY_USER_EMAIL
+} from '@/consts'
 import { useAppStore, useUserStore, useWorkspaceStore } from '@/store'
 
 import { FormShell } from '../Form/FormShell'
@@ -249,6 +254,9 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
   const { workspaceId } = useParam()
   const { openModal } = useAppStore()
   const { workspaces } = useWorkspaceStore()
+  const [sidebarWidth, setSidebarWidth] = useLocalStorageState<number>(SIDEBAR_WIDTH_STORAGE_KEY, {
+    defaultValue: SIDEBAR_MIN_WIDTH
+  })
 
   if (!workspaces.find(w => w.id === workspaceId)) {
     return (
@@ -269,11 +277,12 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
           'bg-foreground lg:bg-background relative isolate flex min-h-svh w-full max-lg:flex-col',
           options?.className
         )}
+        style={{ '--sidebar-width': `${sidebarWidth}px` } as CSSProperties}
       >
-        <WorkspaceSidebar />
+        <WorkspaceSidebar onResize={setSidebarWidth} />
 
         <main
-          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pe-2 lg:ps-64 lg:pt-2"
+          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pe-2 lg:ps-[var(--sidebar-width)] lg:pt-2"
           data-slot="layout-main"
         >
           <div
