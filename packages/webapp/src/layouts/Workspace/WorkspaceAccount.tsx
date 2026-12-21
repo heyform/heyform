@@ -142,9 +142,10 @@ export default function WorkspaceAccount({
 
               <DropdownMenu.Portal>
                 <DropdownMenu.SubContent
-                  className="bg-foreground ring-accent-light isolate z-10 min-w-80 rounded-xl p-1.5 shadow-lg outline outline-1 outline-transparent ring-1 focus:outline-none lg:min-w-64"
+                  className="bg-foreground ring-accent-light isolate z-10 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-80 overflow-y-auto rounded-xl p-1.5 shadow-lg outline outline-1 outline-transparent ring-1 focus:outline-none lg:min-w-64"
                   sideOffset={8}
                   alignOffset={-8}
+                  collisionPadding={8}
                 >
                   {LOCALE_OPTIONS.map(l => (
                     <DropdownMenu.Item
