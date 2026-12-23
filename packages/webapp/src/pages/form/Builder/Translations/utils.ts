@@ -7,7 +7,8 @@ import {
   flattenFields,
   getFieldTranslationSource,
   getFormTranslationSource,
-  htmlUtils
+  htmlUtils,
+  isRichChoice
 } from '@heyform-inc/answer-utils'
 
 // missing: no translation yet. outdated: translated from text that has since changed, so the
@@ -21,6 +22,8 @@ export interface TranslationRow {
   // The choice, row or column, for keys that hold a list
   itemId?: string
   rich: boolean
+  // Rich text that can only hold links, such as a choice's label
+  linkOnly?: boolean
   // The text to translate, and its translation; HTML for rich text
   source: string
   value: string
@@ -50,7 +53,12 @@ function toText(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
-function getRows(id: string, source: TranslationSource, entry: unknown): TranslationRow[] {
+function getRows(
+  id: string,
+  source: TranslationSource,
+  entry: unknown,
+  field?: FormField
+): TranslationRow[] {
   const values = isPlainObject(entry) ? entry : {}
   const sources = isPlainObject(values._source) ? values._source : {}
   const rows: TranslationRow[] = []
@@ -62,7 +70,8 @@ function getRows(id: string, source: TranslationSource, entry: unknown): Transla
     translatedFrom: unknown,
     itemId?: string
   ) {
-    const rich = RICH_KEYS.includes(key)
+    const linkOnly = !!field && key === 'choices' && isRichChoice(field, itemId)
+    const rich = linkOnly || RICH_KEYS.includes(key)
     const translation = toText(value)
     const empty = rich ? !htmlUtils.plain(translation).trim() : !translation.trim()
     const outdated = typeof translatedFrom === 'string' && translatedFrom !== text
@@ -72,6 +81,7 @@ function getRows(id: string, source: TranslationSource, entry: unknown): Transla
       key,
       itemId,
       rich,
+      ...(linkOnly ? { linkOnly } : {}),
       source: text,
       value: empty ? '' : translation,
       translatedFrom: outdated ? (translatedFrom as string) : undefined,
@@ -108,7 +118,7 @@ export function getTranslationSections(
   const sections: TranslationSection[] = []
 
   flattenFields(fields, true).forEach(field => {
-    const rows = getRows(field.id, getFieldTranslationSource(field), entries?.[field.id])
+    const rows = getRows(field.id, getFieldTranslationSource(field), entries?.[field.id], field)
 
     if (rows.length > 0) {
       sections.push({ id: field.id, field, rows })

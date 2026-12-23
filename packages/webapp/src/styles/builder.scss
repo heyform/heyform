@@ -490,9 +490,6 @@
       @apply h-auto;
     }
 
-    .heyform-autoresize-textarea {
-      @apply p-0 border-none text-lg resize-none;
-    }
 
     .heyform-radio-content,
     .heyform-radio-label {
@@ -547,6 +544,22 @@
       &::placeholder {
         color: var(--heyform-answer-opacity-60-color);
       }
+    }
+  }
+
+  .heyform-choice-label {
+    @apply w-full whitespace-pre-wrap break-words text-lg outline-none;
+    min-height: 1.75rem;
+    color: var(--heyform-answer-color);
+
+    &:empty:before {
+      @apply pointer-events-none;
+      content: attr(placeholder);
+      color: var(--heyform-answer-opacity-60-color);
+    }
+
+    a {
+      color: inherit;
     }
   }
 

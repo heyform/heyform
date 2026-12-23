@@ -389,6 +389,11 @@ button.button-icon-only {
 
 .heyform-radio-label {
   @apply ml-2 mr-2 flex-1;
+
+  a {
+    @apply underline;
+    color: inherit;
+  }
 }
 
 .heyform-radio-other {

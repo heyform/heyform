@@ -55,6 +55,9 @@ class ChoiceInput {
   label: string
 
   @Field({ nullable: true })
+  labelHTML?: string
+
+  @Field({ nullable: true })
   image?: string
 
   @Field({ nullable: true })
@@ -959,6 +962,9 @@ export class ChoiceType {
 
   @Field()
   label: string
+
+  @Field({ nullable: true })
+  labelHTML?: string
 
   @Field({ nullable: true })
   image?: string

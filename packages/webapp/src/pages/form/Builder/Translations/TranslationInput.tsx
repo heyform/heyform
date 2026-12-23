@@ -156,6 +156,7 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
             aria-multiline="true"
             dir="auto"
             innerRef={richRef as RefObject<HTMLDivElement>}
+            linkOnly={row.linkOnly}
             placeholder={t('form.builder.translations.placeholder')}
             aria-label={label}
             onFocus={() => setIsFocused(true)}

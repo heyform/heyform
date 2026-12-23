@@ -53,8 +53,9 @@ export function useEnterKey(id: string, callback: (event: KeyboardEvent) => void
       const elem = document.getElementById(id)
 
       if (elem?.classList.contains('heyform-body-active') && event.key === 'Enter') {
+        // Enter on a focused link opens it
         const isIgnoredElement = (event.target as any)?.matches(
-          'input, select, [contenteditable="true"], [contenteditable="true"] *'
+          'input, select, a[href], [contenteditable="true"], [contenteditable="true"] *'
         )
         const isDropdownOpen = document.body.classList.contains('heyform-dropdown-open')
 

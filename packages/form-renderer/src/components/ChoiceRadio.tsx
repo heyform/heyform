@@ -1,6 +1,6 @@
 import { IconCheck, IconPhoto } from '@tabler/icons-react'
 import clsx from 'clsx'
-import { FC, ReactNode, useCallback, useMemo } from 'react'
+import { FC, MouseEvent, ReactNode, useCallback, useMemo } from 'react'
 
 import { isURL, stopEvent, useKey, useTranslation } from '../utils'
 import { helper } from '@heyform-inc/utils'
@@ -11,6 +11,8 @@ import { Input } from './Input'
 export interface ChoiceRadioOption {
   keyName?: string
   label: string
+  // The label with its links, already sanitized
+  labelHTML?: string
   value: any
   icon?: ReactNode
   image?: string
@@ -27,11 +29,19 @@ interface ChoiceRadioProps extends ChoiceRadioOption, Omit<IComponentProps, 'onC
   onChange?: (value: any) => void
 }
 
+// Following a link in the label doesn't choose the option
+function handleLinkClick(event: MouseEvent<HTMLElement>) {
+  if ((event.target as HTMLElement).closest('a')) {
+    event.stopPropagation()
+  }
+}
+
 export const ChoiceRadio: FC<ChoiceRadioProps> = ({
   className,
   keyName,
   image,
   label,
+  labelHTML,
   value,
   icon,
   enableImage,
@@ -81,8 +91,12 @@ export const ChoiceRadio: FC<ChoiceRadioProps> = ({
       )
     }
 
+    if (labelHTML) {
+      return <span onClick={handleLinkClick} dangerouslySetInnerHTML={{ __html: labelHTML }} />
+    }
+
     return label
-  }, [isChecked, isOther, label, value])
+  }, [isChecked, isOther, label, labelHTML, value])
 
   useKey(keyName?.toLowerCase() as string, handleClick)
 

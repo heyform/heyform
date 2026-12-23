@@ -12,6 +12,7 @@ import { Button, Form, Input, Portal } from '@/components'
 interface FloatingToolbarProps extends Omit<ComponentProps, 'onChange'> {
   visible?: boolean
   range?: Range
+  linkOnly?: boolean
   onClose?: () => void
   onChange: () => void
 }
@@ -45,6 +46,7 @@ function getActiveState() {
 export const FloatingToolbar: FC<FloatingToolbarProps> = ({
   visible,
   range,
+  linkOnly,
   onChange,
   onClose,
   ...restProps
@@ -154,30 +156,34 @@ export const FloatingToolbar: FC<FloatingToolbarProps> = ({
             </Form.Simple>
           ) : (
             <>
-              <Button.Link
-                size="sm"
-                className="text-secondary hover:text-primary"
-                iconOnly
-                onClick={handleBold}
-              >
-                <IconBold className="h-5 w-5" />
-              </Button.Link>
-              <Button.Link
-                size="sm"
-                className="text-secondary hover:text-primary"
-                iconOnly
-                onClick={handleItalic}
-              >
-                <IconItalic className="h-5 w-5" />
-              </Button.Link>
-              <Button.Link
-                size="sm"
-                className="text-secondary hover:text-primary"
-                iconOnly
-                onClick={handleUnderline}
-              >
-                <IconUnderline className="h-5 w-5" />
-              </Button.Link>
+              {!linkOnly && (
+                <>
+                  <Button.Link
+                    size="sm"
+                    className="text-secondary hover:text-primary"
+                    iconOnly
+                    onClick={handleBold}
+                  >
+                    <IconBold className="h-5 w-5" />
+                  </Button.Link>
+                  <Button.Link
+                    size="sm"
+                    className="text-secondary hover:text-primary"
+                    iconOnly
+                    onClick={handleItalic}
+                  >
+                    <IconItalic className="h-5 w-5" />
+                  </Button.Link>
+                  <Button.Link
+                    size="sm"
+                    className="text-secondary hover:text-primary"
+                    iconOnly
+                    onClick={handleUnderline}
+                  >
+                    <IconUnderline className="h-5 w-5" />
+                  </Button.Link>
+                </>
+              )}
               <Button.Link
                 size="sm"
                 className="text-secondary hover:text-primary"

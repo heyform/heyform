@@ -1,5 +1,6 @@
 import {
   CHOICES_FIELD_KINDS,
+  type Choice,
   type FormField,
   type FormSettings
 } from '@heyform-inc/shared-types-enums'
@@ -7,6 +8,7 @@ import {
 import { htmlUtils } from './html-utils'
 import { helper } from '@heyform-inc/utils'
 
+import { getChoiceLabelHTML, setChoiceLabelHTML } from './choice-label'
 import { flattenFields } from './flatten-fields'
 
 // The translation entry that holds the form's own texts rather than a field's. A field id never
@@ -35,7 +37,8 @@ export type TextTranslationKey = (typeof TEXT_TRANSLATION_KEYS)[number] | FormTr
 export type ListTranslationKey = (typeof LIST_TRANSLATION_KEYS)[number]
 
 // Every text a respondent reads in one field (or, under FORM_TRANSLATION_ID, in the form), as
-// strings: rich text as HTML, and list items such as choices by their id.
+// strings: rich text as HTML, and list items such as choices by their id. A choice whose label
+// has links is HTML too.
 export type TranslationSource = Partial<
   Record<RichTranslationKey | TextTranslationKey, string> &
     Record<ListTranslationKey, Record<string, string>>
@@ -58,6 +61,17 @@ const LIST_FIELD_KINDS: Record<ListTranslationKey, (field: FormField) => boolean
   matrixRows: () => true,
   matrixColumns: () => true,
   tableColumns: () => true
+}
+
+// The HTML of a list item's label, for a choice that has links in it
+function labelToHTML(key: ListTranslationKey, item: unknown): string | undefined {
+  return key === 'choices' ? getChoiceLabelHTML((item as Choice | undefined)?.labelHTML) : undefined
+}
+
+// Whether a choice's text and its translations are HTML, because its label has links
+export function isRichChoice(field: FormField, itemId?: string): boolean {
+  const choice = field.properties?.choices?.find(row => row.id === itemId)
+  return !!choice && !!labelToHTML('choices', choice)
 }
 
 // Rich text as HTML in one form, whether the field holds it parsed (as saved) or as the HTML
@@ -116,7 +130,7 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
     const labels: Record<string, string> = {}
 
     items!.forEach(item => {
-      const label = text(item?.label)
+      const label = labelToHTML(key, item) ?? text(item?.label)
 
       if (item?.id && label) {
         labels[item.id] = label
@@ -230,9 +244,13 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
         const label = text(labels[item.id])
         const current = source[key]![item.id]
 
-        return label && current && isCurrent(translation, key, current, item.id)
-          ? { ...item, label }
-          : item
+        if (!label || !current || !isCurrent(translation, key, current, item.id)) {
+          return item
+        }
+
+        return labelToHTML(key, item)
+          ? setChoiceLabelHTML(item as Choice, label)
+          : { ...item, label }
       })
     }
   })

@@ -82,6 +82,9 @@ export interface Choice {
   id: string
   label: string
 
+  // The label with its links, as HTML. Only set when it has any; `label` is always its plain text.
+  labelHTML?: string
+
   // Picture choice
   image?: string
   icon?: {
