@@ -18,17 +18,8 @@ export function getPreferredLanguage(languages: string[], fallback: string) {
     return fallback
   }
 
-  const lang = languages.find(lang => {
-    const code = normalizeCode(lang)!
-
-    return (
-      code === browserLanguage ||
-      browserLanguage.startsWith(code) ||
-      code.startsWith(browserLanguage)
-    )
-  })
-
-  return lang || fallback
+  // Prefer an exact variant before considering its base language.
+  return getRequestedLanguage(browserLanguage, undefined, languages) || fallback
 }
 
 export function getFormLanguage(languages: string[], formLocale?: string) {
@@ -99,6 +90,8 @@ export function getRequestedLanguage(
   return (
     available.find(lang => lang === code) ||
     available.find(lang => lang === base(code)) ||
-    available.find(lang => base(lang) === code)
+    available.find(lang => base(lang) === code) ||
+    // A German browser can use informal German when the form offers no formal version.
+    (base(code) === 'de' ? available.find(lang => lang === 'de-x-informal') : undefined)
   )
 }

@@ -1,6 +1,7 @@
 import ar from './ar'
 import cs from './cs'
 import de from './de'
+import deInformal from './de-x-informal'
 import en from './en'
 import es from './es'
 import fr from './fr'
@@ -31,6 +32,9 @@ export const locales: Record<string, any> = {
   },
   de: {
     translation: de
+  },
+  'de-x-informal': {
+    translation: deInformal
   },
   es: {
     translation: es

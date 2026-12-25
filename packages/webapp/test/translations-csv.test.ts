@@ -50,6 +50,20 @@ const columns = [
   }
 ]
 
+test('German formal and informal columns round-trip as distinct locales', () => {
+  const germanColumns = [
+    { ...columns[0], language: 'de', label: 'Deutsch (Sie)' },
+    { ...columns[1], language: 'de-x-informal', label: 'Deutsch (du)' }
+  ]
+  const csv = toTranslationCSV(germanColumns)
+  expect(parseCSV(csv)[0]).toEqual(['Key', 'Deutsch (Sie) (de)', 'Deutsch (du) (de-x-informal)'])
+  expect(readTranslationCSV(csv, germanColumns)).toEqual({ changes: [], unknown: 0 })
+  const edited = csv.replace('<b>Préféré</b> fruit ', 'Dein Obst')
+  expect(readTranslationCSV(edited, germanColumns).changes).toEqual([
+    { language: 'de-x-informal', row: germanColumns[1].sections[0].rows[0], value: 'Dein Obst' }
+  ])
+})
+
 test('exports a key column, then originals and translations under their locale headers', () => {
   const csv = toTranslationCSV(columns)
   expect(csv.charAt(0)).toBe('\uFEFF')

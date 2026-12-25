@@ -183,7 +183,7 @@ test('the translation editor requires a saved source language before adding a tr
     sourceLanguage: 'de',
     locale: 'de'
   })
-  expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German')
+  expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German (formal)')
 })
 
 async function renderBuilderSettings() {
