@@ -145,13 +145,14 @@ for (const href of [
     assert.strictEqual(htmlUtils.serialize(normalizeAIRichText(nodes)), expected)
   }
 }
-for (const href of [
-  'java&#x73;cript:alert(1)',
-  'javascript&colon;alert(1)',
-  'java&Tab;script:alert(1)'
+// An encoded scheme is dropped, or kept as text that never decodes into one
+for (const [href, kept] of [
+  ['java&#x73;cript:alert(1)', undefined],
+  ['javascript&colon;alert(1)', 'javascript&amp;colon;alert(1)'],
+  ['java&Tab;script:alert(1)', undefined]
 ]) {
   const nodes = normalizeAIRichText([['a', ['Link'], { href }]])
-  assert.strictEqual((nodes[0] as any[])[2].href, href.replace(/&/g, '&amp;'))
+  assert.strictEqual((nodes[0] as any[])[2]?.href, kept)
 }
 const polluted = JSON.parse('[["p",["Safe"],{"__proto__":{"polluted":true}}]]')
 assert.throws(() => normalizeAIRichText(polluted), /attribute value/)

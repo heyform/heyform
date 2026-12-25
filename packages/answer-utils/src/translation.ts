@@ -248,9 +248,13 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
           return item
         }
 
-        return labelToHTML(key, item)
-          ? setChoiceLabelHTML(item as Choice, label)
-          : { ...item, label }
+        if (!labelToHTML(key, item)) {
+          return { ...item, label }
+        }
+
+        // HTML with no text, such as a lone <br>, would leave the option blank
+        const translated = setChoiceLabelHTML(item as Choice, label)
+        return translated.label.trim() ? translated : item
       })
     }
   })

@@ -1770,6 +1770,7 @@
         "placeholder": "Lägg till en översättning",
         "outdated": "Inaktuell",
         "outdatedTip": "Översatt från ”{{text}}”. Formuläret visar originalet tills du uppdaterar den här texten.",
+        "outdatedLinksTip": "Länkarna i originalet har ändrats. Formuläret visar originalet tills du uppdaterar den här texten.",
         "untranslated": "{{count}} att översätta",
         "closedMessage": "Meddelande för stängt formulär",
         "untitled": "Namnlös",

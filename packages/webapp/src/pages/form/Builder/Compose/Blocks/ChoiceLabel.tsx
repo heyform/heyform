@@ -57,6 +57,10 @@ export const ChoiceLabel: FC<ChoiceLabelProps> = ({ ref, choice, onChange, onKey
     // The browser leaves a <br> in an emptied editor, which hides the placeholder
     if (!value.label && element.innerHTML) {
       element.innerHTML = ''
+    } else if (!value.labelHTML && element.querySelector('a')) {
+      // A link that isn't kept, such as one to javascript:, shouldn't look like it is
+      element.innerHTML = toHTML(value as Choice)
+      placeCaretAtEnd(element)
     }
 
     current.current = toHTML(value as Choice)

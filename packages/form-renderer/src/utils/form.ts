@@ -130,8 +130,9 @@ export function replaceHTML(
       true
     )
 
-    const content = field.kind === FieldKindEnum.CHOICE_MATRIX ? escapeHtmlText(text) : text
-    return `<span class="mention" data-mention="${fieldId}">${content}</span>`
+    // Answers, hidden fields and variables are text: a link to the form sets hidden fields, so
+    // none of them can add HTML
+    return `<span class="mention" data-mention="${fieldId}">${escapeHtmlText(text)}</span>`
   })
 
   // Replace hidden fields
@@ -142,7 +143,7 @@ export function replaceHTML(
       return matched
     }
 
-    return `<span class="hiddenfield" data-variable="${varId}">${value}</span>`
+    return `<span class="hiddenfield" data-variable="${varId}">${escapeHtmlText(value)}</span>`
   })
 
   // Replace variables
@@ -153,7 +154,7 @@ export function replaceHTML(
       return matched
     }
 
-    return `<span class="variable" data-variable="${varId}">${value}</span>`
+    return `<span class="variable" data-variable="${varId}">${escapeHtmlText(value)}</span>`
   })
 
   return html

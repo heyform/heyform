@@ -371,7 +371,6 @@ export class RestApiService {
       'enableNavigationArrows',
       'enableAutoAdvance',
       'enableSubmitButtonText',
-      'openLinksInNewTab',
       'enableClosedMessage',
       'allowArchive',
       'requirePassword',

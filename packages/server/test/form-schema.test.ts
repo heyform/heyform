@@ -373,8 +373,30 @@ function testSanitizesChoiceLinks() {
   assert.deepStrictEqual(sanitizeFormDrafts(sanitized), sanitized)
 }
 
+// Yes/No matches its options by label, so a link can't rename them
+function testDropsChoiceLinksOutsideChoiceQuestions() {
+  const [field] = sanitizeFormDrafts([
+    {
+      id: 'q',
+      kind: FieldKindEnum.YES_NO,
+      properties: {
+        choices: [
+          { id: 'y', label: 'Yes', labelHTML: '<a href="https://a.co">Click</a>' },
+          { id: 'n', label: 'No' }
+        ]
+      }
+    }
+  ])
+
+  assert.deepStrictEqual(field.properties.choices, [
+    { id: 'y', label: 'Yes' },
+    { id: 'n', label: 'No' }
+  ])
+}
+
 function run() {
   testSanitizesChoiceLinks()
+  testDropsChoiceLinksOutsideChoiceQuestions()
   testDefaultNavigationValidation()
   testChoiceBranchingValidation()
   testSanitizesDraftRichText()

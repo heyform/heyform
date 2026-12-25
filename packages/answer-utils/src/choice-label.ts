@@ -64,7 +64,8 @@ export function setChoiceLabelHTML<T extends Choice>(choice: T, html: string): T
 
   return {
     ...rest,
-    label: htmlUtils.plain(html),
+    // From what's kept, so it reads the same as the label shown
+    label: htmlUtils.plain(labelHTML ?? html).replace(/\u00a0/g, ' '),
     ...(labelHTML ? { labelHTML } : {})
   } as T
 }

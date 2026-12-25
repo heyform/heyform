@@ -2,7 +2,7 @@ import { IconDots } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { type TranslationRow, countUntranslated } from './utils'
-import { htmlUtils } from '@heyform-inc/answer-utils'
+import { getChoiceLabelHTML, htmlUtils } from '@heyform-inc/answer-utils'
 
 import { Button, Dropdown } from '@/components'
 
@@ -89,6 +89,8 @@ export function TranslationTable({
           {source.sections.map((section, sectionIndex) =>
             section.rows.map((row, rowIndex) => {
               const original = row.rich ? htmlUtils.plain(row.source) : row.source
+              // A choice's links stay visible, so the translator can see where each one points
+              const originalHTML = row.linkOnly ? getChoiceLabelHTML(row.source, true) : undefined
               return (
                 <tr
                   key={JSON.stringify([row.id, row.key, row.itemId])}
@@ -100,7 +102,15 @@ export function TranslationTable({
                     onFocus={() => onCellFocus(source.language, row.id, row.key)}
                     className="border-accent focus:ring-primary cursor-pointer select-text whitespace-pre-wrap break-words border-b border-e px-4 py-2 text-start align-top font-normal leading-6 last:border-e-0 focus:outline-none focus:ring-1 focus:ring-inset"
                   >
-                    <div dir="auto">{original}</div>
+                    {originalHTML ? (
+                      <div
+                        dir="auto"
+                        className="[&_a]:underline"
+                        dangerouslySetInnerHTML={{ __html: originalHTML }}
+                      />
+                    ) : (
+                      <div dir="auto">{original}</div>
+                    )}
                   </th>
                   {targets.map(({ language, title, sections }) => (
                     <td

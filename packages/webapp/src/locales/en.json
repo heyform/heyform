@@ -1770,6 +1770,7 @@
         "placeholder": "Add a translation",
         "outdated": "Outdated",
         "outdatedTip": "Translated from “{{text}}”. The form shows the original until you update this.",
+        "outdatedLinksTip": "The links in the original have changed. The form shows the original until you update this.",
         "untranslated": "{{count}} to translate",
         "closedMessage": "Closed form message",
         "untitled": "Untitled",

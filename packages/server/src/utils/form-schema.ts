@@ -1,4 +1,10 @@
-import { Choice, FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
+import {
+  CHOICES_FIELD_KINDS,
+  Choice,
+  FieldKindEnum,
+  FormField,
+  Logic
+} from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import {
@@ -36,7 +42,9 @@ const ALLOWED_ATTRIBUTES = [
   'contenteditable',
   'id'
 ]
-const UNSAFE_URL_PROTOCOLS = new Set(['javascript', 'vbscript', 'data'])
+// Links may only lead to web pages, email addresses and phone numbers: any other scheme, such
+// as javascript:, file: or one that opens an app, is dropped
+const SAFE_URL_PROTOCOLS = new Set(['http', 'https', 'mailto', 'tel'])
 const URL_PROTOCOL_CONTROL_CHARS_REGEX = /[\u0000-\u001f\u007f\s]+/g
 const UNSAFE_CUSTOM_CSS_REGEX = /[<>\u0000]/
 const UNSAFE_CSS_VALUE_REGEX = /[<>{};]/
@@ -44,14 +52,15 @@ const UNSAFE_CSS_VALUE_REGEX = /[<>{};]/
 function isUnsafeUrlProtocol(value: unknown): boolean {
   const matched = String(value || '')
     .trimStart()
-    .match(/^([^:]+):/)
+    // A colon after a slash or question mark is in the path or query, not a scheme
+    .match(/^([^:/?]+):/)
 
   if (!matched) {
     return false
   }
 
   const protocol = matched[1].replace(URL_PROTOCOL_CONTROL_CHARS_REGEX, '').toLowerCase()
-  return UNSAFE_URL_PROTOCOLS.has(protocol)
+  return !SAFE_URL_PROTOCOLS.has(protocol)
 }
 
 function escapeText(value: unknown): string {
@@ -137,13 +146,14 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
-// Keeps an option's plain label in step with the one that has links
-function sanitizeChoice(choice: Choice): Choice {
+// Keeps an option's plain label in step with the one that has links. Only multiple and picture
+// choice show links: others, such as Yes/No, match their options by label.
+function sanitizeChoice(choice: Choice, canLink: boolean): Choice {
   if (!choice || !Object.prototype.hasOwnProperty.call(choice, 'labelHTML')) {
     return choice
   }
 
-  if (getChoiceLabelHTML(choice.labelHTML)) {
+  if (canLink && getChoiceLabelHTML(choice.labelHTML)) {
     return setChoiceLabelHTML(choice, choice.labelHTML!)
   }
 
@@ -165,7 +175,9 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   if (Array.isArray(sanitized.properties?.choices)) {
     sanitized.properties = {
       ...sanitized.properties,
-      choices: sanitized.properties.choices.map(sanitizeChoice)
+      choices: sanitized.properties.choices.map((choice: Choice) =>
+        sanitizeChoice(choice, CHOICES_FIELD_KINDS.includes(sanitized.kind))
+      )
     }
   }
 

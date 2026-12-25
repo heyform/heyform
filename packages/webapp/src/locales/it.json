@@ -1781,6 +1781,7 @@
         "placeholder": "Aggiungi una traduzione",
         "outdated": "Obsoleta",
         "outdatedTip": "Tradotta da «{{text}}». Il modulo mostra l'originale finché non la aggiorni.",
+        "outdatedLinksTip": "I link dell'originale sono cambiati. Il modulo mostra l'originale finché non la aggiorni.",
         "untranslated": "{{count}} da tradurre",
         "closedMessage": "Messaggio del modulo chiuso",
         "untitled": "Senza titolo",

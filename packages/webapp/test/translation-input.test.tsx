@@ -206,3 +206,85 @@ test('a title typed right before the view closes is saved', async () => {
 
   expect(onSave).toHaveBeenCalledWith(expect.objectContaining({ key: 'title' }), 'Votre nom')
 })
+
+const LINKED = 'Read the <a href="https://example.com/terms?a=1&amp;b=2">terms</a>'
+const linkedChoice = (value: string, translatedFrom?: string): TranslationRow => ({
+  id: 'q',
+  key: 'choices',
+  itemId: 'a',
+  rich: true,
+  linkOnly: true,
+  source: LINKED,
+  value,
+  translatedFrom,
+  status: translatedFrom ? 'outdated' : value ? 'current' : 'missing'
+})
+
+test('a linked option shows its links in the original and keeps them when translated', async () => {
+  const french = 'Lire les <a href="https://example.com/fr?a=1&amp;b=2">conditions</a>'
+  const sections = [{ id: 'q', rows: [linkedChoice(french)] }]
+
+  await act(async () =>
+    root.render(
+      <TranslationTable
+        columns={['en', 'fr'].map(language => ({
+          language,
+          label: language,
+          title: language,
+          sections
+        }))}
+        updatingLanguages={false}
+        onLanguageAction={vi.fn()}
+        onCellFocus={vi.fn()}
+        onSave={vi.fn(async () => true)}
+      />
+    )
+  )
+
+  const link = container.querySelector<HTMLAnchorElement>('th[scope="row"] a')!
+  expect(link.textContent).toBe('terms')
+  expect(link.href).toBe('https://example.com/terms?a=1&b=2')
+  expect(link.target).toBe('_blank')
+  // Reopening a translation doesn't escape its address again
+  expect(container.querySelector<HTMLAnchorElement>('[contenteditable] a')!.href).toBe(
+    'https://example.com/fr?a=1&b=2'
+  )
+})
+
+test('a linked option is translated on one line', async () => {
+  await act(async () =>
+    root.render(<TranslationInput row={linkedChoice('')} label="Option" onSave={vi.fn()} />)
+  )
+
+  const editor = container.querySelector<HTMLElement>('[contenteditable]')!
+  const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })
+
+  expect(editor.getAttribute('aria-multiline')).toBe('false')
+  await act(async () => editor.dispatchEvent(enter))
+  expect(enter.defaultPrevented).toBe(true)
+})
+
+test('an option outdated only by its links says so', async () => {
+  for (const [translatedFrom, tip] of [
+    ['Read the terms', i18n.t('form.builder.translations.outdatedLinksTip')],
+    ['Read terms', i18n.t('form.builder.translations.outdatedTip', { text: 'Read terms' })]
+  ]) {
+    await act(async () =>
+      root.render(
+        <TranslationInput
+          key={translatedFrom}
+          row={linkedChoice('Lire les conditions', translatedFrom)}
+          label="Option"
+          onSave={vi.fn()}
+        />
+      )
+    )
+    await act(async () =>
+      container
+        .querySelector('[data-status="outdated"] span')!
+        .dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    )
+
+    expect(document.body.textContent).toContain(tip)
+  }
+})

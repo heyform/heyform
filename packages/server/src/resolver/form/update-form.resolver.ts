@@ -51,7 +51,6 @@ export class UpdateFormResolver {
       'enableAutoAdvance',
       'enableSubmitButtonText',
       'enableLanguageSwitcher',
-      'openLinksInNewTab',
       'locale',
       'enableClosedMessage',
       'closedFormTitle',

@@ -1770,6 +1770,7 @@
         "placeholder": "添加翻译",
         "outdated": "已过时",
         "outdatedTip": "译自“{{text}}”。在你更新之前，表单会显示原文。",
+        "outdatedLinksTip": "原文的链接有变化。在你更新之前，表单会显示原文。",
         "untranslated": "{{count}} 条待翻译",
         "closedMessage": "表单关闭提示",
         "untitled": "无标题",

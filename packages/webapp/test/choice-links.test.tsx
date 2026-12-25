@@ -113,6 +113,14 @@ for (const kind of [FieldKindEnum.MULTIPLE_CHOICE, FieldKindEnum.PICTURE_CHOICE]
   })
 }
 
+test('a link that is not kept stops looking like one', async () => {
+  await mount(FieldKindEnum.MULTIPLE_CHOICE)
+  await edit(0, 'Read <a href="javascript:alert(1)">terms</a>')
+
+  expect(editors()[0].innerHTML).toBe('Read terms')
+  expect(choices()[0]).toEqual({ id: 'a', label: 'Read terms', limit: 2 })
+})
+
 test('Enter adds an option and Backspace removes an empty one', async () => {
   await mount(FieldKindEnum.MULTIPLE_CHOICE)
   const press = (index: number, key: string) =>
