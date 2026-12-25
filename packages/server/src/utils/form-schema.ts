@@ -1,11 +1,13 @@
-import { FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
+import { Choice, FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import {
   createFieldNavigation,
   flattenFields,
   getChoiceBranchingErrors,
-  htmlUtils
+  getChoiceLabelHTML,
+  htmlUtils,
+  setChoiceLabelHTML
 } from '@heyform-inc/answer-utils'
 
 const ALLOWED_BLOCK_TAGS = ['div', 'h1', 'h2', 'h3', 'p', 'br']
@@ -135,6 +137,20 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
+// Keeps an option's plain label in step with the one that has links
+function sanitizeChoice(choice: Choice): Choice {
+  if (!choice || !Object.prototype.hasOwnProperty.call(choice, 'labelHTML')) {
+    return choice
+  }
+
+  if (getChoiceLabelHTML(choice.labelHTML)) {
+    return setChoiceLabelHTML(choice, choice.labelHTML!)
+  }
+
+  const { labelHTML: _, ...rest } = choice
+  return rest
+}
+
 function sanitizeField(field: Record<string, any>): Record<string, any> {
   const sanitized = {
     ...field
@@ -143,6 +159,13 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   for (const key of ['title', 'titleSchema', 'description']) {
     if (Object.prototype.hasOwnProperty.call(sanitized, key)) {
       sanitized[key] = sanitizeRichTextSchema(sanitized[key])
+    }
+  }
+
+  if (Array.isArray(sanitized.properties?.choices)) {
+    sanitized.properties = {
+      ...sanitized.properties,
+      choices: sanitized.properties.choices.map(sanitizeChoice)
     }
   }
 

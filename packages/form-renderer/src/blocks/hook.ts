@@ -3,7 +3,10 @@ import type { WheelEvent } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { GlobalTimeout, getChoiceKeyName } from '../utils'
+import { getChoiceLabelHTML } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
+
+import { useStore } from '../store'
 
 interface SelectionRange {
   allowMultiple: boolean
@@ -23,6 +26,9 @@ export function useChoicesOption(
   randomize = false,
   badge = ChoiceBadgeEnum.LETTER
 ): any[] {
+  const { state } = useStore()
+  const openLinksInNewTab = state.settings?.openLinksInNewTab
+
   return useMemo(() => {
     if (!helper.isValidArray(choices)) {
       return []
@@ -37,10 +43,11 @@ export function useChoicesOption(
     return list.map((choice, index) => ({
       keyName: getChoiceKeyName(badge, index),
       label: choice.label,
+      labelHTML: getChoiceLabelHTML(choice.labelHTML, openLinksInNewTab),
       value: choice.id,
       image: choice.image
     }))
-  }, [choices, randomize, badge])
+  }, [choices, randomize, badge, openLinksInNewTab])
 }
 
 export function useSelectionRange(

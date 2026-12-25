@@ -338,7 +338,43 @@ function testChoiceBranchingValidation() {
   )
 }
 
+function testSanitizesChoiceLinks() {
+  const choices = [
+    {
+      id: 'a',
+      label: 'stale',
+      labelHTML:
+        'Read <b>the</b> <a href="https://example.com" onclick="x()">terms</a><script>x()</script>',
+      limit: 2
+    },
+    { id: 'b', label: 'No link', labelHTML: '<a href="javascript:alert(1)">x</a>' },
+    { id: 'c', label: 'a <b> & c' }
+  ]
+  const expected = [
+    {
+      id: 'a',
+      label: 'Read the terms',
+      labelHTML: 'Read the <a href="https://example.com">terms</a>',
+      limit: 2
+    },
+    { id: 'b', label: 'No link' },
+    { id: 'c', label: 'a <b> & c' }
+  ]
+  const question = { id: 'q', kind: FieldKindEnum.MULTIPLE_CHOICE, properties: { choices } }
+  const drafts = [
+    question,
+    { id: 'g', kind: FieldKindEnum.GROUP, properties: { fields: [question] } }
+  ]
+  const sanitized = sanitizeFormDrafts(drafts)
+
+  assert.deepStrictEqual(sanitized[0].properties.choices, expected)
+  assert.deepStrictEqual(sanitized[1].properties.fields[0].properties.choices, expected)
+  // Drafts pass through the sanitizer again on save and publish
+  assert.deepStrictEqual(sanitizeFormDrafts(sanitized), sanitized)
+}
+
 function run() {
+  testSanitizesChoiceLinks()
   testDefaultNavigationValidation()
   testChoiceBranchingValidation()
   testSanitizesDraftRichText()
