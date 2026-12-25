@@ -51,20 +51,23 @@ const ALLOWED_ATTRIBUTES = [
   'contenteditable',
   'id'
 ]
-const UNSAFE_URL_PROTOCOLS = new Set(['javascript', 'vbscript', 'data'])
+// Links may only lead to web pages, email addresses and phone numbers: any other scheme, such
+// as javascript:, file: or one that opens an app, is dropped
+const SAFE_URL_PROTOCOLS = new Set(['http', 'https', 'mailto', 'tel'])
 const URL_PROTOCOL_CONTROL_CHARS_REGEX = /[\u0000-\u001f\u007f\s]+/g
 
 function isUnsafeUrlProtocol(value: unknown): boolean {
   const matched = String(value || '')
     .trimStart()
-    .match(/^([^:]+):/)
+    // A colon after a slash or question mark is in the path or query, not a scheme
+    .match(/^([^:/?]+):/)
 
   if (!matched) {
     return false
   }
 
   const protocol = matched[1].replace(URL_PROTOCOL_CONTROL_CHARS_REGEX, '').toLowerCase()
-  return UNSAFE_URL_PROTOCOLS.has(protocol)
+  return !SAFE_URL_PROTOCOLS.has(protocol)
 }
 
 function escapeText(value: unknown): string {

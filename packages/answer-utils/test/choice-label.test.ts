@@ -35,14 +35,13 @@ test('a label without a usable link has no HTML', () => {
     '<a href="https://a.co"> </a>',
     '<a href="javascript:alert(1)">x</a>',
     '<a href=" java\nscript:alert(1)">x</a>',
-    '<a href="data:text/html,x">x</a>'
+    '<a href="data:text/html,x">x</a>',
+    '<a href="file:///etc/passwd">x</a>',
+    // An encoded scheme isn't a web address either
+    '<a href="java&#115;cript:alert(1)">x</a>'
   ]) {
     expect(getChoiceLabelHTML(html)).toBeUndefined()
   }
-  // An encoded scheme stays inert text rather than decoding into one
-  expect(getChoiceLabelHTML('<a href="java&#115;cript:alert(1)">x</a>')).toBe(
-    '<a href="java&amp;#115;cript:alert(1)">x</a>'
-  )
 })
 
 test('the plain label follows the HTML', () => {
