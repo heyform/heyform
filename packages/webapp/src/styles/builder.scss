@@ -490,7 +490,6 @@
       @apply h-auto;
     }
 
-
     .heyform-radio-content,
     .heyform-radio-label {
       @apply min-w-0;
@@ -593,7 +592,8 @@
 
     .heyform-radio {
       @apply mb-2 w-1/2 lg:w-1/2 xl:w-1/3 2xl:w-1/4 px-1;
-      height: 12rem;
+      // A label can wrap onto more lines
+      min-height: 12rem;
 
       &:hover {
         .heyform-radio-actions {

@@ -28,11 +28,11 @@ afterEach(async () => {
   container.remove()
 })
 
-async function mount(kind: FieldKindEnum, openLinksInNewTab = false) {
+async function mount(kind: FieldKindEnum, openLinksInNewTab?: boolean, title = 'Terms') {
   const field: FormField = {
     id: 'terms',
     kind,
-    title: 'Terms',
+    title,
     properties: {
       allowMultiple: true,
       choices: [
@@ -90,7 +90,9 @@ for (const kind of [FieldKindEnum.MULTIPLE_CHOICE, FieldKindEnum.PICTURE_CHOICE]
 
     const links = container.querySelectorAll('a')
     expect(links).toHaveLength(1)
-    expect(links[0].outerHTML).toBe('<a href="#terms">terms</a>')
+    expect(links[0].outerHTML).toBe(
+      '<a href="#terms" target="_blank" rel="noopener noreferrer">terms</a>'
+    )
     expect(container.querySelectorAll('.heyform-radio-label')[1].textContent).toBe(
       '<a href="#no">Not a link</a>'
     )
@@ -106,11 +108,25 @@ for (const kind of [FieldKindEnum.MULTIPLE_CHOICE, FieldKindEnum.PICTURE_CHOICE]
   })
 }
 
-test('links follow the form setting for opening in a new tab', async () => {
-  await mount(FieldKindEnum.MULTIPLE_CHOICE, true)
+test('links always open in a new tab, whatever an older form set', async () => {
+  for (const openLinksInNewTab of [undefined, false, true]) {
+    await mount(FieldKindEnum.MULTIPLE_CHOICE, openLinksInNewTab)
 
-  expect(container.querySelector('a')!.target).toBe('_blank')
-  expect(container.querySelector('a')!.rel).toBe('noopener noreferrer')
+    expect(container.querySelector('a')!.target).toBe('_blank')
+    expect(container.querySelector('a')!.rel).toBe('noopener noreferrer')
+  }
+})
+
+test('a link in a title keeps the query in its address', async () => {
+  await mount(
+    FieldKindEnum.MULTIPLE_CHOICE,
+    undefined,
+    'Read <a href="https://example.com/terms?a=1&amp;b=2">the terms</a>'
+  )
+
+  expect(container.querySelector<HTMLAnchorElement>('a[href^="https:"]')!.href).toBe(
+    'https://example.com/terms?a=1&b=2'
+  )
 })
 
 test('Enter on a focused link does not move the form on', async () => {

@@ -1698,6 +1698,7 @@
         "placeholder": "新增翻譯",
         "outdated": "已過時",
         "outdatedTip": "譯自「{{text}}」。在你更新之前，表單會顯示原文。",
+        "outdatedLinksTip": "原文的連結有變動。在你更新之前，表單會顯示原文。",
         "untranslated": "{{count}} 則待翻譯",
         "closedMessage": "表單關閉訊息",
         "untitled": "無標題",

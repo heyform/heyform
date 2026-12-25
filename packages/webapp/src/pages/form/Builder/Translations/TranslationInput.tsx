@@ -1,5 +1,5 @@
 import { useDebounceFn } from 'ahooks'
-import { FC, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { FC, KeyboardEvent, RefObject, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import type { TranslationRow } from './utils'
@@ -26,6 +26,13 @@ function normalize(row: TranslationRow, value: string): string {
   }
 
   return value.trim()
+}
+
+// A choice's label is one line
+function preventNewLine(event: KeyboardEvent<HTMLElement>) {
+  if (event.key === 'Enter') {
+    event.preventDefault()
+  }
 }
 
 // Save an edited translation shortly after typing stops.
@@ -137,9 +144,15 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
     <div data-status={row.status}>
       {row.status === 'outdated' && (
         <Tooltip
-          label={t('form.builder.translations.outdatedTip', {
-            text: htmlUtils.plain(row.translatedFrom || '')
-          })}
+          label={
+            // Only the links changed when a choice reads the same as what it was translated from
+            row.key === 'choices' &&
+            htmlUtils.plain(row.translatedFrom || '') === htmlUtils.plain(row.source)
+              ? t('form.builder.translations.outdatedLinksTip')
+              : t('form.builder.translations.outdatedTip', {
+                  text: htmlUtils.plain(row.translatedFrom || '')
+                })
+          }
         >
           <span>
             <Badge color="amber">{t('form.builder.translations.outdated')}</Badge>
@@ -153,7 +166,7 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
           <RichText
             className="text-primary empty:before:text-secondary min-h-6 break-words text-sm/6 outline-none empty:before:pointer-events-none empty:before:content-[attr(placeholder)]"
             role="textbox"
-            aria-multiline="true"
+            aria-multiline={!row.linkOnly}
             dir="auto"
             innerRef={richRef as RefObject<HTMLDivElement>}
             linkOnly={row.linkOnly}
@@ -163,6 +176,7 @@ export const TranslationInput: FC<TranslationInputProps> = ({ row, label, onSave
             // Blur and leaving the view read the editor directly, so its own short wait
             // before onChange never loses the last words typed
             onBlur={handleBlur}
+            onKeyDown={row.linkOnly ? preventNewLine : undefined}
             onChange={handleChange}
           />
         </div>

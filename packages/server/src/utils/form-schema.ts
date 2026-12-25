@@ -1,4 +1,10 @@
-import { Choice, FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
+import {
+  CHOICES_FIELD_KINDS,
+  Choice,
+  FieldKindEnum,
+  FormField,
+  Logic
+} from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import {
@@ -137,13 +143,14 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
-// Keeps an option's plain label in step with the one that has links
-function sanitizeChoice(choice: Choice): Choice {
+// Keeps an option's plain label in step with the one that has links. Only multiple and picture
+// choice show links: others, such as Yes/No, match their options by label.
+function sanitizeChoice(choice: Choice, canLink: boolean): Choice {
   if (!choice || !Object.prototype.hasOwnProperty.call(choice, 'labelHTML')) {
     return choice
   }
 
-  if (getChoiceLabelHTML(choice.labelHTML)) {
+  if (canLink && getChoiceLabelHTML(choice.labelHTML)) {
     return setChoiceLabelHTML(choice, choice.labelHTML!)
   }
 
@@ -165,7 +172,9 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   if (Array.isArray(sanitized.properties?.choices)) {
     sanitized.properties = {
       ...sanitized.properties,
-      choices: sanitized.properties.choices.map(sanitizeChoice)
+      choices: sanitized.properties.choices.map((choice: Choice) =>
+        sanitizeChoice(choice, CHOICES_FIELD_KINDS.includes(sanitized.kind))
+      )
     }
   }
 

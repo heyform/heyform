@@ -1698,6 +1698,7 @@
         "placeholder": "Übersetzung hinzufügen",
         "outdated": "Veraltet",
         "outdatedTip": "Übersetzt aus „{{text}}“. Das Formular zeigt das Original, bis Sie dies aktualisieren.",
+        "outdatedLinksTip": "Die Links im Original haben sich geändert. Das Formular zeigt das Original, bis Sie dies aktualisieren.",
         "untranslated": "{{count}} zu übersetzen",
         "closedMessage": "Nachricht für geschlossene Formulare",
         "untitled": "Ohne Titel",

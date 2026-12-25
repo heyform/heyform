@@ -1781,6 +1781,7 @@
         "placeholder": "Añadir una traducción",
         "outdated": "Desactualizada",
         "outdatedTip": "Traducida de «{{text}}». El formulario muestra el original hasta que la actualices.",
+        "outdatedLinksTip": "Los enlaces del original han cambiado. El formulario muestra el original hasta que la actualices.",
         "untranslated": "{{count}} por traducir",
         "closedMessage": "Mensaje de formulario cerrado",
         "untitled": "Sin título",

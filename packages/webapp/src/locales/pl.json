@@ -1714,6 +1714,7 @@
         "placeholder": "Dodaj tłumaczenie",
         "outdated": "Nieaktualne",
         "outdatedTip": "Przetłumaczono z „{{text}}”. Formularz pokazuje oryginał, dopóki tego nie zaktualizujesz.",
+        "outdatedLinksTip": "Linki w oryginale się zmieniły. Formularz pokazuje oryginał, dopóki tego nie zaktualizujesz.",
         "untranslated": "{{count}} do przetłumaczenia",
         "closedMessage": "Wiadomość zamkniętego formularza",
         "untitled": "Bez tytułu",

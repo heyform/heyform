@@ -73,7 +73,7 @@ function escapeText(value: unknown): string {
 
 function escapeAttribute(value: unknown): string {
   return String(value)
-    .replace(/&/g, '&amp;')
+    .replace(/&(?!(?:amp|quot|lt|gt);)/g, '&amp;')
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -137,14 +137,15 @@ function sanitizeRichTextNodes(nodes: unknown[]): any[] {
   return nodes.map(sanitizeRichTextNode).filter(Boolean)
 }
 
-function sanitizeRichTextHTML(value: unknown, openLinksInNewTab?: boolean): string {
+// Links open in a new tab, so following one doesn't leave the form
+function sanitizeRichTextHTML(value: unknown): string {
   if (Array.isArray(value)) {
-    return htmlUtils.serialize(sanitizeRichTextNodes(value), { openLinksInNewTab })
+    return htmlUtils.serialize(sanitizeRichTextNodes(value), { openLinksInNewTab: true })
   }
 
   if (typeof value === 'string') {
     return htmlUtils.serialize(sanitizeRichTextNodes(htmlUtils.parse(value)), {
-      openLinksInNewTab
+      openLinksInNewTab: true
     })
   }
 
@@ -164,21 +165,17 @@ export const Block: FC<BlockProps> = ({
   const { values, fields, query, variables } = state
   const bodyRef = useRef<HTMLDivElement>(null)
 
-  const openLinksInNewTab = state.settings?.openLinksInNewTab
-
   const field: IFormField = useMemo(
     () => ({
       ...rawField,
       title: sanitizeRichTextHTML(
-        replaceHTML(rawField.title as string, values, fields, query, variables),
-        openLinksInNewTab
+        replaceHTML(rawField.title as string, values, fields, query, variables)
       ),
       description: sanitizeRichTextHTML(
-        replaceHTML(rawField.description as string, values, fields, query, variables),
-        openLinksInNewTab
+        replaceHTML(rawField.description as string, values, fields, query, variables)
       )
     }),
-    [fields, openLinksInNewTab, query, rawField, values, variables]
+    [fields, query, rawField, values, variables]
   )
 
   const isInlineLayout = field.layout?.align === FieldLayoutAlignEnum.INLINE

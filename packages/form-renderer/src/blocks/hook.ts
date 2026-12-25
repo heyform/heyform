@@ -6,8 +6,6 @@ import { GlobalTimeout, getChoiceKeyName } from '../utils'
 import { getChoiceLabelHTML } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
-import { useStore } from '../store'
-
 interface SelectionRange {
   allowMultiple: boolean
   min: number
@@ -26,9 +24,6 @@ export function useChoicesOption(
   randomize = false,
   badge = ChoiceBadgeEnum.LETTER
 ): any[] {
-  const { state } = useStore()
-  const openLinksInNewTab = state.settings?.openLinksInNewTab
-
   return useMemo(() => {
     if (!helper.isValidArray(choices)) {
       return []
@@ -43,11 +38,12 @@ export function useChoicesOption(
     return list.map((choice, index) => ({
       keyName: getChoiceKeyName(badge, index),
       label: choice.label,
-      labelHTML: getChoiceLabelHTML(choice.labelHTML, openLinksInNewTab),
+      // Links open in a new tab, so following one doesn't leave the form
+      labelHTML: getChoiceLabelHTML(choice.labelHTML, true),
       value: choice.id,
       image: choice.image
     }))
-  }, [choices, randomize, badge, openLinksInNewTab])
+  }, [choices, randomize, badge])
 }
 
 export function useSelectionRange(

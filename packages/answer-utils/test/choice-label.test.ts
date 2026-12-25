@@ -94,3 +94,36 @@ test('a linked option is translated as HTML, others as text', () => {
     }).properties?.choices
   ).toEqual(field.properties?.choices)
 })
+
+test('the plain label reads the same as the HTML kept', () => {
+  const choice: Choice = { id: 'a', label: '' }
+
+  for (const [html, label] of [
+    ['Read&nbsp;<a href="https://a.co">terms</a>&nbsp;', 'Read terms'],
+    ['<a href="https://a.co">terms</a><button>extra</button>', 'terms'],
+    ['<div>a</div><div><a href="https://a.co">b</a></div>', 'ab']
+  ]) {
+    const once = setChoiceLabelHTML(choice, html)
+
+    expect(once.label).toBe(label)
+    // Saving it again changes nothing
+    expect(setChoiceLabelHTML(once, once.labelHTML!)).toEqual(once)
+  }
+})
+
+test('a linked option translated as HTML with no text keeps the original', () => {
+  const field: FormField = {
+    id: 'q',
+    kind: FieldKindEnum.MULTIPLE_CHOICE,
+    properties: { choices: [{ id: 'a', label: 'I accept the terms', labelHTML: LINKED }] }
+  }
+
+  for (const empty of ['<br>', '<a href="https://a.co"> </a>']) {
+    expect(
+      applyFieldTranslation(field, {
+        choices: { a: empty },
+        _source: { choices: { a: LINKED } }
+      }).properties?.choices
+    ).toEqual(field.properties?.choices)
+  }
+})

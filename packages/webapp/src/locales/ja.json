@@ -1698,6 +1698,7 @@
         "placeholder": "翻訳を追加",
         "outdated": "古い翻訳",
         "outdatedTip": "「{{text}}」から翻訳されました。更新するまでフォームには元のテキストが表示されます。",
+        "outdatedLinksTip": "原文のリンクが変更されました。更新するまでフォームには元のテキストが表示されます。",
         "untranslated": "未翻訳 {{count}} 件",
         "closedMessage": "フォーム終了時のメッセージ",
         "untitled": "無題",
