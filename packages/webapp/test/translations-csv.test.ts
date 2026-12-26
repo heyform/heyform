@@ -52,11 +52,16 @@ const columns = [
 
 test('German formal and informal columns round-trip as distinct locales', () => {
   const germanColumns = [
-    { ...columns[0], language: 'de', label: 'Deutsch (Sie)' },
-    { ...columns[1], language: 'de-x-informal', label: 'Deutsch (du)' }
+    // The builder labels columns with the English names
+    { ...columns[0], language: 'de', label: 'German (formal)' },
+    { ...columns[1], language: 'de-x-informal', label: 'German (informal)' }
   ]
   const csv = toTranslationCSV(germanColumns)
-  expect(parseCSV(csv)[0]).toEqual(['Key', 'Deutsch (Sie) (de)', 'Deutsch (du) (de-x-informal)'])
+  expect(parseCSV(csv)[0]).toEqual([
+    'Key',
+    'German (formal) (de)',
+    'German (informal) (de-x-informal)'
+  ])
   expect(readTranslationCSV(csv, germanColumns)).toEqual({ changes: [], unknown: 0 })
   const edited = csv.replace('<b>Préféré</b> fruit ', 'Dein Obst')
   expect(readTranslationCSV(edited, germanColumns).changes).toEqual([

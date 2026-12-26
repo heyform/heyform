@@ -1,11 +1,11 @@
 import { expect, test } from 'vitest'
 
 import { TEMPLATE_CATEGORIES } from '../src/consts/form'
-import { LOCALE_OPTIONS } from '../src/consts/locale'
+import { LOCALE_OPTIONS, TEMPLATE_TITLE_LANGUAGES } from '../src/consts/locale'
 import en from '../src/locales/en.json'
 
 const messages = import.meta.glob('../src/locales/*.{json,ts}', { eager: true, import: 'default' })
-const titles = import.meta.glob<Record<string, string>>('../src/locales/templates/*.{json,ts}', {
+const titles = import.meta.glob<Record<string, string>>('../src/locales/templates/*.json', {
   eager: true,
   import: 'default'
 })
@@ -56,8 +56,7 @@ test.each(LOCALE_OPTIONS.filter(l => l.value !== 'en'))(
   '$value has a title for every known template',
   ({ value }) => {
     const names =
-      titles[`../src/locales/templates/${value}.json`] ||
-      titles[`../src/locales/templates/${value}.ts`]
+      titles[`../src/locales/templates/${TEMPLATE_TITLE_LANGUAGES[value] || value}.json`]
     expect(Object.keys(names).sort()).toEqual(knownTemplates)
     for (const [name, translation] of Object.entries(names)) {
       expect(translation.trim(), name).toBeTruthy()

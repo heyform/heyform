@@ -74,5 +74,17 @@ test(
     expect(submissions).toEqual([
       expect.objectContaining({ language: 'de-x-informal', answers: { name: 'Ada' } })
     ])
+
+    // Small screens hide the language name, so the pill names the form of address by the flag
+    await page.setViewportSize({ width: 375, height: 720 })
+    await page.goto('/form/german?lang=de-x-informal')
+    const pill = page.locator('.heyform-language-switcher')
+    const code = pill.locator('.heyform-language-switcher-code')
+    await expect(pill.locator('.heyform-language-switcher-name')).toBeHidden()
+    await expect(code).toBeVisible()
+    await expect(code).toHaveText('du')
+    await pill.click()
+    await page.getByRole('option', { name: /Deutsch \(Sie\)/ }).click()
+    await expect(code).toHaveText('Sie')
   }
 )
