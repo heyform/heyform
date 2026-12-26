@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { BCRYPT_SALT } from '@environments'
 import { UpdateUserPasswordInput } from '@graphql'
 import { UserModel } from '@model'
@@ -10,6 +10,7 @@ import { comparePassword, passwordHash } from '@utils'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class UpdateUserPasswordResolver {
   constructor(
     private readonly mailService: MailService,

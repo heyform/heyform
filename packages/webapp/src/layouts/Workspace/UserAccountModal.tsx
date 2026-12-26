@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { UserService } from '@/services'
 
 import { Button, ImageFormPicker, Input, Modal, usePrompt } from '@/components'
-import { OIDC_DISPLAY_NAME } from '@/consts'
+import { OIDC_DISPLAY_NAME, VERIFY_USER_EMAIL } from '@/consts'
 import { useAppStore, useModal, useUserStore } from '@/store'
 
 import AccountApiAccess from './AccountApiAccess'
@@ -227,6 +227,10 @@ const UserAccount = () => {
 export default function UserAccountModal() {
   const { t } = useTranslation()
   const { isOpen, onOpenChange } = useModal('UserAccountModal')
+  const { user } = useUserStore()
+
+  // The server refuses API keys until the email is verified
+  const canUseApiKeys = !VERIFY_USER_EMAIL || user.isEmailVerified
 
   return (
     <Modal.Simple
@@ -246,7 +250,7 @@ export default function UserAccountModal() {
         >
           {[
             { value: 'account', label: String(t('apiAccess.account')) },
-            { value: 'api-keys', label: String(t('apiAccess.keys')) }
+            ...(canUseApiKeys ? [{ value: 'api-keys', label: String(t('apiAccess.keys')) }] : [])
           ].map(({ value, label }) => (
             <Tabs.Trigger key={value} value={value} className="hf-anchor-item">
               {label}
@@ -263,13 +267,15 @@ export default function UserAccountModal() {
             <UserAccount />
           </Tabs.Content>
           {/* Stays mounted so a new key's one-time secret survives tab switches. */}
-          <Tabs.Content
-            value="api-keys"
-            forceMount
-            className="scrollbar absolute inset-0 overflow-y-auto data-[state=inactive]:hidden"
-          >
-            <AccountApiAccess />
-          </Tabs.Content>
+          {canUseApiKeys && (
+            <Tabs.Content
+              value="api-keys"
+              forceMount
+              className="scrollbar absolute inset-0 overflow-y-auto data-[state=inactive]:hidden"
+            >
+              <AccountApiAccess />
+            </Tabs.Content>
+          )}
         </div>
       </Tabs.Root>
     </Modal.Simple>

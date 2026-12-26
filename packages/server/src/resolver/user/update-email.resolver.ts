@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UpdateEmailInput } from '@graphql'
 import { UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
@@ -11,6 +11,7 @@ const EMAIL_TAKEN = 'The email address is already exists'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class UpdateEmailResolver {
   constructor(
     private readonly authService: AuthService,

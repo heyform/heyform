@@ -28,6 +28,7 @@ import {
 } from '@heyform-inc/utils'
 import { aesDecryptObject, aesEncryptObject } from '@utils'
 
+import { ApiKeyRepository } from '../repository/api-key/api-key.repository'
 import { UserActivity, UserActivityRepository } from '../repository/user/user.repository'
 
 interface LoginOptions {
@@ -59,7 +60,8 @@ export interface OAuthTransaction {
 export class AuthService {
   constructor(
     private readonly activities: UserActivityRepository,
-    private readonly redisService: RedisService
+    private readonly redisService: RedisService,
+    private readonly apiKeys: ApiKeyRepository
   ) {}
 
   private static sessionKey(userId: string): string {
@@ -68,6 +70,14 @@ export class AuthService {
 
   async invalidateSessions(userId: string): Promise<void> {
     await this.redisService.del(AuthService.sessionKey(userId))
+  }
+
+  // Ends every way into the account: browser sessions and API keys
+  async revokeCredentials(userId: string): Promise<void> {
+    await this.invalidateSessions(userId)
+
+    const keys = await this.apiKeys.listOwned(userId)
+    await Promise.all(keys.map(key => this.apiKeys.deleteOwned(userId, key.id)))
   }
 
   async devices(userId: string): Promise<string[]> {

@@ -37,11 +37,18 @@ export class ResetPasswordResolver {
     })
     await this.authService.clearAttempts(key)
 
-    await this.userService.update(user.id, {
-      password: await passwordHash(input.password, BCRYPT_SALT)
-    })
+    const password = await passwordHash(input.password, BCRYPT_SALT)
 
-    await this.authService.invalidateSessions(user.id)
+    if (user.isEmailVerified) {
+      await this.userService.update(user.id, { password })
+      await this.authService.invalidateSessions(user.id)
+    } else {
+      // The code reached the inbox, so this is the address's owner. Whoever signed up with the
+      // address before them may have left a session or an API key behind: end them all.
+      await this.userService.update(user.id, { password, isEmailVerified: true })
+      await this.authService.revokeCredentials(user.id)
+    }
+
     this.mailService.passwordChangeAlert(user.email, lang)
 
     return true

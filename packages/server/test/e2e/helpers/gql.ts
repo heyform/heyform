@@ -31,6 +31,18 @@ export const USER_DETAIL_GQL = /* GraphQL */ `
   }
 `
 
+export const EMAIL_VERIFICATION_CODE_GQL = /* GraphQL */ `
+  mutation emailVerificationCode {
+    emailVerificationCode
+  }
+`
+
+export const VERIFY_EMAIL_GQL = /* GraphQL */ `
+  mutation verifyEmail($input: VerifyEmailInput!) {
+    verifyEmail(input: $input)
+  }
+`
+
 export const UPDATE_USER_GQL = /* GraphQL */ `
   mutation updateUser($input: UpdateUserInput!) {
     updateUser(input: $input)
