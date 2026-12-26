@@ -13,7 +13,8 @@ let environment = {
   APP_DISABLE_REGISTRATION: false,
   DISABLE_LOGIN_WITH_OIDC: false,
   OIDC_ALLOW_PROVISIONING: false,
-  OIDC_SYNC_NAME: false
+  OIDC_SYNC_NAME: false,
+  VERIFY_USER_EMAIL: true
 }
 
 class TestBadRequestException extends Error {}
@@ -82,6 +83,7 @@ interface HarnessOptions {
   disableLoginWithOidc?: boolean
   oidcAllowProvisioning?: boolean
   oidcSyncName?: boolean
+  verifyUserEmail?: boolean
   existingSocialUserId?: string
   existingUser?: Record<string, unknown> | null
   users?: Array<Record<string, any>>
@@ -95,7 +97,8 @@ function createHarness(options: HarnessOptions = {}) {
     APP_DISABLE_REGISTRATION: options.appDisableRegistration ?? false,
     DISABLE_LOGIN_WITH_OIDC: options.disableLoginWithOidc ?? false,
     OIDC_ALLOW_PROVISIONING: options.oidcAllowProvisioning ?? false,
-    OIDC_SYNC_NAME: options.oidcSyncName ?? false
+    OIDC_SYNC_NAME: options.oidcSyncName ?? false,
+    VERIFY_USER_EMAIL: options.verifyUserEmail ?? true
   }
 
   const servicePath = require.resolve('../src/service/social-login.service')
@@ -210,6 +213,41 @@ async function testVerifiedPasswordAccountCanBeLinked() {
   assert.strictEqual(await service.authCallback('oidc', 'code'), user.id)
   assert.deepStrictEqual(userUpdates, [])
   assert.strictEqual(socialAccounts[0].userId, user.id)
+}
+
+// With verification off, sign-up marks every address verified, so that proves nothing
+async function testPasswordAccountIsNotLinkedWhenEmailVerificationIsOff() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: true,
+    password: 'password-hash'
+  }
+
+  for (const kind of [SocialLoginTypeEnum.GOOGLE, SocialLoginTypeEnum.APPLE, 'oidc']) {
+    const { service, socialAccounts, userUpdates } = createHarness({
+      existingUser: user,
+      verifyUserEmail: false
+    })
+    service.userInfo = async () => oidcUserInfo(user.email, true)
+
+    await assert.rejects(
+      () => service.authCallback(kind, 'code'),
+      (error: Error) =>
+        error instanceof TestBadRequestException &&
+        error.constructor.name === 'PasswordAccountLinkError'
+    )
+    assert.deepStrictEqual(userUpdates, [])
+    assert.deepStrictEqual(socialAccounts, [])
+  }
+
+  // An account made through a provider has no password to vouch for
+  const passwordless = createHarness({
+    existingUser: { id: 'existing_user_2', email: 'other@example.com', isEmailVerified: true },
+    verifyUserEmail: false
+  })
+  passwordless.service.userInfo = async () => oidcUserInfo('other@example.com', true)
+  assert.strictEqual(await passwordless.service.authCallback('oidc', 'code'), 'existing_user_2')
 }
 
 async function testVerifiedEmailCanBindAPasswordlessUser() {
@@ -421,6 +459,7 @@ async function run() {
   await testNewOidcBindingRequiresVerifiedEmail()
   await testUnverifiedPasswordAccountCannotBeLinked()
   await testVerifiedPasswordAccountCanBeLinked()
+  await testPasswordAccountIsNotLinkedWhenEmailVerificationIsOff()
   await testVerifiedEmailCanBindAPasswordlessUser()
   await testEmailTakenDuringProvisioningLinksThatAccount()
   await testOtherCreateErrorsAreNotTreatedAsATakenEmail()

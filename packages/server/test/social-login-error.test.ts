@@ -25,6 +25,7 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
 }
 
 const { SocialLoginController } = require('../src/controller/social-login.controller')
+const { PasswordAccountLinkError } = require('../src/service/social-login.errors')
 
 const LOGIN_FAILED_URL = '/login?error=social_login_failed'
 
@@ -143,6 +144,26 @@ async function testFailedPostCallbackRedirectsToLogin() {
   assertSentToLogin(res)
 }
 
+// Only whoever owns the provider's verified email gets this far, so they're told how to get in
+async function testPasswordAccountCallbackPointsToThePassword() {
+  const res = createResponse()
+  const controller = createController({
+    authService: { verifyOAuthState: async () => undefined },
+    socialLoginService: {
+      authCallback: async () => {
+        throw new PasswordAccountLinkError()
+      }
+    }
+  })
+
+  await controller.authGetCallback('google', { state: 'abc', code: 'xyz' }, {}, res)
+
+  assert.deepStrictEqual(res.redirects, [
+    { status: 302, url: '/login?error=social_login_password_account' }
+  ])
+  assert.deepStrictEqual(res.renders, [])
+}
+
 async function testSuccessfulCallbackRendersRedirect() {
   const res = createResponse()
   const controller = createController({
@@ -162,6 +183,7 @@ async function run() {
   await testAuthorizationRedirectsToProvider()
   await testFailedCallbackRedirectsToLogin()
   await testFailedPostCallbackRedirectsToLogin()
+  await testPasswordAccountCallbackPointsToThePassword()
   await testSuccessfulCallbackRendersRedirect()
 }
 

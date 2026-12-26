@@ -505,7 +505,8 @@
       "maxLength": "密码必须少于100个字符。"
     },
     "forgotPassword": "忘记密码？",
-    "socialLoginFailed": "登录失败，请重试或使用其他登录方式。"
+    "socialLoginFailed": "登录失败，请重试或使用其他登录方式。",
+    "socialLoginPasswordAccount": "该邮箱已注册了使用密码登录的账号。请用密码登录；如果不知道密码，可以<a>重置密码</a>。"
   },
   "signUp": {
     "title": "创建账户",

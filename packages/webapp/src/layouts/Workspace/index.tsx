@@ -41,6 +41,8 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
   const [isCheckingUser, setCheckingUser] = useState(true)
 
   useAsyncEffect(async () => {
+    let isRedirecting = false
+
     try {
       const user = await UserService.userDetail()
       setUser(user)
@@ -50,10 +52,15 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
         !user.isEmailVerified &&
         window.location.pathname !== '/verify-email'
       ) {
+        // The server refuses everything else until the email is verified, so don't render
+        // children that would ask for it
+        isRedirecting = true
         return router.replace('/verify-email')
       }
     } finally {
-      setCheckingUser(false)
+      if (!isRedirecting) {
+        setCheckingUser(false)
+      }
     }
   }, [])
 
@@ -99,6 +106,20 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
 const INVITATION_URL_REGEX = /\/workspace\/[^/]+\/invitation\/[^/]+/i
 
 export const WorkspaceGuard: FC<LayoutProps> = ({ options, children }) => {
+  return (
+    <LoginGuard>
+      {/* Inside LoginGuard, so workspaces load only once the user may read them */}
+      <WorkspaceLoader options={options}>{children}</WorkspaceLoader>
+
+      <UserAccountModal />
+      <UserDeletionModal />
+      <ChangePasswordModal />
+      <SearchModal />
+    </LoginGuard>
+  )
+}
+
+const WorkspaceLoader: FC<LayoutProps> = ({ options, children }) => {
   const { t } = useTranslation()
 
   const router = useRouter()
@@ -201,16 +222,7 @@ export const WorkspaceGuard: FC<LayoutProps> = ({ options, children }) => {
     }
   }, [options, project?.name, projectId, selectProject, t, workspace?.name])
 
-  return (
-    <LoginGuard>
-      {isMounted && children}
-
-      <UserAccountModal />
-      <UserDeletionModal />
-      <ChangePasswordModal />
-      <SearchModal />
-    </LoginGuard>
-  )
+  return <>{isMounted && children}</>
 }
 
 export const BaseLayout: FC<LayoutProps> = ({ options, children }) => {

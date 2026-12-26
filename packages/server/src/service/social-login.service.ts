@@ -18,7 +18,8 @@ import {
   OIDC_CLIENT_SECRET,
   OIDC_EMAIL_VERIFIED_CLAIM,
   OIDC_ISSUER,
-  OIDC_SYNC_NAME
+  OIDC_SYNC_NAME,
+  VERIFY_USER_EMAIL
 } from '@environments'
 import { helper } from '@heyform-inc/utils'
 import {
@@ -34,6 +35,7 @@ import {
 } from '@utils'
 
 import { NewSocialAccount, SocialAccountRepository } from '../repository/user/user.repository'
+import { PasswordAccountLinkError } from './social-login.errors'
 
 export type SocialLoginKind = SocialLoginTypeEnum | typeof OIDC_LOGIN_KIND
 
@@ -251,12 +253,13 @@ export class SocialLoginService {
       return
     }
 
-    if (!existUser.isEmailVerified) {
-      // The provider cannot prove who set the local password.
-      if (existUser.password) {
-        throw new BadRequestException('Verify the email on the password account before linking it.')
-      }
+    // The provider cannot prove who set a local password unless the address was verified
+    // here. With VERIFY_USER_EMAIL off, sign-up marks every address verified without checking.
+    if (existUser.password && (!existUser.isEmailVerified || !VERIFY_USER_EMAIL)) {
+      throw new PasswordAccountLinkError()
+    }
 
+    if (!existUser.isEmailVerified) {
       await this.userService.update(existUser.id, {
         isEmailVerified: true
       })

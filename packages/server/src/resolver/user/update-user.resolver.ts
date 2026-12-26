@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UpdateUserInput } from '@graphql'
 import { helper } from '@heyform-inc/utils'
 import { UserLangEnum, UserModel } from '@model'
@@ -9,6 +9,7 @@ import { SocialLoginService, UserService } from '@service'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class UpdateUserResolver {
   constructor(
     private readonly userService: UserService,

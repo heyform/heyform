@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { ChangeEmailCodeInput } from '@graphql'
 import { UserModel } from '@model'
 import { Args, Query, Resolver } from '@nestjs/graphql'
@@ -9,6 +9,7 @@ import { isDisposableEmail } from '@utils'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class ChangeEmailCodeResolver {
   constructor(
     private readonly mailService: MailService,

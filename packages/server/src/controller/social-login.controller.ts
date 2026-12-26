@@ -1,5 +1,6 @@
 import { Controller, Get, Param, Post, Query, Req, Res } from '@nestjs/common'
 
+import { PasswordAccountLinkError } from '../service/social-login.errors'
 import { helper } from '@heyform-inc/utils'
 import { AuthService, RedisService, SocialLoginKind, SocialLoginService } from '@service'
 import { Logger, OIDC_LOGIN_KIND } from '@utils'
@@ -7,8 +8,9 @@ import { Logger, OIDC_LOGIN_KIND } from '@utils'
 const { isValid } = helper
 const OAUTH_STATE_TTL = '10m'
 
-// The webapp's login page shows a sign-in error for this code.
+// The webapp's login page shows a sign-in error for these codes.
 const SOCIAL_LOGIN_FAILED_URL = '/login?error=social_login_failed'
+const PASSWORD_ACCOUNT_URL = '/login?error=social_login_password_account'
 
 @Controller()
 export class SocialLoginController {
@@ -142,6 +144,12 @@ export class SocialLoginController {
   // Log the cause for admins and send the user back to the login page with a generic error.
   private loginFailed(res: any, err: unknown) {
     this.logger.error(err)
-    res.redirect(302, SOCIAL_LOGIN_FAILED_URL)
+
+    // Only the owner of the provider's verified email gets here, so naming the cause leaks
+    // nothing and tells them how to get in
+    res.redirect(
+      302,
+      err instanceof PasswordAccountLinkError ? PASSWORD_ACCOUNT_URL : SOCIAL_LOGIN_FAILED_URL
+    )
   }
 }

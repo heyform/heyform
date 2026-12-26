@@ -505,7 +505,8 @@
       "maxLength": "The password must be less than 100 characters."
     },
     "forgotPassword": "Forgot your password?",
-    "socialLoginFailed": "We couldn't sign you in. Please try again or use another sign-in method."
+    "socialLoginFailed": "We couldn't sign you in. Please try again or use another sign-in method.",
+    "socialLoginPasswordAccount": "This email already has an account with a password. Log in with the password, or <a>reset it</a> if you don't know it."
   },
   "signUp": {
     "title": "Create an account",

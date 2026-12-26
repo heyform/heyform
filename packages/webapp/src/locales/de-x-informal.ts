@@ -16,7 +16,9 @@ export default {
     ...de.login,
     subHeadline: 'Melde dich bei deinem Konto an oder <a>erstelle ein Konto</a>',
     socialLoginFailed:
-      'Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode.'
+      'Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode.',
+    socialLoginPasswordAccount:
+      'Für diese E-Mail-Adresse gibt es bereits ein Konto mit Passwort. Melde dich mit dem Passwort an oder <a>setze es zurück</a>, wenn du es nicht kennst.'
   },
   signUp: {
     ...de.signUp,

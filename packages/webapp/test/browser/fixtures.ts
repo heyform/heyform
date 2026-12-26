@@ -45,12 +45,7 @@ export async function createSurvey(published = true) {
   const workspacePath = `/workspace/${workspaceId}`
   const projectPath = `${workspacePath}/project/${projectId}`
   const formPath = `${projectPath}/form/${formId}`
-  const cookies = ['HEYFORM_SESSION', 'HEYFORM_LOGGED_IN'].map(name => {
-    const value = client.jar.get(name)
-    if (!value) throw new Error(`Signup did not return ${name}`)
-    return { name, value, httpOnly: name === 'HEYFORM_SESSION' }
-  })
-  cookies.push({ name: 'HEYFORM_DEVICE_ID', value: client.deviceId, httpOnly: false })
+  const cookies = sessionCookies(client)
   return {
     email,
     password,
@@ -63,6 +58,16 @@ export async function createSurvey(published = true) {
     formPath,
     inviteCode: team.inviteCode
   }
+}
+
+function sessionCookies(client: Awaited<ReturnType<typeof signUpUser>>['client']) {
+  const cookies = ['HEYFORM_SESSION', 'HEYFORM_LOGGED_IN'].map(name => {
+    const value = client.jar.get(name)
+    if (!value) throw new Error(`Signup did not return ${name}`)
+    return { name, value, httpOnly: name === 'HEYFORM_SESSION' }
+  })
+  cookies.push({ name: 'HEYFORM_DEVICE_ID', value: client.deviceId, httpOnly: false })
+  return cookies
 }
 
 async function monitor(context: BrowserContext, baseURL: string | undefined) {
@@ -113,7 +118,7 @@ async function monitor(context: BrowserContext, baseURL: string | undefined) {
 }
 
 export const test = base.extend<
-  { ownerPage: Page; respondent: Page },
+  { ownerPage: Page; unverifiedPage: Page; respondent: Page },
   { survey: Awaited<ReturnType<typeof createSurvey>> }
 >({
   survey: [
@@ -146,6 +151,15 @@ export const test = base.extend<
 
   ownerPage: async ({ page, survey, baseURL }, provide) => {
     await page.context().addCookies(survey.cookies.map(cookie => ({ ...cookie, url: baseURL! })))
+    await provide(page)
+  },
+
+  // Signed in to a new account whose email isn't verified yet
+  unverifiedPage: async ({ page, baseURL }, provide) => {
+    const { client } = await signUpUser(serverURL, { verifyEmail: false })
+    await page
+      .context()
+      .addCookies(sessionCookies(client).map(cookie => ({ ...cookie, url: baseURL! })))
     await provide(page)
   }
 })

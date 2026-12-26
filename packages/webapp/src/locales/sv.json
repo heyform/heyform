@@ -505,7 +505,8 @@
       "maxLength": "Lösenordet måste vara kortare än 100 tecken."
     },
     "forgotPassword": "Glömt lösenordet?",
-    "socialLoginFailed": "Det gick inte att logga in. Försök igen eller använd en annan inloggningsmetod."
+    "socialLoginFailed": "Det gick inte att logga in. Försök igen eller använd en annan inloggningsmetod.",
+    "socialLoginPasswordAccount": "Den här e-postadressen har redan ett konto med lösenord. Logga in med lösenordet, eller <a>återställ det</a> om du inte vet vad det är."
   },
   "signUp": {
     "title": "Skapa konto",

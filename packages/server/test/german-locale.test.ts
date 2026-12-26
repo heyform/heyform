@@ -241,7 +241,12 @@ async function testPasswordResetAlertUsesTheAccountLanguage() {
     const resolver = new ResetPasswordResolver(
       { passwordChangeAlert: async (...args: unknown[]) => alerts.push(args) } as any,
       {
-        findByEmail: async () => ({ id: 'user', email: 'a@example.com', lang: accountLang }),
+        findByEmail: async () => ({
+          id: 'user',
+          email: 'a@example.com',
+          isEmailVerified: true,
+          lang: accountLang
+        }),
         update: async () => true
       } as any,
       {

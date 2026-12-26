@@ -1,10 +1,11 @@
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UserModel } from '@model'
 import { Mutation, Resolver } from '@nestjs/graphql'
 import { RedisService, UserService } from '@service'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class CancelUserDeletionResolver {
   constructor(
     private readonly userService: UserService,

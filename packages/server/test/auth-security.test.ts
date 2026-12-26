@@ -25,7 +25,7 @@ async function testVerificationCodesAreConsumedAtomically() {
       return value
     }
   }
-  const service = new AuthService({} as any, redisService as any)
+  const service = new AuthService({} as any, redisService as any, {} as any)
 
   await service.checkVerificationCode('verify_email:user_1', '123456')
   await assert.rejects(
@@ -47,7 +47,8 @@ async function testConcurrentAttemptsReserveSlotsBeforeCredentialChecks() {
         count += 1
         return count
       }
-    } as any
+    } as any,
+    {} as any
   )
 
   const results = await Promise.allSettled(

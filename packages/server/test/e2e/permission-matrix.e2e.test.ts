@@ -327,7 +327,7 @@ export function build(baseUrl: string) {
       buildVars: c => ({ input: { teamId: c.teamId, query: 'matrix' } }),
       expected: ok({ all: 'ok', outsider: 'error', anonymous: 'error' })
     },
-    // Idempotent team-scoped writes (any team member, no isOwner check).
+    // Idempotent team-scoped write: anyone in the workspace but the member role
     {
       op: 'createBrandKit',
       query: CREATE_BRAND_KIT_GQL,
@@ -338,7 +338,7 @@ export function build(baseUrl: string) {
           theme: { primary: '#000000' }
         }
       }),
-      expected: ok({ all: 'ok', outsider: 'error', anonymous: 'error' })
+      expected: ok({ all: 'ok', member: 'error', outsider: 'error', anonymous: 'error' })
     },
 
     // ── 4. Project-scoped — project members only (teamOnly is excluded) ──

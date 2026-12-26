@@ -505,7 +505,8 @@
       "maxLength": "Le mot de passe doit contenir moins de 100 caractères."
     },
     "forgotPassword": "Mot de passe oublié?",
-    "socialLoginFailed": "La connexion a échoué. Veuillez réessayer ou utiliser une autre méthode de connexion."
+    "socialLoginFailed": "La connexion a échoué. Veuillez réessayer ou utiliser une autre méthode de connexion.",
+    "socialLoginPasswordAccount": "Cette adresse e-mail possède déjà un compte avec mot de passe. Connectez-vous avec le mot de passe, ou <a>réinitialisez-le</a> si vous ne le connaissez pas."
   },
   "signUp": {
     "title": "Créer un compte",

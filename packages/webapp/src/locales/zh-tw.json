@@ -505,7 +505,8 @@
       "maxLength": "密碼必須少於100個字符。"
     },
     "forgotPassword": "忘記密碼？",
-    "socialLoginFailed": "登入失敗，請重試或使用其他登入方式。"
+    "socialLoginFailed": "登入失敗，請重試或使用其他登入方式。",
+    "socialLoginPasswordAccount": "此電子郵件已註冊了使用密碼登入的帳號。請以密碼登入；若不知道密碼，可以<a>重設密碼</a>。"
   },
   "signUp": {
     "title": "創建帳戶",
