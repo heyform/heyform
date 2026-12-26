@@ -28,6 +28,9 @@ export interface FindSubmissionOptions {
   formId: string
   category?: SubmissionCategoryEnum
   labelId?: string
+  // Submitted (endAt) from the first Unix second, up to but not including the second
+  submittedFrom?: number
+  submittedBefore?: number
   page?: number
   limit?: number
   // Load the respondent's IP address too

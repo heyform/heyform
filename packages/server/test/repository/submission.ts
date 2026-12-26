@@ -82,6 +82,19 @@ export async function submissionContract(
   assert.equal(await repo.count({ formId, labelId: 'unknown' }), 0)
   assert.equal(await repo.count({ formId, labelId: '  ' }), 2)
   assert.equal(await repo.count({ formId }), 2)
+  for (const [range, expected] of [
+    [{ submittedFrom: 4 }, [second]],
+    [{ submittedFrom: 5 }, [second]],
+    [{ submittedBefore: 5 }, [first]],
+    [{ submittedFrom: 3, submittedBefore: 6 }, [second, first]],
+    [{ submittedFrom: 6 }, []]
+  ] as const) {
+    assert.deepEqual(
+      (await repo.findAll({ formId, ...range })).map(row => row.id),
+      expected
+    )
+    assert.equal(await repo.count({ formId, ...range }), expected.length)
+  }
   assert.equal(await repo.countAll([formId], new Date(Date.now() + 60_000)), 0)
   assert.deepEqual(await repo.countInForms([formId]), [{ _id: formId, count: 2 }])
   assert.deepEqual(await repo.analytic(formId, 1, 5), [

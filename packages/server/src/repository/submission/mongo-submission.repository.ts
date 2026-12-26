@@ -38,6 +38,36 @@ function answerMatch(fieldId: string, otherOnly: boolean) {
   }
 }
 
+function publicFilter({
+  formId,
+  category,
+  labelId,
+  submittedFrom,
+  submittedBefore
+}: FindSubmissionOptions) {
+  const conditions: Record<string, any> = {
+    formId: { $eq: formId },
+    status: SubmissionStatusEnum.PUBLIC
+  }
+
+  if (helper.isValid(category)) {
+    conditions.category = { $eq: category }
+  }
+
+  if (helper.isValid(labelId)) {
+    conditions.labels = { $eq: labelId }
+  }
+
+  if (submittedFrom !== undefined || submittedBefore !== undefined) {
+    conditions.endAt = {
+      ...(submittedFrom !== undefined && { $gte: submittedFrom }),
+      ...(submittedBefore !== undefined && { $lt: submittedBefore })
+    }
+  }
+
+  return conditions
+}
+
 @Injectable()
 export class MongoSubmissionRepository extends SubmissionRepository {
   constructor(
@@ -60,29 +90,10 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     return row ? domain(row) : null
   }
 
-  async findAll({
-    formId,
-    category,
-    labelId,
-    page = 1,
-    limit = 30,
-    withIp = false
-  }: FindSubmissionOptions): Promise<Submission[]> {
-    const conditions: Record<string, any> = {
-      formId: { $eq: formId },
-      status: SubmissionStatusEnum.PUBLIC
-    }
-
-    if (helper.isValid(category)) {
-      conditions.category = { $eq: category }
-    }
-
-    if (helper.isValid(labelId)) {
-      conditions.labels = { $eq: labelId }
-    }
-
+  async findAll(options: FindSubmissionOptions): Promise<Submission[]> {
+    const { page = 1, limit = 30, withIp = false } = options
     const rows = await this.submissionModel
-      .find(conditions)
+      .find(publicFilter(options))
       .select(withIp ? {} : { ip: 0 })
       .skip((page - 1) * limit)
       .limit(limit)
@@ -174,20 +185,8 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     ])
   }
 
-  public async count({ formId, category, labelId }: FindSubmissionOptions): Promise<number> {
-    const conditions: Record<string, any> = {
-      formId: { $eq: formId },
-      status: SubmissionStatusEnum.PUBLIC
-    }
-
-    if (helper.isValid(category)) {
-      conditions.category = { $eq: category }
-    }
-
-    if (helper.isValid(labelId)) {
-      conditions.labels = { $eq: labelId }
-    }
-    return this.submissionModel.countDocuments(conditions)
+  public async count(options: FindSubmissionOptions): Promise<number> {
+    return this.submissionModel.countDocuments(publicFilter(options))
   }
 
   public countAll(formIds: string[], createdSince?: Date): Promise<number> {

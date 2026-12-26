@@ -197,9 +197,30 @@ export class RestApiController {
     @Req() req: ApiRequest,
     @Param('id') id: string,
     @Query('page') page = '1',
-    @Query('limit') limit = '30'
+    @Query('limit') limit = '30',
+    @Query('query') query?: string,
+    @Query('fieldId') fieldId?: string,
+    @Query('category') category?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string
   ) {
-    return this.api.listSubmissions(req.apiPrincipal, id, Number(page), Number(limit))
+    return this.api.listSubmissions(req.apiPrincipal, id, Number(page), Number(limit), {
+      query,
+      fieldId,
+      category,
+      startDate,
+      endDate
+    })
+  }
+
+  @Get('forms/:id/analytics')
+  getFormAnalytics(@Req() req: ApiRequest, @Param('id') id: string, @Query('range') range = '7d') {
+    return this.api.getFormAnalytics(req.apiPrincipal, id, range)
+  }
+
+  @Get('forms/:id/report')
+  getFormReport(@Req() req: ApiRequest, @Param('id') id: string) {
+    return this.api.getFormReport(req.apiPrincipal, id)
   }
 
   @Get('forms/:id')

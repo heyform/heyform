@@ -226,6 +226,8 @@ async function testSavesTheAutoAdvanceSetting() {
       },
       update: async (_id, changes) => writes.push(changes)
     } as any,
+    null,
+    null,
     null
   )
   const principal = {
@@ -302,6 +304,8 @@ async function testSavesTheSubmitButtonText() {
       },
       update: async (_id, changes) => writes.push(changes)
     } as any,
+    null,
+    null,
     null
   )
   const principal = {
@@ -451,6 +455,8 @@ async function testRestApiSetsSourceLanguage() {
       },
       update: async (_id, changes) => writes.push(changes)
     } as any,
+    null,
+    null,
     null
   )
   const principal = {

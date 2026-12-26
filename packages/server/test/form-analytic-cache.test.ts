@@ -6,7 +6,6 @@ import {
   formAnalyticCacheKey,
   formAnalyticGenerationKey
 } from '../src/model/form-analytic.model'
-import { FormAnalyticResolver } from '../src/resolver/form/form-analytic.resolver'
 import { FormAnalyticService } from '../src/service/form-analytic.service'
 import { SubmissionService } from '../src/service/submission.service'
 
@@ -55,6 +54,10 @@ function submissionService(redis: any) {
 function visitService(redis: any) {
   const model = { incrementVisits: async () => {} }
   return new FormAnalyticService(model as any, {} as any, redis)
+}
+
+function analyticService(redis: any, summary: FormAnalyticService['summary']) {
+  return Object.assign(new FormAnalyticService({} as any, {} as any, redis), { summary })
 }
 
 async function assertSettlesWithinBound(promise: Promise<unknown>) {
@@ -107,30 +110,25 @@ async function testSubmissionBumpsTheGeneration() {
 async function testExpiredGenerationDoesNotReuseLiveCachedResults() {
   const redis = memoryRedis()
   let submissions = 1
-  const resolver = new FormAnalyticResolver(
-    {
-      summary: async () => ({
-        avgTotalVisits: 1,
-        avgSubmissionCount: submissions,
-        avgAverageTime: 0
-      })
-    } as any,
-    redis as any
-  )
+  const service = analyticService(redis, async () => ({
+    avgTotalVisits: 1,
+    avgSubmissionCount: submissions,
+    avgAverageTime: 0
+  }))
   const input = { formId: 'form_1', range: FormAnalyticRangeEnum.WEEK }
   await submissionService(redis).create({ formId: input.formId, title: 'Test' })
   const generation = await redis.get(formAnalyticGenerationKey(input.formId))
 
   // A dashboard query just before generation expiry creates a still-live cache entry.
   redis.advanceTime(24 * 60 * 60 - 60)
-  assert.strictEqual((await resolver.formAnalytic(input as any)).submissionCount.value, 1)
+  assert.strictEqual((await service.overview(input.formId, input.range)).submissionCount.value, 1)
   redis.advanceTime(61)
   assert.strictEqual(await redis.get(formAnalyticGenerationKey(input.formId)), null)
   assert.ok(await redis.get(formAnalyticCacheKey(input.formId, input.range, generation!)))
 
   submissions = 2
   await submissionService(redis).create({ formId: input.formId, title: 'Test' })
-  assert.strictEqual((await resolver.formAnalytic(input as any)).submissionCount.value, 2)
+  assert.strictEqual((await service.overview(input.formId, input.range)).submissionCount.value, 2)
 }
 
 async function testRedisErrorDoesNotFailTheSubmission() {
@@ -181,10 +179,10 @@ async function testLateWriteFromAnInFlightQueryIsNeverServed() {
       return { avgTotalVisits: 1, avgSubmissionCount: submissions, avgAverageTime: 0 }
     }
   }
-  const resolver = new FormAnalyticResolver(analytics as any, redis as any)
+  const service = analyticService(redis, analytics.summary)
   const input = { formId: 'form_1', range: FormAnalyticRangeEnum.WEEK }
 
-  const firstQuery = resolver.formAnalytic(input as any)
+  const firstQuery = service.overview(input.formId, input.range)
   await new Promise(resolve => setImmediate(resolve))
 
   stored.submissions = 1
@@ -193,7 +191,7 @@ async function testLateWriteFromAnInFlightQueryIsNeverServed() {
   releaseFirstQuery()
   assert.strictEqual((await firstQuery).submissionCount.value, 0)
 
-  const nextQuery = await resolver.formAnalytic(input as any)
+  const nextQuery = await service.overview(input.formId, input.range)
   assert.strictEqual(nextQuery.submissionCount.value, 1)
 }
 

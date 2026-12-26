@@ -15,6 +15,8 @@ import {
 import { isEmail } from 'class-validator'
 
 import {
+  FormAnalyticService,
+  FormReportService,
   FormService,
   ProjectService,
   SubmissionService,
@@ -32,7 +34,7 @@ import {
   validate
 } from '@heyform-inc/answer-utils'
 import { nanoid, timestamp } from '@heyform-inc/utils'
-import { isTeamOwner } from '@model'
+import { FormAnalyticRangeEnum, isTeamOwner } from '@model'
 import {
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
@@ -50,6 +52,14 @@ import {
 } from '@utils'
 
 import { isValidEntityId } from '../database/entity-id'
+
+export interface SubmissionFilters {
+  query?: string
+  fieldId?: string
+  category?: string
+  startDate?: string
+  endDate?: string
+}
 
 function requireScope(
   principal: ApiPrincipal | undefined,
@@ -73,6 +83,41 @@ function identifier(value: unknown): string {
     throw new BadRequestException('Invalid identifier')
   return value
 }
+// A UTC day as the Unix second it starts at
+function startOfDay(value: string): number {
+  const day = new Date(value + 'T00:00:00.000Z')
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    !Number.isFinite(day.getTime()) ||
+    day.toISOString().slice(0, 10) !== value
+  )
+    throw new BadRequestException('Dates must be real days in YYYY-MM-DD format')
+  return day.getTime() / 1000
+}
+function submissionFilters(filters: SubmissionFilters) {
+  if (Object.values(filters).some(value => value !== undefined && typeof value !== 'string'))
+    throw new BadRequestException('Invalid submission filter')
+  const { query, fieldId, category, startDate, endDate } = filters
+  const text = query?.trim()
+  if (query !== undefined && (!text || text.length > 200))
+    throw new BadRequestException('The query must be 1-200 characters')
+  if (fieldId !== undefined && !text)
+    throw new BadRequestException('A field ID needs a query to look for')
+  if (
+    category !== undefined &&
+    !Object.values(SubmissionCategoryEnum).includes(category as SubmissionCategoryEnum)
+  )
+    throw new BadRequestException('Invalid category')
+  const submittedFrom = startDate === undefined ? undefined : startOfDay(startDate)
+  const submittedBefore = endDate === undefined ? undefined : startOfDay(endDate) + 86400
+  if (submittedFrom >= submittedBefore)
+    throw new BadRequestException('The start date must not be after the end date')
+  return {
+    text,
+    fieldId,
+    where: { category: category as SubmissionCategoryEnum, submittedFrom, submittedBefore }
+  }
+}
 function validName(value: unknown): string {
   if (typeof value !== 'string' || !value.trim() || value.trim().length > 100)
     throw new BadRequestException('Invalid name')
@@ -88,7 +133,9 @@ export class RestApiService {
     private readonly users: UserService,
     private readonly projects: ProjectService,
     private readonly forms: FormService,
-    private readonly submissions: SubmissionService
+    private readonly submissions: SubmissionService,
+    private readonly analytics: FormAnalyticService,
+    private readonly reports: FormReportService
   ) {}
   async workspaces(principal: ApiPrincipal) {
     requireScope(principal, 'workspaces:read')
@@ -673,7 +720,23 @@ export class RestApiService {
     if (!updated) throw new ConflictException('Answer update failed')
     return { id: submissionId, updated: true }
   }
-  async listSubmissions(principal: ApiPrincipal, id: string, page = 1, limit = 30) {
+  async getFormAnalytics(principal: ApiPrincipal, id: string, range: string) {
+    const form = await this.submissionForm(principal, id, 'submissions:read')
+    if (!Object.values(FormAnalyticRangeEnum).includes(range as FormAnalyticRangeEnum))
+      throw new BadRequestException('Invalid range')
+    return this.analytics.overview(form.id, range as FormAnalyticRangeEnum)
+  }
+  async getFormReport(principal: ApiPrincipal, id: string) {
+    const form = await this.submissionForm(principal, id, 'submissions:read')
+    return this.reports.describe(form)
+  }
+  async listSubmissions(
+    principal: ApiPrincipal,
+    id: string,
+    page = 1,
+    limit = 30,
+    filters: SubmissionFilters = {}
+  ) {
     const form = await this.forms.findById(identifier(id))
     if (!form) throw new NotFoundException()
     requireScope(principal, 'submissions:read', form.teamId, form.projectId)
@@ -686,13 +749,14 @@ export class RestApiService {
       limit > 100
     )
       throw new BadRequestException('Invalid pagination')
-    const total = await this.submissions.count({ formId: id })
-    const submissions = await this.submissions.findAll({
-      formId: id,
-      page,
-      limit,
-      withIp: false
-    })
+    const { text, fieldId, where } = submissionFilters(filters)
+    const options = { ...where, formId: id, page, limit, withIp: false }
+    const { total, submissions } = text
+      ? await this.submissions.search(options, text, fieldId)
+      : {
+          total: await this.submissions.count(options),
+          submissions: await this.submissions.findAll(options)
+        }
     return {
       total,
       page,

@@ -4,7 +4,7 @@ import {
   SubmissionStatusEnum
 } from '@heyform-inc/shared-types-enums'
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { SQL, and, count, desc, eq, getTableColumns, gte, inArray, lte, sql } from 'drizzle-orm'
+import { SQL, and, count, desc, eq, getTableColumns, gte, inArray, lt, lte, sql } from 'drizzle-orm'
 
 import { UidResolver } from '../../database/uid-resolver'
 import { helper } from '@heyform-inc/utils'
@@ -93,12 +93,19 @@ export class PgSubmissionRepository extends SubmissionRepository {
       ? ((await this.rows(and(eq(s.id, key), eq(forms.uid, formId)), 1, 1))[0] ?? null)
       : null
   }
-  private publicFilter({ category, labelId }: FindSubmissionOptions) {
+  private publicFilter({
+    category,
+    labelId,
+    submittedFrom,
+    submittedBefore
+  }: FindSubmissionOptions) {
     // Mongo retains the unknown labels filter. Schema-written records have no labels.
     return and(
       publicRows,
       helper.isValid(category) ? eq(s.category, category) : undefined,
-      helper.isValid(labelId) ? sql`false` : undefined
+      helper.isValid(labelId) ? sql`false` : undefined,
+      submittedFrom === undefined ? undefined : gte(s.endAt, submittedFrom),
+      submittedBefore === undefined ? undefined : lt(s.endAt, submittedBefore)
     )
   }
   findAll(options: FindSubmissionOptions) {
