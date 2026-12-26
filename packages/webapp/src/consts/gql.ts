@@ -75,8 +75,6 @@ export const WORKSPACES_GQL = gql`
       memberCount
       additionalSeats
       isOwner
-      inviteCode
-      inviteCodeExpireAt
       removeBranding
       createdAt
       projects {

@@ -13,7 +13,7 @@ export default function WorkspaceMembers() {
   const { t } = useTranslation()
 
   const { workspaceId } = useParam()
-  const { members, setMembers } = useWorkspaceStore()
+  const { workspace, members, setMembers } = useWorkspaceStore()
   const { openModal } = useAppStore()
 
   async function fetch() {
@@ -25,9 +25,12 @@ export default function WorkspaceMembers() {
     <>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <h1 className="text-2xl/8 font-semibold sm:text-xl/8">{t('members.title')}</h1>
-        <Button className="rounded-lg" size="md" onClick={() => openModal('InvitationModal')}>
-          {t('members.invite.title')}
-        </Button>
+        {/* Only owners can invite */}
+        {workspace?.isOwner && (
+          <Button className="rounded-lg" size="md" onClick={() => openModal('InvitationModal')}>
+            {t('members.invite.title')}
+          </Button>
+        )}
       </div>
 
       <div className="-mx-6 mt-8 overflow-x-auto whitespace-nowrap lg:-mx-10">

@@ -27,8 +27,6 @@ export interface WorkspaceType {
   ownerId: string
   avatar?: string
   removeBranding?: boolean
-  inviteCode: string
-  inviteCodeExpireAt?: number
   allowJoinByInviteLink: boolean
   storageQuota: number
   memberCount: number

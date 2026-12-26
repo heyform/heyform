@@ -605,6 +605,9 @@ async function testWorkspaceListOnlyShowsWhatTheMemberBelongsTo() {
   const [acme, zeta] = teams
 
   assert.strictEqual(acme.isOwner, false)
+  // Anyone holding the code can join, so only owners get it
+  assert.strictEqual('inviteCode' in acme, false)
+  assert.strictEqual('inviteCodeExpireAt' in acme, false)
   assert.strictEqual(acme.memberCount, 3)
   // The project Carl is not in stays out of his list, with its forms
   assert.deepStrictEqual(
@@ -627,6 +630,8 @@ async function testWorkspaceListOnlyShowsWhatTheMemberBelongsTo() {
 
   assert.strictEqual(owned.length, 1)
   assert.strictEqual(owned[0].isOwner, true)
+  assert.strictEqual(owned[0].inviteCode, store.teams[0].inviteCode)
+  assert.strictEqual(owned[0].inviteCodeExpireAt, store.teams[0].inviteCodeExpireAt)
   // Newest project first
   assert.deepStrictEqual(
     owned[0].projects.map(project => project.id),

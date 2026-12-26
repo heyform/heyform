@@ -231,8 +231,9 @@ export class TeamType extends PublicTeamType {
   @Field()
   ownerId: string
 
-  @Field()
-  inviteCode: string
+  // Only owners see the link. Anyone holding it can join, and only owners decide who joins.
+  @Field({ nullable: true })
+  inviteCode?: string
 
   @Field({ nullable: true })
   inviteCodeExpireAt?: number
