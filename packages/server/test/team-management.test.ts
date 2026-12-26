@@ -15,6 +15,7 @@ import { TeamMembersResolver } from '../src/resolver/team/team-members.resolver'
 import { TeamOverviewResolver } from '../src/resolver/team/team-overview.resolver'
 import { TeamsResolver } from '../src/resolver/team/teams.resolver'
 import { TransferTeamResolver } from '../src/resolver/team/transfer-team.resolver'
+import { UpdateBrandKitResolver } from '../src/resolver/team/update-brand-kit.resolver'
 import { UpdateTeamResolver } from '../src/resolver/team/update-team.resolver'
 import { TeamMemberService } from '../src/service/team-member.service'
 
@@ -879,6 +880,55 @@ async function testWorkspaceHasOneBrandKit() {
   ])
 }
 
+async function testBrandKitIsEditedByEveryoneButTheMemberRole() {
+  const { store, owner, collaborator, bystander, teamId } = await setup()
+  const kits: Record<string, any>[] = []
+  const brandKitService = {
+    findByTeamId: async (id: string) => kits.find(row => row.teamId === id) ?? null,
+    create: async (kit: Record<string, any>) => {
+      kits.push({ id: `kit_${kits.length + 1}`, ...kit })
+      return kits[kits.length - 1].id
+    },
+    update: async (id: string, updates: Record<string, any>) => {
+      Object.assign(kits.find(row => row.teamId === id)!, updates)
+      return true
+    }
+  }
+  const create = new CreateBrandKitResolver(brandKitService as any)
+  const update = new UpdateBrandKitResolver(brandKitService as any)
+
+  await store.teamService.updateMember(teamId, bystander.id, { role: TeamRoleEnum.MEMBER })
+
+  const member = (await store.inTeam(bystander, teamId)).team
+  await assert.rejects(
+    create.createBrandKit(member, { teamId, logo: 'https://example.com/a.png', theme: {} }),
+    /permission to edit the brand kit/
+  )
+  assert.deepStrictEqual(kits, [])
+
+  // A collaborator creates it, and the owner changes it
+  const kitId = await create.createBrandKit((await store.inTeam(collaborator, teamId)).team, {
+    teamId,
+    logo: 'https://example.com/a.png',
+    theme: {}
+  })
+  assert.strictEqual(
+    await update.updateBrandKit((await store.inTeam(owner, teamId)).team, {
+      teamId,
+      logo: 'https://example.com/b.png'
+    } as any),
+    true
+  )
+
+  await assert.rejects(
+    update.updateBrandKit(member, { teamId, logo: 'https://example.com/c.png' } as any),
+    /permission to edit the brand kit/
+  )
+  assert.deepStrictEqual(kits, [
+    { id: kitId, teamId, logo: 'https://example.com/b.png', theme: {} }
+  ])
+}
+
 async function run() {
   await testNewWorkspaceStartsWithItsOwnerAndAProject()
   await testOnlyTheOwnerChangesWorkspaceSettings()
@@ -907,6 +957,7 @@ async function run() {
   await testWorkspaceListOnlyShowsWhatTheMemberBelongsTo()
   await testOverviewCountsTheWorkspace()
   await testWorkspaceHasOneBrandKit()
+  await testBrandKitIsEditedByEveryoneButTheMemberRole()
 }
 
 if (require.main === module) {
