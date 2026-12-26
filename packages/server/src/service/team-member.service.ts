@@ -24,9 +24,10 @@ export class TeamMemberService {
     private readonly redisService: RedisService
   ) {}
 
-  // Emails the workspace invite link to recipients who are not members yet.
+  // Emails recipients who are not members yet a link of their own. It works once, and only for
+  // an account with the recipient's address.
   async invite(
-    team: Pick<TeamModel, 'id' | 'name' | 'inviteCode'>,
+    team: Pick<TeamModel, 'id' | 'name'>,
     user: Pick<User, 'name' | 'email' | 'lang'> & { id?: string },
     submittedEmails: string[]
   ): Promise<string[]> {
@@ -58,6 +59,8 @@ export class TeamMemberService {
       emails.length
     )
 
+    const codes = await this.teamService.createPersonalInvitations(team.id, emails)
+
     await Promise.all(
       emails.map(email =>
         this.mailService.teamInvitation(
@@ -65,7 +68,7 @@ export class TeamMemberService {
           {
             userName: user.name,
             teamName: team.name,
-            link: `${APP_HOMEPAGE_URL}/workspace/${team.id}/invitation/${team.inviteCode}`
+            link: `${APP_HOMEPAGE_URL}/workspace/${team.id}/invitation/${encodeURIComponent(codes.get(email)!)}`
           },
           user.lang
         )

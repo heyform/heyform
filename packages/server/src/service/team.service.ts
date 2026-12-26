@@ -1,19 +1,43 @@
 import { BadRequestException, ConflictException, Injectable } from '@nestjs/common'
+import { createHmac, timingSafeEqual } from 'crypto'
 
 import { ProjectService } from './project.service'
 import { RedisService } from './redis.service'
-import { INVITE_CODE_EXPIRE_DAYS } from '@environments'
+import { INVITE_CODE_EXPIRE_DAYS, SESSION_KEY } from '@environments'
 import { date, hs, nanoid, timestamp } from '@heyform-inc/utils'
 import { getTeamOwnerIds, isTeamOwner } from '@model'
+import { PERSONAL_INVITATION_SEPARATOR } from '@utils'
 
 import { rethrowDeletionError } from '../database/deletion-error'
 import {
   NewTeam,
   NewTeamMember,
   Team,
+  TeamInvitation,
   TeamRepository,
   TeamSettings
 } from '../repository/team/team.repository'
+
+function personalInvitationSignature(teamId: string, invitation: TeamInvitation): Buffer {
+  return createHmac('sha256', SESSION_KEY)
+    .update(
+      [
+        'team-invitation',
+        teamId,
+        invitation.id,
+        invitation.email.toLowerCase(),
+        invitation.expireAt
+      ].join('\n')
+    )
+    .digest()
+}
+
+function personalInvitationCode(teamId: string, invitation: TeamInvitation): string {
+  return [
+    invitation.id,
+    personalInvitationSignature(teamId, invitation).toString('base64url')
+  ].join(PERSONAL_INVITATION_SEPARATOR)
+}
 
 @Injectable()
 export class TeamService {
@@ -219,10 +243,41 @@ export class TeamService {
     return this.repo.findInvitationById(invitationId)
   }
 
-  createInvitations(teamId: string, emails: string[]) {
-    return this.repo.createInvitations(teamId, emails, timestamp() + hs('7d'))
+  // Gives each recipient a new link and voids any earlier one sent to them
+  async createPersonalInvitations(teamId: string, emails: string[]): Promise<Map<string, string>> {
+    const previous = await this.repo.findInvitations(teamId, emails)
+    await Promise.all(previous.map(row => this.repo.deleteInvitation(row.id)))
+
+    const invitations = await this.repo.createInvitations(teamId, emails, timestamp() + hs('7d'))
+
+    return new Map(
+      invitations.map(invitation => [invitation.email, personalInvitationCode(teamId, invitation)])
+    )
   }
 
+  // The unexpired invitation a personal invitation link names, if its signature holds
+  async findPersonalInvitation(teamId: string, code: string): Promise<TeamInvitation | null> {
+    const parts = code.split(PERSONAL_INVITATION_SEPARATOR)
+
+    if (parts.length !== 2 || !parts[0] || !parts[1]) {
+      return null
+    }
+
+    const invitation = await this.repo.findInvitationById(parts[0])
+
+    if (!invitation || invitation.teamId !== teamId || invitation.expireAt <= timestamp()) {
+      return null
+    }
+
+    const expected = personalInvitationSignature(teamId, invitation)
+    const actual = Buffer.from(parts[1], 'base64url')
+
+    return actual.length === expected.length && timingSafeEqual(actual, expected)
+      ? invitation
+      : null
+  }
+
+  // False when the invitation was already used, for example by a concurrent request
   public deleteInvitation(invitationId: string) {
     return this.repo.deleteInvitation(invitationId)
   }

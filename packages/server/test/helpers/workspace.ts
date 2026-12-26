@@ -69,6 +69,7 @@ export function createWorkspaceStore() {
   const projectMembers: Row[] = []
   const forms: Row[] = []
   const submissions: Row[] = []
+  const invitations: Row[] = []
   let sequence = 0
 
   const nextId = (prefix: string) => `${prefix}_${++sequence}`
@@ -93,6 +94,29 @@ export function createWorkspaceStore() {
       }
     },
     repo: {
+      findInvitations: async (teamId: string, emails?: string[]) =>
+        invitations
+          .filter(row => row.teamId === teamId && (!emails || emails.includes(row.email)))
+          .map(row => ({ ...row })),
+      findInvitationById: async (id: string) => {
+        const row = invitations.find(invitation => invitation.id === id)
+        return row ? { ...row } : null
+      },
+      createInvitations: async (teamId: string, emails: string[], expireAt: number) =>
+        emails.map(email => {
+          if (invitations.some(row => row.teamId === teamId && row.email === email)) {
+            throw new Error('E11000 duplicate key: team invitation')
+          }
+          const invitation = { id: nextId('invitation'), teamId, email, expireAt }
+          invitations.push(invitation)
+          return { ...invitation }
+        }),
+      deleteInvitation: async (id: string) => {
+        const index = invitations.findIndex(row => row.id === id)
+        if (index < 0) return false
+        invitations.splice(index, 1)
+        return true
+      },
       replaceOwners: async (previous: Row, owners: string[]) => {
         const team = teams.find(
           row =>
@@ -105,6 +129,9 @@ export function createWorkspaceStore() {
       }
     },
     resetInviteCode: TeamService.prototype.resetInviteCode,
+    createPersonalInvitations: TeamService.prototype.createPersonalInvitations,
+    findPersonalInvitation: TeamService.prototype.findPersonalInvitation,
+    deleteInvitation: TeamService.prototype.deleteInvitation,
     findById: async (id: string) => toDocument(teams.find(row => row.id === id)),
     findJoinableByInvite: async (teamId: string, inviteCode: string) =>
       toDocument(
@@ -405,6 +432,7 @@ export function createWorkspaceStore() {
   return {
     users,
     teams,
+    invitations,
     teamMembers,
     projects,
     projectMembers,

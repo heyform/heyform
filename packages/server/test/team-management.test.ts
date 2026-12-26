@@ -1,10 +1,12 @@
 import assert from 'assert'
 
 import { TeamRoleEnum } from '../src/model'
+import { SignUpResolver } from '../src/resolver/auth/sign-up.resolver'
 import { CreateProjectResolver } from '../src/resolver/project/create-project.resolver'
 import { CreateBrandKitResolver } from '../src/resolver/team/create-brand-kit.resolver'
 import { CreateTeamResolver } from '../src/resolver/team/create-team.resolver'
 import { InviteMemberResolver } from '../src/resolver/team/invite-member.resolver'
+import { JoinTeamResolver } from '../src/resolver/team/join-team.resolver'
 import { LeaveTeamResolver } from '../src/resolver/team/leave-team.resolver'
 import { PublicTeamDetailResolver } from '../src/resolver/team/public-team-detail.resolver'
 import { RemoveTeamMemberResolver } from '../src/resolver/team/remove-team-member.resolver'
@@ -449,8 +451,17 @@ async function testInvitationGoesToEveryNewAddressOnce() {
   assert.strictEqual(sent[0].userName, 'Olivia')
   assert.strictEqual(sent[0].teamName, 'Acme')
   assert.strictEqual(sent[0].lang, 'en')
-  assert.ok(sent[0].link.endsWith(`/workspace/${teamId}/invitation/${team.inviteCode}`))
-  assert.strictEqual(team.inviteCode, store.teams[0].inviteCode)
+
+  // Each recipient gets a link of their own, not the workspace's invite code
+  const prefix = `/workspace/${teamId}/invitation/`
+  const codes = sent.map(row => decodeURIComponent(row.link.split(prefix)[1]))
+  assert.ok(sent.every(row => row.link.includes(prefix)))
+  assert.ok(codes.every(code => !code.includes(store.teams[0].inviteCode)))
+  assert.notStrictEqual(codes[0], codes[1])
+  for (const [index, code] of codes.entries()) {
+    const invitation = await store.teamService.findPersonalInvitation(teamId, code)
+    assert.strictEqual(invitation?.email, sent[index].email)
+  }
 
   // The hourly budget counts recipients, for the sender and for the workspace
   assert.deepStrictEqual(throttled, [
@@ -459,6 +470,163 @@ async function testInvitationGoesToEveryNewAddressOnce() {
   ])
   // An invitation is a link: nobody joins until they follow it
   assert.strictEqual(store.teamMemberIds(teamId).length, 3)
+}
+
+async function testInvitationLinkIsSignedAndReplacedOnReinvite() {
+  const { store, owner, outsider, teamId } = await setup()
+  const { resolver, sent } = inviteSetup(store)
+  const other = await store.addTeam(outsider, 'Zeta')
+  const { team } = await store.inTeam(owner, teamId)
+  const codeOf = (row: Record<string, any>) => decodeURIComponent(row.link.split('/invitation/')[1])
+
+  await resolver.inviteMember(team, owner as any, { teamId, emails: ['new@example.com'] })
+  const first = codeOf(sent[0])
+  const [id, signature] = first.split('.')
+
+  assert.ok(await store.teamService.findPersonalInvitation(teamId, first))
+  // The ID alone can be guessed: without the signature, or with another one, it's no link
+  for (const code of [id, `${id}.`, `${id}.${'A'.repeat(signature.length)}`, `${id}.x.y`]) {
+    assert.strictEqual(await store.teamService.findPersonalInvitation(teamId, code), null, code)
+  }
+  // Nor does it work for another workspace
+  assert.strictEqual(await store.teamService.findPersonalInvitation(other.teamId, first), null)
+
+  // Inviting the address again sends a new link and voids the old one
+  await resolver.inviteMember(team, owner as any, { teamId, emails: ['new@example.com'] })
+  const second = codeOf(sent[1])
+  assert.notStrictEqual(second, first)
+  assert.strictEqual(await store.teamService.findPersonalInvitation(teamId, first), null)
+  assert.ok(await store.teamService.findPersonalInvitation(teamId, second))
+  assert.strictEqual(store.invitations.length, 1)
+
+  // And it expires
+  store.invitations[0].expireAt = Math.floor(Date.now() / 1000) - 1
+  assert.strictEqual(await store.teamService.findPersonalInvitation(teamId, second), null)
+}
+
+function joinSetup(store: WorkspaceStore) {
+  return new JoinTeamResolver(
+    store.teamService as any,
+    store.userService as any,
+    { joinWorkspaceAlert: () => undefined } as any,
+    store.projectService as any
+  )
+}
+
+async function testPersonalInvitationAdmitsOnlyItsRecipientOnce() {
+  const { store, outsider, teamId, projectId } = await setup()
+  const resolver = joinSetup(store)
+  const invitee = store.addUser('Ivy')
+  const codes = await store.teamService.createPersonalInvitations(teamId, ['ivy@example.com'])
+  const inviteCode = codes.get('ivy@example.com')!
+
+  // Someone the link was forwarded to can't use it
+  const before = snapshot(store)
+  await assert.rejects(
+    resolver.joinTeam(outsider as any, { teamId, inviteCode }),
+    /sent to another email address/
+  )
+  assert.strictEqual(snapshot(store), before)
+  assert.strictEqual(store.invitations.length, 1)
+
+  // The recipient joins, under any spelling of the address, and ends up in the default project
+  assert.strictEqual(
+    await resolver.joinTeam({ ...invitee, email: 'Ivy@Example.com' } as any, {
+      teamId,
+      inviteCode
+    }),
+    true
+  )
+  assert.ok(store.teamMemberIds(teamId).includes(invitee.id))
+  assert.ok(store.projectMemberIds(projectId).includes(invitee.id))
+  assert.deepStrictEqual(store.invitations, [])
+
+  // It's used up: leaving and coming back needs a new invitation
+  await store.teamService.deleteMember(teamId, invitee.id, invitee.id)
+  await assert.rejects(
+    resolver.joinTeam(invitee as any, { teamId, inviteCode }),
+    /invitation is invalid or expired/
+  )
+}
+
+async function testConcurrentJoinsUseAPersonalInvitationOnce() {
+  const { store, teamId } = await setup()
+  const resolver = joinSetup(store)
+  const invitee = store.addUser('Ivy')
+  const inviteCode = (
+    await store.teamService.createPersonalInvitations(teamId, [invitee.email])
+  ).get(invitee.email)!
+
+  const results = await Promise.allSettled([
+    resolver.joinTeam(invitee as any, { teamId, inviteCode }),
+    resolver.joinTeam(invitee as any, { teamId, inviteCode })
+  ])
+
+  assert.strictEqual(results.filter(result => result.status === 'fulfilled').length, 1)
+  assert.strictEqual(store.teamMemberIds(teamId).filter(id => id === invitee.id).length, 1)
+}
+
+async function testPersonalInvitationSignUpIsForItsRecipientOnly() {
+  const environments = require('@environments')
+  const originalRegistration = environments.APP_DISABLE_REGISTRATION
+  const { store, teamId, projectId } = await setup()
+  const created: string[] = []
+  const deleted: string[] = []
+  const resolver = new SignUpResolver(
+    {
+      createUserActivity: () => undefined,
+      login: async () => undefined,
+      getVerificationCodeWithRateLimit: async () => '123456'
+    } as any,
+    {
+      findByEmail: async () => null,
+      create: async (user: Record<string, any>) => {
+        const added = store.addUser(user.name)
+        created.push(user.email)
+        return added.id
+      },
+      delete: async (id: string) => {
+        deleted.push(id)
+      },
+      findById: async (id: string) => store.users.find(row => row.id === id) ?? null
+    } as any,
+    { joinWorkspaceAlert: () => undefined, emailVerificationRequest: () => undefined } as any,
+    store.teamService as any,
+    store.projectService as any
+  )
+  const client = { deviceId: 'device_1', lang: 'en' } as any
+  const response = { clearCookie: () => undefined }
+  const inviteCode = (
+    await store.teamService.createPersonalInvitations(teamId, ['ivy@example.com'])
+  ).get('ivy@example.com')!
+  const details = (email: string) => ({
+    name: 'Ivy',
+    email,
+    password: 'StrongPassword1!',
+    teamId,
+    inviteCode
+  })
+
+  try {
+    // It lets the invitee register even with registration closed, so nobody else may use it
+    environments.APP_DISABLE_REGISTRATION = true
+    await assert.rejects(
+      resolver.signUp(client, response, details('mallory@example.com')),
+      /email address the invitation was sent to/
+    )
+    assert.deepStrictEqual(created, [])
+    assert.strictEqual(store.invitations.length, 1)
+
+    assert.strictEqual(await resolver.signUp(client, response, details('ivy@example.com')), true)
+    const ivy = store.users.find(row => row.name === 'Ivy')!
+    assert.ok(store.teamMemberIds(teamId).includes(ivy.id))
+    assert.ok(store.projectMemberIds(projectId).includes(ivy.id))
+    // Signing up used it
+    assert.deepStrictEqual(store.invitations, [])
+    assert.deepStrictEqual(deleted, [])
+  } finally {
+    environments.APP_DISABLE_REGISTRATION = originalRegistration
+  }
 }
 
 async function testInvitingOnlyMembersSendsNothing() {
@@ -548,6 +716,18 @@ async function testInvitationPageOnlyOffersAValidLink() {
   await assert.rejects(
     resolver.publicTeamDetail({ teamId: 'missing', inviteCode }),
     /workspace does not exist/
+  )
+
+  // A personal invitation opens the page even with the workspace link turned off
+  const codes = await store.teamService.createPersonalInvitations(teamId, ['new@example.com'])
+  const personal = codes.get('new@example.com')!
+  assert.strictEqual(
+    (await resolver.publicTeamDetail({ teamId, inviteCode: personal })).allowJoinByInviteLink,
+    true
+  )
+  assert.strictEqual(
+    (await resolver.publicTeamDetail({ teamId, inviteCode: `${personal}x` })).allowJoinByInviteLink,
+    false
   )
 }
 
@@ -715,6 +895,10 @@ async function run() {
   await testMemberLeavesTheWorkspaceAndItsProjects()
   await testOwnerCannotLeaveTheWorkspace()
   await testInvitationGoesToEveryNewAddressOnce()
+  await testInvitationLinkIsSignedAndReplacedOnReinvite()
+  await testPersonalInvitationAdmitsOnlyItsRecipientOnce()
+  await testConcurrentJoinsUseAPersonalInvitationOnce()
+  await testPersonalInvitationSignUpIsForItsRecipientOnly()
   await testInvitingOnlyMembersSendsNothing()
   await testOnlyTheOwnerInvites()
   await testInvitationOverTheBudgetSendsNothing()

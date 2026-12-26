@@ -5,6 +5,7 @@ import { JoinTeamInput } from '@graphql'
 import { TeamRoleEnum, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { MailService, ProjectService, TeamService, UserService } from '@service'
+import { isInvitedEmail, isPersonalInvitationCode } from '@utils'
 
 @Resolver()
 @Auth()
@@ -24,20 +25,40 @@ export class JoinTeamResolver {
       throw new NotFoundException('The workspace does not exist')
     }
 
-    const invitation = await this.teamService.findJoinableByInvite(input.teamId, input.inviteCode)
+    if (isPersonalInvitationCode(input.inviteCode)) {
+      const invitation = await this.teamService.findPersonalInvitation(
+        input.teamId,
+        input.inviteCode
+      )
 
-    if (!invitation && team.allowJoinByInviteLink) {
-      throw new BadRequestException('The invitation code of the workspace does not match')
-    }
+      if (!invitation) {
+        throw new BadRequestException('The invitation is invalid or expired')
+      }
 
-    if (!invitation) {
-      throw new BadRequestException('The workspace is not allowed to join')
-    }
+      if (!isInvitedEmail(invitation, user.email)) {
+        throw new BadRequestException(
+          'This invitation was sent to another email address. Sign in with that address to join.'
+        )
+      }
 
-    const teamMember = await this.teamService.findMemberById(input.teamId, user.id)
+      await this.ensureNotMember(input.teamId, user.id)
 
-    if (teamMember) {
-      throw new BadRequestException("You've already joined the workspace")
+      // Deleting it is what uses it up, so two requests can't both get in with one invitation
+      if (!(await this.teamService.deleteInvitation(invitation.id))) {
+        throw new BadRequestException('The invitation is invalid or expired')
+      }
+    } else {
+      const invitation = await this.teamService.findJoinableByInvite(input.teamId, input.inviteCode)
+
+      if (!invitation && team.allowJoinByInviteLink) {
+        throw new BadRequestException('The invitation code of the workspace does not match')
+      }
+
+      if (!invitation) {
+        throw new BadRequestException('The workspace is not allowed to join')
+      }
+
+      await this.ensureNotMember(input.teamId, user.id)
     }
 
     await this.teamService.createMember({
@@ -56,5 +77,11 @@ export class JoinTeamResolver {
     })
 
     return true
+  }
+
+  private async ensureNotMember(teamId: string, userId: string): Promise<void> {
+    if (await this.teamService.findMemberById(teamId, userId)) {
+      throw new BadRequestException("You've already joined the workspace")
+    }
   }
 }

@@ -3,6 +3,7 @@ import { BadRequestException } from '@nestjs/common'
 import { PublicTeamDetailInput, PublicTeamType } from '@graphql'
 import { Args, Query, Resolver } from '@nestjs/graphql'
 import { TeamService, UserService } from '@service'
+import { isPersonalInvitationCode } from '@utils'
 
 @Resolver()
 export class PublicTeamDetailResolver {
@@ -30,7 +31,9 @@ export class PublicTeamDetailResolver {
       owner
     }
 
-    const invitation = await this.teamService.findJoinableByInvite(input.teamId, input.inviteCode)
+    const invitation = isPersonalInvitationCode(input.inviteCode)
+      ? await this.teamService.findPersonalInvitation(input.teamId, input.inviteCode)
+      : await this.teamService.findJoinableByInvite(input.teamId, input.inviteCode)
 
     if (invitation) {
       detail.allowJoinByInviteLink = true
