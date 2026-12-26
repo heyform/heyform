@@ -42,7 +42,7 @@ export class ResetPasswordResolver {
     })
 
     await this.authService.invalidateSessions(user.id)
-    this.mailService.passwordChangeAlert(user.email, lang)
+    this.mailService.passwordChangeAlert(user.email, user.lang || lang)
 
     return true
   }

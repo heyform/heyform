@@ -6,6 +6,7 @@ import { join } from 'path'
 
 import { EMAIL_TEMPLATES_DIR } from '../src/environments'
 import { UserLangEnum } from '../src/model/user.model'
+import { ResetPasswordResolver } from '../src/resolver/auth/reset-password.resolver'
 import { UpdateUserResolver } from '../src/resolver/user/update-user.resolver'
 import { MailService } from '../src/service/mail.service'
 import { streamTranslationCells } from '../src/service/translation-stream'
@@ -136,15 +137,30 @@ async function testAllGermanEmails() {
   }
 }
 
+// A template only formal German has yet reaches informal German users in German, not English
+async function testInformalEmailsFallBackToGerman() {
+  const messages: Array<{ subject: string }> = []
+  const service = new MailService({ add: async ({ data }) => messages.push(data) } as any)
+  delete (service as any).emailTemplates[informal].password_change_alert
+  await service.passwordChangeAlert('user@example.test', informal)
+  await service.passwordChangeAlert('user@example.test', 'de')
+  await service.passwordChangeAlert('user@example.test', null as any)
+  assert.equal(messages[0].subject, messages[1].subject)
+  assert.match(messages[0].subject, /Passwort/)
+  assert.match(messages[2].subject, /password/)
+}
+
 async function testStreamingAndQueuedTranslationTone() {
   const environments = require('@environments')
   const apiKey = environments.OPENAI_API_KEY
   const create = Completions.prototype.create
   try {
     environments.OPENAI_API_KEY = 'test-key'
-    for (const [target, sourceText, expected, tone] of [
-      [informal, 'Wie heißen Sie?', 'Wie heißt du?', /informal singular address/],
-      ['de', 'Wie heißt du?', 'Wie heißen Sie?', /formal singular address/]
+    const formalTone = /\bformally \(Sie, Ihnen, Ihr\)/
+    const informalTone = /\binformally \(du, dich, dir, dein\b/
+    for (const [target, sourceText, expected, tone, otherTone] of [
+      [informal, 'Wie heißen Sie?', 'Wie heißt du?', informalTone, formalTone],
+      ['de', 'Wie heißt du?', 'Wie heißen Sie?', formalTone, informalTone]
     ] as const) {
       const source = target === 'de' ? informal : 'de'
       const fields = [{ id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: [sourceText] }]
@@ -165,6 +181,7 @@ async function testStreamingAndQueuedTranslationTone() {
       Completions.prototype.create = (async body => {
         queuedRequest = true
         assert.match(String(body.messages[0].content), tone)
+        assert.doesNotMatch(String(body.messages[0].content), otherTone)
         assert.match(String(body.messages[0].content), /German/)
         assert.equal(JSON.parse(String(body.messages[1].content)).q.title, sourceText)
         return { choices: [{ message: { content: JSON.stringify({ q: { title: expected } }) } }] }
@@ -180,6 +197,7 @@ async function testStreamingAndQueuedTranslationTone() {
           completions: {
             create: async body => {
               assert.match(body.messages[0].content, tone)
+              assert.doesNotMatch(body.messages[0].content, otherTone)
               assert.equal(JSON.parse(body.messages[1].content)[0].source, sourceText)
               return [
                 {
@@ -211,10 +229,46 @@ async function testStreamingAndQueuedTranslationTone() {
   }
 }
 
+// The alert after a password reset follows the account's language, like the code before it,
+// rather than whatever language the resetting browser sends
+async function testPasswordResetAlertUsesTheAccountLanguage() {
+  for (const [accountLang, requestLang, expected] of [
+    [informal, 'de', informal],
+    [informal, 'en', informal],
+    [undefined, 'de', 'de']
+  ] as const) {
+    const alerts: unknown[] = []
+    const resolver = new ResetPasswordResolver(
+      { passwordChangeAlert: async (...args: unknown[]) => alerts.push(args) } as any,
+      {
+        findByEmail: async () => ({ id: 'user', email: 'a@example.com', lang: accountLang }),
+        update: async () => true
+      } as any,
+      {
+        attemptsCheck: async (_key: string, check: () => Promise<void>) => check(),
+        checkVerificationCode: async () => true,
+        clearAttempts: async () => undefined,
+        invalidateSessions: async () => undefined
+      } as any
+    )
+    await resolver.resetPassword(
+      requestLang as UserLangEnum,
+      {
+        email: 'a@example.com',
+        code: '123456',
+        password: 'Password123'
+      } as any
+    )
+    assert.deepEqual(alerts, [['a@example.com', expected]])
+  }
+}
+
 async function run() {
   await testAccountLanguagePersistence()
+  await testPasswordResetAlertUsesTheAccountLanguage()
   testFormLanguagesAndPublicTranslations()
   await testAllGermanEmails()
+  await testInformalEmailsFallBackToGerman()
   await testStreamingAndQueuedTranslationTone()
 }
 

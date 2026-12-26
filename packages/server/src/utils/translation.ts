@@ -18,8 +18,8 @@ import { mapToObject } from './map-to-object'
 export const TRANSLATION_LANGUAGE_NAMES = {
   ar: 'Arabic',
   cs: 'Czech',
-  de: 'German (formal, addressing the reader with Sie/Ihr)',
-  'de-x-informal': 'German (informal, addressing the reader with du/dein)',
+  de: 'German (formal)',
+  'de-x-informal': 'German (informal)',
   en: 'American English',
   'en-gb': 'British English',
   es: 'Spanish',
@@ -40,10 +40,10 @@ export const SUPPORTED_TRANSLATION_LANGUAGES = Object.keys(TRANSLATION_LANGUAGE_
 
 export function getTranslationToneInstruction(language: string): string {
   if (language === 'de') {
-    return ' Use formal singular address (Sie, Ihnen, Ihr) consistently, including when the source is already German.'
+    return ' Address the reader formally (Sie, Ihnen, Ihr) throughout, including when the source is already German.'
   }
   if (language === 'de-x-informal') {
-    return ' Use informal singular address (du, dich, dir, dein) consistently. Rewrite formal German sources into informal German rather than copying their form of address.'
+    return ' Address the reader informally (du, dich, dir, dein, or ihr and euch for a group) throughout. Rewrite formal German sources into informal German rather than copying their form of address.'
   }
   return ''
 }
