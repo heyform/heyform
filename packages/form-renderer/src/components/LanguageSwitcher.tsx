@@ -18,6 +18,7 @@ const LANGUAGE_COUNTRIES: Record<string, string> = {
   ar: 'sa',
   cs: 'cz',
   de: 'de',
+  'de-x-informal': 'de',
   en: 'us',
   'en-gb': 'gb',
   es: 'es',
@@ -42,6 +43,8 @@ const DISPLAY_CODES: Record<string, string> = {
 
 // Intl calls it "Indonesia", the country; its speakers call the language this
 const LANGUAGE_NAMES: Record<string, string> = {
+  de: 'Deutsch (Sie)',
+  'de-x-informal': 'Deutsch (du)',
   id: 'Bahasa Indonesia'
 }
 

@@ -4,8 +4,8 @@ import { TEMPLATE_CATEGORIES } from '../src/consts/form'
 import { LOCALE_OPTIONS } from '../src/consts/locale'
 import en from '../src/locales/en.json'
 
-const messages = import.meta.glob('../src/locales/*.json', { eager: true, import: 'default' })
-const titles = import.meta.glob<Record<string, string>>('../src/locales/templates/*.json', {
+const messages = import.meta.glob('../src/locales/*.{json,ts}', { eager: true, import: 'default' })
+const titles = import.meta.glob<Record<string, string>>('../src/locales/templates/*.{json,ts}', {
   eager: true,
   import: 'default'
 })
@@ -34,7 +34,9 @@ test('the template catalog categories match the dashboard translations in order'
 })
 
 test.each(LOCALE_OPTIONS)('$value covers all dashboard strings and plurals', ({ value }) => {
-  const translated = flatten(messages[`../src/locales/${value}.json`])
+  const translated = flatten(
+    messages[`../src/locales/${value}.json`] || messages[`../src/locales/${value}.ts`]
+  )
   const { pluralCategories } = new Intl.PluralRules(value).resolvedOptions()
   for (const [key, source] of Object.entries(english)) {
     expect(translated[key]?.trim(), key).toBeTruthy()
@@ -53,7 +55,9 @@ const knownTemplates = [...new Set(Object.values(titles).flatMap(Object.keys))].
 test.each(LOCALE_OPTIONS.filter(l => l.value !== 'en'))(
   '$value has a title for every known template',
   ({ value }) => {
-    const names = titles[`../src/locales/templates/${value}.json`]
+    const names =
+      titles[`../src/locales/templates/${value}.json`] ||
+      titles[`../src/locales/templates/${value}.ts`]
     expect(Object.keys(names).sort()).toEqual(knownTemplates)
     for (const [name, translation] of Object.entries(names)) {
       expect(translation.trim(), name).toBeTruthy()

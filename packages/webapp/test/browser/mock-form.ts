@@ -1,3 +1,4 @@
+import type { FormSettings } from '@heyform-inc/shared-types-enums'
 import type { Page } from '@playwright/test'
 
 // Supply the complete publicForm selection. Apollo checks missing keys even on optional fields.
@@ -5,7 +6,7 @@ export async function mockForm(
   page: Page,
   id: string,
   fields: object[],
-  settings: { requirePassword?: boolean; generatePseudonymId?: boolean } = {}
+  settings: Partial<FormSettings> = {}
 ) {
   const publicForm = {
     id,

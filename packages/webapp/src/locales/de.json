@@ -9,8 +9,12 @@
       "translated": "Schwedisch"
     },
     "de": {
-      "original": "Deutsch",
-      "translated": "Deutsch"
+      "original": "Deutsch (Sie)",
+      "translated": "Deutsch (Sie)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "Deutsch (du)"
     },
     "en": {
       "original": "English",
@@ -468,7 +472,7 @@
       "image": "Bild",
       "unsplash": {
         "title": "Unsplash",
-        "search": "Suche Unsplash-Bilder",
+        "search": "Unsplash-Bilder suchen",
         "emptyState": "Keine Ergebnisse gefunden"
       },
       "gradient": {
@@ -501,7 +505,7 @@
       "maxLength": "Das Passwort muss weniger als 100 Zeichen enthalten."
     },
     "forgotPassword": "Passwort vergessen?",
-    "socialLoginFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode."
+    "socialLoginFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuchen Sie es erneut oder nutzen Sie eine andere Anmeldemethode."
   },
   "signUp": {
     "title": "Ein Konto erstellen",
@@ -571,7 +575,7 @@
     "sidebar": {
       "workspaces": "Arbeitsbereiche",
       "projects": "Projekte",
-      "noProjects": "Sie können den Arbeitsbereichsbesitzer kontaktieren, um Sie zu einem Projekt hinzuzufügen, oder Sie können ein neues erstellen.",
+      "noProjects": "Sie können den Arbeitsbereichsbesitzer bitten, Sie zu einem Projekt hinzuzufügen, oder ein neues Projekt erstellen.",
       "search": "Suche",
       "viewProfile": "Profil anzeigen",
       "accountSettings": "Einstellungen",
@@ -623,8 +627,8 @@
       "newProject": "Neues Projekt",
       "newForm": "Neues Formular",
       "forms": "Formulare",
-      "selectProject": "Erstelle ein Formular im Projekt",
-      "placeholder": "Suche nach Formularen und Hilfedokumenten",
+      "selectProject": "Erstellen Sie ein Formular im Projekt",
+      "placeholder": "Nach Formularen und Hilfedokumenten suchen",
       "emptyState": "Keine Ergebnisse gefunden."
     }
   },
@@ -816,7 +820,7 @@
       "confirm": "Projekt löschen"
     },
     "moveto": {
-      "headline": "Verschiebe '{{name}}' nach",
+      "headline": "Verschieben Sie '{{name}}' nach",
       "project": {
         "required": "Das Projekt darf nicht leer sein"
       }
@@ -940,7 +944,7 @@
       "fileManagement": "Dateiverwaltung",
       "mapFields": {
         "headline": "Felder zuordnen",
-        "subHeadline": "Ordne HeyForm den {{name}}-Spalten zu. Wenn du eine Spalte in {{name}} änderst, aktualisiere sie bitte auch hier, sonst funktioniert die Integration nicht wie erwartet.",
+        "subHeadline": "Ordnen Sie die HeyForm-Fragen den {{name}}-Spalten zu. Wenn Sie eine Spalte in {{name}} ändern, aktualisieren Sie sie bitte auch hier, sonst funktioniert die Integration nicht wie erwartet.",
         "requried": "Die Zuordnungsfelder dürfen nicht leer sein",
         "leftPlaceholder": "Wählen Sie eine HeyForm-Frage aus",
         "rightPlaceholder": "{{name}} Spalte",
@@ -1151,7 +1155,7 @@
           }
         },
         "webhook": {
-          "description": "Mit der Webhook-Integration kannst du jeden Eingang direkt an eine beliebige URL senden, sobald er empfangen wurde.",
+          "description": "Mit der Webhook-Integration können Sie jede Einsendung direkt an eine beliebige URL senden, sobald sie empfangen wurde.",
           "settings": {
             "endpointUrl": {
               "label": "Endpoint-URL"
@@ -1371,10 +1375,10 @@
         },
         "recipients": {
           "headline": "Weitere Empfänger",
-          "subHeadline": "Sende Einsendungen zusätzlich an diese Adressen, auch ohne HeyForm-Konto. Eine Adresse pro Zeile, maximal {{max}}.",
+          "subHeadline": "Senden Sie Einsendungen zusätzlich an diese Adressen, auch ohne HeyForm-Konto. Eine Adresse pro Zeile, maximal {{max}}.",
           "placeholder": "name@example.com",
           "invalid": "{{email}} ist keine gültige E-Mail-Adresse",
-          "tooMany": "Füge höchstens {{max}} Empfänger hinzu"
+          "tooMany": "Fügen Sie höchstens {{max}} Empfänger hinzu"
         },
         "replyToRespondent": {
           "headline": "An den Teilnehmer antworten",
@@ -1386,7 +1390,7 @@
         },
         "skipOwner": {
           "headline": "Mich nicht benachrichtigen",
-          "subHeadline": "Überspringt deine eigene Kopie, wenn weitere Empfänger festgelegt sind. Ohne weitere Empfänger erhältst du die E-Mail weiterhin."
+          "subHeadline": "Überspringt Ihre eigene Kopie, wenn weitere Empfänger festgelegt sind. Ohne weitere Empfänger erhalten Sie die E-Mail weiterhin."
         }
       },
       "protection": {
@@ -1676,7 +1680,7 @@
       "translations": {
         "title": "Übersetzungen",
         "assignLanguage": "Sprache zuweisen",
-        "setPrimaryLanguage": "Lege deine Hauptsprache fest",
+        "setPrimaryLanguage": "Legen Sie Ihre Hauptsprache fest",
         "selectLanguage": "Sprache auswählen",
         "addLanguage": "Sprache hinzufügen",
         "removeLanguage": "{{language}} entfernen",
@@ -1690,7 +1694,7 @@
         "importNothing": "Die Datei ändert keine Übersetzungen",
         "importSkipped": "Übersprungene Zeilen, die zu keinem Text in diesem Formular passen: {{count}}",
         "languageMenu": "Optionen für {{language}}",
-        "importInvalid": "Nutze die exportierte Datei als Vorlage: zuerst die Spalte Key, dann eine Spalte pro Sprache mit Überschriften wie English (en-us), beginnend mit der Ausgangssprache.",
+        "importInvalid": "Nutzen Sie die exportierte Datei als Vorlage: zuerst die Spalte Key, dann eine Spalte pro Sprache mit Überschriften wie English (en-us), beginnend mit der Ausgangssprache.",
         "original": "Original",
         "emptyHeadline": "Übersetzen Sie Ihr Formular",
         "emptySubHeadline": "Fügen Sie eine Sprache hinzu und schreiben Sie jede Übersetzung selbst oder ergänzen Sie den Rest mit „Automatisch übersetzen“. Befragte sehen eine Sprache, wenn der Formularlink mit ?lang= und ihrem Code endet, z. B. ?lang=fr.",
@@ -1924,9 +1928,9 @@
     "use": {
       "title": "Vorlage",
       "workspace": "Arbeitsbereich",
-      "createWorkspace": "Erstelle einen Arbeitsbereich",
+      "createWorkspace": "Erstellen Sie einen Arbeitsbereich",
       "project": "Projekt",
-      "createProject": "Erstelle ein Projekt",
+      "createProject": "Erstellen Sie ein Projekt",
       "submit": "Mit dieser Vorlage starten"
     }
   }

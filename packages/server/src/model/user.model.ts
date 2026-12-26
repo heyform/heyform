@@ -5,6 +5,7 @@ export enum UserLangEnum {
   EN = 'en',
   AR = 'ar',
   DE = 'de',
+  DE_INFORMAL = 'de-x-informal',
   ES = 'es',
   FR = 'fr',
   IT = 'it',

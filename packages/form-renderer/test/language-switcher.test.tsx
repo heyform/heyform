@@ -233,7 +233,9 @@ test('languages are the primary one first, then each translation once', () => {
   expect(getLanguageName('zh-cn')).toBe('中文 (简体)')
   expect(getLanguageName('zh-tw')).toBe('中文 (繁體)')
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
-  expect(getLanguageName('de')).toBe('Deutsch')
+  expect(getLanguageName('de')).toBe('Deutsch (Sie)')
+  expect(getLanguageName('de-x-informal')).toBe('Deutsch (du)')
+  expect(getLanguageCountry('de-x-informal')).toBe('de')
   expect(getLanguageName('id')).toBe('Bahasa Indonesia')
   // English is offered as two languages, each with its own flag; Traditional Chinese has none
   expect(getLanguageName('en')).toBe('English (US)')

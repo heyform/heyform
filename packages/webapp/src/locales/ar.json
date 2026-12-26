@@ -1,8 +1,12 @@
 {
   "languages": {
     "de": {
-      "original": "Deutsch",
-      "translated": "الألمانية"
+      "original": "Deutsch (Sie)",
+      "translated": "الألمانية (رسمية)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "الألمانية (غير رسمية)"
     },
     "en": {
       "original": "English",

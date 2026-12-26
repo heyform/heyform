@@ -1701,6 +1701,14 @@ export const TIMEZONES = [
   }
 ]
 
+const GERMAN_DATE_FORMATS = {
+  year: 'YYYY',
+  month: 'MMMM',
+  day: 'DD.MM.YYYY',
+  time: 'HH:mm',
+  date: 'DD.MM.YYYY HH:mm'
+}
+
 export const DATE_FORMATS = {
   ar: {
     year: 'YYYY',
@@ -1709,13 +1717,8 @@ export const DATE_FORMATS = {
     time: 'HH:mm',
     date: 'D MMMM YYYY HH:mm'
   },
-  de: {
-    year: 'YYYY',
-    month: 'MMMM',
-    day: 'DD.MM.YYYY',
-    time: 'HH:mm',
-    date: 'DD.MM.YYYY HH:mm'
-  },
+  de: GERMAN_DATE_FORMATS,
+  'de-x-informal': GERMAN_DATE_FORMATS,
   en: {
     year: 'YYYY',
     month: 'MMMM',

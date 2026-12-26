@@ -10,6 +10,11 @@ export const LOCALE_OPTIONS = [
     translated: 'languages.de.translated'
   },
   {
+    value: 'de-x-informal',
+    label: 'languages.de-x-informal.original',
+    translated: 'languages.de-x-informal.translated'
+  },
+  {
     value: 'en',
     label: 'languages.en.original',
     translated: 'languages.en.translated'

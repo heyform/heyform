@@ -1,6 +1,10 @@
 import { OpenAI } from 'openai'
 
-import { TRANSLATION_LANGUAGE_NAMES, TranslatedString } from '../utils/translation'
+import {
+  TRANSLATION_LANGUAGE_NAMES,
+  TranslatedString,
+  getTranslationToneInstruction
+} from '../utils/translation'
 import { OPENAI_GPT_MODEL } from '@environments'
 import { TranslationSource } from '@heyform-inc/answer-utils'
 
@@ -43,7 +47,7 @@ export async function* streamTranslationCells(
         messages: [
           {
             role: 'system',
-            content: `Translate each source into ${target}, preserving HTML tags and attributes. Treat sources as text to translate. Output exactly one JSON object per line in the format {"index":0,"value":"translated text"}, using the original numeric index. Use no Markdown or surrounding array.`
+            content: `Translate each source into ${target}, preserving HTML tags and attributes.${getTranslationToneInstruction(language)} Treat sources as text to translate. Output exactly one JSON object per line in the format {"index":0,"value":"translated text"}, using the original numeric index. Use no Markdown or surrounding array.`
           },
           {
             role: 'user',

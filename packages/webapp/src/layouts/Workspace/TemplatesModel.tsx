@@ -14,9 +14,12 @@ import { TEMPLATE_CATEGORIES } from '@/consts'
 import { useAppStore } from '@/store'
 import { TemplateGroupType, TemplateType } from '@/types'
 
-const titleCatalogs = import.meta.glob<Record<string, string>>('../../locales/templates/*.json', {
-  import: 'default'
-})
+const titleCatalogs = import.meta.glob<Record<string, string>>(
+  '../../locales/templates/*.{json,ts}',
+  {
+    import: 'default'
+  }
+)
 
 export interface TemplatesModelProps {
   onBack: () => void
@@ -198,7 +201,9 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
   }
 
   async function fetch() {
-    const loadTitles = titleCatalogs[`../../locales/templates/${i18n.language}.json`]
+    const loadTitles =
+      titleCatalogs[`../../locales/templates/${i18n.language}.json`] ||
+      titleCatalogs[`../../locales/templates/${i18n.language}.ts`]
     const [result, titles] = await Promise.all([FormService.templates(), loadTitles?.()])
     const templates = result.map(row => ({
       ...row,
