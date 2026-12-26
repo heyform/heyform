@@ -69,7 +69,7 @@ test(
 test(
   'verification enters cooldown after requesting a code',
   { tag: ['@route:VerifyEmail', '@mock'] },
-  async ({ ownerPage: page }) => {
+  async ({ unverifiedPage: page }) => {
     await page.route('**/graphql', route =>
       route.request().postDataJSON().operationName === 'emailVerificationCode'
         ? route.fulfill({ json: { data: { emailVerificationCode: true } } })
