@@ -501,7 +501,8 @@
       "maxLength": "La password deve avere meno di 100 caratteri."
     },
     "forgotPassword": "Password dimenticata?",
-    "socialLoginFailed": "Non è stato possibile effettuare l'accesso. Riprova o usa un altro metodo di accesso."
+    "socialLoginFailed": "Non è stato possibile effettuare l'accesso. Riprova o usa un altro metodo di accesso.",
+    "socialLoginPasswordAccount": "Questa email ha già un account con password. Accedi con la password oppure <a>reimpostala</a> se non la conosci."
   },
   "signUp": {
     "title": "Crea un account",

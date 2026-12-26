@@ -501,7 +501,8 @@
       "maxLength": "A senha deve ter menos de 100 caracteres."
     },
     "forgotPassword": "Esqueceu sua senha?",
-    "socialLoginFailed": "Não foi possível fazer login. Tente novamente ou use outro método de login."
+    "socialLoginFailed": "Não foi possível fazer login. Tente novamente ou use outro método de login.",
+    "socialLoginPasswordAccount": "Este e-mail já tem uma conta com senha. Faça login com a senha ou <a>redefina-a</a> se não souber qual é."
   },
   "signUp": {
     "title": "Criar uma conta",

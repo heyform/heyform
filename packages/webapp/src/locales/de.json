@@ -501,7 +501,8 @@
       "maxLength": "Das Passwort muss weniger als 100 Zeichen enthalten."
     },
     "forgotPassword": "Passwort vergessen?",
-    "socialLoginFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode."
+    "socialLoginFailed": "Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut oder nutze eine andere Anmeldemethode.",
+    "socialLoginPasswordAccount": "Für diese E-Mail-Adresse gibt es bereits ein Konto mit Passwort. Melde dich mit dem Passwort an oder <a>setze es zurück</a>, wenn du es nicht kennst."
   },
   "signUp": {
     "title": "Ein Konto erstellen",

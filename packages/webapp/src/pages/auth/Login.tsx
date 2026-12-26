@@ -49,6 +49,24 @@ const Login = () => {
         </p>
       )}
 
+      {query.error === 'social_login_password_account' && (
+        <p role="alert" className="text-error text-center text-sm">
+          <Trans
+            t={t}
+            i18nKey="login.socialLoginPasswordAccount"
+            components={{
+              a: (
+                <Link
+                  key="forgot-password"
+                  className="underline underline-offset-4"
+                  to="/forgot-password"
+                />
+              )
+            }}
+          />
+        </p>
+      )}
+
       <SocialLogin />
 
       {!DISABLE_LOGIN_WITH_PASSWORD && (
