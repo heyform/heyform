@@ -101,3 +101,9 @@ export const FORM_LANGUAGE_OPTIONS = [
     translated: 'languages.tr.translated'
   }
 ].sort((a, b) => a.value.localeCompare(b.value))
+
+// Languages whose template titles are another's: titles address no one, so both German
+// variants share them
+export const TEMPLATE_TITLE_LANGUAGES: Record<string, string> = {
+  'de-x-informal': 'de'
+}

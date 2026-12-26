@@ -20,13 +20,16 @@ import {
 import { locales } from '../../form-renderer/src/locales'
 import { DATE_FORMATS } from '../src/consts/date'
 import { LOCALE_COOKIE_NAME } from '../src/consts/env'
-import { FORM_LANGUAGE_OPTIONS, LOCALE_OPTIONS } from '../src/consts/locale'
+import {
+  FORM_LANGUAGE_OPTIONS,
+  LOCALE_OPTIONS,
+  TEMPLATE_TITLE_LANGUAGES
+} from '../src/consts/locale'
 import { DEFAULT_PROJECT_NAMES } from '../src/consts/workspace'
 import i18n, { getDashboardLanguage } from '../src/i18n'
 import deInformal from '../src/locales/de-x-informal'
 import de from '../src/locales/de.json'
 import en from '../src/locales/en.json'
-import informalTitles from '../src/locales/templates/de-x-informal'
 import formalTitles from '../src/locales/templates/de.json'
 
 const informal = 'de-x-informal'
@@ -118,11 +121,27 @@ test('choosing informal German persists the exact code and uses informal merged 
 })
 
 test('source language, browser preferences, and explicit links keep the variants distinct', () => {
-  // Even when informal German is the source, ordinary German browsers prefer formal German.
+  // Browsers never name a form of address, so German browsers keep the form's German source.
   const settings = { sourceLanguage: informal, languages: ['de', 'en'] }
   for (const browser of ['de', 'de-DE', 'de-CH']) {
-    expect(getInitialFormLanguage(settings, undefined, [browser])).toBe('de')
+    expect(getInitialFormLanguage(settings, undefined, [browser])).toBe(informal)
+    expect(getInitialFormLanguage(settings, 'de', [browser])).toBe('de')
     expect(getInitialFormLanguage(settings, informal, [browser])).toBe(informal)
+    expect(
+      getInitialFormLanguage({ sourceLanguage: 'de', languages: [informal] }, undefined, [browser])
+    ).toBe('de')
+  }
+  // A browser that does name informal German gets it
+  expect(
+    getInitialFormLanguage({ sourceLanguage: 'de', languages: [informal] }, undefined, [informal])
+  ).toBe(informal)
+  // A form in another language offering both prefers formal German for ordinary German browsers.
+  for (const browser of ['de', 'de-DE', 'de-CH']) {
+    expect(
+      getInitialFormLanguage({ sourceLanguage: 'en', languages: [informal, 'de'] }, undefined, [
+        browser
+      ])
+    ).toBe('de')
   }
   expect(getInitialFormLanguage(settings, undefined, [])).toBe(informal)
   vi.spyOn(window.navigator, 'language', 'get').mockReturnValue(informal)
@@ -162,8 +181,8 @@ test.each(['de', informal])('%s uses German plural rules and interpolates counts
 })
 
 test('informal German shares neutral template titles, project names, and German formatting', () => {
-  expect(informalTitles).toEqual(formalTitles)
-  expect(Object.keys(informalTitles)).toHaveLength(201)
+  expect(TEMPLATE_TITLE_LANGUAGES[informal]).toBe('de')
+  expect(Object.keys(formalTitles)).toHaveLength(201)
   expect(DEFAULT_PROJECT_NAMES[informal]).toBe(DEFAULT_PROJECT_NAMES.de)
   const date = dayjs('2026-12-06T18:30:00').locale(informal)
   expect(DATE_FORMATS[informal]).toEqual(DATE_FORMATS.de)

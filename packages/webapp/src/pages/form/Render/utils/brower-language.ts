@@ -36,6 +36,10 @@ export function getLinkedFormLanguage(settings?: FormSettings, requested?: unkno
   return getRequestedLanguage(requested, getSourceLanguage(settings), settings?.languages || [])
 }
 
+function isGerman(code?: string) {
+  return code?.split('-')[0] === 'de'
+}
+
 // The respondent's preferred languages, most preferred first
 function getBrowserLanguages(): string[] {
   const { languages, language } = window.navigator
@@ -50,8 +54,16 @@ export function getInitialFormLanguage(
   browserLanguages: string[] = getBrowserLanguages()
 ): string {
   const source = getSourceLanguage(settings)
+  const linked = getRequestedLanguage(requested, source, settings?.languages || [])
 
-  for (const code of [requested, ...browserLanguages]) {
+  if (linked) return linked
+
+  for (const code of browserLanguages) {
+    // Browsers don't name a form of address, so a German one keeps a German source, formal or
+    // informal, rather than switching to the other variant
+    const browser = normalizeCode(code)
+    if (isGerman(browser) && browser !== 'de-x-informal' && isGerman(source)) return source
+
     const language = getRequestedLanguage(code, source, settings?.languages || [])
     if (language) return language
   }
@@ -91,7 +103,7 @@ export function getRequestedLanguage(
     available.find(lang => lang === code) ||
     available.find(lang => lang === base(code)) ||
     available.find(lang => base(lang) === code) ||
-    // A German browser can use informal German when the form offers no formal version.
+    // A regional German browser (de-AT, de-CH) can use informal German when it is the only one.
     (base(code) === 'de' ? available.find(lang => lang === 'de-x-informal') : undefined)
   )
 }

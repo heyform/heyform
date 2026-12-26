@@ -10,7 +10,8 @@ export default {
   "File size can't exceed {{size}}": 'Die Dateigröße darf {{size}} nicht überschreiten',
   'Files should not be empty': 'Dateien dürfen nicht leer sein',
   'Re-select file': 'Datei erneut auswählen',
-  'Upload a file or drag and drop': 'Laden Sie eine Datei hoch oder ziehen Sie sie per Drag & Drop',
+  'Upload a file or drag and drop':
+    'Laden Sie eine Datei hoch oder ziehen Sie sie per Drag & Drop hierher',
   'Size limit': 'Größenlimit',
   Next: 'Weiter',
   Skip: 'Überspringen',

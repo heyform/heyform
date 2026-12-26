@@ -10,16 +10,13 @@ import { cn, useParam, useRouter } from '@/utils'
 import { slugify } from '@heyform-inc/utils'
 
 import { Async, Button, EmptyState, Image, Loader, Tabs, useToast } from '@/components'
-import { TEMPLATE_CATEGORIES } from '@/consts'
+import { TEMPLATE_CATEGORIES, TEMPLATE_TITLE_LANGUAGES } from '@/consts'
 import { useAppStore } from '@/store'
 import { TemplateGroupType, TemplateType } from '@/types'
 
-const titleCatalogs = import.meta.glob<Record<string, string>>(
-  '../../locales/templates/*.{json,ts}',
-  {
-    import: 'default'
-  }
-)
+const titleCatalogs = import.meta.glob<Record<string, string>>('../../locales/templates/*.json', {
+  import: 'default'
+})
 
 export interface TemplatesModelProps {
   onBack: () => void
@@ -201,9 +198,8 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
   }
 
   async function fetch() {
-    const loadTitles =
-      titleCatalogs[`../../locales/templates/${i18n.language}.json`] ||
-      titleCatalogs[`../../locales/templates/${i18n.language}.ts`]
+    const titleLanguage = TEMPLATE_TITLE_LANGUAGES[i18n.language] || i18n.language
+    const loadTitles = titleCatalogs[`../../locales/templates/${titleLanguage}.json`]
     const [result, titles] = await Promise.all([FormService.templates(), loadTitles?.()])
     const templates = result.map(row => ({
       ...row,

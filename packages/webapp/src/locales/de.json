@@ -990,13 +990,13 @@
         "label": "Pixel-ID",
         "required": "Die Pixel-ID darf nicht leer sein",
         "placeholder": "z.B. 100xxxxxxxxxxxxx",
-        "footer": "Kopieren und fügen Sie Ihre Facebook-Pixel-ID hier ein. <a>Wie finde ich meine Pixel-ID</a>?"
+        "footer": "Kopieren Sie Ihre Facebook-Pixel-ID und fügen Sie sie hier ein. <a>Wie finde ich meine Pixel-ID</a>?"
       },
       "googleanalytics": {
         "label": "Tracking-Code",
         "required": "Der Tracking-Code darf nicht leer sein",
         "placeholder": "z.B. UA-XXXXX-Y",
-        "footer": "Kopieren und fügen Sie Ihren Google Analytics-Tracking-Code unten ein. <a>Wie finde ich meinen Tracking-Code</a>?"
+        "footer": "Kopieren Sie Ihren Google Analytics-Tracking-Code und fügen Sie ihn unten ein. <a>Wie finde ich meinen Tracking-Code</a>?"
       },
       "googledrive": {
         "drive": {
