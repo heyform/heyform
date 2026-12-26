@@ -9,6 +9,7 @@ export const SIDEBAR_MAX_WIDTH = 480
 
 export const DEFAULT_PROJECT_NAMES: AnyMap = {
   de: "{name}'s Projekt",
+  'de-x-informal': "{name}'s Projekt",
   en: "{name}'s project",
   es: 'Proyecto de {name}',
   fr: 'Projet de {name}',

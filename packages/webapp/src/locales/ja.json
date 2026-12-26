@@ -9,8 +9,12 @@
       "translated": "スウェーデン語"
     },
     "de": {
-      "original": "Deutsch",
-      "translated": "ドイツ語"
+      "original": "Deutsch (Sie)",
+      "translated": "ドイツ語（フォーマル）"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "ドイツ語（カジュアル）"
     },
     "en": {
       "original": "English",

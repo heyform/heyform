@@ -25,6 +25,8 @@ import { helper } from '@heyform-inc/utils'
 
 import { DATE_FORMATS } from '@/consts'
 
+import './german-date-locale'
+
 dayjs.extend(utc)
 dayjs.extend(isSameOrBefore)
 dayjs.extend(isSameOrAfter)

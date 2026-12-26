@@ -5,6 +5,7 @@ import { initReactI18next } from 'react-i18next'
 
 import { LOCALE_COOKIE_NAME, LOCALE_OPTIONS } from '@/consts'
 import ar from '@/locales/ar.json'
+import deInformal from '@/locales/de-x-informal'
 import de from '@/locales/de.json'
 import en from '@/locales/en.json'
 import es from '@/locales/es.json'
@@ -30,6 +31,12 @@ const resources = {
     translation: {
       ...de,
       ...locales.de.translation
+    }
+  },
+  'de-x-informal': {
+    translation: {
+      ...deInformal,
+      ...locales['de-x-informal'].translation
     }
   },
   en: {
@@ -107,10 +114,12 @@ export const DEFAULT_LNG = 'en'
 // The dashboard's language for a browser or saved one: a language the dashboard has text for,
 // never one only forms use (such as Indonesian), and English otherwise
 export function getDashboardLanguage(lng: string): string {
-  const lowerLng = lng.toLowerCase()
+  const lowerLng = lng.toLowerCase().replace(/_/g, '-')
+  const languages = LOCALE_OPTIONS.map(l => l.value)
 
   return (
-    LOCALE_OPTIONS.map(l => l.value).find(l => lowerLng.startsWith(l) || l.startsWith(lowerLng)) ||
+    languages.find(l => l === lowerLng) ||
+    languages.find(l => lowerLng.startsWith(`${l}-`) || l.startsWith(`${lowerLng}-`)) ||
     DEFAULT_LNG
   )
 }

@@ -14,6 +14,7 @@ import {
   getPendingTranslations,
   getReturnedTranslations,
   getTranslationTargetLanguages,
+  getTranslationToneInstruction,
   mapToObject,
   parseAIJson,
   toStoredTranslation
@@ -124,7 +125,7 @@ export class TranslateFormQueue extends BaseQueue {
           messages: [
             {
               role: 'user',
-              content: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}. Return the same JSON with the same keys, and keep all HTML tags and their attributes!`
+              content: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}.${getTranslationToneInstruction(language)} Return the same JSON with the same keys, and keep all HTML tags and their attributes!`
             },
             {
               role: 'user',

@@ -9,8 +9,12 @@
       "translated": "Suédois"
     },
     "de": {
-      "original": "Deutsch",
-      "translated": "Allemand"
+      "original": "Deutsch (Sie)",
+      "translated": "Allemand (vouvoiement)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "Allemand (tutoiement)"
     },
     "en": {
       "original": "English",

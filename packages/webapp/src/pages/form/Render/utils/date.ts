@@ -21,6 +21,8 @@ import timezone from 'dayjs/plugin/timezone'
 import utc from 'dayjs/plugin/utc'
 import weekday from 'dayjs/plugin/weekday'
 
+import '@/utils/german-date-locale'
+
 dayjs.extend(utc)
 dayjs.extend(isSameOrBefore)
 dayjs.extend(isSameOrAfter)

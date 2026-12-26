@@ -207,7 +207,10 @@ export const FormRenderer: FC<FormRendererProps> = ({
           type: 'setStripe',
           payload: {
             stripe: {
-              elements: stripe.elements({ locale: memoState.locale }),
+              // Stripe accepts German, but not HeyForm's private-use form-of-address tag.
+              elements: stripe.elements({
+                locale: memoState.locale === 'de-x-informal' ? 'de' : memoState.locale
+              }),
               confirmCardPayment: stripe.confirmCardPayment.bind(stripe),
               apiKey: stripeApiKey,
               accountId: stripeAccountId

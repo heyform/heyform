@@ -10,6 +10,11 @@ export const LOCALE_OPTIONS = [
     translated: 'languages.de.translated'
   },
   {
+    value: 'de-x-informal',
+    label: 'languages.de-x-informal.original',
+    translated: 'languages.de-x-informal.translated'
+  },
+  {
     value: 'en',
     label: 'languages.en.original',
     translated: 'languages.en.translated'
@@ -96,3 +101,9 @@ export const FORM_LANGUAGE_OPTIONS = [
     translated: 'languages.tr.translated'
   }
 ].sort((a, b) => a.value.localeCompare(b.value))
+
+// Languages whose template titles are another's: titles address no one, so both German
+// variants share them
+export const TEMPLATE_TITLE_LANGUAGES: Record<string, string> = {
+  'de-x-informal': 'de'
+}

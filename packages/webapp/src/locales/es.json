@@ -9,8 +9,12 @@
       "translated": "Sueco"
     },
     "de": {
-      "original": "Deutsch",
-      "translated": "Alemán"
+      "original": "Deutsch (Sie)",
+      "translated": "Alemán (formal)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "Alemán (informal)"
     },
     "en": {
       "original": "English",

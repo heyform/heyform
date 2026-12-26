@@ -18,6 +18,7 @@ const LANGUAGE_COUNTRIES: Record<string, string> = {
   ar: 'sa',
   cs: 'cz',
   de: 'de',
+  'de-x-informal': 'de',
   en: 'us',
   'en-gb': 'gb',
   es: 'es',
@@ -42,7 +43,24 @@ const DISPLAY_CODES: Record<string, string> = {
 
 // Intl calls it "Indonesia", the country; its speakers call the language this
 const LANGUAGE_NAMES: Record<string, string> = {
+  de: 'Deutsch (Sie)',
+  'de-x-informal': 'Deutsch (du)',
   id: 'Bahasa Indonesia'
+}
+
+// Both German variants share a flag, so a form offering both names the form of address in the
+// pill too, where small screens otherwise show the flag alone
+const ADDRESS_CODES: Record<string, string> = {
+  de: 'Sie',
+  'de-x-informal': 'du'
+}
+
+// The pill's short code: the form of address when the form offers another German variant
+export function getLanguageShortCode(code: string, languages: string[]): string {
+  if (ADDRESS_CODES[code] && languages.some(lang => lang !== code && ADDRESS_CODES[lang])) {
+    return ADDRESS_CODES[code]
+  }
+  return code.split('-')[0].toUpperCase()
 }
 
 export function getLanguageCountry(code: string): string | undefined {
@@ -135,6 +153,9 @@ export const LanguageSwitcher: FC = () => {
     return null
   }
 
+  const shortCode = getLanguageShortCode(state.locale, languages)
+  const isAddressShown = shortCode !== state.locale.split('-')[0].toUpperCase()
+
   function open() {
     setHighlighted(state.locale)
     setIsOpen(true)
@@ -203,7 +224,7 @@ export const LanguageSwitcher: FC = () => {
         ref={setRef}
         type="button"
         className={clsx('heyform-language-switcher', {
-          'heyform-language-switcher-flagged': !!getLanguageCountry(state.locale)
+          'heyform-language-switcher-flagged': !!getLanguageCountry(state.locale) && !isAddressShown
         })}
         role="combobox"
         aria-label={t('Language')}
@@ -218,9 +239,7 @@ export const LanguageSwitcher: FC = () => {
       >
         <LanguageFlag code={state.locale} />
         <span className="heyform-language-switcher-name">{getLanguageName(state.locale)}</span>
-        <span className="heyform-language-switcher-code">
-          {state.locale.split('-')[0].toUpperCase()}
-        </span>
+        <span className="heyform-language-switcher-code">{shortCode}</span>
         <IconChevronDown className="heyform-language-switcher-icon" />
       </button>
 
