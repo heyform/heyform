@@ -14,12 +14,12 @@ export class MongoFormAnalyticRepository extends FormAnalyticRepository {
     super()
   }
 
-  async averageVisits(formId: string, start: Date, end: Date) {
+  async countVisits(formId: string, start: Date, end: Date) {
     const [row] = await this.analytics.aggregate([
       { $match: { formId, createdAt: { $gte: start, $lte: end } } },
-      { $group: { _id: null, average: { $avg: '$totalVisits' } } }
+      { $group: { _id: null, total: { $sum: '$totalVisits' } } }
     ])
-    return row?.average ?? 0
+    return row?.total ?? 0
   }
 
   async incrementVisits(formId: string, start: Date, end: Date) {
