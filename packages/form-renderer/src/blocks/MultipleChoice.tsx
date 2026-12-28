@@ -70,7 +70,7 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
                   if (helper.isEmpty(value)) {
                     return Promise.reject(t('This field is required'))
                   }
-                } else if (helper.isNil(value)) {
+                } else if (!getValues({ value })) {
                   return Promise.resolve()
                 }
 
@@ -81,15 +81,11 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
                 }
 
                 if (count < min) {
-                  return Promise.reject(
-                    t('Choose at least {{min}} choices', { min: field.validations?.min })
-                  )
+                  return Promise.reject(t('Choose at least {{min}} choices', { min }))
                 }
 
                 if (max > 0 && count > max) {
-                  return Promise.reject(
-                    t('Choose up to {{max}} choices', { max: field.validations?.max })
-                  )
+                  return Promise.reject(t('Choose up to {{max}} choices', { max }))
                 }
 
                 return Promise.resolve()

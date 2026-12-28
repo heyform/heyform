@@ -51,6 +51,15 @@ test('multiple values should be verified', () => {
   expect(answer).toMatchSnapshot()
 })
 
+test('a zero choice limit allows multiple selections', () => {
+  expect(() =>
+    fieldValuesToAnswers(
+      [{ ...field, properties: { choices, allowMultiple: true }, validations: { max: 0 } }],
+      { MULTIPLE_CHOICE: { value: ['id_a', 'id_b'] } }
+    )
+  ).not.toThrow()
+})
+
 test('single value should be verified', () => {
   const answer = fieldValuesToAnswers(
     [

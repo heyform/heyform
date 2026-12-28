@@ -262,12 +262,14 @@ export class FormService {
     const settings = form?.settings
     const now = timestamp()
     if (
+      form?.suspended ||
       !settings?.active ||
       (settings.enableExpirationDate &&
         (now < settings.enabledAt || (now > settings.closedAt && settings.closedAt > 0)))
     ) {
       return {
         id: formId,
+        suspended: form?.suspended,
         teamId: form?.teamId,
         projectId: form?.projectId,
         memberId: form?.memberId,
