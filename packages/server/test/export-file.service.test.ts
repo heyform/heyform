@@ -201,6 +201,34 @@ async function testExportsLegacyFileUploadUrls() {
   ])
 }
 
+async function testKeepsNegativeNumbers() {
+  const cells: [FieldKindEnum, unknown, string][] = [
+    [FieldKindEnum.NUMBER, -5, '-5'],
+    [FieldKindEnum.NUMBER, -0.75, '-0.75'],
+    [FieldKindEnum.SHORT_TEXT, '-12.5', '-12.5'],
+    [FieldKindEnum.SHORT_TEXT, '-1+1', `'-1+1`],
+    [FieldKindEnum.SHORT_TEXT, '-5\n=1+1', `'-5\n=1+1`],
+    [FieldKindEnum.PHONE_NUMBER, '+14155550100', `'+14155550100`]
+  ]
+
+  for (const [kind, value, expected] of cells) {
+    const csv = await new ExportFileService().csv(
+      [{ id: 'answer', kind, title: 'Answer' }],
+      [{ id: 'hidden', name: 'Hidden' }],
+      [
+        {
+          id: 'submission-1',
+          answers: [{ id: 'answer', kind, title: 'Answer', value }],
+          hiddenFields: [{ id: 'hidden', name: 'Hidden', value: String(value) }]
+        } as any
+      ]
+    )
+    const row = csv.slice(csv.indexOf('\n') + 1)
+
+    assert.deepStrictEqual(parseCsvRow(row), ['submission-1', expected, expected, '', ''])
+  }
+}
+
 async function testNeutralizesSpreadsheetFormulas() {
   const csv = await new ExportFileService().csv(
     [
@@ -328,6 +356,7 @@ async function run() {
   await testExportsBlankOtherAsOther()
   await testExportsLegacyFileUploadUrls()
   await testNeutralizesSpreadsheetFormulas()
+  await testKeepsNegativeNumbers()
   await testMalformedLegacyInputTableDoesNotBreakExport()
 }
 
