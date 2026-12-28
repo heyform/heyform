@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
+      '@heyform-inc/form-renderer/src': resolve(__dirname, '../form-renderer/src/index.ts'),
       '@heyform-inc/form-renderer': resolve(__dirname, '../form-renderer/src/index.ts')
     }
   },

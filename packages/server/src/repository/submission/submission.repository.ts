@@ -31,6 +31,8 @@ export interface FindSubmissionOptions {
   // Submitted (endAt) from the first Unix second, up to but not including the second
   submittedFrom?: number
   submittedBefore?: number
+  // Exclusive cursor in descending ID order
+  beforeId?: string
   page?: number
   limit?: number
   // Load the respondent's IP address too
@@ -75,6 +77,7 @@ export abstract class SubmissionRepository {
   abstract maskAsPrivate(formId: string, submissionIds?: string[]): Promise<boolean>
   abstract deleteByIds(formId: string, submissionIds?: string[]): Promise<boolean>
   abstract deleteAll(formId: string | string[]): Promise<boolean>
+  abstract deletePrivateBefore(endAt: number): Promise<void>
   abstract updateCategory(options: UpdateCategoryOptions): Promise<boolean>
   abstract findByIds(formId: string, submissionIds: string[]): Promise<Submission[]>
   abstract createAnswer(submissionId: string, answer: Answer): Promise<boolean>

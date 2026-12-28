@@ -8,6 +8,7 @@ import {
 } from '../src/model/form-analytic.model'
 import { FormAnalyticService } from '../src/service/form-analytic.service'
 import { SubmissionService } from '../src/service/submission.service'
+import { date } from '@heyform-inc/utils'
 
 // A Redis that keeps values in memory and understands the commands the cache uses.
 function memoryRedis() {
@@ -195,7 +196,84 @@ async function testLateWriteFromAnInFlightQueryIsNeverServed() {
   assert.strictEqual(nextQuery.submissionCount.value, 1)
 }
 
+async function testOverviewKeepsSubmissionsWithoutVisits() {
+  const rows = [[], [{ avgSubmissionCount: 2, avgAverageTime: 3.5 }]]
+  const service = new FormAnalyticService(
+    { countVisits: async () => 0 } as any,
+    { analytic: async () => rows.shift() } as any,
+    memoryRedis() as any
+  )
+  assert.deepStrictEqual(await service.overview('form_1', FormAnalyticRangeEnum.WEEK), {
+    totalVisits: { value: 0, change: 0 },
+    submissionCount: { value: 2 },
+    completeRate: { value: 0, change: 0 },
+    averageTime: { value: 3.5 }
+  })
+}
+
+async function testChangesUsePercentAndPercentagePoints() {
+  const rows = [
+    { avgTotalVisits: 10, avgSubmissionCount: 2, avgAverageTime: 4 },
+    { avgTotalVisits: 20, avgSubmissionCount: 8, avgAverageTime: 2 }
+  ]
+  const service = analyticService(memoryRedis(), async () => rows.shift())
+  assert.deepStrictEqual(await service.overview('form_1', FormAnalyticRangeEnum.WEEK), {
+    totalVisits: { value: 20, change: 100 },
+    submissionCount: { value: 8, change: 300 },
+    completeRate: { value: 40, change: 20 },
+    averageTime: { value: 2, change: -50 }
+  })
+}
+
+async function testAdjacentCalendarRanges() {
+  for (const [range, length, unit] of [
+    [FormAnalyticRangeEnum.WEEK, 7, 'day'],
+    [FormAnalyticRangeEnum.MONTH, 1, 'month'],
+    [FormAnalyticRangeEnum.THREE_MONTH, 3, 'month'],
+    [FormAnalyticRangeEnum.SIX_MONTH, 6, 'month'],
+    [FormAnalyticRangeEnum.YEAR, 1, 'year']
+  ] as const) {
+    const periods: Date[][] = []
+    const seconds: number[][] = []
+    const service = new FormAnalyticService(
+      {
+        countVisits: async (_id: string, start: Date, end: Date) => {
+          periods.push([start, end])
+          return 0
+        }
+      } as any,
+      {
+        analytic: async (_id: string, start: number, end: number) => {
+          seconds.push([start, end])
+          return []
+        }
+      } as any,
+      memoryRedis() as any
+    )
+    await service.overview('form_1', range)
+    const [[prevStart, prevEnd], [start, end]] = periods
+    assert.strictEqual(prevEnd.getTime() + 1, start.getTime())
+    assert.strictEqual(seconds[0][1] + 1, seconds[1][0])
+    assert.deepStrictEqual(end, date().endOf('day').toDate())
+    assert.deepStrictEqual(
+      start,
+      date(end).subtract(length, unit).add(1, 'day').startOf('day').toDate()
+    )
+    assert.deepStrictEqual(
+      prevStart,
+      date(end)
+        .subtract(length * 2, unit)
+        .add(1, 'day')
+        .startOf('day')
+        .toDate()
+    )
+  }
+}
+
 async function run() {
+  await testOverviewKeepsSubmissionsWithoutVisits()
+  await testChangesUsePercentAndPercentagePoints()
+  await testAdjacentCalendarRanges()
   testKeyFormat()
   await testVisitBumpsTheGeneration()
   await testSubmissionBumpsTheGeneration()

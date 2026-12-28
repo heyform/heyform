@@ -1,3 +1,4 @@
+import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { expect, test } from 'vitest'
 
 import {
@@ -30,4 +31,16 @@ test('should convert value to json', () => {
 
 test('should convert value to flat json', () => {
   expect(answersToJson(answers, { plain: true })).toMatchSnapshot()
+})
+
+test.each([
+  ['usd', '$12.34'],
+  ['EUR', '€12.34'],
+  ['sgd', 'SGD 12.34']
+])('formats %s payments in plain exports', (currency, price) => {
+  const payment = fieldValuesToAnswers([{ id: 'pay', title: 'Pay', kind: FieldKindEnum.PAYMENT }], {
+    pay: { amount: 1234, currency, paymentIntentId: 'pi_1' }
+  })
+
+  expect(answersToJson(payment, { plain: true }).pay).toBe(`Succeeded ${price}`)
 })
