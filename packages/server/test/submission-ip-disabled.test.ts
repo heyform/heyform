@@ -119,6 +119,7 @@ async function testIpLimitRekeysACountKeptUnderTheRawIp() {
     },
     update: async (_filter: unknown, update: Record<string, any>) => {
       updates.push(update)
+      return true
     },
     create: async () => {
       throw new Error('The existing count should be reused')
@@ -143,6 +144,7 @@ async function testIpLimitUsesACountAnotherSubmissionJustMoved() {
     rekey: async () => null,
     update: async (_filter: unknown, update: Record<string, any>) => {
       updates.push(update)
+      return true
     },
     create: async () => {
       throw new Error('E11000 duplicate key')

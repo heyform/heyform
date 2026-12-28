@@ -6,7 +6,7 @@ import { SubmissionIpLimitModel } from '@model'
 
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { isValidEntityId } from '../../database/entity-id'
-import { NewIpLimit, SubmissionIpLimitRepository } from './submission-ip-limit.repository'
+import { IpLimit, NewIpLimit, SubmissionIpLimitRepository } from './submission-ip-limit.repository'
 
 function domain(row: SubmissionIpLimitModel) {
   if (!row) return null
@@ -34,8 +34,10 @@ export class MongoSubmissionIpLimitRepository extends SubmissionIpLimitRepositor
       throw toDuplicateKeyError(error) ?? error
     }
   }
-  async update(id: string, values: Pick<NewIpLimit, 'count' | 'expiredAt'>) {
-    if (isValidEntityId(id, 'mongo')) await this.limits.updateOne({ _id: id }, values)
+  async update({ id, count, expiredAt }: IpLimit, values: Pick<NewIpLimit, 'count' | 'expiredAt'>) {
+    if (!isValidEntityId(id, 'mongo')) return false
+    const result = await this.limits.updateOne({ _id: id, count, expiredAt }, values)
+    return result.matchedCount > 0
   }
   async release(formId: string, ip: string) {
     await this.limits.updateOne({ formId, ip, count: { $gt: 0 } }, { $inc: { count: -1 } })
