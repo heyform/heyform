@@ -321,6 +321,7 @@ export function createWorkspaceStore() {
   const formService = {
     moveToTrash: FormService.prototype.moveToTrash,
     updateSettings: FormService.prototype.updateSettings,
+    updateDraft: FormService.prototype.updateDraft,
     publish: FormService.prototype.publish,
     get forms() {
       return formWrites(this)
@@ -346,9 +347,11 @@ export function createWorkspaceStore() {
       forms.push({ id, updatedAt: new Date(0), ...form })
       return id
     },
-    update: async (id: string, updates: Row) => {
+    update: async (id: string, updates: Row, conditions?: Row) => {
       const form = forms.find(row => row.id === id)
 
+      if (conditions && (form?.version !== conditions.version || form.status !== conditions.status))
+        return false
       if (form) {
         applyUpdates(form, updates)
       }

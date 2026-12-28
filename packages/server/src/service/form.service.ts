@@ -137,6 +137,17 @@ export class FormService {
     return this.forms.update([id], { values })
   }
 
+  updateDraft(
+    id: string,
+    expectedVersion: number,
+    draft: Pick<FormData, '_drafts' | 'draftLogics' | 'fieldsUpdatedAt'>
+  ) {
+    return this.forms.update([id], {
+      expectedVersion,
+      values: { ...draft, version: expectedVersion + 1 }
+    })
+  }
+
   updateMany(ids: string[], values: Partial<FormData>) {
     return this.forms.update(ids, { values })
   }
@@ -185,6 +196,7 @@ export class FormService {
     draft: Pick<FormData, 'fields' | 'logics' | 'version' | 'fieldsUpdatedAt'>
   ) {
     return this.forms.update([id], {
+      expectedVersion: draft.version,
       values: {
         ...draft,
         draftLogics: draft.logics,

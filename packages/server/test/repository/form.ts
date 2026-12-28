@@ -154,9 +154,17 @@ async function contract(
   )
   assert.deepEqual((await repo.findById(id)).translations.fr.q.title, { a: 'a', b: 'b' })
 
+  const service = new FormService(repo, null, null, null)
+  const drafts = fields.map(field => JSON.stringify([field]))
+  const saves = await Promise.all(drafts.map(_drafts => service.updateDraft(id, 0, { _drafts })))
+  assert.equal(saves.filter(Boolean).length, 1)
+  assert.equal(await service.updateDraft(id, 2, { _drafts: '[]' }), false)
+  const saved = await repo.findById(id)
+  assert.equal(saved.version, 1)
+  assert.equal(saved._drafts, drafts[saves.indexOf(true)])
+
   // Both editors read the same legacy null parent before either save starts.
   await repo.update([id], { translations: [{ language: 'de', path: ['q'], value: null }] })
-  const service = new FormService(repo, null, null, null)
   await Promise.all(
     ['one', 'two'].map(itemId =>
       service.saveTranslations(id, 'de', { q: null }, [
@@ -194,6 +202,7 @@ async function contract(
   assert.equal(await analytics.delete([]), false)
   assert.equal(await repo.deleteTrashed([id]), false)
   await repo.update([second], { values: { status: FormStatusEnum.TRASH, retentionAt: 1 } })
+  assert.equal(await service.updateDraft(second, 0, { _drafts: '[]' }), false)
   assert.deepEqual(
     (await repo.list({ status: FormStatusEnum.TRASH, expiredAt: 2 })).map(row => row.id),
     [second]

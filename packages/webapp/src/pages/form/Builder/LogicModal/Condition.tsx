@@ -105,7 +105,10 @@ const MultipleChoiceCondition: FC<DefaultProps & { field: FormFieldType }> = ({
         : [])
     ] as AnyMap[]
 
-    if (field.properties?.allowMultiple && SINGLE_CHOICE_CONDITIONS.includes(value?.comparison)) {
+    if (
+      field.properties?.allowMultiple &&
+      SINGLE_CHOICE_CONDITIONS.some(option => option.value === value?.comparison)
+    ) {
       const currValue = helper.isArray(value?.expected)
         ? value?.expected
         : [value?.expected].filter(helper.isValid)
