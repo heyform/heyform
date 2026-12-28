@@ -136,7 +136,8 @@ export class MongoSubmissionRepository extends SubmissionRepository {
       .skip((page - 1) * limit)
       .limit(limit)
       .sort({
-        endAt: -1
+        endAt: -1,
+        _id: -1
       })
     return rows.map(({ id, answers, endAt }) => ({ id, answers, endAt }))
   }
@@ -146,43 +147,32 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     fieldIds: string[],
     limit = 10
   ): Promise<AnswerGroup[]> {
-    if (helper.isEmpty(fieldIds)) {
-      return []
-    }
+    if (!fieldIds.length || limit < 1) return []
 
-    return this.submissionModel.aggregate([
-      {
-        $unwind: '$answers'
-      },
-      {
-        $match: {
-          formId,
-          'answers.id': {
-            $in: fieldIds
-          }
-        }
-      },
-      { $sort: { endAt: -1 } },
-      { $limit: limit * fieldIds.length },
-      {
-        $group: {
-          _id: '$answers.id',
-          answers: {
-            $push: {
+    const groups = await Promise.all(
+      [...new Set(fieldIds)].map(async fieldId => {
+        const answers = await this.submissionModel.aggregate<AnswerGroup['answers'][number]>([
+          { $match: { ...publicFilter({ formId }), 'answers.id': fieldId } },
+          { $sort: { endAt: -1, _id: -1 } },
+          { $limit: limit },
+          { $unwind: '$answers' },
+          { $match: { 'answers.id': fieldId } },
+          // One submission can contain multiple answers to the same field.
+          { $limit: limit },
+          {
+            $project: {
+              _id: 0,
               submissionId: { $toString: '$_id' },
               kind: '$answers.kind',
               value: '$answers.value',
-              endAt: '$endAt'
+              endAt: 1
             }
           }
-        }
-      },
-      {
-        $project: {
-          answers: { $slice: ['$answers', limit] }
-        }
-      }
-    ])
+        ])
+        return { _id: fieldId, answers }
+      })
+    )
+    return groups.filter(group => group.answers.length > 0)
   }
 
   public async count(options: FindSubmissionOptions): Promise<number> {
