@@ -15,8 +15,10 @@ async function run() {
   try {
     const schema = await app.get(GraphQLSchemaFactory).create([PublicFormResolver])
 
-    for (const availability of [
+    for (const { suspended = false, ...availability } of [
       { active: false },
+      { active: true, suspended: true },
+      { active: true, suspended: true, requirePassword: true },
       { active: true, enableExpirationDate: true, closedAt: 1 },
       { active: true, enableExpirationDate: true, enabledAt: 4_000_000_000 }
     ]) {
@@ -25,6 +27,7 @@ async function run() {
         teamId: 'team_1',
         projectId: 'project_1',
         memberId: 'member_1',
+        suspended,
         name: 'Survey',
         interactiveMode: InteractiveModeEnum.INTERACTIVE,
         kind: FormKindEnum.QUIZ,
@@ -54,7 +57,7 @@ async function run() {
         schema,
         source: `query {
           publicForm(input: { formId: "form_1" }) {
-            id teamId projectId memberId name interactiveMode kind
+            id teamId projectId memberId name interactiveMode kind suspended
             settings { active locale languages enableClosedMessage closedFormTitle password }
             drafts { id } fields { id } hiddenFields { id } translations integrations
           }
@@ -67,6 +70,7 @@ async function run() {
         teamId: form.teamId,
         projectId: form.projectId,
         memberId: form.memberId,
+        suspended,
         name: form.name,
         interactiveMode: form.interactiveMode,
         kind: form.kind,

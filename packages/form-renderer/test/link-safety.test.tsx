@@ -87,7 +87,7 @@ async function render(payload: string) {
   const field: FormField = {
     id: 'q',
     kind: FieldKindEnum.MULTIPLE_CHOICE,
-    title: `${payload} <span data-hiddenfield="h">_____</span>`,
+    title: `${payload} <span data-hiddenfield="h">Hidden placeholder</span>`,
     description: payload,
     properties: {
       choices: [{ id: 'a', label: 'x', labelHTML: `${payload} <a href="https://a.co">ok</a>` }]
@@ -132,7 +132,7 @@ for (const payload of PAYLOADS) {
     )
     // The hidden field took the link's value
     expect(container.querySelector('.heyform-block-title')?.textContent ?? '').not.toContain(
-      '_____'
+      'Hidden placeholder'
     )
 
     const elements = content.flatMap(element => Array.from(element.querySelectorAll('*')))

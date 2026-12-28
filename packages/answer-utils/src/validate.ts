@@ -336,7 +336,7 @@ function validateMultipleChoice(rule: FieldsToValidateRules, value: AnswerValue)
   }
 
   const result =
-    validateInt(count, rule.min, rule.max) &&
+    validateInt(count, rule.min, rule.max || undefined) &&
     value.value.filter((row: string) => !rule.choices!.includes(row)).length < 1
 
   if (!result) {
@@ -354,7 +354,7 @@ function validateRating(rule: FieldsToValidateRules, value: AnswerValue) {
   if (
     !helper.isNumeric(value) ||
     !Number.isInteger(Number(value)) ||
-    !validateInt(value, 1, rule.total!)
+    !validateInt(value, 1, rule.total || undefined)
   ) {
     throw new ValidateError({
       id: rule.id,
@@ -613,8 +613,12 @@ function validatePayment(rule: FieldsToValidateRules, value: AnswerValue) {
 }
 
 function validateInt(value: any, min?: number, max?: number): boolean {
-  const int = parseInt(value)
-  return (max ? int <= max : true) && (helper.isNil(min) || int >= min!)
+  const number = Number(value)
+  return (
+    !Number.isNaN(number) &&
+    (helper.isNil(max) || number <= max!) &&
+    (helper.isNil(min) || number >= min!)
+  )
 }
 
 function validateLength(value: AnswerValue, min?: number, max?: number): boolean {

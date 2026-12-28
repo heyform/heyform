@@ -14,6 +14,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { Country } from '../src/blocks/Country'
 import { FileUpload } from '../src/blocks/FileUpload'
 import { MultipleChoice } from '../src/blocks/MultipleChoice'
+import { PictureChoice } from '../src/blocks/PictureChoice'
 import { ShortText } from '../src/blocks/ShortText'
 import { initI18n } from '../src/i18n'
 import { type IState, StoreContext, StoreReducer } from '../src/store'
@@ -93,6 +94,9 @@ async function mount(
           <output data-question={current.id} data-values={JSON.stringify(state.values)} />
           {current.kind === FieldKindEnum.MULTIPLE_CHOICE && (
             <MultipleChoice key={current.id} field={current} />
+          )}
+          {current.kind === FieldKindEnum.PICTURE_CHOICE && (
+            <PictureChoice key={current.id} field={current} />
           )}
           {current.kind === FieldKindEnum.SHORT_TEXT && (
             <ShortText key={current.id} field={current} />
@@ -186,6 +190,32 @@ test('typing an "Other" answer waits for Next', async () => {
   expect(question()).toBe('name')
   expect(values()).toEqual({ fruit: { value: [], other: 'Kiwi' } })
 })
+
+for (const kind of [FieldKindEnum.MULTIPLE_CHOICE, FieldKindEnum.PICTURE_CHOICE]) {
+  test(`${kind}: an unanswered "Other" can be skipped when optional`, async () => {
+    await mount([{ ...choice('fruit', true), kind, validations: { required: false } }, name], true)
+
+    await click('Other')
+    await act(async () => nextButton()!.click())
+    await wait(0)
+
+    expect(question()).toBe('name')
+    expect(values()).toEqual({})
+  })
+
+  test(`${kind}: an unanswered required "Other" shows the effective minimum`, async () => {
+    await mount([{ ...choice('fruit', true), kind }, name], true)
+
+    await click('Other')
+    await act(async () => nextButton()!.click())
+    await wait(0)
+
+    expect(question()).toBe('fruit')
+    expect(container.querySelector('.heyform-validation-error')?.textContent).toContain(
+      'Choose at least 1'
+    )
+  })
+}
 
 test('with the Next button always shown, choosing an answer stays put', async () => {
   await mount([choice('fruit'), name], true)
