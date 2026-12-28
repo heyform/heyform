@@ -52,6 +52,21 @@ export class SubmissionService {
     return rows.map(row => ({ ...row, toJSON: () => row }))
   }
 
+  private async *batches(options: FindSubmissionOptions, limit: number) {
+    let beforeId = options.beforeId
+    while (true) {
+      const rows = await this.findAll({ ...options, beforeId, limit })
+      if (!rows.length) return
+      yield rows
+      if (rows.length < limit) return
+      beforeId = rows[rows.length - 1].id
+    }
+  }
+
+  throttleSearch(apiKeyId: string) {
+    return this.redisService.throttler(`submission-search:${apiKeyId}`, 30, '1m')
+  }
+
   // A page of the submissions with an answer that contains the text, and how many match in all.
   // Answers are compared as the text people see: a choice is stored as an ID and only its label
   // is searchable, which no database query can do. So this reads the submissions in batches.
@@ -62,9 +77,7 @@ export class SubmissionService {
     const submissions: Awaited<ReturnType<SubmissionService['findAll']>> = []
     let total = 0
 
-    for (let batch = 1; ; batch += 1) {
-      const rows = await this.findAll({ ...filter, page: batch, limit: SEARCH_BATCH_SIZE })
-
+    for await (const rows of this.batches(filter, SEARCH_BATCH_SIZE)) {
       for (const row of rows) {
         const matches = row.answers.some(
           answer =>
@@ -77,9 +90,9 @@ export class SubmissionService {
           total += 1
         }
       }
-
-      if (rows.length < SEARCH_BATCH_SIZE) return { total, submissions }
     }
+
+    return { total, submissions }
   }
 
   async countAllWithFieldId(formId: string, fieldId: string, otherOnly?: boolean) {
@@ -172,36 +185,9 @@ export class SubmissionService {
   }
 
   async findAllByForm(formId: string, withIp = false): Promise<Submission[]> {
-    let submissions = []
-    const limit = 1000
-    const submissionCount = await this.count({
-      formId
-    })
-
-    if (submissionCount < limit) {
-      submissions = await this.findAll({
-        formId,
-        page: 1,
-        limit,
-        withIp
-      })
-    } else {
-      const promises = []
-      const max = Math.ceil(submissionCount / limit)
-
-      for (let i = 1; i <= max; i++) {
-        promises.push(
-          this.findAll({
-            formId,
-            page: i,
-            limit,
-            withIp
-          })
-        )
-      }
-
-      const result = await Promise.all(promises)
-      submissions = result.reduce((prev, next) => [...prev, ...next], [])
+    const submissions: Submission[] = []
+    for await (const rows of this.batches({ formId, withIp }, 1000)) {
+      submissions.push(...rows)
     }
 
     return submissions

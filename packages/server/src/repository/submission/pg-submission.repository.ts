@@ -96,12 +96,14 @@ export class PgSubmissionRepository extends SubmissionRepository {
   private publicFilter({
     category,
     labelId,
+    beforeId,
     submittedFrom,
     submittedBefore
   }: FindSubmissionOptions) {
     // Mongo retains the unknown labels filter. Schema-written records have no labels.
     return and(
       publicRows,
+      beforeId === undefined ? undefined : lt(s.id, parsePgEntityId(beforeId) ?? BigInt(0)),
       helper.isValid(category) ? eq(s.category, category) : undefined,
       helper.isValid(labelId) ? sql`false` : undefined,
       submittedFrom === undefined ? undefined : gte(s.endAt, submittedFrom),

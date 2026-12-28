@@ -42,12 +42,17 @@ function publicFilter({
   formId,
   category,
   labelId,
+  beforeId,
   submittedFrom,
   submittedBefore
 }: FindSubmissionOptions) {
   const conditions: Record<string, any> = {
     formId: { $eq: formId },
     status: SubmissionStatusEnum.PUBLIC
+  }
+
+  if (beforeId !== undefined) {
+    conditions._id = isValidEntityId(beforeId, 'mongo') ? { $lt: beforeId } : { $in: [] }
   }
 
   if (helper.isValid(category)) {

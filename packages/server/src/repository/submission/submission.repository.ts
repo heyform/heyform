@@ -31,6 +31,8 @@ export interface FindSubmissionOptions {
   // Submitted (endAt) from the first Unix second, up to but not including the second
   submittedFrom?: number
   submittedBefore?: number
+  // Exclusive cursor in descending ID order
+  beforeId?: string
   page?: number
   limit?: number
   // Load the respondent's IP address too
