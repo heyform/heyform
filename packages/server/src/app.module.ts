@@ -16,7 +16,7 @@ import {
   PermissionGuard,
   RoleGuard
 } from '@guard'
-import { hs } from '@heyform-inc/utils'
+import { ms } from '@heyform-inc/utils'
 import { FormBodyMiddleware, JsonBodyMiddleware, RawBodyMiddleware } from '@middleware'
 import { GraphQLModule } from '@nestjs/graphql'
 import { ScheduleModule } from '@nestjs/schedule'
@@ -42,7 +42,7 @@ class ServiceModule {}
   imports: [
     ThrottlerModule.forRoot([
       {
-        ttl: hs('1m'),
+        ttl: ms('1m'),
         limit: 1000,
         // Allow retries as hits expire without adding a second full TTL on overflow.
         blockDuration: 0

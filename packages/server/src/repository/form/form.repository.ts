@@ -55,6 +55,8 @@ export interface FormFilter {
 }
 
 export interface FormPatch {
+  // Draft saves and publishes require a non-trashed form at this version.
+  expectedVersion?: number
   values?: Partial<FormData>
   settings?: Partial<FormData['settings']>
   removeLanguages?: string[]

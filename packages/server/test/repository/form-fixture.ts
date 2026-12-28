@@ -7,7 +7,11 @@ export function formWrites(fixture: {
   updateMany?: (ids: string[], changes: any) => Promise<unknown>
 }) {
   return new MongoFormRepository({
-    updateMany: async ({ _id }, changes) => {
+    updateMany: async ({ _id, version, status }, changes) => {
+      if (version !== undefined) {
+        const matched = await fixture.update(_id.$in[0], changes, { version, status })
+        return { acknowledged: true, matchedCount: matched ? 1 : 0 }
+      }
       if (fixture.updateMany) await fixture.updateMany(_id.$in, changes)
       else await fixture.update(_id.$in[0], changes)
       return { acknowledged: true }

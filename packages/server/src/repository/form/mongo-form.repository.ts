@@ -93,9 +93,17 @@ export class MongoFormRepository extends FormRepository {
     for (const { language, path, value } of patch.translations || [])
       updates[['translations', language, ...path].join('.')] = value
     const result = await this.forms.updateMany(
-      { _id: { $in: ids }, purgeStarted: { $ne: true } },
+      {
+        _id: { $in: ids },
+        purgeStarted: { $ne: true },
+        ...(patch.expectedVersion !== undefined && {
+          version: patch.expectedVersion,
+          status: FormStatusEnum.NORMAL
+        })
+      },
       updates
     )
+    if (patch.expectedVersion !== undefined && !result.matchedCount) return false
     if (patch.values?.status === FormStatusEnum.NORMAL && result.matchedCount === 0) {
       throw new NotFoundException('Form not found')
     }

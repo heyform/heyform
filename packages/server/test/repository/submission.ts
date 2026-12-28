@@ -1,4 +1,8 @@
-import { FieldKindEnum, SubmissionCategoryEnum } from '@heyform-inc/shared-types-enums'
+import {
+  FieldKindEnum,
+  SubmissionCategoryEnum,
+  SubmissionStatusEnum
+} from '@heyform-inc/shared-types-enums'
 import Redis from 'ioredis'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
@@ -83,6 +87,10 @@ export async function submissionContract(
   assert.equal(await repo.count({ formId, labelId: '  ' }), 2)
   assert.equal(await repo.count({ formId }), 2)
   for (const [range, expected] of [
+    [{ beforeId: second }, [first]],
+    [{ beforeId: first }, []],
+    [{ beforeId: 'invalid' }, []],
+    [{ beforeId: second, submittedFrom: 4 }, []],
     [{ submittedFrom: 4 }, [second]],
     [{ submittedFrom: 5 }, [second]],
     [{ submittedBefore: 5 }, [first]],
@@ -145,8 +153,31 @@ export async function submissionContract(
   assert.equal(await repo.updateAnswer('bad', answer), false)
   assert.equal(await repo.deleteByIds(formId, []), false)
   assert.equal(await repo.deleteByIds('missing', [second]), false)
+  const privateData = { formId, title: 'Private', status: SubmissionStatusEnum.PRIVATE }
+  const boundary = await repo.create({ ...privateData, endAt: 6 })
+  const recent = await repo.create({ ...privateData, endAt: 7 })
+  const unfinished = await repo.create(privateData)
+  await repo.deletePrivateBefore(6)
+  assert.equal(await repo.findById(first), null)
+  for (const id of [second, boundary, recent, unfinished]) {
+    assert.equal((await repo.findById(id)).id, id)
+  }
   assert.equal(await repo.deleteByIds(formId, [second]), true)
   assert.deepEqual(await repo.countByChoices(formId, limits), {})
+  // Only the private submission remains.
+  assert.deepEqual(await repo.findAllGroupInFieldIds(formId, ['field']), [])
+
+  const rare = await repo.create({ ...data, answers: [{ ...answer, id: 'rare' }] })
+  const older = await repo.create({ ...data, endAt: 10 })
+  const newer = await repo.create({ ...data, endAt: 10, answers: [answer, answer] })
+  assert.equal((await repo.findAllWithFieldId(formId, 'field', 1, 1))[0].id, newer)
+  assert.equal((await repo.findAllWithFieldId(formId, 'field', 2, 1))[0].id, older)
+
+  const groups = await repo.findAllGroupInFieldIds(formId, ['field', 'rare', 'missing'], 1)
+  assert.deepEqual(
+    Object.fromEntries(groups.map(group => [group._id, group.answers.map(a => a.submissionId)])),
+    { field: [newer], rare: [rare] }
+  )
   assert.equal(await repo.deleteAll([formId]), true)
   assert.equal(await repo.deleteAll(formId), false)
   const service = new SubmissionService(repo, undefined, redis)

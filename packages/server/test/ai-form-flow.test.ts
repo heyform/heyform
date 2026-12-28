@@ -25,6 +25,7 @@ function harness(content: string) {
     settings: {}
   }
   const service = {
+    updateDraft: FormService.prototype.updateDraft,
     publish: FormService.prototype.publish,
     get forms() {
       return formWrites(this)

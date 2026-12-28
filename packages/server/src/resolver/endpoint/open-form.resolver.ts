@@ -5,19 +5,20 @@ import { OpenFormInput } from '@graphql'
 import { EndpointAnonymousIdGuard } from '@guard'
 import { timestamp } from '@heyform-inc/utils'
 import { Args, Query, Resolver } from '@nestjs/graphql'
-import { FormAnalyticService, FormService } from '@service'
-import { aesEncryptObject, assertFormIsAcceptingSubmissions } from '@utils'
+import { FormAnalyticService, FormService, RedisService } from '@service'
+import { GqlIP, aesEncryptObject, assertFormIsAcceptingSubmissions, hmac } from '@utils'
 
 @Resolver()
 @UseGuards(EndpointAnonymousIdGuard)
 export class OpenFormResolver {
   constructor(
     private readonly formService: FormService,
-    private readonly formAnalyticService: FormAnalyticService
+    private readonly formAnalyticService: FormAnalyticService,
+    private readonly redisService: RedisService
   ) {}
 
   @Query(returns => String)
-  async openForm(@Args('input') input: OpenFormInput): Promise<string> {
+  async openForm(@GqlIP() ip: string, @Args('input') input: OpenFormInput): Promise<string> {
     const form = await this.formService.findById(input.formId)
 
     if (!form) {
@@ -34,8 +35,14 @@ export class OpenFormResolver {
 
     assertFormIsAcceptingSubmissions(form.settings, timestamp())
 
-    // Update form visit number
-    await this.formAnalyticService.updateTotalVisits(form.id)
+    // Cap counted visits only. Respondents still need a token to submit.
+    const source = hmac(ip || '', FORM_ENCRYPTION_KEY, 'sha256')
+    const visits = await this.redisService
+      .incrementWithExpiry(`rate:openForm:${form.id}:${source}`, '1h')
+      .catch(() => undefined)
+    if (visits !== undefined && visits <= 30) {
+      await this.formAnalyticService.updateTotalVisits(form.id)
+    }
 
     return aesEncryptObject(
       {

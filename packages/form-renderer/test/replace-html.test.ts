@@ -18,12 +18,24 @@ test('replaces text placeholders in order and preserves unresolved or nested men
 
   expect(replaceHTML(html, { name: 'Ada' }, fields, { source: 'Query' }, { city: 'Paris' })).toBe(
     '<p><span class="mention" data-mention="name">Ada</span> / ' +
-      '<span class="hiddenfield" data-variable="source">Query</span> / ' +
+      '<span class="hiddenfield" data-hiddenfield="source">Query</span> / ' +
       '<span class="variable" data-variable="city">Paris</span> / ' +
       unresolved +
       nested +
       '</p>'
   )
+})
+
+test('a cleared mention can be answered again and a hidden field stays bound to the query', () => {
+  const html = '<span data-mention="name">_____</span> <span data-hiddenfield="source">_____</span>'
+  const filled = replaceHTML(html, { name: 'Ada' }, fields, { source: 'First' }, {})
+  const cleared = replaceHTML(filled, {}, fields, { source: 'Second' }, { source: 'Variable' })
+
+  expect(cleared).toBe(
+    '<span class="mention" data-mention="name">_____</span> ' +
+      '<span class="hiddenfield" data-hiddenfield="source">Second</span>'
+  )
+  expect(replaceHTML(cleared, { name: 'Grace' }, fields, {}, {})).toContain('>Grace</span>')
 })
 
 test('keeps an incomplete opening tag and renders the next complete mention', () => {

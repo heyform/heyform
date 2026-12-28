@@ -559,12 +559,12 @@ export class RestApiService {
     assertValidChoiceMatrices(drafts)
     const logics = body.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
-    await this.forms.update(id, {
+    const saved = await this.forms.updateDraft(id, body.version, {
       _drafts: JSON.stringify(drafts),
       draftLogics: logics,
-      fieldsUpdatedAt: timestamp(),
-      version: body.version + 1
+      fieldsUpdatedAt: timestamp()
     })
+    if (!saved) throw new ConflictException('Invalid draft version or form status')
     return { id, drafts, version: body.version + 1 }
   }
   async publishForm(principal: ApiPrincipal, id: string, body: any) {
@@ -591,13 +591,14 @@ export class RestApiService {
     const languages = targets.length
       ? await this.forms.reserveTranslations(form.teamId, user.id, targets)
       : []
-    if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
-    await this.forms.publish(id, form, {
+    const published = await this.forms.publish(id, form, {
       fields: drafts,
       logics,
       version: body.version,
       fieldsUpdatedAt: now
     })
+    if (!published) throw new ConflictException('Invalid draft version or form status')
+    if (!user.hasPublishedForm) await this.users.update(user.id, { publishedFormAt: now })
     // Queued only after the new fields are saved, so the job translates what was just published.
     // The form is live by now and its outdated translations are cleared, so a queue failure
     // doesn't fail the publish.
@@ -750,6 +751,7 @@ export class RestApiService {
     )
       throw new BadRequestException('Invalid pagination')
     const { text, fieldId, where } = submissionFilters(filters)
+    if (text) await this.submissions.throttleSearch(principal.apiKeyId)
     const options = { ...where, formId: id, page, limit, withIp: false }
     const { total, submissions } = text
       ? await this.submissions.search(options, text, fieldId)

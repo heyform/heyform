@@ -207,13 +207,18 @@ export class MysqlFormRepository extends FormRepository {
 
   async update(ids: string[], patch: FormPatch) {
     const values = await this.values(patch.values || {})
+    const draftFilter =
+      patch.expectedVersion === undefined
+        ? undefined
+        : and(eq(forms.version, patch.expectedVersion), eq(forms.status, FormStatusEnum.NORMAL))
     return this.db.transaction(async tx => {
       const rows = await tx
         .select()
         .from(forms)
-        .where(uidIn(forms.uid, ids))
+        .where(and(uidIn(forms.uid, ids), draftFilter))
         .orderBy(forms.id)
         .for('update')
+      if (draftFilter && !rows.length) return false
       if (patch.values?.status === FormStatusEnum.NORMAL && !rows.length) {
         throw new NotFoundException('Form not found')
       }

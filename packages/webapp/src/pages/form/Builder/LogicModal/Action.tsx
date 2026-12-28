@@ -87,7 +87,7 @@ export default function Action({
       }
 
       if (helper.isEmpty(operator)) {
-        operator = OPERATORS[0]
+        operator = OPERATORS[0].value
       }
 
       handleChange({ ...value, kind, variable, operator })
