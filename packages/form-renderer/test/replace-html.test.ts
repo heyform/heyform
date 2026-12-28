@@ -39,3 +39,22 @@ test('keeps an incomplete opening tag and renders the next complete mention', ()
     )
   ).toBe(`${incomplete}<span class="mention" data-mention="name">Ada</span>`)
 })
+
+test('replaces the mention of a number question answered with 0', () => {
+  const html = '<span data-mention="kids">_____</span>'
+  const fields = [{ id: 'kids', kind: FieldKindEnum.NUMBER, title: 'Kids' }]
+
+  expect(replaceHTML(html, { kids: 0 }, fields, {}, {})).toBe(
+    '<span class="mention" data-mention="kids">0</span>'
+  )
+  expect(replaceHTML(html, {}, fields, {}, {})).toBe(html)
+})
+
+test('replaces the mention of terms that are not accepted', () => {
+  const html = '<span data-mention="terms">_____</span>'
+  const fields = [{ id: 'terms', kind: FieldKindEnum.LEGAL_TERMS, title: 'Terms' }]
+
+  expect(replaceHTML(html, { terms: false }, fields, {}, {})).toBe(
+    '<span class="mention" data-mention="terms">No</span>'
+  )
+})

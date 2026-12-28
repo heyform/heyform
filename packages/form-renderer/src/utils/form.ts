@@ -112,7 +112,8 @@ export function replaceHTML(
   html = replacePlaceholderSpans(html, MENTION_ATTRIBUTE_REGEX, (matched, fieldId) => {
     const value = values[fieldId]
 
-    if (!value) {
+    // 0 and false (terms that aren't accepted) are answers too
+    if (helper.isEmpty(value)) {
       return matched
     }
 
