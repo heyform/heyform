@@ -169,8 +169,14 @@ export async function submissionContract(
   await assert.rejects(ips.rekey(formId, 'old', 'new'), duplicateKey('ip'))
   assert.equal((await ips.find(formId, 'old')).count, 2)
   assert.deepEqual(await ips.expired(100), [])
-  await ips.update(id, { count: 4, expiredAt: 100 })
-  await ips.update('invalid', { count: 8, expiredAt: 0 })
+  const current = await ips.find(formId, 'new')
+  const updates = await Promise.all([
+    ips.update(current, { count: 4, expiredAt: 100 }),
+    ips.update(current, { count: 4, expiredAt: 100 })
+  ])
+  assert.equal(updates.filter(Boolean).length, 1)
+  assert.equal(await ips.update({ ...current, count: 4 }, { count: 5, expiredAt: 0 }), false)
+  assert.equal(await ips.update({ ...current, id: 'invalid' }, { count: 8, expiredAt: 0 }), false)
   await Promise.all(Array.from({ length: 4 }, () => ips.release(formId, 'new')))
   await ips.release(formId, 'new')
   assert.deepEqual(await ips.expired(100), [{ id, formId, ip: 'new', count: 0, expiredAt: 100 }])

@@ -7,7 +7,7 @@ import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
 import { forms, submissionIpLimits as limits } from '../../database/schema'
-import { NewIpLimit, SubmissionIpLimitRepository } from './submission-ip-limit.repository'
+import { IpLimit, NewIpLimit, SubmissionIpLimitRepository } from './submission-ip-limit.repository'
 
 @Injectable()
 export class PgSubmissionIpLimitRepository extends SubmissionIpLimitRepository {
@@ -39,9 +39,14 @@ export class PgSubmissionIpLimitRepository extends SubmissionIpLimitRepository {
       throw toDuplicateKeyError(error) ?? error
     }
   }
-  async update(id: string, values: Pick<NewIpLimit, 'count' | 'expiredAt'>) {
+  async update({ id, count, expiredAt }: IpLimit, values: Pick<NewIpLimit, 'count' | 'expiredAt'>) {
     const key = parsePgEntityId(id)
-    if (key) await this.db.update(limits).set(values).where(eq(limits.id, key))
+    if (!key) return false
+    const result = await this.db
+      .update(limits)
+      .set(values)
+      .where(and(eq(limits.id, key), eq(limits.count, count), eq(limits.expiredAt, expiredAt)))
+    return result.rowCount > 0
   }
   async release(formId: string, ip: string) {
     const key = await this.uids.resolve('forms', formId)

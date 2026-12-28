@@ -1231,11 +1231,17 @@ function createTeamResolver(ctx: ReturnType<typeof createAuth>) {
     {
       findAllByIds: async (ids: string[]) =>
         [
-          { id: 'form_1', name: 'Leads', teamId: 'team_1' },
-          { id: 'form_2', name: 'Survey', teamId: 'team_1' }
+          { id: 'form_1', name: 'Leads', teamId: 'team_1', projectId: 'project_1' },
+          { id: 'form_2', name: 'Survey', teamId: 'team_1', projectId: 'project_2' }
         ].filter(form => ids.includes(form.id))
     },
-    createUserService({ user_1: 'Ann', user_2: 'Ben' })
+    createUserService({ user_1: 'Ann', user_2: 'Ben' }),
+    {
+      findAccessibleInTeams: async (userId: string, [team]: { ownerId: string }[]) => {
+        if (userId === team.ownerId) return [{ id: 'project_1' }, { id: 'project_2' }]
+        return userId === 'user_1' ? [{ id: 'project_1' }] : []
+      }
+    }
   )
 }
 
@@ -1265,16 +1271,7 @@ async function testTeamSettingsListConnectedAccounts() {
   assert.deepStrictEqual(
     forAnn.map((c: any) => [c.id, c.accountEmail, c.connectedBy, c.forms, c.canDisconnect]),
     [
-      [
-        connectionId,
-        'owner@example.com',
-        'Ann',
-        [
-          { id: 'form_1', name: 'Leads' },
-          { id: 'form_2', name: 'Survey' }
-        ],
-        true
-      ],
+      [connectionId, 'owner@example.com', 'Ann', [{ id: 'form_1', name: 'Leads' }], true],
       [unused, 'ben@example.com', 'Ben', [], false]
     ]
   )
@@ -1282,12 +1279,19 @@ async function testTeamSettingsListConnectedAccounts() {
   assert.ok(!JSON.stringify(forAnn).includes('tokens'))
 
   // The owner can disconnect any of them; another member only their own
+  const forOwner = await list('user_owner')
+  const forBen = await list('user_2')
+  assert.deepStrictEqual(forOwner[0].forms, [
+    { id: 'form_1', name: 'Leads' },
+    { id: 'form_2', name: 'Survey' }
+  ])
+  assert.deepStrictEqual(forBen[0].forms, [])
   assert.deepStrictEqual(
-    (await list('user_owner')).map((c: any) => c.canDisconnect),
+    forOwner.map((c: any) => c.canDisconnect),
     [true, true]
   )
   assert.deepStrictEqual(
-    (await list('user_2')).map((c: any) => c.canDisconnect),
+    forBen.map((c: any) => c.canDisconnect),
     [false, true]
   )
 }
