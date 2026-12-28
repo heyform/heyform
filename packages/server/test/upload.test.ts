@@ -8,6 +8,7 @@ import {
   sanitizeUploadFilename
 } from '../src/config/upload'
 import { UploadController } from '../src/controller/upload.controller'
+import { TIME_LIMIT_GRACE_SECONDS, assertOpenToken } from '../src/utils/endpoint'
 import { isAllowedUploadField } from '../src/utils/upload'
 
 function testAllowsOnlyUploadAndSignatureFields() {
@@ -107,6 +108,7 @@ async function testUploadAdmissionAndDistributedQuota() {
       rateLimitKeys.push(key)
     }
   }
+  let user: Record<string, boolean> | null = { isEmailVerified: true }
   const authenticatedController = new UploadController(
     {
       getSession: () => ({ deviceId: 'device_1', id: 'session_1' }),
@@ -114,36 +116,59 @@ async function testUploadAdmissionAndDistributedQuota() {
     } as any,
     {} as any,
     {} as any,
-    redisService as any
+    redisService as any,
+    { findById: async () => user } as any
   )
 
-  await (authenticatedController as any).assertUploadAllowed({
+  const req = {
     cookies: {},
     get: (name: string) => (name === 'x-device-id' ? 'device_1' : undefined),
     query: {}
-  })
+  }
+  await (authenticatedController as any).assertUploadAllowed(req)
+  const environments = require('@environments')
+  const original = environments.VERIFY_USER_EMAIL
+  environments.VERIFY_USER_EMAIL = true
+  try {
+    for (user of [
+      null,
+      { isEmailVerified: true, isBlocked: true },
+      { isEmailVerified: true, isDeletionScheduled: true },
+      { isEmailVerified: false }
+    ]) {
+      await assert.rejects(
+        (authenticatedController as any).assertUploadAllowed(req),
+        /Invalid upload context/
+      )
+    }
+  } finally {
+    environments.VERIFY_USER_EMAIL = original
+  }
   assert.strictEqual(rateLimitKeys.length, 1)
   assert.match(rateLimitKeys[0], /^upload:session:/)
 
-  let assertedToken = false
+  const timeLimit = 60
+  let openedAgo = timeLimit + 1
   const anonymousController = new UploadController(
     {
       getSession: () => undefined
     } as any,
     {
-      assertOpenToken: () => {
-        assertedToken = true
-      },
-      decryptToken: () => ({ formId: 'form_1', timestamp: Math.floor(Date.now() / 1_000) })
+      assertOpenToken,
+      decryptToken: () => ({
+        formId: 'form_1',
+        timestamp: Math.floor(Date.now() / 1_000) - openedAgo
+      })
     } as any,
     {
       findById: async () => ({
         fields: [{ id: 'file_1', kind: FieldKindEnum.FILE_UPLOAD }],
-        settings: { active: true },
+        settings: { active: true, enableTimeLimit: true, timeLimit },
         suspended: false
       })
     } as any,
-    redisService as any
+    redisService as any,
+    {} as any
   )
   const headers: Record<string, string> = {
     'x-heyform-field-id': 'file_1',
@@ -151,12 +176,18 @@ async function testUploadAdmissionAndDistributedQuota() {
     'x-heyform-open-token': 'encrypted_token'
   }
 
-  await (anonymousController as any).assertUploadAllowed({
+  const request = {
     cookies: {},
     get: (name: string) => headers[name],
     query: {}
-  })
-  assert.strictEqual(assertedToken, true)
+  }
+
+  await (anonymousController as any).assertUploadAllowed(request)
+  openedAgo += TIME_LIMIT_GRACE_SECONDS
+  await assert.rejects(
+    (anonymousController as any).assertUploadAllowed(request),
+    /time limit has expired/
+  )
   assert.strictEqual(rateLimitKeys.filter(key => key === 'upload:form:form_1').length, 1)
   assert.strictEqual(rateLimitKeys.filter(key => key.startsWith('upload:token:')).length, 1)
 }

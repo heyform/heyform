@@ -147,6 +147,10 @@ export class SubmissionService {
     return this.repository.deleteAll(formId)
   }
 
+  async deletePrivateBefore(endAt: number) {
+    return this.repository.deletePrivateBefore(endAt)
+  }
+
   async updateCategory(options: UpdateCategoryOptions) {
     return this.repository.updateCategory(options)
   }

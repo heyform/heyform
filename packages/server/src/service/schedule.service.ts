@@ -9,6 +9,8 @@ export class ScheduleService implements OnApplicationBootstrap {
   constructor(
     @InjectQueue('ExpireIntegrationRecordsSchedule')
     private readonly expireIntegrationRecords: Queue,
+    @InjectQueue('ExpirePrivateSubmissionsSchedule')
+    private readonly expirePrivateSubmissions: Queue,
     @InjectQueue('DeleteFormInTrashSchedule')
     private readonly deleteFormInTrashSchedule: Queue,
     @InjectQueue('ResetInviteCodeSchedule')
@@ -20,6 +22,7 @@ export class ScheduleService implements OnApplicationBootstrap {
     if (DATABASE_DIALECT !== 'mongo')
       await this.expireIntegrationRecords.add(null, { repeat: { cron: '0 0 * * * *' } })
     await Promise.all([
+      this.expirePrivateSubmissions.add(null, { repeat: { cron: '0 0 * * * *' } }),
       this.deleteFormInTrashSchedule.add(null, {
         repeat: {
           cron: '0 0 * * * *'
