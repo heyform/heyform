@@ -191,6 +191,16 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   return sanitized
 }
 
+export function assertValidDraftVersion(matches: boolean): void {
+  if (!matches) {
+    throw new BadRequestException({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'invalid_draft_version',
+      message: 'The version provided is not valid'
+    })
+  }
+}
+
 export function sanitizeFormDrafts(drafts: any[]): any[] {
   return drafts.map(sanitizeField)
 }

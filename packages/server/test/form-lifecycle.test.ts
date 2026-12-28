@@ -1,4 +1,5 @@
 import { FieldKindEnum, FormStatusEnum } from '@heyform-inc/shared-types-enums'
+import { ConflictException } from '@nestjs/common'
 import assert from 'assert'
 
 import { CreateFormResolver } from '../src/resolver/form/create-form.resolver'
@@ -12,6 +13,7 @@ import { RestoreFormResolver } from '../src/resolver/form/restore-form.resolver'
 import { UpdateFormArchiveResolver } from '../src/resolver/form/update-form-archive.resolver'
 import { UpdateFormLogicsResolver } from '../src/resolver/form/update-form-logics.resolver'
 import { UpdateFormSchemasResolver } from '../src/resolver/form/update-form-schemas.resolver'
+import { RestApiService } from '../src/rest-api/rest-api.service'
 import { DeleteFormInTrashSchedule } from '../src/schedule/delete-form-in-trash.schedule'
 import { FormService } from '../src/service/form.service'
 
@@ -439,6 +441,7 @@ function publishSetup(
   }
 
   return {
+    formService,
     translated,
     userUpdates,
     save: new UpdateFormSchemasResolver(formService as any),
@@ -644,9 +647,57 @@ async function testStaleBuilderCannotSaveOrPublish() {
 
   await assert.rejects(save.updateFormSchemas(stale), isStale)
   await assert.rejects(publish.publishForm(team, owner as any, stale), isStale)
+  const future = { ...stale, version: 6 }
+  await assert.rejects(save.updateFormSchemas(future), isStale)
+  await assert.rejects(publish.publishForm(team, owner as any, future), isStale)
   assert.strictEqual(JSON.stringify(formOf(store, formId)), before)
 
   assert.strictEqual((await save.updateFormSchemas({ ...stale, version: 5 })).version, 6)
+}
+
+async function testConcurrentDraftWrites() {
+  const { store, owner, teamId, projectId } = await setup()
+  const formId = await store.addForm({
+    teamId,
+    projectId,
+    settings: { active: false, languages: ['fr'] },
+    version: 0
+  })
+  const { team } = await store.inForm(owner, formId)
+  const { save, publish, formService, userUpdates, translated } = publishSetup(store)
+  const rest = new RestApiService(
+    null,
+    null,
+    { findById: async () => owner } as any,
+    null,
+    formService as any,
+    null,
+    null,
+    null
+  )
+  const scopes = ['forms:write']
+  const principal = {
+    userId: owner.id,
+    scopes,
+    workspaces: new Map([[teamId, { scopes, projectIds: new Set([projectId]) }]])
+  } as any
+  const input = { formId, version: 0, drafts: [ending] }
+  const invalidVersion = (error: any) => error.response?.error === 'invalid_draft_version'
+
+  // Each read sees version zero before the first save commits.
+  await Promise.all([
+    save.updateFormSchemas({ ...input, drafts: [question] }),
+    assert.rejects(save.updateFormSchemas(input), invalidVersion),
+    assert.rejects(publish.publishForm(team, owner as any, input), invalidVersion),
+    assert.rejects(rest.updateDrafts(principal, formId, input), ConflictException),
+    assert.rejects(rest.publishForm(principal, formId, input), ConflictException)
+  ])
+  const form = formOf(store, formId)
+  assert.strictEqual(form.version, 1)
+  assert.deepStrictEqual(JSON.parse(form._drafts), [question])
+  assert.strictEqual(form.settings.active, false)
+  assert.deepStrictEqual(userUpdates, [])
+  assert.deepStrictEqual(translated, [])
 }
 
 async function testLogicEditsAreDraftsToo() {
@@ -745,6 +796,7 @@ async function run() {
   await testPublishingSucceedsWhenTranslationsCannotBeQueued()
   await testRepublishingKeepsTheFirstPublicationDate()
   await testStaleBuilderCannotSaveOrPublish()
+  await testConcurrentDraftWrites()
   await testLogicEditsAreDraftsToo()
   await testFormListIsPerProjectAndStatus()
   await testFormIsOutOfReachOutsideItsProject()

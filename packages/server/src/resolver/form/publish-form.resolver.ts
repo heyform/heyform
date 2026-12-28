@@ -1,5 +1,3 @@
-import { BadRequestException, HttpStatus } from '@nestjs/common'
-
 import { Auth, FormGuard, Team, User } from '@decorator'
 import { UpdateFormSchemasInput } from '@graphql'
 import { timestamp } from '@heyform-inc/utils'
@@ -10,6 +8,7 @@ import {
   Logger,
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
+  assertValidDraftVersion,
   assertValidFormNavigation,
   getTranslationTargetLanguages,
   sanitizeFormDrafts
@@ -34,13 +33,7 @@ export class PublishFormResolver {
   ): Promise<boolean> {
     const form = await this.formService.findById(input.formId)
 
-    if (form.version > input.version) {
-      throw new BadRequestException({
-        statusCode: HttpStatus.BAD_REQUEST,
-        error: 'invalid_draft_version',
-        message: 'The version provided is not valid'
-      })
-    }
+    assertValidDraftVersion(form?.version === input.version)
 
     const drafts = sanitizeFormDrafts(input.drafts)
     assertValidFormNavigation(drafts)
@@ -54,18 +47,19 @@ export class PublishFormResolver {
       ? await this.formService.reserveTranslations(team.id, user.id, targets)
       : []
 
-    if (!user.hasPublishedForm) {
-      await this.userService.update(user.id, {
-        publishedFormAt: timestamp()
-      })
-    }
-
     const result = await this.formService.publish(input.formId, form, {
       fields: drafts,
       logics,
       version: input.version,
       fieldsUpdatedAt: now
     })
+    assertValidDraftVersion(result)
+
+    if (!user.hasPublishedForm) {
+      await this.userService.update(user.id, {
+        publishedFormAt: now
+      })
+    }
 
     // Queued only after the new fields are saved, so the job translates what was just published.
     // The form is live by now and its outdated translations are cleared, so a queue failure

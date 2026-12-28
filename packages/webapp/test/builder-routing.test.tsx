@@ -17,6 +17,7 @@ import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
 import i18n from '../src/i18n'
 import { Builder as FormBuilder } from '../src/pages/form/Builder'
 import LogicModal from '../src/pages/form/Builder/LogicModal'
+import Action from '../src/pages/form/Builder/LogicModal/Action'
 import BuilderSync from '../src/pages/form/Builder/Sync'
 import { IState, StoreContext, storeReducer } from '../src/pages/form/Builder/store'
 import { useAppStore, useFormStore } from '../src/store'
@@ -37,6 +38,15 @@ const calculation: LogicPayload = {
 beforeEach(async () => {
   vi.useFakeTimers()
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
+  Object.assign(Element.prototype, { scrollIntoView: () => {} })
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  )
   await i18n.changeLanguage('en')
   useAppStore.setState({ modals: new Map() })
   useFormStore.setState({ form: { id: 'form', version: 1 } as any })
@@ -59,7 +69,7 @@ afterEach(async () => {
   vi.unstubAllGlobals()
 })
 
-async function mount({ allowOther = false } = {}) {
+async function mount({ allowOther = false, allowMultiple = false } = {}) {
   const initial: IState = {
     formId: 'form',
     locale: 'en',
@@ -76,6 +86,7 @@ async function mount({ allowOther = false } = {}) {
           kind: FieldKindEnum.MULTIPLE_CHOICE,
           properties: {
             allowOther,
+            allowMultiple,
             choices: [
               { id: 'motion', label: 'Motion' },
               { id: 'producer', label: 'Producer' }
@@ -152,6 +163,54 @@ async function choose(id: string, destination: string) {
     select.dispatchEvent(new Event('change', { bubbles: true }))
   })
 }
+
+test('adds a second choice to an existing equality condition when multiple answers are allowed', async () => {
+  await mount({ allowMultiple: true })
+  await click('Edit routing')
+  const trigger = document.querySelector<HTMLElement>('.rule-condition [aria-haspopup="dialog"]')
+  expect(trigger?.textContent).toContain('Motion')
+  await act(async () => trigger!.click())
+  await act(async () =>
+    document.querySelector<HTMLElement>('[cmdk-item][data-value="producer"]')!.click()
+  )
+  await click('Save changes')
+  await flushSave()
+  const saved = vi.mocked(FormService.updateFormSchemas).mock.calls.at(-1)![0]
+  expect(saved.logics![0].payloads[0].condition).toEqual({
+    comparison: 'is',
+    expected: ['motion', 'producer']
+  })
+})
+
+test('switching to Calculate sends the default operator as a string', async () => {
+  const onChange = vi.fn()
+  const field = { id: 'role', kind: FieldKindEnum.MULTIPLE_CHOICE, title: 'Role' }
+  await act(async () =>
+    root.render(
+      <Action
+        currentField={field}
+        fields={[field]}
+        variables={[{ id: 'score', name: 'Score', kind: 'number', value: 0 }]}
+        value={{ kind: ActionEnum.NAVIGATE, fieldId: 'end' }}
+        onChange={onChange}
+      />
+    )
+  )
+  async function enter(target: HTMLElement) {
+    await act(async () => {
+      target.focus()
+      target.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+    })
+  }
+  await enter(container.querySelector<HTMLElement>('[role="combobox"]')!)
+  const calculate = Array.from(document.querySelectorAll<HTMLElement>('[role="option"]')).find(
+    option => option.textContent === 'Calculate'
+  )
+  await enter(calculate!)
+  expect(onChange).toHaveBeenCalledWith(
+    expect.objectContaining({ kind: ActionEnum.CALCULATE, variable: 'score', operator: 'addition' })
+  )
+})
 
 test('enables, saves, reopens and disables answer branching without losing calculation rules', async () => {
   await mount()
@@ -256,14 +315,6 @@ test('keeps autosave active in the production Logic Flow tab and persists its co
     heyform: { device: { mobile: false }, enableGoogleFonts: false },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} })
   })
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      observe() {}
-      unobserve() {}
-      disconnect() {}
-    }
-  )
   const form = {
     id: 'form',
     name: 'Routing test',
