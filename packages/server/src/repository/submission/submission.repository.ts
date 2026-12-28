@@ -75,6 +75,7 @@ export abstract class SubmissionRepository {
   abstract maskAsPrivate(formId: string, submissionIds?: string[]): Promise<boolean>
   abstract deleteByIds(formId: string, submissionIds?: string[]): Promise<boolean>
   abstract deleteAll(formId: string | string[]): Promise<boolean>
+  abstract deletePrivateBefore(endAt: number): Promise<void>
   abstract updateCategory(options: UpdateCategoryOptions): Promise<boolean>
   abstract findByIds(formId: string, submissionIds: string[]): Promise<Submission[]>
   abstract createAnswer(submissionId: string, answer: Answer): Promise<boolean>

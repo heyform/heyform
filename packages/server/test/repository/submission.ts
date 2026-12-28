@@ -1,4 +1,8 @@
-import { FieldKindEnum, SubmissionCategoryEnum } from '@heyform-inc/shared-types-enums'
+import {
+  FieldKindEnum,
+  SubmissionCategoryEnum,
+  SubmissionStatusEnum
+} from '@heyform-inc/shared-types-enums'
 import Redis from 'ioredis'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
@@ -145,6 +149,15 @@ export async function submissionContract(
   assert.equal(await repo.updateAnswer('bad', answer), false)
   assert.equal(await repo.deleteByIds(formId, []), false)
   assert.equal(await repo.deleteByIds('missing', [second]), false)
+  const privateData = { formId, title: 'Private', status: SubmissionStatusEnum.PRIVATE }
+  const boundary = await repo.create({ ...privateData, endAt: 6 })
+  const recent = await repo.create({ ...privateData, endAt: 7 })
+  const unfinished = await repo.create(privateData)
+  await repo.deletePrivateBefore(6)
+  assert.equal(await repo.findById(first), null)
+  for (const id of [second, boundary, recent, unfinished]) {
+    assert.equal((await repo.findById(id)).id, id)
+  }
   assert.equal(await repo.deleteByIds(formId, [second]), true)
   assert.deepEqual(await repo.countByChoices(formId, limits), {})
   assert.equal(await repo.deleteAll([formId]), true)
