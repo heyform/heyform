@@ -37,6 +37,7 @@ let captchaRef: Any = null
 
 export const Renderer: FC<RendererProps> = ({ form: publicForm, query, locale, contactId }) => {
   const openTokenRef = useRef<string>('')
+  const [openedAt, setOpenedAt] = useState<number | null>(null)
   const passwordTokenRef = useRef<string>('')
   // A password-protected form arrives without its content, which unlocking it returns
   const [form, setForm] = useState(publicForm)
@@ -165,6 +166,9 @@ export const Renderer: FC<RendererProps> = ({ form: publicForm, query, locale, c
     sendMessageToParent('FORM_OPENED')
     trackPageApps(form.integrations, 'FORM_OPENED', pageAppContext)
     openTokenRef.current = await EndpointService.openForm(form.id)
+    if (form.settings?.enableTimeLimit) {
+      setOpenedAt(Date.now())
+    }
   }
 
   function handlePasswordFinish(passwordToken: string, unlockedForm: FormModel) {
@@ -299,6 +303,7 @@ export const Renderer: FC<RendererProps> = ({ form: publicForm, query, locale, c
 
       <FormRenderer
         form={form as Any}
+        openedAt={openedAt}
         query={query}
         locale={locale}
         stripeApiKey={(form as Any).stripe?.publishableKey}

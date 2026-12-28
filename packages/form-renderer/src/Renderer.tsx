@@ -3,7 +3,7 @@ import * as Tooltip from '@radix-ui/react-tooltip'
 import clsx from 'clsx'
 import i18n from 'i18next'
 import type { FC } from 'react'
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 
 import { calculateProgress, getRespondentFields } from './utils'
 import { getLocaleTranslation, getSourceLanguage, normalizeLanguage } from './utils/language'
@@ -12,7 +12,7 @@ import { helper, nanoid } from '@heyform-inc/utils'
 
 import { ClosedMessage } from './blocks/ClosedMessage'
 import { SuspendedMessage } from './blocks/SuspendedMessage'
-import type { IState, IStripe, ISubmitResult } from './store'
+import type { IState, IStripe, ISubmission, ISubmitResult } from './store'
 import { StoreContext, StoreReducer, getStorage } from './store'
 import { getTheme } from './theme'
 import type { IFormModel } from './typings'
@@ -22,6 +22,8 @@ import { Sidebar } from './views/Sidebar'
 export interface FormRendererProps {
   className?: string
   form: IFormModel
+  // Milliseconds when the open token arrived. Null waits for it, previews omit it.
+  openedAt?: number | null
   locale: string
   query?: Record<string, any>
   stripeApiKey?: string
@@ -114,6 +116,7 @@ function initStore(
 export const FormRenderer: FC<FormRendererProps> = ({
   className,
   form,
+  openedAt,
   locale: requestedLocale,
   query = {},
   autoSave = false,
@@ -188,7 +191,9 @@ export const FormRenderer: FC<FormRendererProps> = ({
       query
     ]
   )
-  const [state, dispatch] = useReducer(StoreReducer, memoState)
+  const [store, dispatch] = useReducer(StoreReducer, memoState)
+  const submissionRef = useRef<ISubmission>({})
+  const state = { ...store, openedAt, submissionRef }
 
   useEffect(() => {
     dispatch({ type: 'setLocale', payload: { locale } })
