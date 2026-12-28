@@ -12,7 +12,7 @@ import { Loader } from './Loader'
 interface PasswordCheckProps {
   form: FormModel
   locale: string
-  onFinish: (passwordToken: string) => void
+  onFinish: (passwordToken: string, form: FormModel) => void
 }
 
 export const PasswordCheck = ({ form, locale, onFinish }: PasswordCheckProps) => {
@@ -32,8 +32,11 @@ export const PasswordCheck = ({ form, locale, onFinish }: PasswordCheckProps) =>
     setError(undefined)
 
     try {
-      const passwordToken = await EndpointService.verifyFormPassword(form.id, values.password)
-      onFinish(passwordToken)
+      const { passwordToken, form: unlockedForm } = await EndpointService.unlockPublicForm(
+        form.id,
+        values.password
+      )
+      onFinish(passwordToken, unlockedForm)
     } catch (err) {
       setError(
         err instanceof Error && err.message === 'The password does not match'

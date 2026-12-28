@@ -1418,6 +1418,15 @@ export class PublicFormType extends FormType {
 }
 
 @ObjectType()
+export class UnlockPublicFormType {
+  @Field()
+  passwordToken: string
+
+  @Field(type => PublicFormType)
+  form: PublicFormType
+}
+
+@ObjectType()
 export class SearchFormType {
   @Field({ nullable: true })
   teamId?: string

@@ -1,4 +1,4 @@
-import { HiddenFieldAnswer } from '@heyform-inc/shared-types-enums'
+import { FormModel, HiddenFieldAnswer } from '@heyform-inc/shared-types-enums'
 
 import { axios } from '../utils/axios'
 
@@ -6,8 +6,100 @@ const OPEN_FORM_GQL = `query openForm($input: OpenFormInput!) {
   openForm(input: $input)
 }`
 
-const VERIFY_FORM_PASSWORD_GQL = `query verifyFormPassword($input: VerifyPasswordInput!) {
-  verifyFormPassword(input: $input)
+// The publicForm selection, which a locked form leaves out until its password is checked
+const UNLOCK_PUBLIC_FORM_GQL = `query unlockPublicForm($input: VerifyPasswordInput!) {
+  unlockPublicForm(input: $input) {
+    passwordToken
+    form {
+      id
+      teamId
+      memberId
+      name
+      description
+      interactiveMode
+      kind
+      stripe {
+        accountId
+        publishableKey
+      }
+      settings {
+        captchaKind
+        googleRecaptchaKey
+        active
+        enableExpirationDate
+        expirationTimeZone
+        enabledAt
+        closedAt
+        enableTimeLimit
+        timeLimit
+        filterSpam
+        allowArchive
+        generatePseudonymId
+        password
+        requirePassword
+        enableQuotaLimit
+        quotaLimit
+        enableIpLimit
+        ipLimitCount
+        ipLimitTime
+        enableProgress
+        enableQuestionList
+        enableNavigationArrows
+        enableAutoAdvance
+        enableSubmitButtonText
+        submitButtonText
+        enableLanguageSwitcher
+        openLinksInNewTab
+        locale
+        sourceLanguage
+        languages
+        enableClosedMessage
+        closedFormTitle
+        closedFormDescription
+        removeBranding
+      }
+      drafts {
+        id
+        nextFieldId
+        title
+        titleSchema
+        description
+        kind
+        validations
+        properties
+        layout
+      }
+      fields {
+        id
+        nextFieldId
+        title
+        titleSchema
+        description
+        kind
+        validations
+        properties
+        layout
+      }
+      translations
+      hiddenFields {
+        id
+        name
+      }
+      logics
+      variables
+      fieldsUpdatedAt
+      themeSettings {
+        logo
+        favicon
+        theme
+      }
+      retentionAt
+      suspended
+      isDraft
+      status
+      integrations
+    }
+  }
 }`
 
 const UPLOAD_FILE_TOKEN_GQL = `mutation uploadFileToken($input: UploadFormFileInput!) {
@@ -38,9 +130,12 @@ export class EndpointService {
     return result.openForm
   }
 
-  static async verifyFormPassword(formId: string, password: string): Promise<string> {
+  static async unlockPublicForm(
+    formId: string,
+    password: string
+  ): Promise<{ passwordToken: string; form: FormModel }> {
     const result = await axios({
-      query: VERIFY_FORM_PASSWORD_GQL,
+      query: UNLOCK_PUBLIC_FORM_GQL,
       variables: {
         input: {
           formId,
@@ -48,7 +143,7 @@ export class EndpointService {
         }
       }
     })
-    return result.verifyFormPassword
+    return result.unlockPublicForm
   }
 
   static async uploadFileToken(
