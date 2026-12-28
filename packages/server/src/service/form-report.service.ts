@@ -1,4 +1,10 @@
-import { AnswerValue, FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import {
+  AnswerValue,
+  CHOICES_FIELD_KINDS,
+  FieldKindEnum,
+  QUESTION_FIELD_KINDS,
+  RATING_FIELD_KINDS
+} from '@heyform-inc/shared-types-enums'
 import { InjectQueue } from '@nestjs/bull'
 import { Injectable } from '@nestjs/common'
 import { Queue } from 'bull'
@@ -7,9 +13,9 @@ import { FormService } from './form.service'
 import { RedisService } from './redis.service'
 import { SubmissionService } from './submission.service'
 import { FORM_REPORT_RATE } from '@environments'
-import { OTHER_CHOICE_ID, flattenFields } from '@heyform-inc/answer-utils'
+import { OTHER_CHOICE_ID, flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
-import { FormReportResponse } from '@model'
+import { FormModel, FormReportResponse } from '@model'
 import { OTHER_REPORT_FIELD_KINDS } from '@utils'
 
 import { FormReportRepository } from '../repository/form/form-report.repository'
@@ -37,6 +43,60 @@ export class FormReportService {
 
   public async findById(formId: string) {
     return this.repository.findByForm(formId)
+  }
+
+  // The stored report in words: published questions with their titles and choice labels
+  public async describe(form: Pick<FormModel, 'id' | 'fields'>) {
+    const responses = (await this.findById(form.id))?.responses ?? []
+    const questions = flattenFields(form.fields)
+      .filter(field => QUESTION_FIELD_KINDS.includes(field.kind))
+      .map(field => {
+        const row = responses.find(response => response.id === field.id)
+        const counts = row?.chooses ?? []
+        const question = {
+          id: field.id,
+          kind: field.kind,
+          title: helper.isArray(field.title)
+            ? htmlUtils.plain(htmlUtils.serialize(field.title))
+            : String(field.title ?? ''),
+          answered: row?.count ?? 0
+        }
+
+        if (RATING_FIELD_KINDS.includes(field.kind)) {
+          return {
+            ...question,
+            average: row?.average ?? 0,
+            // Counts are stored at the index of their score, with gaps for unused scores
+            scores: Array.from(counts as unknown as (number | null)[], (count, score) => ({
+              score,
+              count: count ?? 0
+            })).filter(({ count }) => count > 0)
+          }
+        }
+
+        if (field.kind === FieldKindEnum.YES_NO || CHOICES_FIELD_KINDS.includes(field.kind)) {
+          const countOf = (id: string) => counts.find(choice => choice?.id === id)?.count ?? 0
+          const other = countOf(OTHER_CHOICE_ID)
+
+          return {
+            ...question,
+            choices: [
+              ...(field.properties?.choices ?? []).map(({ id, label }) => ({
+                id,
+                label,
+                count: countOf(id)
+              })),
+              ...(other > 0 || field.properties?.allowOther
+                ? [{ id: OTHER_CHOICE_ID, label: 'Other', count: other }]
+                : [])
+            ]
+          }
+        }
+
+        return question
+      })
+
+    return { total: responses[0]?.total ?? 0, questions }
   }
 
   public async addQueue(formId: string): Promise<void> {

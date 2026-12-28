@@ -2,8 +2,13 @@ import { Injectable } from '@nestjs/common'
 
 import { RedisService } from './redis.service'
 import { SubmissionService } from './submission.service'
-import { date, helper } from '@heyform-inc/utils'
-import { clearFormAnalyticCache } from '@model'
+import { date, helper, parseJson } from '@heyform-inc/utils'
+import {
+  FormAnalyticRangeEnum,
+  clearFormAnalyticCache,
+  formAnalyticCacheKey,
+  getFormAnalyticCacheGeneration
+} from '@model'
 
 import { FormAnalyticRepository } from '../repository/form/form-analytic.repository'
 
@@ -20,6 +25,45 @@ interface FormAnalyticResult {
   avgAverageTime: number
 }
 
+interface FormAnalyticChange {
+  value: number
+  change?: number
+}
+
+export interface FormAnalyticOverview {
+  totalVisits: FormAnalyticChange
+  submissionCount: FormAnalyticChange
+  completeRate: FormAnalyticChange
+  averageTime: FormAnalyticChange
+}
+
+function getChanges(prev: number, next: number, isInteger = true) {
+  const result: FormAnalyticChange = {
+    value: isInteger ? Math.ceil(next) : next
+  }
+
+  if (helper.isValid(prev)) {
+    const p = prev || 1
+    result.change = Math.round(((next - p) * 100) / p)
+  }
+
+  return result
+}
+
+function getRate(totalVisits: number, submissionCount: number) {
+  if (helper.isNil(totalVisits) || helper.isNil(submissionCount)) {
+    return
+  }
+
+  if (totalVisits > 0 && submissionCount > 0) {
+    return Math.min(100, 100 * (submissionCount / totalVisits))
+  } else if (totalVisits < 1 && submissionCount > 1) {
+    return 100
+  } else {
+    return 0
+  }
+}
+
 @Injectable()
 export class FormAnalyticService {
   constructor(
@@ -27,6 +71,88 @@ export class FormAnalyticService {
     private readonly submissionService: SubmissionService,
     private readonly redisService: RedisService
   ) {}
+
+  // The numbers on the Analytics page: the range ending today, and the change from the range before
+  public async overview(
+    formId: string,
+    range: FormAnalyticRangeEnum
+  ): Promise<FormAnalyticOverview> {
+    // Read the generation before computing: if a visit or submission bumps it
+    // meanwhile, this result is cached under the old generation and never read.
+    const generation = await getFormAnalyticCacheGeneration(this.redisService, formId)
+    const key = formAnalyticCacheKey(formId, range, generation)
+    const cache = await this.redisService.get(key)
+
+    if (helper.isValid(cache)) {
+      return parseJson(cache)
+    }
+
+    const now = date().endOf('day')
+    let startAt: Date
+    let prevStartAt: Date
+
+    switch (range) {
+      case FormAnalyticRangeEnum.WEEK:
+        startAt = now.subtract(7, 'days').startOf('day').toDate()
+        prevStartAt = now.subtract(14, 'days').startOf('day').toDate()
+        break
+
+      case FormAnalyticRangeEnum.MONTH:
+        startAt = now.subtract(1, 'months').startOf('day').toDate()
+        prevStartAt = now.subtract(2, 'months').startOf('day').toDate()
+        break
+
+      case FormAnalyticRangeEnum.THREE_MONTH:
+        startAt = now.subtract(3, 'months').startOf('day').toDate()
+        prevStartAt = now.subtract(6, 'months').startOf('day').toDate()
+        break
+
+      case FormAnalyticRangeEnum.SIX_MONTH:
+        startAt = now.subtract(6, 'months').startOf('day').toDate()
+        prevStartAt = now.subtract(12, 'months').startOf('day').toDate()
+        break
+
+      case FormAnalyticRangeEnum.YEAR:
+        startAt = now.subtract(1, 'years').startOf('day').toDate()
+        prevStartAt = now.subtract(2, 'years').startOf('day').toDate()
+        break
+    }
+
+    const [prev, next] = await Promise.all([
+      this.summary({
+        formId,
+        startAt: prevStartAt,
+        endAt: startAt
+      }),
+      this.summary({
+        formId,
+        startAt,
+        endAt: now.toDate(),
+        isNext: true
+      })
+    ])
+
+    const prevRate = getRate(prev.avgTotalVisits, prev.avgSubmissionCount)
+    const nextRate = getRate(next.avgTotalVisits, next.avgSubmissionCount)
+
+    const result = {
+      totalVisits: getChanges(prev.avgTotalVisits, next.avgTotalVisits),
+      submissionCount: getChanges(prev.avgSubmissionCount, next.avgSubmissionCount),
+      completeRate: {
+        value: nextRate,
+        change: prevRate ? nextRate - prevRate : undefined
+      },
+      averageTime: getChanges(prev.avgAverageTime, next.avgAverageTime, false)
+    }
+
+    await this.redisService.set({
+      key,
+      value: JSON.stringify(result),
+      duration: '10m'
+    })
+
+    return result
+  }
 
   public async summary({ formId, startAt, endAt, isNext }: FormAnalyticOptions) {
     const [avgTotalVisits, result] = await Promise.all([

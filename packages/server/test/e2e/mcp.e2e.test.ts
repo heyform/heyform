@@ -65,7 +65,14 @@ export function build(baseUrl: string) {
     const list = await mcp('tools/list', {})
     assert.strictEqual(list.status, 200)
     const names = list.body.result.tools.map((t: any) => t.name)
-    for (const name of ['list_workspaces', 'get_form', 'publish_form', 'list_submissions'])
+    for (const name of [
+      'list_workspaces',
+      'get_form',
+      'publish_form',
+      'list_submissions',
+      'get_form_analytics',
+      'get_form_report'
+    ])
       assert.ok(names.includes(name), `tool ${name} is listed`)
   })
 
@@ -162,6 +169,35 @@ export function build(baseUrl: string) {
     })
     const list = await ok('list_submissions', { formId, page: 1, limit: 1 })
     assert.strictEqual(list.total, 1)
+
+    const today = new Date().toISOString().slice(0, 10)
+    const search = async (args: Record<string, unknown>) =>
+      (await ok('list_submissions', { formId, ...args })).total
+    assert.strictEqual(await search({ query: 'aDA' }), 1)
+    assert.strictEqual(await search({ query: 'ada', fieldId, category: 'inbox' }), 1)
+    assert.strictEqual(await search({ query: 'nobody' }), 0)
+    assert.strictEqual(await search({ category: 'spam' }), 0)
+    assert.strictEqual(await search({ startDate: '2020-01-01', endDate: '2020-12-31' }), 0)
+    assert.strictEqual(await search({ startDate: '2020-01-01' }), 1)
+    assert.strictEqual(await search({ endDate: '2020-01-01' }), 0)
+    const badDate = await callTool('list_submissions', { formId, startDate: today + 'T00:00' })
+    assert.strictEqual(badDate.data.statusCode, 400)
+
+    const analytics = await ok('get_form_analytics', { formId })
+    assert.strictEqual(analytics.totalVisits.value, 1)
+    assert.strictEqual(analytics.submissionCount.value, 1)
+    assert.strictEqual(analytics.completeRate.value, 100)
+
+    // The report is built in the background after a submission
+    let report = await ok('get_form_report', { formId })
+    for (let tries = 0; report.total === 0 && tries < 50; tries += 1) {
+      await new Promise(resolve => setTimeout(resolve, 100))
+      report = await ok('get_form_report', { formId })
+    }
+    assert.deepStrictEqual(report, {
+      total: 1,
+      questions: [{ id: fieldId, kind: 'short_text', title: 'Name?', answered: 1 }]
+    })
     const submissionId = list.submissions[0].id
     await ok('update_submission_answer', { formId, submissionId, fieldId, value: 'Grace' })
     const submission = await ok('get_submission', { formId, submissionId })

@@ -370,6 +370,7 @@ export function build(baseUrl: string) {
       op: 'formAnalytic',
       query: FORM_ANALYTIC_GQL,
       buildVars: c => ({ input: { formId: c.formId, range: '7d' } }),
+      rest: c => ({ method: 'GET', path: `/forms/${c.formId}/analytics?range=7d` }),
       expected: ok({
         all: 'ok',
         teamOnly: 'error',

@@ -14,6 +14,7 @@ import {
   gte,
   inArray,
   isNull,
+  lt,
   lte,
   ne,
   sql
@@ -106,12 +107,19 @@ export class MysqlSubmissionRepository extends SubmissionRepository {
       ? ((await this.rows(and(eq(s.id, key), eq(forms.uid, formId)), 1, 1))[0] ?? null)
       : null
   }
-  private publicFilter({ category, labelId }: FindSubmissionOptions) {
+  private publicFilter({
+    category,
+    labelId,
+    submittedFrom,
+    submittedBefore
+  }: FindSubmissionOptions) {
     // Mongo retains the unknown labels filter. Schema-written records have no labels.
     return and(
       publicRows,
       helper.isValid(category) ? eq(s.category, category) : undefined,
-      helper.isValid(labelId) ? sql`false` : undefined
+      helper.isValid(labelId) ? sql`false` : undefined,
+      submittedFrom === undefined ? undefined : gte(s.endAt, submittedFrom),
+      submittedBefore === undefined ? undefined : lt(s.endAt, submittedBefore)
     )
   }
   findAll(options: FindSubmissionOptions) {

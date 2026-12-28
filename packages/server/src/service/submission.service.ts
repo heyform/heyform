@@ -1,6 +1,7 @@
 import { Answer } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common'
 
+import { answerToText } from './export-file.service'
 import { FormService } from './form.service'
 import { RedisService } from './redis.service'
 import { date, nanoidCustomAlphabet } from '@heyform-inc/utils'
@@ -19,6 +20,7 @@ import {
 const PSEUDONYM_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const PSEUDONYM_ID_LENGTH = 8
 const PSEUDONYM_ID_MAX_ATTEMPTS = 5
+const SEARCH_BATCH_SIZE = 500
 
 export function generatePseudonymId(): string {
   const value = nanoidCustomAlphabet(PSEUDONYM_ID_ALPHABET, PSEUDONYM_ID_LENGTH)
@@ -48,6 +50,36 @@ export class SubmissionService {
   async findAll(options: FindSubmissionOptions) {
     const rows = await this.repository.findAll(options)
     return rows.map(row => ({ ...row, toJSON: () => row }))
+  }
+
+  // A page of the submissions with an answer that contains the text, and how many match in all.
+  // Answers are compared as the text people see: a choice is stored as an ID and only its label
+  // is searchable, which no database query can do. So this reads the submissions in batches.
+  async search(options: FindSubmissionOptions, text: string, fieldId?: string) {
+    const { page = 1, limit = 30, ...filter } = options
+    const needle = text.toLowerCase()
+    const skip = (page - 1) * limit
+    const submissions: Awaited<ReturnType<SubmissionService['findAll']>> = []
+    let total = 0
+
+    for (let batch = 1; ; batch += 1) {
+      const rows = await this.findAll({ ...filter, page: batch, limit: SEARCH_BATCH_SIZE })
+
+      for (const row of rows) {
+        const matches = row.answers.some(
+          answer =>
+            (!fieldId || answer.id === fieldId) &&
+            answerToText(answer).toLowerCase().includes(needle)
+        )
+
+        if (matches) {
+          if (total >= skip && submissions.length < limit) submissions.push(row)
+          total += 1
+        }
+      }
+
+      if (rows.length < SEARCH_BATCH_SIZE) return { total, submissions }
+    }
   }
 
   async countAllWithFieldId(formId: string, fieldId: string, otherOnly?: boolean) {
