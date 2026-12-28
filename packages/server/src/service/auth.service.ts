@@ -371,7 +371,7 @@ export class AuthService {
     const cooldownKey = `cooldown:${key}`
     const dailyLimitKey = `limit:day:${key}`
     const now = timestamp()
-    const cooldownMs = hs(VERIFY_EMAIL_RESEND_COOLDOWN)
+    const cooldownSeconds = hs(VERIFY_EMAIL_RESEND_COOLDOWN)
     const dailyCount = parseNumber(await this.redisService.get(dailyLimitKey), 0)
 
     if (dailyCount >= VERIFY_EMAIL_RESEND_DAILY_LIMIT) {
@@ -381,7 +381,7 @@ export class AuthService {
     const cooldownUntil = parseNumber(await this.redisService.get(cooldownKey), 0)
 
     if (cooldownUntil > now) {
-      const waitSeconds = Math.ceil((cooldownUntil - now) / 1000)
+      const waitSeconds = cooldownUntil - now
       const unit = waitSeconds === 1 ? 'second' : 'seconds'
       throw new ForbiddenException(
         `Please wait ${waitSeconds} ${unit} before requesting another code email.`
@@ -401,7 +401,7 @@ export class AuthService {
 
     await this.redisService.set({
       key: cooldownKey,
-      value: now + cooldownMs,
+      value: now + cooldownSeconds,
       duration: VERIFY_EMAIL_RESEND_COOLDOWN
     })
 

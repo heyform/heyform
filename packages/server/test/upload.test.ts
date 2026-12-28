@@ -108,6 +108,7 @@ async function testUploadAdmissionAndDistributedQuota() {
       rateLimitKeys.push(key)
     }
   }
+  let user: Record<string, boolean> | null = { isEmailVerified: true }
   const authenticatedController = new UploadController(
     {
       getSession: () => ({ deviceId: 'device_1', id: 'session_1' }),
@@ -115,14 +116,34 @@ async function testUploadAdmissionAndDistributedQuota() {
     } as any,
     {} as any,
     {} as any,
-    redisService as any
+    redisService as any,
+    { findById: async () => user } as any
   )
 
-  await (authenticatedController as any).assertUploadAllowed({
+  const req = {
     cookies: {},
     get: (name: string) => (name === 'x-device-id' ? 'device_1' : undefined),
     query: {}
-  })
+  }
+  await (authenticatedController as any).assertUploadAllowed(req)
+  const environments = require('@environments')
+  const original = environments.VERIFY_USER_EMAIL
+  environments.VERIFY_USER_EMAIL = true
+  try {
+    for (user of [
+      null,
+      { isEmailVerified: true, isBlocked: true },
+      { isEmailVerified: true, isDeletionScheduled: true },
+      { isEmailVerified: false }
+    ]) {
+      await assert.rejects(
+        (authenticatedController as any).assertUploadAllowed(req),
+        /Invalid upload context/
+      )
+    }
+  } finally {
+    environments.VERIFY_USER_EMAIL = original
+  }
   assert.strictEqual(rateLimitKeys.length, 1)
   assert.match(rateLimitKeys[0], /^upload:session:/)
 
@@ -146,7 +167,8 @@ async function testUploadAdmissionAndDistributedQuota() {
         suspended: false
       })
     } as any,
-    redisService as any
+    redisService as any,
+    {} as any
   )
   const headers: Record<string, string> = {
     'x-heyform-field-id': 'file_1',

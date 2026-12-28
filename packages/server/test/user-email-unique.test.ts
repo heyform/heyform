@@ -104,6 +104,7 @@ async function testUpdateEmailRejectsAnEmailTakenAfterTheCheck() {
   const user = {
     id: 'user_1',
     email: 'old@heyform.net',
+    isEmailVerified: true,
     password: await passwordHash('Passw0rd!', 10)
   }
   const authService = {
@@ -119,7 +120,7 @@ async function testUpdateEmailRejectsAnEmailTakenAfterTheCheck() {
       throw duplicateEmail()
     }
   }
-  const resolver = new UpdateEmailResolver(authService as any, userService as any)
+  const resolver = new UpdateEmailResolver(authService as any, userService as any, {} as any)
 
   await assert.rejects(
     () =>
