@@ -347,6 +347,12 @@ export class MysqlSubmissionRepository extends SubmissionRepository {
   deleteAll(formId: string | string[]) {
     return this.remove(this.selection([formId].flat()))
   }
+  async deletePrivateBefore(endAt: number) {
+    // Both submission_answers and integration_records cascade on delete.
+    await this.db
+      .delete(s)
+      .where(and(eq(s.status, SubmissionStatusEnum.PRIVATE), lt(s.endAt, endAt)))
+  }
   async updateCategory({ formId, submissionIds, category }: UpdateCategoryOptions) {
     const [result] = await this.db
       .update(s)

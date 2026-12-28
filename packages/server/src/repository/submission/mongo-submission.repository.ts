@@ -303,6 +303,26 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     return (result.deletedCount ?? 0) > 0
   }
 
+  async deletePrivateBefore(endAt: number) {
+    const expired = { status: SubmissionStatusEnum.PRIVATE, endAt: { $lt: endAt } }
+    const records = this.submissionModel.db.model(
+      IntegrationRecordModel.name,
+      IntegrationRecordSchema
+    )
+    // Match SQL's cascade without loading the entire backlog into memory.
+    await this.submissionModel
+      .find(expired, { _id: 1 })
+      .cursor()
+      .eachAsync(
+        async rows => {
+          const ids = rows.map(row => row.id)
+          await records.deleteMany({ submissionId: { $in: ids } })
+          await this.submissionModel.deleteMany({ ...expired, _id: { $in: ids } })
+        },
+        { batchSize: 1000 }
+      )
+  }
+
   public async updateCategory({
     formId,
     submissionIds,
