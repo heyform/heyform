@@ -107,7 +107,9 @@ export class UploadController {
     }
 
     const token = this.endpointService.decryptToken(openToken)
-    this.endpointService.assertOpenToken(token, formId, form.settings, timestamp())
+    this.endpointService.assertOpenToken(token, formId, form.settings, timestamp(), {
+      allowTimeUpGrace: true
+    })
 
     if (!isAllowedUploadField(form, fieldId)) {
       throw new BadRequestException('The upload field is not allowed')

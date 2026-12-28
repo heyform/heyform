@@ -1,23 +1,25 @@
 import type { FC } from 'react'
-import { useCallback } from 'react'
 
 import { getEndingRouteFields, sendMessageToParent } from '../utils'
 import { resolveEnding } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Countdown } from '../components/Countdown'
-import { useStore } from '../store'
+import { startSubmission, useStore } from '../store'
 import { Progress } from './Progress'
 
 export const Header: FC = () => {
   const { state, dispatch } = useStore()
 
   async function handleCountdownEnd() {
+    if (!startSubmission(state)) return
+
+    const values = { ...state.values, ...state.submissionRef?.current.getActiveAnswer?.() }
     const ending = resolveEnding(
       getEndingRouteFields(state.allFields, state.thankYouFields),
       state.logics,
       state.parameters,
-      state.values,
+      values,
       true
     )
     const isDiscarded = !!ending?.properties?.discardSubmission
@@ -27,8 +29,14 @@ export const Header: FC = () => {
     let pseudonymId: string | undefined
 
     if (!isDiscarded) {
-      const submitResult = await state.onSubmit?.(state.values, true)
-      pseudonymId = submitResult ? submitResult.pseudonymId : undefined
+      try {
+        const submitResult = await state.onSubmit?.(values, true)
+        pseudonymId = submitResult ? submitResult.pseudonymId : undefined
+      } catch (err) {
+        if (state.submissionRef) state.submissionRef.current.locked = false
+        console.error(err)
+        return
+      }
 
       // Keep the embed open while it shows a response ID, so the respondent can note it down
       if (helper.isTrue(state.query.hideAfterSubmit) && !pseudonymId) {
@@ -47,8 +55,6 @@ export const Header: FC = () => {
     })
   }
 
-  const handleCountdownEndCallback = useCallback(handleCountdownEnd, [state.values])
-
   return (
     <div className="heyform-header">
       <div className="heyform-header-wrapper">
@@ -61,9 +67,15 @@ export const Header: FC = () => {
         </div>
 
         <div className="heyform-header-right">
-          {state.settings?.enableTimeLimit && state.settings.timeLimit && (
-            <Countdown settings={state.settings!} onEnd={handleCountdownEndCallback} />
-          )}
+          {state.settings?.enableTimeLimit &&
+            state.settings.timeLimit &&
+            state.openedAt !== null && (
+              <Countdown
+                settings={state.settings}
+                openedAt={state.openedAt}
+                onEnd={handleCountdownEnd}
+              />
+            )}
           {state.settings?.enableProgress && <Progress />}
         </div>
       </div>

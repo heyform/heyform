@@ -7,7 +7,7 @@ import type {
   Logic,
   Variable
 } from '@heyform-inc/shared-types-enums'
-import { useContext } from 'react'
+import { type MutableRefObject, useContext } from 'react'
 
 import {
   LRU,
@@ -121,8 +121,15 @@ export interface ISubmitResult {
   pseudonymId?: string
 }
 
+export interface ISubmission {
+  locked?: boolean
+  getActiveAnswer?: () => AnyMap
+}
+
 export interface IState {
   formId: string
+  openedAt?: number | null
+  submissionRef?: MutableRefObject<ISubmission>
   instanceId: string
   welcomeField?: IFormField
   thankYouFieldId?: string
@@ -171,6 +178,14 @@ export interface IState {
     isPartial?: boolean,
     stripe?: IStripe
   ) => Promise<ISubmitResult | void>
+}
+
+// Both submit paths can run before React renders a dispatched state change.
+// Keep the lock through success and only release it on failure.
+export function startSubmission(state: IState) {
+  if (state.isSubmitted || state.submissionRef?.current.locked) return false
+  if (state.submissionRef) state.submissionRef.current.locked = true
+  return true
 }
 
 const actions: any = {

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 
 interface CountdownProps {
   settings: FormSettings
+  openedAt?: number
   onEnd?: () => void
 }
 
@@ -18,30 +19,29 @@ function parseTime(t: number) {
     .join(':')
 }
 
-export const Countdown: FC<CountdownProps> = ({ settings, onEnd }) => {
-  const [timeLimit, setTimeLimit] = useState(settings.timeLimit!)
-  const timer = useRef<ReturnType<typeof setInterval> | undefined>(undefined)
-
-  function stopTimer() {
-    if (timer.current) {
-      clearInterval(timer.current)
-    }
-  }
+export const Countdown: FC<CountdownProps> = ({ settings, openedAt, onEnd }) => {
+  const [mountedAt] = useState(Date.now)
+  const deadline = (openedAt ?? mountedAt) + settings.timeLimit! * 1000
+  const [remainingMs, setRemainingMs] = useState(deadline - mountedAt)
+  const onEndRef = useRef(onEnd)
+  onEndRef.current = onEnd
 
   useEffect(() => {
-    if (timeLimit < 1) {
-      stopTimer()
-      onEnd?.()
+    let timer: ReturnType<typeof setTimeout>
+
+    function tick() {
+      const ms = deadline - Date.now()
+      setRemainingMs(ms)
+      if (ms <= 0) return onEndRef.current?.()
+
+      // Align ticks with the original deadline, even after a delayed mount or a throttled tab.
+      timer = setTimeout(tick, ms % 1000 || 1000)
     }
-  }, [timeLimit])
 
-  useEffect(() => {
-    timer.current = setInterval(() => {
-      setTimeLimit(t => t - 1)
-    }, 1000)
+    tick()
+    return () => clearTimeout(timer)
+  }, [deadline])
 
-    return stopTimer
-  }, [])
-
-  return <div className="heyform-countdown">{parseTime(timeLimit)}</div>
+  const remaining = Math.max(0, Math.ceil(remainingMs / 1000))
+  return <div className="heyform-countdown">{parseTime(remaining)}</div>
 }

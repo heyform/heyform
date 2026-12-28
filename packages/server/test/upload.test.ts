@@ -8,6 +8,7 @@ import {
   sanitizeUploadFilename
 } from '../src/config/upload'
 import { UploadController } from '../src/controller/upload.controller'
+import { TIME_LIMIT_GRACE_SECONDS, assertOpenToken } from '../src/utils/endpoint'
 import { isAllowedUploadField } from '../src/utils/upload'
 
 function testAllowsOnlyUploadAndSignatureFields() {
@@ -146,21 +147,23 @@ async function testUploadAdmissionAndDistributedQuota() {
   assert.strictEqual(rateLimitKeys.length, 1)
   assert.match(rateLimitKeys[0], /^upload:session:/)
 
-  let assertedToken = false
+  const timeLimit = 60
+  let openedAgo = timeLimit + 1
   const anonymousController = new UploadController(
     {
       getSession: () => undefined
     } as any,
     {
-      assertOpenToken: () => {
-        assertedToken = true
-      },
-      decryptToken: () => ({ formId: 'form_1', timestamp: Math.floor(Date.now() / 1_000) })
+      assertOpenToken,
+      decryptToken: () => ({
+        formId: 'form_1',
+        timestamp: Math.floor(Date.now() / 1_000) - openedAgo
+      })
     } as any,
     {
       findById: async () => ({
         fields: [{ id: 'file_1', kind: FieldKindEnum.FILE_UPLOAD }],
-        settings: { active: true },
+        settings: { active: true, enableTimeLimit: true, timeLimit },
         suspended: false
       })
     } as any,
@@ -173,12 +176,18 @@ async function testUploadAdmissionAndDistributedQuota() {
     'x-heyform-open-token': 'encrypted_token'
   }
 
-  await (anonymousController as any).assertUploadAllowed({
+  const request = {
     cookies: {},
     get: (name: string) => headers[name],
     query: {}
-  })
-  assert.strictEqual(assertedToken, true)
+  }
+
+  await (anonymousController as any).assertUploadAllowed(request)
+  openedAgo += TIME_LIMIT_GRACE_SECONDS
+  await assert.rejects(
+    (anonymousController as any).assertUploadAllowed(request),
+    /time limit has expired/
+  )
   assert.strictEqual(rateLimitKeys.filter(key => key === 'upload:form:form_1').length, 1)
   assert.strictEqual(rateLimitKeys.filter(key => key.startsWith('upload:token:')).length, 1)
 }

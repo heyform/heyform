@@ -27,7 +27,7 @@ import {
 import { clone, helper } from '@heyform-inc/utils'
 
 import { Submit } from '../components'
-import { removeStorage, useStore } from '../store'
+import { removeStorage, startSubmission, useStore } from '../store'
 
 interface FormProps extends RCFormProps {
   field: FormField
@@ -62,8 +62,22 @@ export const Form: FC<FormProps> = ({
   const autoSubmitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
   // A question sliding out after the respondent moved on still hears its choice shortcuts, so
   // only the question on screen moves the form on
-  const isActiveRef = useRef(false)
-  isActiveRef.current = state.fields[state.scrollIndex!]?.id === field.id
+  const isActive = state.fields[state.scrollIndex!]?.id === field.id
+  const isActiveRef = useRef(isActive)
+  isActiveRef.current = isActive
+
+  useEffect(() => {
+    const submission = state.submissionRef?.current
+    if (!submission || !state.settings?.enableTimeLimit || !isActive) return
+
+    submission.getActiveAnswer = () => {
+      const values = form.getFieldsValue()
+      return { [field.id]: getValues ? getValues(values) : values }
+    }
+    return () => {
+      delete submission.getActiveAnswer
+    }
+  }, [state.submissionRef, state.settings?.enableTimeLimit, isActive, field.id, form, getValues])
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),
@@ -140,7 +154,7 @@ export const Form: FC<FormProps> = ({
     const isPartialSubmission = state.isScrollNextDisabled && !isTouched
 
     if (isLastField || isPartialSubmission) {
-      if (loading) {
+      if (loading || !startSubmission(state)) {
         return
       }
 
@@ -224,6 +238,7 @@ export const Form: FC<FormProps> = ({
         // Clear storage cache
         removeStorage(state.formId)
       } catch (err: any) {
+        if (state.submissionRef) state.submissionRef.current.locked = false
         console.error(err, err?.response)
         setLoading(false)
 
