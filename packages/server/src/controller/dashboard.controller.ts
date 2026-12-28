@@ -34,7 +34,7 @@ export class DashboardController {
       stripePublishableKey: STRIPE_PUBLISHABLE_KEY,
       googleRecaptchaKey: GOOGLE_RECAPTCHA_KEY,
       uploadOrigins: TRUSTED_UPLOAD_ORIGINS,
-      verifyEmailResendCooldownSeconds: Math.ceil(hs(VERIFY_EMAIL_RESEND_COOLDOWN) / 1000),
+      verifyEmailResendCooldownSeconds: hs(VERIFY_EMAIL_RESEND_COOLDOWN),
       verifyUserEmail: VERIFY_USER_EMAIL,
       disableSubmissionIp: DISABLE_SUBMISSION_IP,
       disableLoginWithPassword: DISABLE_LOGIN_WITH_PASSWORD,

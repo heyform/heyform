@@ -32,6 +32,7 @@ import {
 import {
   ClientInfo,
   GqlClient,
+  Logger,
   assertFormIsAcceptingSubmissions,
   assertSafeSpecialFieldAnswers,
   collectChoiceLimits,
@@ -139,11 +140,10 @@ export class CompleteSubmissionResolver {
       assertSafeSpecialFieldAnswers(fields, input.answers)
       variableValues = logicResult.variables
 
-      answers = isTimeUp
-        ? fieldValuesToAnswers(fields, input.answers, true).filter(answer =>
-            helper.isValid(answer.value)
-          )
-        : fieldValuesToAnswers(fields, input.answers)
+      answers = fieldValuesToAnswers(fields, input.answers, isTimeUp).filter(
+        answer =>
+          (!isTimeUp && answer.kind !== FieldKindEnum.PAYMENT) || helper.isValid(answer.value)
+      )
       variables = form.variables?.map(variable => ({
         ...variable,
         value: variableValues[variable.id]
@@ -161,6 +161,24 @@ export class CompleteSubmissionResolver {
     if (isDiscarded || (isTimeUp && answers.length < 1)) {
       return {}
     }
+
+    // Payment amounts and currencies are always derived from the published form
+    // configuration, never from respondent-controlled answer values.
+    const paymentAnswers = answers.filter(answer => answer.kind === FieldKindEnum.PAYMENT)
+
+    for (const paymentAnswer of paymentAnswers) {
+      const payment = resolvePaymentConfiguration(paymentAnswer.properties, variableValues)
+      const billingName = paymentAnswer.value?.billingDetails?.name
+
+      paymentAnswer.value = {
+        ...payment,
+        billingDetails: {
+          name: typeof billingName === 'string' ? billingName : ''
+        }
+      }
+    }
+
+    const paymentAnswer = paymentAnswers[0]
 
     const isIpLimited =
       form.settings.enableIpLimit &&
@@ -199,24 +217,6 @@ export class CompleteSubmissionResolver {
 
     const endAt = timestamp()
 
-    // Payment amounts and currencies are always derived from the published form
-    // configuration, never from respondent-controlled answer values.
-    const paymentAnswers = answers.filter(answer => answer.kind === FieldKindEnum.PAYMENT)
-
-    for (const paymentAnswer of paymentAnswers) {
-      const payment = resolvePaymentConfiguration(paymentAnswer.properties, variableValues)
-      const billingName = paymentAnswer.value?.billingDetails?.name
-
-      paymentAnswer.value = {
-        ...payment,
-        billingDetails: {
-          name: typeof billingName === 'string' ? billingName : ''
-        }
-      }
-    }
-
-    const paymentAnswer = paymentAnswers[0]
-
     const quotaLimit =
       form.settings.enableQuotaLimit &&
       helper.isValid(form.settings.quotaLimit) &&
@@ -239,8 +239,8 @@ export class CompleteSubmissionResolver {
       userAgent: client.userAgent,
       status
     }
-    let submissionId: string
-    let pseudonymId: string | undefined
+    let submissionId: string | undefined
+    const result: CompleteSubmissionType = {}
 
     try {
       if (form.settings?.generatePseudonymId === true) {
@@ -250,7 +250,7 @@ export class CompleteSubmissionResolver {
           choiceLimits
         )
         submissionId = created.id
-        pseudonymId = created.pseudonymId
+        result.pseudonymId = created.pseudonymId
       } else {
         submissionId = await this.submissionService.createWithinQuota(
           submission,
@@ -258,45 +258,51 @@ export class CompleteSubmissionResolver {
           choiceLimits
         )
       }
+
+      if (helper.isValid(paymentAnswer) && helper.isValid(form.stripeAccount)) {
+        const paymentIntent = await this.paymentService.createPaymentIntent({
+          amount: paymentAnswer.value.amount,
+          currency: paymentAnswer.value.currency,
+          stripeAccountId: form.stripeAccount.accountId,
+          metadata: {
+            submissionId,
+            fieldId: paymentAnswer.id
+          }
+        })
+
+        // The webhook only accepts this PaymentIntent for the answer. `paymentIntentId` is set when
+        // the payment succeeds, since it's what marks the answer as paid.
+        const updated = await this.submissionService.updateAnswer(submissionId, {
+          ...paymentAnswer,
+          value: {
+            ...paymentAnswer.value,
+            pendingPaymentIntentId: paymentIntent.id
+          }
+        })
+
+        if (!updated) {
+          throw new BadRequestException('Failed to initialize payment')
+        }
+
+        result.clientSecret = paymentIntent.clientSecret
+      }
     } catch (err) {
-      // Nothing was stored, so the attempt must not use up the IP limit: a respondent told
-      // that an option is full can still pick another one
+      // Removing the submission also frees its form and choice quotas.
+      if (submissionId) {
+        await this.submissionService
+          .deleteByIds(form.id, [submissionId])
+          .catch(error => Logger.error(`Failed to roll back submission ${submissionId}: ${error}`))
+      }
+
       if (isIpLimited) {
-        await this.submissionIpLimitService.releaseIp(form, limitKey)
+        await this.submissionIpLimitService
+          .releaseIp(form, limitKey)
+          .catch(error =>
+            Logger.error(`Failed to release submission limit for ${form.id}: ${error}`)
+          )
       }
 
       throw err
-    }
-
-    // Payment
-    const result: CompleteSubmissionType = { pseudonymId }
-
-    if (helper.isValid(paymentAnswer) && helper.isValid(form.stripeAccount)) {
-      const paymentIntent = await this.paymentService.createPaymentIntent({
-        amount: paymentAnswer.value.amount,
-        currency: paymentAnswer.value.currency,
-        stripeAccountId: form.stripeAccount.accountId,
-        metadata: {
-          submissionId,
-          fieldId: paymentAnswer.id
-        }
-      })
-
-      // The webhook only accepts this PaymentIntent for the answer. `paymentIntentId` is set when
-      // the payment succeeds, since it's what marks the answer as paid.
-      const updated = await this.submissionService.updateAnswer(submissionId, {
-        ...paymentAnswer,
-        value: {
-          ...paymentAnswer.value,
-          pendingPaymentIntentId: paymentIntent.id
-        }
-      })
-
-      if (!updated) {
-        throw new BadRequestException('Failed to initialize payment')
-      }
-
-      result.clientSecret = paymentIntent.clientSecret
     }
 
     // Form report Queue

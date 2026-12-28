@@ -234,29 +234,35 @@ export class PgSubmissionRepository extends SubmissionRepository {
     }))
   }
   async findAllGroupInFieldIds(formId: string, fieldIds: string[], limit = 10) {
-    const rows = await this.db
+    const ranked = this.db
       .select({
         fieldId: a.fieldId,
         submissionId: s.id,
         kind: a.kind,
         value: a.value,
-        endAt: s.endAt
+        endAt: s.endAt,
+        position: sql<number>`row_number() over (
+          partition by ${a.fieldId} order by ${s.endAt} desc nulls last, ${s.id} desc, ${a.id}
+        )`.as('position')
       })
       .from(a)
       .innerJoin(s, eq(s.id, a.submissionId))
-      .where(and(inArray(a.formId, this.forms([formId])), inArray(a.fieldId, fieldIds)))
-      .orderBy(sql`${s.endAt} desc nulls last`, desc(s.id), a.id)
-      .limit(limit * fieldIds.length)
+      .where(and(publicRows, inArray(a.formId, this.forms([formId])), inArray(a.fieldId, fieldIds)))
+      .as('ranked')
+    const rows = await this.db
+      .select()
+      .from(ranked)
+      .where(lte(ranked.position, limit))
+      .orderBy(ranked.position)
     const groups = new Map<string, AnswerGroup>()
     for (const { fieldId, submissionId, kind, value, endAt } of rows) {
       const group = groups.get(fieldId) ?? { _id: fieldId, answers: [] }
-      if (group.answers.length < limit)
-        group.answers.push({
-          submissionId: String(submissionId),
-          kind: kind as Answer['kind'],
-          value,
-          endAt
-        })
+      group.answers.push({
+        submissionId: String(submissionId),
+        kind: kind as Answer['kind'],
+        value,
+        endAt
+      })
       groups.set(fieldId, group)
     }
     return [...groups.values()]

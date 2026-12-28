@@ -12,17 +12,18 @@ import {
 
 import { FormAnalyticRepository } from '../repository/form/form-analytic.repository'
 
+const ANALYTIC_RANGES = {
+  [FormAnalyticRangeEnum.WEEK]: [7, 'day'],
+  [FormAnalyticRangeEnum.MONTH]: [1, 'month'],
+  [FormAnalyticRangeEnum.THREE_MONTH]: [3, 'month'],
+  [FormAnalyticRangeEnum.SIX_MONTH]: [6, 'month'],
+  [FormAnalyticRangeEnum.YEAR]: [1, 'year']
+} as const
+
 interface FormAnalyticOptions {
   formId: string
   startAt: Date
   endAt: Date
-  isNext?: boolean
-}
-
-interface FormAnalyticResult {
-  avgTotalVisits: number
-  avgSubmissionCount: number
-  avgAverageTime: number
 }
 
 interface FormAnalyticChange {
@@ -42,26 +43,17 @@ function getChanges(prev: number, next: number, isInteger = true) {
     value: isInteger ? Math.ceil(next) : next
   }
 
-  if (helper.isValid(prev)) {
-    const p = prev || 1
-    result.change = Math.round(((next - p) * 100) / p)
+  if (prev > 0) {
+    result.change = Math.round(((next - prev) * 100) / prev)
+  } else if (prev === 0 && next === 0) {
+    result.change = 0
   }
 
   return result
 }
 
 function getRate(totalVisits: number, submissionCount: number) {
-  if (helper.isNil(totalVisits) || helper.isNil(submissionCount)) {
-    return
-  }
-
-  if (totalVisits > 0 && submissionCount > 0) {
-    return Math.min(100, 100 * (submissionCount / totalVisits))
-  } else if (totalVisits < 1 && submissionCount > 1) {
-    return 100
-  } else {
-    return 0
-  }
+  return totalVisits > 0 ? Math.min(100, 100 * (submissionCount / totalVisits)) : 0
 }
 
 @Injectable()
@@ -87,49 +79,19 @@ export class FormAnalyticService {
       return parseJson(cache)
     }
 
-    const now = date().endOf('day')
-    let startAt: Date
-    let prevStartAt: Date
-
-    switch (range) {
-      case FormAnalyticRangeEnum.WEEK:
-        startAt = now.subtract(7, 'days').startOf('day').toDate()
-        prevStartAt = now.subtract(14, 'days').startOf('day').toDate()
-        break
-
-      case FormAnalyticRangeEnum.MONTH:
-        startAt = now.subtract(1, 'months').startOf('day').toDate()
-        prevStartAt = now.subtract(2, 'months').startOf('day').toDate()
-        break
-
-      case FormAnalyticRangeEnum.THREE_MONTH:
-        startAt = now.subtract(3, 'months').startOf('day').toDate()
-        prevStartAt = now.subtract(6, 'months').startOf('day').toDate()
-        break
-
-      case FormAnalyticRangeEnum.SIX_MONTH:
-        startAt = now.subtract(6, 'months').startOf('day').toDate()
-        prevStartAt = now.subtract(12, 'months').startOf('day').toDate()
-        break
-
-      case FormAnalyticRangeEnum.YEAR:
-        startAt = now.subtract(1, 'years').startOf('day').toDate()
-        prevStartAt = now.subtract(2, 'years').startOf('day').toDate()
-        break
-    }
+    const end = date().endOf('day')
+    const [length, unit] = ANALYTIC_RANGES[range]
+    // Both repository bounds are inclusive. Start the day after the previous period ends.
+    const prevEnd = end.subtract(length, unit)
+    const start = prevEnd.add(1, 'day').startOf('day')
+    const prevStart = end
+      .subtract(2 * length, unit)
+      .add(1, 'day')
+      .startOf('day')
 
     const [prev, next] = await Promise.all([
-      this.summary({
-        formId,
-        startAt: prevStartAt,
-        endAt: startAt
-      }),
-      this.summary({
-        formId,
-        startAt,
-        endAt: now.toDate(),
-        isNext: true
-      })
+      this.summary({ formId, startAt: prevStart.toDate(), endAt: prevEnd.toDate() }),
+      this.summary({ formId, startAt: start.toDate(), endAt: end.toDate() })
     ])
 
     const prevRate = getRate(prev.avgTotalVisits, prev.avgSubmissionCount)
@@ -140,7 +102,7 @@ export class FormAnalyticService {
       submissionCount: getChanges(prev.avgSubmissionCount, next.avgSubmissionCount),
       completeRate: {
         value: nextRate,
-        change: prevRate ? nextRate - prevRate : undefined
+        change: prevRate || nextRate === 0 ? nextRate - prevRate : undefined
       },
       averageTime: getChanges(prev.avgAverageTime, next.avgAverageTime, false)
     }
@@ -154,7 +116,7 @@ export class FormAnalyticService {
     return result
   }
 
-  public async summary({ formId, startAt, endAt, isNext }: FormAnalyticOptions) {
+  public async summary({ formId, startAt, endAt }: FormAnalyticOptions) {
     const [avgTotalVisits, result] = await Promise.all([
       this.getTotalVisits(formId, startAt, endAt),
       this.submissionService.analytic(
@@ -164,25 +126,10 @@ export class FormAnalyticService {
       )
     ])
 
-    const analytic = {
-      avgTotalVisits: 0,
-      avgSubmissionCount: 0,
-      avgAverageTime: 0
-    }
-
-    if (avgTotalVisits > 0) {
-      analytic.avgTotalVisits = avgTotalVisits
-
-      if (helper.isValidArray(result)) {
-        analytic.avgSubmissionCount = result[0].avgSubmissionCount
-        analytic.avgAverageTime = result[0].avgAverageTime
-      }
-
-      return analytic
-    } else if (isNext) {
-      return analytic
-    } else {
-      return {} as FormAnalyticResult
+    return {
+      avgTotalVisits,
+      avgSubmissionCount: result[0]?.avgSubmissionCount ?? 0,
+      avgAverageTime: result[0]?.avgAverageTime ?? 0
     }
   }
 
