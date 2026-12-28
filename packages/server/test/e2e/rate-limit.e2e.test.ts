@@ -48,7 +48,7 @@ export function build(baseUrl: string) {
   })
 
   // ── sendResetPasswordEmail cooldown (60s per user) ───────────────────────
-  test('sendResetPasswordEmail enforces a per-user cooldown', async () => {
+  test('sendResetPasswordEmail hides its per-user cooldown', async () => {
     const user = await signUpUser(baseUrl)
     const c = new E2EClient({ baseUrl })
 
@@ -58,17 +58,13 @@ export function build(baseUrl: string) {
     })
     assert.strictEqual(first, true)
 
-    // Second send within the cooldown window must error with the
-    // "Please wait N seconds" message.
-    const second = await c.gql('sendResetPasswordEmail', SEND_RESET_EMAIL_GQL, {
+    // Within the cooldown no email is sent, but the response is the same `true` an unknown
+    // address gets, so the cooldown can't reveal which emails are registered.
+    // (The endpoint allows 5 calls per hour, which the e2e suites share.)
+    const second = await c.gqlOk<boolean>('sendResetPasswordEmail', SEND_RESET_EMAIL_GQL, {
       input: { email: user.email }
     })
-    assert.ok(second.errors.length > 0)
-    assert.match(
-      second.errors[0].message,
-      /wait \d+ second|too many code emails/i,
-      `expected cooldown error, got: ${second.errors[0].message}`
-    )
+    assert.strictEqual(second, true)
   })
 
   // Note: signUp/login DeviceId throttling and the per-device throttle on
