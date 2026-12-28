@@ -23,7 +23,14 @@ function createService(existingAnswer = true, status = SubmissionStatusEnum.PUBL
     }
   }
 
-  return { service, writes }
+  const queued: string[] = []
+  const resolver = new UpdateSubmissionAnswerResolver(
+    service as any,
+    {
+      addQueue: async (formId: string) => queued.push(formId)
+    } as any
+  )
+  return { resolver, writes, queued }
 }
 
 const form = {
@@ -54,8 +61,7 @@ const form = {
 } as any
 
 async function testRejectsUnsafeValueUsingServerFieldKind() {
-  const { service, writes } = createService()
-  const resolver = new UpdateSubmissionAnswerResolver(service as any)
+  const { resolver, writes, queued } = createService()
 
   await assert.rejects(
     () =>
@@ -74,11 +80,11 @@ async function testRejectsUnsafeValueUsingServerFieldKind() {
       JSON.stringify(error.getResponse()).includes('Please enter a valid url')
   )
   assert.deepStrictEqual(writes, [])
+  assert.deepStrictEqual(queued, [])
 }
 
-async function testPersistsOnlyServerDerivedAnswerMetadata() {
-  const { service, writes } = createService()
-  const resolver = new UpdateSubmissionAnswerResolver(service as any)
+async function testPersistsOnlyServerDerivedAnswerMetadata(existingAnswer: boolean) {
+  const { resolver, writes, queued } = createService(existingAnswer)
 
   const result = await resolver.updateSubmissionAnswer(form, {
     answer: {
@@ -92,9 +98,10 @@ async function testPersistsOnlyServerDerivedAnswerMetadata() {
   })
 
   assert.strictEqual(result, true)
+  assert.deepStrictEqual(queued, ['form_1'])
   assert.deepStrictEqual(writes, [
     {
-      kind: 'update',
+      kind: existingAnswer ? 'update' : 'create',
       answer: {
         id: 'url_1',
         kind: FieldKindEnum.URL,
@@ -107,8 +114,7 @@ async function testPersistsOnlyServerDerivedAnswerMetadata() {
 }
 
 async function testRejectsUnknownAndUnsafeSpecialFields() {
-  const { service, writes } = createService(false)
-  const resolver = new UpdateSubmissionAnswerResolver(service as any)
+  const { resolver, writes, queued } = createService(false)
 
   await assert.rejects(
     () =>
@@ -167,11 +173,11 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
     /Invalid field value/
   )
   assert.deepStrictEqual(writes, [])
+  assert.deepStrictEqual(queued, [])
 }
 
 async function testRejectsNonRetainedSubmission() {
-  const { service, writes } = createService(true, SubmissionStatusEnum.PRIVATE)
-  const resolver = new UpdateSubmissionAnswerResolver(service as any)
+  const { resolver, writes, queued } = createService(true, SubmissionStatusEnum.PRIVATE)
 
   await assert.rejects(
     () =>
@@ -186,11 +192,13 @@ async function testRejectsNonRetainedSubmission() {
     /submission dose not exist/
   )
   assert.deepStrictEqual(writes, [])
+  assert.deepStrictEqual(queued, [])
 }
 
 async function run() {
   await testRejectsUnsafeValueUsingServerFieldKind()
-  await testPersistsOnlyServerDerivedAnswerMetadata()
+  await testPersistsOnlyServerDerivedAnswerMetadata(true)
+  await testPersistsOnlyServerDerivedAnswerMetadata(false)
   await testRejectsUnknownAndUnsafeSpecialFields()
   await testRejectsNonRetainedSubmission()
 }

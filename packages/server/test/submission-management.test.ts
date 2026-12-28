@@ -171,7 +171,12 @@ async function testInboxActionsActOnTheGuardedForm() {
   }
 
   assert.strictEqual(
-    await new DeleteSubmissionResolver(service as any).deleteSubmissions({
+    await new DeleteSubmissionResolver(
+      service as any,
+      {
+        addQueue: async (formId: string) => calls.push(['report', formId])
+      } as any
+    ).deleteSubmissions({
       formId: 'form_1',
       submissionIds: ['s1', 's2']
     }),
@@ -187,6 +192,7 @@ async function testInboxActionsActOnTheGuardedForm() {
   )
   assert.deepStrictEqual(calls, [
     ['delete', 'form_1', ['s1', 's2']],
+    ['report', 'form_1'],
     ['category', { formId: 'form_1', submissionIds: ['s1'], category: SubmissionCategoryEnum.SPAM }]
   ])
 }

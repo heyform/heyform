@@ -14,7 +14,7 @@ import { RedisService } from './redis.service'
 import { SubmissionService } from './submission.service'
 import { FORM_REPORT_RATE } from '@environments'
 import { OTHER_CHOICE_ID, flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
-import { helper } from '@heyform-inc/utils'
+import { helper, hs } from '@heyform-inc/utils'
 import { FormModel, FormReportResponse } from '@model'
 import { OTHER_REPORT_FIELD_KINDS } from '@utils'
 
@@ -47,7 +47,11 @@ export class FormReportService {
 
   // The stored report in words: published questions with their titles and choice labels
   public async describe(form: Pick<FormModel, 'id' | 'fields'>) {
-    const responses = (await this.findById(form.id))?.responses ?? []
+    const [report, total] = await Promise.all([
+      this.findById(form.id),
+      this.submissionService.count({ formId: form.id })
+    ])
+    const responses = report?.responses ?? []
     const questions = flattenFields(form.fields)
       .filter(field => QUESTION_FIELD_KINDS.includes(field.kind))
       .map(field => {
@@ -96,38 +100,30 @@ export class FormReportService {
         return question
       })
 
-    return { total: responses[0]?.total ?? 0, questions }
+    return { total, questions }
   }
 
   public async addQueue(formId: string): Promise<void> {
     const redisKey = `rate:FormReportQueue:${formId}`
-    const cache = await this.redisService.get(redisKey)
+    const count = await this.redisService.incrementWithExpiry(redisKey, FORM_REPORT_RATE)
 
-    if (helper.isEmpty(cache)) {
-      await this.redisService.set({
-        key: redisKey,
-        value: 1,
-        duration: FORM_REPORT_RATE
-      })
-      this.formReportQueue.add({
-        formId
-      })
+    if (count === 1) {
+      await this.formReportQueue.add({ formId })
+    } else if (count === 2) {
+      // One delayed rebuild covers every further change in this fixed Redis window.
+      await this.formReportQueue.add({ formId }, { delay: hs(FORM_REPORT_RATE) * 1000 })
     }
   }
 
   public async generate(formId: string): Promise<void> {
     const form = await this.formService.findById(formId)
-    if (!form || form.fields.length < 1) {
+    if (!form) {
       return
     }
 
-    const submissions = await this.submissionService.findAllByForm(formId)
-    if (submissions.length < 1) {
-      return
-    }
-
-    const responses: FormReportResponse[] = []
     const fields = flattenFields(form.fields)
+    const submissions = fields.length ? await this.submissionService.findAllByForm(formId) : []
+    const responses: FormReportResponse[] = []
 
     for (const field of fields) {
       const answers = submissions
@@ -208,7 +204,7 @@ export class FormReportService {
 
     if (formReport) {
       await this.update(formReport.id, { responses })
-    } else {
+    } else if (submissions.length) {
       await this.create({
         formId,
         responses

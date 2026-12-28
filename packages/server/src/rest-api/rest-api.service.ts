@@ -750,6 +750,7 @@ export class RestApiService {
     )
       throw new BadRequestException('Invalid pagination')
     const { text, fieldId, where } = submissionFilters(filters)
+    if (text) await this.submissions.throttleSearch(principal.apiKeyId)
     const options = { ...where, formId: id, page, limit, withIp: false }
     const { total, submissions } = text
       ? await this.submissions.search(options, text, fieldId)

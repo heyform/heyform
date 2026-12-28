@@ -4,10 +4,12 @@ import assert from 'assert'
 process.env.FORM_ENCRYPTION_KEY ||= 'test-form-encryption-key'
 
 const PASSWORD = 'secret'
+const IP = '203.0.113.10'
 
 async function setup() {
   const { aesDecryptObject, passwordHash } = await import('../src/utils')
   const { FormService } = await import('../src/service/form.service')
+  const { AuthService } = await import('../src/service/auth.service')
   const { PublicFormResolver } = await import('../src/resolver/form/form-detail.resolver')
   const { FormPasswordResolver } = await import('../src/resolver/endpoint/form-password.resolver')
 
@@ -34,7 +36,7 @@ async function setup() {
     themeSettings: { theme: { fontFamily: 'Inter' } }
   }
   const formService = new FormService(
-    { findById: async () => structuredClone(form) } as any,
+    { findById: async (id: string) => ({ ...structuredClone(form), id }) } as any,
     { findById: async () => ({ removeBranding: false }) } as any,
     null,
     null
@@ -47,11 +49,25 @@ async function setup() {
     }
   } as any
 
+  const counts = new Map<string, number>()
+  const authService = new AuthService(
+    {} as any,
+    {
+      incrementWithExpiry: async (key: string) => {
+        const count = (counts.get(key) ?? 0) + 1
+        counts.set(key, count)
+        return count
+      },
+      del: async (key: string) => counts.delete(key)
+    } as any,
+    {} as any
+  )
+
   return {
     aesDecryptObject,
     hash,
     publicForm: new PublicFormResolver(formService, integrationService),
-    password: new FormPasswordResolver(formService, integrationService),
+    password: new FormPasswordResolver(formService, integrationService, authService),
     pageConfigLoads: () => pageConfigLoads
   }
 }
@@ -81,17 +97,49 @@ async function testWrongPasswordIsRejected() {
   const { password } = await setup()
 
   await assert.rejects(
-    password.unlockPublicForm('anon_1', { formId: 'form_1', password: 'wrong' }),
+    password.unlockPublicForm('anon_1', { formId: 'form_1', password: 'wrong' }, IP),
     /The password does not match/
   )
 }
 
+async function testConcurrentPasswordChecksShareTheLimit() {
+  const { password } = await setup()
+  const wrong = { formId: 'form_1', password: 'wrong' }
+  const right = { ...wrong, password: PASSWORD }
+  const attempts = await Promise.allSettled(
+    Array.from({ length: 20 }, (_, i) =>
+      i % 2
+        ? password.unlockPublicForm('anon_1', wrong, IP)
+        : password.verifyFormPassword('anon_1', wrong, IP)
+    )
+  )
+  const errors = attempts.flatMap(result =>
+    result.status === 'rejected' ? [result.reason.message] : []
+  )
+  assert.strictEqual(errors.filter(message => message === 'The password does not match').length, 5)
+  assert.strictEqual(errors.filter(message => message.startsWith('Limit exceeded')).length, 15)
+
+  await assert.rejects(password.verifyFormPassword('anon_2', right, IP), /Limit exceeded/)
+  await password.verifyFormPassword('anon_1', right, '203.0.113.11')
+  await password.verifyFormPassword('anon_1', { ...right, formId: 'form_2' }, IP)
+
+  // Without an IP the anonymous ID is the source. A success resets the budget.
+  await assert.rejects(password.verifyFormPassword('anon_1', wrong, ''), /does not match/)
+  await password.verifyFormPassword('anon_1', right, '')
+  for (let i = 0; i < 5; i++) {
+    await assert.rejects(password.verifyFormPassword('anon_1', wrong, ''), /does not match/)
+  }
+  await assert.rejects(password.verifyFormPassword('anon_1', right, ''), /Limit exceeded/)
+  await password.verifyFormPassword('anon_2', right, '')
+}
+
 async function testRightPasswordUnlocksTheForm() {
   const { aesDecryptObject, hash, password, pageConfigLoads } = await setup()
-  const { passwordToken, form } = await password.unlockPublicForm('anon_1', {
-    formId: 'form_1',
-    password: PASSWORD
-  })
+  const { passwordToken, form } = await password.unlockPublicForm(
+    'anon_1',
+    { formId: 'form_1', password: PASSWORD },
+    IP
+  )
 
   const token = aesDecryptObject(passwordToken, process.env.FORM_ENCRYPTION_KEY)
   assert.strictEqual(token.formId, 'form_1')
@@ -117,6 +165,7 @@ async function testRightPasswordUnlocksTheForm() {
 async function run() {
   await testLockedFormHasNoContent()
   await testWrongPasswordIsRejected()
+  await testConcurrentPasswordChecksShareTheLimit()
   await testRightPasswordUnlocksTheForm()
 }
 
