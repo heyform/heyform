@@ -93,7 +93,8 @@ function inputTable(answer: Answer): string {
 function payment(answer: Answer): string {
   const value = answer.value as ServerSidePaymentValue
   const price = Big(value.amount).div(100).toFixed(2)
-  let result = CURRENCY_SYMBOLS[value.currency] + price
+  const currency = value.currency.toUpperCase()
+  let result = (CURRENCY_SYMBOLS[currency] ?? `${currency} `) + price
 
   if (helper.isValid(value.paymentIntentId)) {
     result = `Succeeded ${result}`

@@ -5,19 +5,14 @@ import {
   getWebFontURL,
   sendMessageToParent
 } from '@heyform-inc/form-renderer/src'
-import {
-  CaptchaKindEnum,
-  FieldKindEnum,
-  FormModel,
-  HiddenFieldAnswer
-} from '@heyform-inc/shared-types-enums'
+import { CaptchaKindEnum, FormModel, HiddenFieldAnswer } from '@heyform-inc/shared-types-enums'
 import { FC, useEffect, useRef, useState } from 'react'
 
 import { EndpointService } from '../service/endpoint'
 import { replaceFormLanguageInURL } from '../utils/brower-language'
 import { recaptchaToken } from '../utils/captcha'
 import { loadPageApps, trackPageApps } from '../utils/page-apps'
-import { isStripeEnabled } from '../utils/payment'
+import { getPaymentField, isStripeEnabled } from '../utils/payment'
 import { Uploader } from '../utils/uploader'
 import { helper } from '@heyform-inc/utils'
 
@@ -223,7 +218,7 @@ export const Renderer: FC<RendererProps> = ({ form: publicForm, query, locale, c
       })
 
       if (stripe && helper.isValid(clientSecret)) {
-        const paymentField = form.fields?.find(f => f.kind === FieldKindEnum.PAYMENT)
+        const paymentField = getPaymentField(form)
 
         if (paymentField) {
           const result = await stripe.confirmCardPayment(clientSecret, {
