@@ -76,9 +76,18 @@ export async function mockForm(
     status: 1,
     integrations: {}
   }
+  // Like the server, a password-protected form has no content until it is unlocked
+  const lockedForm = settings.requirePassword
+    ? { ...publicForm, fields: [], drafts: [], logics: [], variables: [] }
+    : publicForm
   await page.route('**/graphql', route => {
     const { query } = route.request().postDataJSON()
-    if (query.includes('publicForm')) return route.fulfill({ json: { data: { publicForm } } })
+    if (query.includes('unlockPublicForm'))
+      return route.fulfill({
+        json: { data: { unlockPublicForm: { passwordToken: 'approved', form: publicForm } } }
+      })
+    if (query.includes('publicForm'))
+      return route.fulfill({ json: { data: { publicForm: lockedForm } } })
     if (query.includes('openForm'))
       return route.fulfill({ json: { data: { openForm: 'test-token' } } })
     if (query.includes('completeSubmission'))

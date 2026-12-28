@@ -252,7 +252,11 @@ export class FormService {
     return true
   }
 
-  public async findPublicForm(formId: string): Promise<Record<string, any> | undefined> {
+  // `unlocked`: the respondent has entered the form's password
+  public async findPublicForm(
+    formId: string,
+    unlocked = false
+  ): Promise<Record<string, any> | undefined> {
     const form = await this.findById(formId)
 
     const settings = form?.settings
@@ -285,6 +289,30 @@ export class FormService {
         },
         translations: getClosedFormTranslations(mapToObject(form?.translations), settings),
         themeSettings: form?.themeSettings
+      }
+    }
+
+    // Only what the password page needs, until the password is checked
+    if (settings.requirePassword && !unlocked) {
+      return {
+        ...pickObject(form, [
+          'id',
+          'teamId',
+          'projectId',
+          'memberId',
+          'name',
+          'interactiveMode',
+          'kind'
+        ]),
+        fields: [],
+        hiddenFields: [],
+        settings: {
+          active: true,
+          requirePassword: true,
+          languages: getTranslationTargetLanguages(settings),
+          ...pickObject(settings, ['locale', 'sourceLanguage'])
+        },
+        themeSettings: form.themeSettings
       }
     }
 
