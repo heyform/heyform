@@ -147,6 +147,20 @@ export async function submissionContract(
   assert.equal(await repo.deleteByIds('missing', [second]), false)
   assert.equal(await repo.deleteByIds(formId, [second]), true)
   assert.deepEqual(await repo.countByChoices(formId, limits), {})
+  // Only the private submission remains.
+  assert.deepEqual(await repo.findAllGroupInFieldIds(formId, ['field']), [])
+
+  const rare = await repo.create({ ...data, answers: [{ ...answer, id: 'rare' }] })
+  const older = await repo.create({ ...data, endAt: 10 })
+  const newer = await repo.create({ ...data, endAt: 10, answers: [answer, answer] })
+  assert.equal((await repo.findAllWithFieldId(formId, 'field', 1, 1))[0].id, newer)
+  assert.equal((await repo.findAllWithFieldId(formId, 'field', 2, 1))[0].id, older)
+
+  const groups = await repo.findAllGroupInFieldIds(formId, ['field', 'rare', 'missing'], 1)
+  assert.deepEqual(
+    Object.fromEntries(groups.map(group => [group._id, group.answers.map(a => a.submissionId)])),
+    { field: [newer], rare: [rare] }
+  )
   assert.equal(await repo.deleteAll([formId]), true)
   assert.equal(await repo.deleteAll(formId), false)
   const service = new SubmissionService(repo, undefined, redis)

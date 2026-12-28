@@ -155,8 +155,19 @@ async function testReportNamesItsQuestionsAndChoices() {
       { id: 'removed', total: 4, count: 4 }
     ]
   }
-  const service = (report: unknown) =>
-    new FormReportService({ findByForm: async () => report } as any, null, null, null, null)
+  const service = (report: unknown, total: number) =>
+    new FormReportService(
+      { findByForm: async () => report } as any,
+      null,
+      null,
+      {
+        count: async (options: unknown) => {
+          assert.deepStrictEqual(options, { formId: 'form' })
+          return total
+        }
+      } as any,
+      null
+    )
   const form: any = {
     id: 'form',
     fields: [
@@ -180,7 +191,7 @@ async function testReportNamesItsQuestionsAndChoices() {
     ]
   }
 
-  assert.deepStrictEqual(await service(stored).describe(form), {
+  assert.deepStrictEqual(await service(stored, 4).describe(form), {
     total: 4,
     questions: [
       {
@@ -209,7 +220,11 @@ async function testReportNamesItsQuestionsAndChoices() {
     ]
   })
 
-  const empty = await service(null).describe(form)
+  const skipped = await service({ responses: [] }, 3).describe(form)
+  assert.strictEqual(skipped.total, 3)
+  assert.ok(skipped.questions.every(question => question.answered === 0))
+
+  const empty = await service(null, 0).describe(form)
   assert.strictEqual(empty.total, 0)
   assert.deepStrictEqual(
     empty.questions.map(question => question.answered),
