@@ -19,13 +19,12 @@ async function visit(page: Page, requirePassword = false) {
     { requirePassword }
   )
   const submissions: unknown[] = []
+  const opened: unknown[] = []
   await page.route('**/graphql', route => {
     const { query, variables } = route.request().postDataJSON()
-    if (query.includes('verifyFormPassword')) {
-      if (variables.input.password !== 'correct')
-        return route.fulfill({ json: { errors: [{ message: 'The password does not match' }] } })
-      return route.fulfill({ json: { data: { verifyFormPassword: 'approved' } } })
-    }
+    if (query.includes('unlockPublicForm') && variables.input.password !== 'correct')
+      return route.fulfill({ json: { errors: [{ message: 'The password does not match' }] } })
+    if (query.includes('openForm')) opened.push(variables.input.formId)
     if (query.includes('completeSubmission')) {
       submissions.push(variables.input.answers)
       if (submissions.length === 1)
@@ -37,7 +36,7 @@ async function visit(page: Page, requirePassword = false) {
     return route.fallback()
   })
   await page.goto('/form/feedback')
-  return submissions
+  return { submissions, opened }
 }
 
 test(
@@ -56,7 +55,7 @@ test(
   'password prompt allows recovery after a wrong password',
   { tag: ['@route:FormRender', '@mock'] },
   async ({ page }) => {
-    await visit(page, true)
+    const { opened } = await visit(page, true)
     const input = page.locator('input[type=password]')
     const next = page.getByRole('button', { name: 'Next' })
     await input.fill('wrong')
@@ -64,10 +63,13 @@ test(
     await expect(page.getByRole('alert')).toHaveText('The password does not match')
     const question = page.getByRole('heading', { name: 'Your feedback' })
     await expect(question).toBeHidden()
+    // The time limit starts when the form opens, so it waits for the password
+    expect(opened).toEqual([])
     await input.fill('correct')
     await next.click()
     await expect(question).toBeVisible()
     await expect(input).toHaveCount(0)
+    await expect.poll(() => opened).toEqual(['feedback'])
   }
 )
 
@@ -78,7 +80,7 @@ test(
     annotation: { type: 'expected-console-error', description: 'Please review your answer' }
   },
   async ({ page }) => {
-    const submissions = await visit(page)
+    const { submissions } = await visit(page)
     const submit = page.getByRole('button', { name: 'Submit' })
     const thanks = page.getByRole('heading', { name: 'Feedback saved' })
     await page.getByRole('textbox').fill('Hello')

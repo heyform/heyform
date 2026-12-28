@@ -1,18 +1,34 @@
 import { BadRequestException, InternalServerErrorException, UseGuards } from '@nestjs/common'
 
+import { getPublicForm } from '../form/form-detail.resolver'
 import { GraphqlAnonymousId } from '@decorator'
 import { BCRYPT_SALT, FORM_ENCRYPTION_KEY } from '@environments'
-import { VerifyPasswordInput } from '@graphql'
+import { UnlockPublicFormType, VerifyPasswordInput } from '@graphql'
 import { EndpointAnonymousIdGuard } from '@guard'
 import { timestamp } from '@heyform-inc/utils'
 import { Args, Query, Resolver } from '@nestjs/graphql'
-import { FormService } from '@service'
+import { FormService, IntegrationService } from '@service'
 import { aesEncryptObject, comparePassword, isPasswordHash, passwordHash } from '@utils'
 
 @Resolver()
 @UseGuards(EndpointAnonymousIdGuard)
 export class FormPasswordResolver {
-  constructor(private readonly formService: FormService) {}
+  constructor(
+    private readonly formService: FormService,
+    private readonly integrationService: IntegrationService
+  ) {}
+
+  // Checks the password and returns the form's content, which publicForm leaves out
+  @Query(returns => UnlockPublicFormType)
+  async unlockPublicForm(
+    @GraphqlAnonymousId() anonymousId: string,
+    @Args('input') input: VerifyPasswordInput
+  ): Promise<UnlockPublicFormType> {
+    const passwordToken = await this.verifyFormPassword(anonymousId, input)
+    const form = await getPublicForm(this.formService, this.integrationService, input.formId, true)
+
+    return { passwordToken, form }
+  }
 
   @Query(returns => String)
   async verifyFormPassword(
