@@ -9,7 +9,8 @@ import { otherChoiceText } from './helper'
 function fileUpload(answer: Answer, livePreview = false) {
   if (livePreview) {
     return {
-      filename: (answer as any).name
+      // The renderer keeps the File a respondent picked
+      filename: answer.value?.name
     }
   }
 
@@ -92,6 +93,12 @@ function inputTable(answer: Answer): string {
 
 function payment(answer: Answer): string {
   const value = answer.value as ServerSidePaymentValue
+
+  // While a respondent fills in the form, the value holds card fields and no amount yet
+  if (!helper.isNumeric(value?.amount)) {
+    return ''
+  }
+
   const price = Big(value.amount).div(100).toFixed(2)
   let result = CURRENCY_SYMBOLS[value.currency] + price
 

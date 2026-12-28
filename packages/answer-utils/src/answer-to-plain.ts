@@ -39,11 +39,17 @@ export function parsePlainAnswer(answer: Answer, livePreview = false): string {
 
     case FieldKindEnum.FULL_NAME:
       const name = parser.fullName(answer)
-      value = `${name.firstName} ${name.lastName}`
+      // A name that isn't required can have only one part
+      value = [name?.firstName, name?.lastName].filter(helper.isValid).join(' ')
       break
 
     case FieldKindEnum.ADDRESS:
       value = parser.address(answer)
+      break
+
+    // A mention says whether the respondent signed, not the image data
+    case FieldKindEnum.SIGNATURE:
+      value = livePreview ? (helper.isValid(answer.value) ? 'Yes' : '') : answer.value?.toString()
       break
 
     case FieldKindEnum.LEGAL_TERMS:

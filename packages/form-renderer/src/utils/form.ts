@@ -144,7 +144,7 @@ export function replaceHTML(
       return matched
     }
 
-    return `<span class="hiddenfield" data-variable="${varId}">${escapeHtmlText(value)}</span>`
+    return `<span class="hiddenfield" data-hiddenfield="${varId}">${escapeHtmlText(value)}</span>`
   })
 
   // Replace variables

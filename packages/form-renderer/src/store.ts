@@ -17,7 +17,6 @@ import {
   createStoreReducer,
   getRespondentFields,
   isFile,
-  replaceHTML,
   validateLogicField
 } from './utils'
 import { getLocaleTranslation } from './utils/language'
@@ -318,17 +317,9 @@ const actions: any = {
   },
 
   scrollTo(state: IState, { scrollIndex, scrollTo, errorFieldId }: any) {
-    const { fields, values, variables } = state
-    const field = fields[scrollIndex]
-
-    field.title = replaceHTML(field.title as string, values, fields, state.query, variables)
-    field.description = replaceHTML(
-      field.description as string,
-      values,
-      fields,
-      state.query,
-      variables
-    )
+    // Block fills in mentions when it renders, so the field keeps its placeholders and a
+    // cleared answer shows _____ again
+    const { fields, values } = state
 
     // Empty when moving backwards, and spans every question a question list jump skips over.
     const passedFields = fields.slice(state.scrollIndex, scrollIndex)
