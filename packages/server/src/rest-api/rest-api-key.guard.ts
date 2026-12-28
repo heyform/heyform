@@ -6,6 +6,7 @@ import { isEmailVerificationPending } from '@guard'
 import { UserService } from '@service'
 
 export type ApiPrincipal = {
+  apiKeyId: string
   userId: string
   workspaces: Map<string, WorkspaceApiAccess>
   scopes: ApiKeyScope[]
@@ -40,6 +41,7 @@ export class RestApiKeyGuard implements CanActivate {
     }
 
     req.apiPrincipal = {
+      apiKeyId: key.id,
       userId: owner.id,
       scopes: key.scopes,
       workspaces: await this.keys.allowedWorkspaces(key)

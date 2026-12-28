@@ -87,6 +87,10 @@ export async function submissionContract(
   assert.equal(await repo.count({ formId, labelId: '  ' }), 2)
   assert.equal(await repo.count({ formId }), 2)
   for (const [range, expected] of [
+    [{ beforeId: second }, [first]],
+    [{ beforeId: first }, []],
+    [{ beforeId: 'invalid' }, []],
+    [{ beforeId: second, submittedFrom: 4 }, []],
     [{ submittedFrom: 4 }, [second]],
     [{ submittedFrom: 5 }, [second]],
     [{ submittedBefore: 5 }, [first]],
