@@ -5,6 +5,8 @@ import assert from 'assert'
 import { AuthGuard } from '../src/common/guard/auth.guard'
 import { ResetPasswordResolver } from '../src/resolver/auth/reset-password.resolver'
 import { CreateTeamResolver } from '../src/resolver/team/create-team.resolver'
+import { ChangeEmailCodeResolver } from '../src/resolver/user/change-email-code.resolver'
+import { UpdateEmailResolver } from '../src/resolver/user/update-email.resolver'
 import { UserDetailResolver } from '../src/resolver/user/user-detail.resolver'
 import { VerifyEmailResolver } from '../src/resolver/user/verify-email.resolver'
 import {
@@ -85,6 +87,35 @@ async function testUnverifiedSessionOnlyReachesTheAccountEndpoints() {
       await authGuard(unverified).canActivate(context(CreateTeamResolver, 'createTeam')),
       true
     )
+  })
+}
+
+async function testUnverifiedWorkspaceMemberCannotChangeEmail() {
+  const teams = {
+    findAll: async (id: string) => {
+      assert.strictEqual(id, unverified.id)
+      return [{ id: 'team_1' }]
+    }
+  } as any
+  const users = { findByEmail: async () => null } as any
+  const auth = { getVerificationCodeWithRateLimit: async () => '123456' } as any
+  const mail = { emailVerificationRequest: () => undefined } as any
+  const code = new ChangeEmailCodeResolver(mail, auth, users, teams)
+  const update = new UpdateEmailResolver(auth, users, teams)
+  const input = { email: 'new@heyform.net', code: '123456', currentPassword: 'Password1!' }
+
+  await withVerification(true, async () => {
+    await assert.rejects(code.changeEmailCode(unverified as any, input), /verify your email/)
+    await assert.rejects(update.updateEmail(unverified as any, input), /verify your email/)
+    assert.strictEqual(await code.changeEmailCode(verified as any, input), true)
+
+    // A normal sign-up can still correct a typo before joining a workspace.
+    const noTeams = { findAll: async () => [] } as any
+    const correction = new ChangeEmailCodeResolver(mail, auth, users, noTeams)
+    assert.strictEqual(await correction.changeEmailCode(unverified as any, input), true)
+  })
+  await withVerification(false, async () => {
+    assert.strictEqual(await code.changeEmailCode(unverified as any, input), true)
   })
 }
 
@@ -233,6 +264,7 @@ async function testRevokingCredentialsEndsSessionsAndDeletesEveryKey() {
 
 async function run() {
   await testUnverifiedSessionOnlyReachesTheAccountEndpoints()
+  await testUnverifiedWorkspaceMemberCannotChangeEmail()
   await testUnverifiedAccountCannotManageApiKeys()
   await testApiKeyOfAnUnverifiedOwnerIsRefused()
   await testPasswordResetEndsWhatAnEarlierSignUpLeftBehind()

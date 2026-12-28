@@ -180,7 +180,11 @@ async function testPaymentWebhookDoesNotRequireOrPersistClientSecret() {
   assert.strictEqual(updatedAnswer?.value.billingDetails.name, 'Respondent')
 }
 
-async function testPaymentIsNotOfferedWhenItsAnswerCannotBeUpdated() {
+function setupOptionalPayment(intentError?: Error) {
+  const deleted: Array<[string, string[]]> = []
+  const released: string[] = []
+  const stored: Record<string, any>[] = []
+  let intents = 0
   const now = Math.floor(Date.now() / 1_000)
   const form = {
     id: 'form_1',
@@ -192,14 +196,20 @@ async function testPaymentIsNotOfferedWhenItsAnswerCannotBeUpdated() {
         id: 'payment_1',
         title: 'Pay',
         kind: FieldKindEnum.PAYMENT,
-        validations: { required: true },
+        validations: { required: false },
         properties: { currency: 'USD', price: { type: 'number', value: 10 } }
       }
     ],
     hiddenFields: [],
     logics: [],
     variables: [],
-    settings: { active: true, allowArchive: true, captchaKind: CaptchaKindEnum.NONE },
+    settings: {
+      active: true,
+      allowArchive: true,
+      captchaKind: CaptchaKindEnum.NONE,
+      enableIpLimit: true,
+      ipLimitCount: 1
+    },
     stripeAccount: { accountId: 'acct_1' }
   }
   const resolver = new CompleteSubmissionResolver(
@@ -210,32 +220,65 @@ async function testPaymentIsNotOfferedWhenItsAnswerCannotBeUpdated() {
     } as any,
     { findById: async () => form } as any,
     {
-      createWithinQuota: async () => 'submission_1',
-      // The submission was deleted while the PaymentIntent was being created
+      createWithinQuota: async (submission: Record<string, any>) => {
+        stored.push(submission)
+        return 'submission_1'
+      },
       updateAnswer: async () => false,
-      countInForm: async () => 0
+      deleteByIds: async (formId: string, ids: string[]) => deleted.push([formId, ids])
     } as any,
-    { checkIp: async () => undefined } as any,
+    {
+      checkIp: async () => undefined,
+      releaseIp: async (_form: unknown, key: string) => released.push(key)
+    } as any,
     { addQueue: () => undefined } as any,
     { addQueue: () => undefined } as any,
-    { createPaymentIntent: async () => ({ id: 'pi_1', clientSecret: 'client_secret_1' }) } as any
+    {
+      createPaymentIntent: async () => {
+        intents++
+        if (intentError) throw intentError
+        return { id: 'pi_1', clientSecret: 'client_secret_1' }
+      }
+    } as any
   )
 
-  // Without a pending PaymentIntent on the answer, the webhook would reject the payment, so the
-  // respondent mustn't be handed a client secret to pay with
-  await assert.rejects(
-    resolver.completeSubmission(
-      { ip: '203.0.113.10', deviceId: 'device_1', lang: 'en', userAgent: {} as any },
-      'anonymous_1',
-      {
-        formId: 'form_1',
-        answers: { payment_1: { amount: 1000, currency: 'usd', billingDetails: { name: 'R' } } },
-        hiddenFields: [],
-        openToken: 'encrypted-token'
-      }
-    ),
-    /Failed to initialize payment/
-  )
+  return {
+    stored,
+    deleted,
+    released,
+    get intents() {
+      return intents
+    },
+    submit: (answers: Record<string, any>) =>
+      resolver.completeSubmission(
+        { ip: '203.0.113.10', deviceId: 'device_1', lang: 'en', userAgent: {} as any },
+        'anonymous_1',
+        { formId: form.id, answers, hiddenFields: [], openToken: 'encrypted-token' }
+      )
+  }
+}
+
+async function testSkippedPaymentDoesNotCreateAnIntent() {
+  const payment = setupOptionalPayment()
+  const result = await payment.submit({})
+
+  assert.strictEqual(result.clientSecret, undefined)
+  assert.strictEqual(payment.intents, 0)
+  assert.deepStrictEqual(payment.stored[0].answers, [])
+  assert.deepStrictEqual(payment.deleted, [])
+  assert.deepStrictEqual(payment.released, [])
+}
+
+async function testPaymentInitializationFailureReleasesQuota() {
+  const answers = { payment_1: { amount: 1000, currency: 'usd', billingDetails: { name: 'R' } } }
+
+  // Stripe rejects the intent, or the pending intent cannot be saved on the answer.
+  for (const intentError of [new Error('Stripe unavailable'), undefined]) {
+    const payment = setupOptionalPayment(intentError)
+    await assert.rejects(payment.submit(answers), intentError ?? /Failed to initialize payment/)
+    assert.deepStrictEqual(payment.deleted, [['form_1', ['submission_1']]])
+    assert.deepStrictEqual(payment.released, ['203.0.113.10'])
+  }
 }
 
 async function testPseudonymIdIsStoredAndReturned() {
@@ -305,7 +348,8 @@ async function testPseudonymIdIsStoredAndReturned() {
 
 async function run() {
   await testPaymentUsesPublishedFormConfiguration()
-  await testPaymentIsNotOfferedWhenItsAnswerCannotBeUpdated()
+  await testSkippedPaymentDoesNotCreateAnIntent()
+  await testPaymentInitializationFailureReleasesQuota()
   await testPaymentWebhookDoesNotRequireOrPersistClientSecret()
   await testPseudonymIdIsStoredAndReturned()
 }

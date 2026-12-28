@@ -1,3 +1,4 @@
+import { FieldKindEnum, FormModel } from '@heyform-inc/shared-types-enums'
 import * as assert from 'assert'
 import { test, vi } from 'vitest'
 
@@ -9,9 +10,21 @@ import {
   replaceFormLanguageInURL
 } from '../src/pages/form/Render/utils/brower-language'
 import { setFormMetadata } from '../src/pages/form/Render/utils/metadata'
+import { getPaymentField, isStripeEnabled } from '../src/pages/form/Render/utils/payment'
 
 import { locales } from '../../form-renderer/src/locales'
 import { PUBLIC_FORM_GQL } from '../src/consts/gql'
+
+test('Stripe loading and payment confirmation find a payment inside a group', () => {
+  const payment = { id: 'pay', title: 'Pay', kind: FieldKindEnum.PAYMENT }
+  const form = {
+    fields: [{ id: 'group', kind: FieldKindEnum.GROUP, properties: { fields: [payment] } }]
+  } as FormModel
+
+  assert.strictEqual(getPaymentField(form), payment)
+  assert.strictEqual(isStripeEnabled({ ...form, stripe: { accountId: 'acct_1' } }), true)
+  assert.strictEqual(isStripeEnabled(form), false)
+})
 
 test('?lang= picks the primary language or a translation, and ignores the rest', () => {
   const translations = ['fr', 'pt-br', 'zh-cn', 'zh-tw']
