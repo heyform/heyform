@@ -10,7 +10,7 @@ import i18n from '../src/i18n'
 import { PasswordCheck } from '../src/pages/form/Render/components/PasswordCheck'
 
 vi.mock('../src/pages/form/Render/service/endpoint', () => ({
-  EndpointService: { verifyFormPassword: vi.fn() }
+  EndpointService: { unlockPublicForm: vi.fn() }
 }))
 
 const form = { id: 'protected-form' } as FormModel
@@ -20,7 +20,7 @@ let root: Root
 beforeEach(async () => {
   Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true })
   await i18n.changeLanguage('en')
-  vi.mocked(EndpointService.verifyFormPassword).mockReset()
+  vi.mocked(EndpointService.unlockPublicForm).mockReset()
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
@@ -59,21 +59,22 @@ test('the password gate uses the form language and scopes RTL to its own root', 
   await submit()
 
   expect(container.querySelector('[role="alert"]')?.textContent).toBe('هذا الحقل مطلوب')
-  expect(EndpointService.verifyFormPassword).not.toHaveBeenCalled()
+  expect(EndpointService.unlockPublicForm).not.toHaveBeenCalled()
 })
 
 test('wrong passwords and request failures are localized and a retry can unlock the form', async () => {
-  const verify = vi.mocked(EndpointService.verifyFormPassword)
-  verify
+  const unlock = vi.mocked(EndpointService.unlockPublicForm)
+  const unlockedForm = { ...form, fields: [] } as FormModel
+  unlock
     .mockRejectedValueOnce(new Error('The password does not match'))
     .mockRejectedValueOnce(new Error('Network Error'))
-    .mockResolvedValueOnce('password-token')
+    .mockResolvedValueOnce({ passwordToken: 'password-token', form: unlockedForm })
   const onFinish = vi.fn()
   await act(async () => root.render(<PasswordCheck form={form} locale="cs" onFinish={onFinish} />))
   await fillPassword('wrong')
   await submit()
 
-  expect(verify).toHaveBeenCalledWith(form.id, 'wrong')
+  expect(unlock).toHaveBeenCalledWith(form.id, 'wrong')
   expect(container.querySelector('[role="alert"]')?.textContent).toBe('Nesprávné heslo')
 
   await submit()
@@ -85,6 +86,6 @@ test('wrong passwords and request failures are localized and a retry can unlock 
   await fillPassword('correct')
   await submit()
 
-  expect(onFinish).toHaveBeenCalledWith('password-token')
+  expect(onFinish).toHaveBeenCalledWith('password-token', unlockedForm)
   expect(container.querySelector('[role="alert"]')).toBeNull()
 })

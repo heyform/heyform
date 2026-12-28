@@ -35,10 +35,13 @@ interface RendererProps {
 
 let captchaRef: Any = null
 
-export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) => {
+export const Renderer: FC<RendererProps> = ({ form: publicForm, query, locale, contactId }) => {
   const openTokenRef = useRef<string>('')
   const passwordTokenRef = useRef<string>('')
+  // A password-protected form arrives without its content, which unlocking it returns
+  const [form, setForm] = useState(publicForm)
   const [isPasswordChecked, setIsPasswordChecked] = useState(false)
+  const isLocked = !!form.settings?.requirePassword && !isPasswordChecked
 
   const stripeEnabled = isStripeEnabled(form)
   const [stripeReady, setStripeReady] = useState(() => typeof (window as Any).Stripe === 'function')
@@ -164,8 +167,9 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
     openTokenRef.current = await EndpointService.openForm(form.id)
   }
 
-  function handlePasswordFinish(passwordToken: string) {
+  function handlePasswordFinish(passwordToken: string, unlockedForm: FormModel) {
     passwordTokenRef.current = passwordToken
+    setForm(unlockedForm)
     setIsPasswordChecked(true)
   }
 
@@ -257,15 +261,18 @@ export const Renderer: FC<RendererProps> = ({ form, query, locale, contactId }) 
 
   useEffect(() => {
     sendMessageToParent('FORM_LOADED')
+  }, [])
 
-    if (!form.suspended && form.settings?.active) {
+  // Opening starts the time limit, so it waits for the password
+  useEffect(() => {
+    if (!isLocked && !form.suspended && form.settings?.active) {
       loadPageApps(form.integrations, pageAppContext)
       openForm()
       initCaptcha().catch(console.error)
     }
-  }, [])
+  }, [isLocked])
 
-  if (form.settings?.requirePassword && !isPasswordChecked) {
+  if (isLocked) {
     return (
       <>
         <style>{getThemeStyle(getTheme(form.themeSettings?.theme), query)}</style>
