@@ -181,11 +181,15 @@ async function contract(
   })
   const start = new Date(Date.now() - 60_000),
     end = new Date(Date.now() + 60_000)
-  assert.equal(await analytics.averageVisits('missing', start, end), 0)
+  assert.equal(await analytics.countVisits('missing', start, end), 0)
   await analytics.incrementVisits(id, start, end)
   await analytics.incrementVisits(id, start, end)
-  assert.equal(await analytics.averageVisits(id, start, end), 2)
-  assert.equal(await analytics.averageVisits(id, end, new Date(+end + 1000)), 0)
+  assert.equal(await analytics.countVisits(id, start, end), 2)
+  assert.equal(await analytics.countVisits(id, end, new Date(+end + 1000)), 0)
+  // Days add up. They aren't averaged.
+  const yesterday = new Date(+start - 24 * 60 * 60 * 1000)
+  await analytics.incrementVisits(id, yesterday, yesterday)
+  assert.equal(await analytics.countVisits(id, yesterday, end), 3)
   assert.equal(await analytics.delete([id]), true)
   assert.equal(await analytics.delete([]), false)
   assert.equal(await repo.deleteTrashed([id]), false)
@@ -250,7 +254,7 @@ async function concurrentVisits(analytics: FormAnalyticRepository, id: string) {
   start.setHours(0, 0, 0, 0)
   const end = new Date(Date.now() + 60_000)
   await Promise.all(Array.from({ length: 16 }, () => analytics.incrementVisits(id, start, end)))
-  assert.equal(await analytics.averageVisits(id, start, end), 16)
+  assert.equal(await analytics.countVisits(id, start, end), 16)
 }
 
 export async function runFormContracts() {
@@ -427,8 +431,8 @@ export async function runFormContracts() {
     ])
     assert.equal(visits.length, 3)
     assert.equal(
-      await analytics.averageVisits(id, new Date(2020, 0, 2), new Date(Date.now() + 1000)),
-      8.5
+      await analytics.countVisits(id, new Date(2020, 0, 2), new Date(Date.now() + 1000)),
+      17
     )
 
     const [submission] = await db

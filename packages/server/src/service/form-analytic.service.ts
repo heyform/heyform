@@ -30,7 +30,7 @@ export class FormAnalyticService {
 
   public async summary({ formId, startAt, endAt, isNext }: FormAnalyticOptions) {
     const [avgTotalVisits, result] = await Promise.all([
-      this.getAverageTotalVisits(formId, startAt, endAt),
+      this.getTotalVisits(formId, startAt, endAt),
       this.submissionService.analytic(
         formId,
         Math.floor(startAt.getTime() / 1000),
@@ -60,8 +60,8 @@ export class FormAnalyticService {
     }
   }
 
-  public async getAverageTotalVisits(formId: string, startAt: Date, endAt: Date): Promise<number> {
-    return this.repository.averageVisits(formId, startAt, endAt)
+  public async getTotalVisits(formId: string, startAt: Date, endAt: Date): Promise<number> {
+    return this.repository.countVisits(formId, startAt, endAt)
   }
   async updateTotalVisits(formId: string) {
     const now = date()

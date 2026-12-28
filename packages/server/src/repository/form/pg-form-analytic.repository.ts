@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common'
-import { and, avg, between, eq, inArray, sql } from 'drizzle-orm'
+import { and, between, eq, inArray, sql, sum } from 'drizzle-orm'
 
 import { UidResolver } from '../../database/uid-resolver'
 import { date } from '@heyform-inc/utils'
@@ -18,11 +18,11 @@ export class PgFormAnalyticRepository extends FormAnalyticRepository {
     super()
   }
 
-  async averageVisits(formId: string, start: Date, end: Date) {
+  async countVisits(formId: string, start: Date, end: Date) {
     const id = await this.uids.resolve('forms', formId)
     if (id === null) return 0
     const [row] = await this.db
-      .select({ value: avg(formAnalytics.totalVisits) })
+      .select({ value: sum(formAnalytics.totalVisits) })
       .from(formAnalytics)
       .where(
         and(
