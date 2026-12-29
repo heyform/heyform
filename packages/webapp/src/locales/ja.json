@@ -708,19 +708,26 @@
     "aiModels": {
       "title": "AI モデル",
       "description": "ご自身のキーで AI プロバイダーを接続し、このワークスペースの AI 機能で使うモデルを選択してください。AI 機能が扱う内容はプロバイダーに送信されます。",
-      "model": "デフォルトのモデル",
+      "default": "デフォルト",
       "sameAsDefault": "デフォルトと同じ",
-      "off": "モデルを選択するまでオフ",
       "features": {
-        "forms": "フォーム、ロジック、テーマの作成",
-        "translations": "翻訳"
+        "default": {
+          "title": "デフォルトのモデル",
+          "description": "個別のモデルがない機能すべてで使用します"
+        },
+        "forms": {
+          "title": "フォームの作成",
+          "description": "説明をもとに質問、ロジック、テーマを作成します"
+        },
+        "translations": {
+          "title": "翻訳",
+          "description": "フォームを他の言語に翻訳します"
+        }
       },
       "serverModel": "モデルを選択するまで、このサーバーに設定されている {{model}} を使用します。",
-      "noModel": "デフォルトのモデルがまだ選択されていません。",
       "noProvider": "AI 機能を使うには、以下からプロバイダーを接続してください。",
       "providers": "プロバイダー",
       "choose": "モデルを選択",
-      "change": "モデルを変更",
       "search": "モデルを検索",
       "noResults": "モデルが見つかりません",
       "trying": "モデルを確認しています…",
@@ -728,6 +735,7 @@
       "connect": "接続",
       "update": "キーを変更",
       "remove": "削除",
+      "options": "{{provider}} のオプション",
       "removeHeadline": "{{provider}} を削除しますか？",
       "removeDescription": "HeyForm はキーを削除します。このプロバイダーのモデルを使用している機能は、デフォルトのモデルに戻ります。デフォルトのモデルも含まれる場合は、新しいモデルを選択してください。",
       "custom": "その他（OpenAI 互換）",

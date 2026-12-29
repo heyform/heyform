@@ -714,19 +714,26 @@
     "aiModels": {
       "title": "Modelli IA",
       "description": "Collega un fornitore di IA con la tua chiave, poi scegli il modello per le funzioni di IA di questo workspace. Il fornitore riceve i contenuti su cui lavorano queste funzioni.",
-      "model": "Modello predefinito",
+      "default": "Predefinito",
       "sameAsDefault": "Uguale al predefinito",
-      "off": "Disattivato finché non scegli un modello",
       "features": {
-        "forms": "Creazione di moduli, logica e temi",
-        "translations": "Traduzioni"
+        "default": {
+          "title": "Modello predefinito",
+          "description": "Usato da tutte le funzioni senza un modello proprio"
+        },
+        "forms": {
+          "title": "Creazione di moduli",
+          "description": "Scrive domande, logica e temi in base alla tua descrizione"
+        },
+        "translations": {
+          "title": "Traduzioni",
+          "description": "Traduce i moduli in altre lingue"
+        }
       },
       "serverModel": "Finché non scegli un modello viene usato {{model}}, configurato su questo server.",
-      "noModel": "Non è ancora stato scelto un modello predefinito.",
       "noProvider": "Collega un fornitore qui sotto per attivare le funzioni di IA.",
       "providers": "Fornitori",
       "choose": "Scegli modello",
-      "change": "Cambia modello",
       "search": "Cerca modelli",
       "noResults": "Nessun modello trovato",
       "trying": "Prova del modello in corso…",
@@ -734,6 +741,7 @@
       "connect": "Collega",
       "update": "Cambia chiave",
       "remove": "Rimuovi",
+      "options": "Opzioni di {{provider}}",
       "removeHeadline": "Rimuovere {{provider}}?",
       "removeDescription": "HeyForm eliminerà la chiave. Le funzioni che usano uno dei suoi modelli torneranno a quello predefinito. Se anche il predefinito è tra questi, scegline un altro.",
       "custom": "Altro (compatibile con OpenAI)",

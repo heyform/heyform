@@ -4,6 +4,7 @@ CREATE TABLE "ai_models" (
 	"feature" text NOT NULL,
 	"provider_id" bigint NOT NULL,
 	"model_id" text NOT NULL,
+	"model_name" text NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL
 );

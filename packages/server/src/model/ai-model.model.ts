@@ -19,6 +19,9 @@ export class AIModelModel extends Document {
 
   @Prop({ required: true })
   modelId: string
+
+  @Prop({ required: true })
+  modelName: string
 }
 
 export const AIModelSchema = SchemaFactory.createForClass(AIModelModel)

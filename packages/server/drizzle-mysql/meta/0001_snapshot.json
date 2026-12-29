@@ -1,7 +1,7 @@
 {
   "version": "5",
   "dialect": "mysql",
-  "id": "d0f03c2b-4542-4967-8ef3-2c49a8ec09b6",
+  "id": "0084d0f5-3e52-440f-b17f-75130e686dd2",
   "prevId": "9d47bdb5-7483-44a4-a9c7-e6b7d86a97db",
   "tables": {
     "ai_models": {
@@ -37,6 +37,13 @@
         },
         "model_id": {
           "name": "model_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "autoincrement": false
+        },
+        "model_name": {
+          "name": "model_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true,

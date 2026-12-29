@@ -18,6 +18,7 @@ process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 const environments = require('@environments')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
+const { modelNameFromId } = require('../src/service/ai-model-name')
 const { AI_PROVIDERS } = require('../src/service/ai-providers')
 const { IntegrationSecrets } = require('../src/service/integration-secrets')
 
@@ -129,25 +130,54 @@ async function testListsOnlyModelsThatCanBeUsed() {
   assert.equal(google.requests[0].headers.get('x-goog-api-key'), KEY)
   assert.ok(!google.requests[0].url.includes(KEY))
 
+  const capabilities = { completion_chat: true, function_calling: true }
   const mistral = await list('mistral', {
     data: [
-      { id: 'mistral-large', capabilities: { completion_chat: true, function_calling: true } },
-      { id: 'mistral-ocr', capabilities: { completion_chat: true, function_calling: false } }
+      { id: 'mistral-large-2512', aliases: ['mistral-large-latest'], capabilities },
+      { id: 'mistral-large-latest', aliases: ['mistral-large-2512'], capabilities },
+      { id: 'codestral-2508', aliases: [], capabilities },
+      { id: 'mistral-ocr', capabilities: { ...capabilities, function_calling: false } }
     ]
   })
-  assert.deepEqual(ids(mistral.models), ['mistral-large'])
+  assert.deepEqual(mistral.models, [
+    { id: 'mistral-large-latest', name: 'Mistral Large (latest)' },
+    { id: 'codestral-2508', name: 'Codestral 2508' }
+  ])
 
   const openrouter = await list('openrouter', {
     data: [
       { id: 'a/old', name: 'Old', created: 1, supported_parameters: ['tools'] },
       { id: 'a/new:batch', name: 'New (batch)', created: 2, supported_parameters: ['tools'] },
       { id: 'a/plain', name: 'Plain', created: 3, supported_parameters: ['seed'] },
-      { id: 'a/new', name: 'New', created: 2, supported_parameters: ['tools'] }
+      { id: 'a/new', name: 'Maker: New', created: 2, supported_parameters: ['tools'] }
     ]
   })
-  assert.deepEqual(ids(openrouter.models), ['a/new', 'a/old'])
+  assert.deepEqual(openrouter.models, [
+    { id: 'a/new', name: 'New', maker: 'Maker' },
+    { id: 'a/old', name: 'Old', maker: undefined }
+  ])
   // Its list is public, so the key is checked first.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
+}
+
+function testNamesFromIds() {
+  for (const [id, name] of [
+    ['gpt-6.2-sol', 'GPT-6.2 Sol'],
+    ['gpt-4o-mini-2024-07-18', 'GPT-4o Mini (2024-07-18)'],
+    ['chatgpt-4o-latest', 'ChatGPT-4o (latest)'],
+    ['o3-pro', 'o3-pro'],
+    ['ft:gpt-4o-mini:acme:support:abc', 'GPT-4o Mini (support)'],
+    ['anthropic/claude-opus-5-6', 'Claude Opus 5.6'],
+    ['mistral-large-2512', 'Mistral Large 2512'],
+    ['meta-llama/Llama-3.3-70B-Instruct', 'Llama 3.3 70B Instruct'],
+    ['llama3.3:70b', 'Llama 3.3 70B'],
+    ['deepseek-r1:latest', 'DeepSeek R1'],
+    ['google/gemma-4-26b-a4b-it:free', 'Gemma 4 26B A4B (free)'],
+    ['/', '/'],
+    ['', '']
+  ]) {
+    assert.equal(modelNameFromId(id), name)
+  }
 }
 
 async function testKeysAreCheckedAndStoredEncrypted() {
@@ -206,7 +236,10 @@ async function testTheModelIsTriedBeforeItIsUsed() {
 
   const requests = mockFetch(() => [200, answer])
   await service.select('team', 'default', 'openai', 'gpt-6-luna')
-  assert.equal(requests.length, 1)
+  // Its name comes from the list, or from the id when that fails like here.
+  assert.equal(choices('team')[0].modelName, 'GPT-6 Luna')
+  requests.sort((a, b) => b.url.localeCompare(a.url))
+  assert.equal(requests.length, 2)
   assert.equal(requests[0].url, 'https://api.openai.com/v1/responses')
   assert.equal(requests[0].headers.get('authorization'), `Bearer ${KEY}`)
   assert.equal(requests[0].body.model, 'gpt-6-luna')
@@ -234,7 +267,7 @@ async function testAFeatureCanHaveItsOwnModel() {
   const requests = mockFetch(() => [200, answer])
   await service.select('team', 'translations', 'openai', 'gpt-6-luna')
   // Translating needs no tools, so a model without them will do.
-  assert.equal(requests[0].body.tools, undefined)
+  assert.equal(requests.find(({ url }) => url.endsWith('/responses'))!.body.tools, undefined)
   assert.deepEqual(
     [await modelId('forms'), await modelId('translations')],
     [undefined, 'gpt-6-luna']
@@ -252,7 +285,7 @@ async function testAFeatureCanHaveItsOwnModel() {
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
   await service.connect('team', 'openai', { apiKey: 'other' })
   assert.deepEqual(choices('team'), [
-    { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna' }
+    { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
   ])
 
   mockFetch(() => [200, answer])
@@ -274,14 +307,19 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
     },
     { provider: 'from-a-later-version', baseUrl: null, apiKey: null }
   )
-  choices('team').push({ feature: 'default', provider: 'from-a-later-version', modelId: 'x' })
+  choices('team').push({
+    feature: 'default',
+    provider: 'from-a-later-version',
+    modelId: 'x',
+    modelName: 'X'
+  })
   mockFetch(({ url }) =>
     url.includes('anthropic')
       ? [500, null]
       : [200, { data: [{ id: 'gpt-6-luna', display_name: 'x' }] }]
   )
   assert.deepEqual(await service.listModels('team'), [
-    { provider: 'openai', models: [{ id: 'gpt-6-luna', name: 'gpt-6-luna' }] },
+    { provider: 'openai', models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna' }] },
     { provider: 'anthropic', models: [], error: 'The provider answered with status 500' },
     {
       provider: 'google',
@@ -361,7 +399,8 @@ async function testCustomServers() {
     await service.connect('team', 'custom', { baseUrl: `${origin}/v1/` })
     assert.deepEqual(rows('team'), [{ provider: 'custom', baseUrl: `${origin}/v1`, apiKey: null }])
     await service.select('team', 'default', 'custom', 'llama')
-    assert.deepEqual(seen.at(-1), { url: '/v1/chat/completions', authorization: undefined })
+    assert.ok(seen.some(({ url }) => url === '/v1/chat/completions'))
+    assert.ok(seen.every(({ authorization }) => !authorization))
     assert.equal(choices('team')[0].modelId, 'llama')
 
     // The address is checked again on every use.
@@ -423,7 +462,7 @@ async function testOnlyOwnersManageModels() {
   )
   assert.deepEqual(settings.models, [
     { feature: 'default' },
-    { feature: 'forms', provider: 'openai', modelId: 'gpt-6-luna' },
+    { feature: 'forms', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' },
     { feature: 'translations' }
   ])
   assert.ok(!JSON.stringify(settings).includes(rows('team')[0].apiKey!))
@@ -435,6 +474,7 @@ async function testOnlyOwnersManageModels() {
 
 async function run() {
   try {
+    testNamesFromIds()
     await testListsOnlyModelsThatCanBeUsed()
     await testKeysAreCheckedAndStoredEncrypted()
     await testTheModelIsTriedBeforeItIsUsed()

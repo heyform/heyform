@@ -710,19 +710,26 @@
     "aiModels": {
       "title": "Modele AI",
       "description": "Połącz dostawcę AI własnym kluczem, a następnie wybierz model dla funkcji AI w tym miejscu pracy. Dostawca otrzymuje treści, na których działają te funkcje.",
-      "model": "Model domyślny",
+      "default": "Domyślny",
       "sameAsDefault": "Taki sam jak domyślny",
-      "off": "Wyłączone do czasu wyboru modelu",
       "features": {
-        "forms": "Tworzenie formularzy, logiki i motywów",
-        "translations": "Tłumaczenia"
+        "default": {
+          "title": "Model domyślny",
+          "description": "Dla wszystkich funkcji bez własnego modelu"
+        },
+        "forms": {
+          "title": "Tworzenie formularzy",
+          "description": "Tworzy pytania, logikę i motywy na podstawie opisu"
+        },
+        "translations": {
+          "title": "Tłumaczenia",
+          "description": "Tłumaczy formularze na inne języki"
+        }
       },
       "serverModel": "Dopóki nie wybierzesz modelu, używany jest {{model}} skonfigurowany na tym serwerze.",
-      "noModel": "Nie wybrano jeszcze modelu domyślnego.",
       "noProvider": "Połącz dostawcę poniżej, aby włączyć funkcje AI.",
       "providers": "Dostawcy",
       "choose": "Wybierz model",
-      "change": "Zmień model",
       "search": "Szukaj modeli",
       "noResults": "Nie znaleziono modeli",
       "trying": "Sprawdzanie modelu…",
@@ -730,6 +737,7 @@
       "connect": "Połącz",
       "update": "Zmień klucz",
       "remove": "Usuń",
+      "options": "Opcje: {{provider}}",
       "removeHeadline": "Usunąć {{provider}}?",
       "removeDescription": "HeyForm usunie klucz. Funkcje korzystające z modeli tego dostawcy wrócą do modelu domyślnego. Jeśli model domyślny też do nich należy, wybierz nowy.",
       "custom": "Inny (zgodny z OpenAI)",

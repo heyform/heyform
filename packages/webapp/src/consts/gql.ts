@@ -1643,8 +1643,9 @@ export const AI_SETTINGS_GQL = gql`
         feature
         provider
         modelId
+        modelName
       }
-      serverModelId
+      serverModelName
     }
   }
 `
@@ -1656,6 +1657,7 @@ export const AI_MODELS_GQL = gql`
       models {
         id
         name
+        maker
       }
       error
     }

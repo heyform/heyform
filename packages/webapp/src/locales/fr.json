@@ -709,19 +709,26 @@
     "aiModels": {
       "title": "Modèles d'IA",
       "description": "Connectez un fournisseur d'IA avec votre propre clé, puis choisissez le modèle des fonctionnalités d'IA de cet espace de travail. Le fournisseur reçoit le contenu traité par ces fonctionnalités.",
-      "model": "Modèle par défaut",
+      "default": "Par défaut",
       "sameAsDefault": "Identique au modèle par défaut",
-      "off": "Désactivé tant qu'aucun modèle n'est choisi",
       "features": {
-        "forms": "Création de formulaires, de logique et de thèmes",
-        "translations": "Traductions"
+        "default": {
+          "title": "Modèle par défaut",
+          "description": "Utilisé par toutes les fonctionnalités sans modèle propre"
+        },
+        "forms": {
+          "title": "Création de formulaires",
+          "description": "Rédige les questions, la logique et les thèmes d'après votre description"
+        },
+        "translations": {
+          "title": "Traductions",
+          "description": "Traduit les formulaires dans d'autres langues"
+        }
       },
       "serverModel": "{{model}}, configuré sur ce serveur, est utilisé tant que vous n'avez pas choisi de modèle.",
-      "noModel": "Aucun modèle par défaut n'est encore choisi.",
       "noProvider": "Connectez un fournisseur ci-dessous pour activer les fonctionnalités d'IA.",
       "providers": "Fournisseurs",
       "choose": "Choisir un modèle",
-      "change": "Changer de modèle",
       "search": "Rechercher un modèle",
       "noResults": "Aucun modèle trouvé",
       "trying": "Essai du modèle…",
@@ -729,6 +736,7 @@
       "connect": "Connecter",
       "update": "Changer la clé",
       "remove": "Retirer",
+      "options": "Options de {{provider}}",
       "removeHeadline": "Retirer {{provider}} ?",
       "removeDescription": "HeyForm supprimera la clé. Les fonctionnalités qui utilisent l'un de ses modèles reviendront au modèle par défaut. Si celui-ci en fait partie, choisissez-en un autre.",
       "custom": "Autre (compatible avec OpenAI)",

@@ -51,14 +51,19 @@ export class MysqlAIProviderRepository extends AIProviderRepository {
     const team = await this.uids.resolve('teams', teamId)
     if (!team) return []
     return this.db
-      .select({ feature: models.feature, provider: rows.provider, modelId: models.modelId })
+      .select({
+        feature: models.feature,
+        provider: rows.provider,
+        modelId: models.modelId,
+        modelName: models.modelName
+      })
       .from(models)
       .innerJoin(rows, eq(rows.id, models.providerId))
       .where(eq(models.teamId, team))
       .orderBy(models.id)
   }
 
-  async selectModel(teamId: string, { feature, provider, modelId }: AIModelChoice) {
+  async selectModel(teamId: string, { feature, provider, modelId, modelName }: AIModelChoice) {
     const team = await this.uids.resolve('teams', teamId)
     if (!team) throw new NotFoundException('Workspace not found')
     const [row] = await this.db
@@ -66,7 +71,7 @@ export class MysqlAIProviderRepository extends AIProviderRepository {
       .from(rows)
       .where(and(eq(rows.teamId, team), eq(rows.provider, provider)))
     if (!row) throw new NotFoundException('AI provider not found')
-    const values = { providerId: row.id, modelId }
+    const values = { providerId: row.id, modelId, modelName }
     await this.db
       .insert(models)
       .values({ teamId: team, feature, ...values })

@@ -549,6 +549,7 @@ export const AI_SETTINGS_GQL = /* GraphQL */ `
         feature
         provider
         modelId
+        modelName
       }
     }
   }

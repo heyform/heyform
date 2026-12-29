@@ -1,3 +1,4 @@
+export * from './AIModelIcon'
 export * from './Alert'
 export * from './AnchorNavigation'
 export * from './Async'

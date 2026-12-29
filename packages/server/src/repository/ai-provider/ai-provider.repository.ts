@@ -10,6 +10,7 @@ export interface AIModelChoice {
   feature: string
   provider: string
   modelId: string
+  modelName: string
 }
 
 export abstract class AIProviderRepository {

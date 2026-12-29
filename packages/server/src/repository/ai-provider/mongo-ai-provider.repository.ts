@@ -34,7 +34,7 @@ export class MongoAIProviderRepository extends AIProviderRepository {
 
   async findModels(teamId: string) {
     return (await this.models.find({ teamId }).sort({ _id: 1 })).map(
-      ({ feature, provider, modelId }) => ({ feature, provider, modelId })
+      ({ feature, provider, modelId, modelName }) => ({ feature, provider, modelId, modelName })
     )
   }
 

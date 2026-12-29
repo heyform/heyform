@@ -714,19 +714,26 @@
     "aiModels": {
       "title": "Modelos de IA",
       "description": "Conecte um provedor de IA com sua própria chave e escolha o modelo para os recursos de IA deste espaço de trabalho. O provedor recebe o conteúdo com que esses recursos trabalham.",
-      "model": "Modelo padrão",
+      "default": "Padrão",
       "sameAsDefault": "Igual ao padrão",
-      "off": "Desativado até você escolher um modelo",
       "features": {
-        "forms": "Criação de formulários, lógica e temas",
-        "translations": "Traduções"
+        "default": {
+          "title": "Modelo padrão",
+          "description": "Usado por todos os recursos sem modelo próprio"
+        },
+        "forms": {
+          "title": "Criação de formulários",
+          "description": "Escreve perguntas, lógica e temas a partir da sua descrição"
+        },
+        "translations": {
+          "title": "Traduções",
+          "description": "Traduz formulários para outros idiomas"
+        }
       },
       "serverModel": "{{model}}, configurado neste servidor, será usado até você escolher um modelo.",
-      "noModel": "Nenhum modelo padrão foi escolhido ainda.",
       "noProvider": "Conecte um provedor abaixo para ativar os recursos de IA.",
       "providers": "Provedores",
       "choose": "Escolher modelo",
-      "change": "Trocar modelo",
       "search": "Buscar modelos",
       "noResults": "Nenhum modelo encontrado",
       "trying": "Testando o modelo…",
@@ -734,6 +741,7 @@
       "connect": "Conectar",
       "update": "Trocar chave",
       "remove": "Remover",
+      "options": "Opções de {{provider}}",
       "removeHeadline": "Remover {{provider}}?",
       "removeDescription": "O HeyForm excluirá a chave. Os recursos que usam um dos modelos desse provedor voltarão ao padrão. Se o padrão for um deles, escolha outro.",
       "custom": "Outro (compatível com OpenAI)",

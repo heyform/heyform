@@ -534,6 +534,7 @@ export const aiModels = pgTable(
       .references(() => aiProviders.id, { onDelete: 'cascade' })
       .notNull(),
     modelId: text('model_id').notNull(),
+    modelName: text('model_name').notNull(),
     ...timestamps()
   },
   t => [

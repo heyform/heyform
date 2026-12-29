@@ -3,6 +3,7 @@ import { BadRequestException, Injectable } from '@nestjs/common'
 import { type LanguageModel, generateText, tool } from 'ai'
 import { z } from 'zod'
 
+import { modelNameFromId } from './ai-model-name'
 import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
 import { helper } from '@heyform-inc/utils'
 
@@ -74,6 +75,10 @@ export class AIModelService {
 
   get serverModelId(): string | null {
     return helper.isEmpty(OPENAI_API_KEY) ? null : OPENAI_GPT_MODEL
+  }
+
+  get serverModelName(): string | null {
+    return this.serverModelId && modelNameFromId(this.serverModelId)
   }
 
   private serverModel(): LanguageModel {
@@ -186,6 +191,8 @@ export class AIModelService {
     if (!row) throw new BadRequestException('Connect this AI provider first')
 
     const credentials = access(row)
+    // For its name, in case the provider has one
+    const list = this.list(provider, credentials)
     try {
       await generateText({
         model: getProvider(provider).model(credentials, modelId),
@@ -199,7 +206,9 @@ export class AIModelService {
     } catch (error) {
       throw new BadRequestException(`This model didn't work: ${reason(error, credentials)}`)
     }
-    await this.providers.selectModel(teamId, { feature, provider, modelId })
+    const { models } = await list
+    const modelName = models.find(({ id }) => id === modelId)?.name ?? modelNameFromId(modelId)
+    await this.providers.selectModel(teamId, { feature, provider, modelId, modelName })
   }
 
   // Goes back to the default model

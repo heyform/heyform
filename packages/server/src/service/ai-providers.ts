@@ -5,6 +5,7 @@ import { createOpenAI } from '@ai-sdk/openai'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { type LanguageModel, defaultSettingsMiddleware, wrapLanguageModel } from 'ai'
 
+import { modelNameFromId } from './ai-model-name'
 import { safeFetch } from '@utils'
 
 export interface AIProviderAccess {
@@ -16,6 +17,8 @@ export interface AIProviderAccess {
 export interface AIModel {
   id: string
   name: string
+  // Who made it, where a provider has models of several companies
+  maker?: string
 }
 
 interface AIProvider {
@@ -77,7 +80,7 @@ function openAIModels(rows: any[]): AIModel[] {
   // A dated version of a model that is listed anyway only makes the list longer.
   return ids
     .filter(id => !DATED.test(id) || !ids.includes(id.replace(DATED, '')))
-    .map(id => ({ id, name: id }))
+    .map(id => ({ id, name: modelNameFromId(id) }))
 }
 
 // The base URLs are always given. Without one, the AI SDK would read OPENAI_BASE_URL and the like
@@ -106,7 +109,10 @@ const providers: Record<string, AIProvider> = {
         'x-api-key': apiKey!,
         'anthropic-version': '2023-06-01'
       })
-      return data.map((row: any) => ({ id: row.id, name: row.display_name || row.id }))
+      return data.map((row: any) => ({
+        id: row.id,
+        name: row.display_name || modelNameFromId(row.id)
+      }))
     }
   },
   google: {
@@ -125,7 +131,7 @@ const providers: Record<string, AIProvider> = {
         )
         .map((row: any) => ({
           id: row.name.replace(/^models\//, ''),
-          name: row.displayName || row.name
+          name: row.displayName || modelNameFromId(row.name)
         }))
     }
   },
@@ -135,9 +141,14 @@ const providers: Record<string, AIProvider> = {
     model: ({ apiKey }, id) => createMistral({ apiKey, baseURL: MISTRAL_URL })(id),
     listModels: async ({ apiKey }) => {
       const { data } = await getJson(`${MISTRAL_URL}/models`, bearer(apiKey))
-      return newestFirst(data)
-        .filter(row => row.capabilities?.completion_chat && row.capabilities?.function_calling)
-        .map(row => ({ id: row.id, name: row.id }))
+      const rows = newestFirst(data).filter(
+        row => row.capabilities?.completion_chat && row.capabilities?.function_calling
+      )
+      // Every alias of a model is listed too. The one that stays up to date is enough.
+      const latest = rows.map(row => row.id).filter(id => /-latest$/.test(id))
+      return rows
+        .filter(row => latest.includes(row.id) || !latest.some(id => row.aliases?.includes(id)))
+        .map(row => ({ id: row.id, name: modelNameFromId(row.id) }))
     }
   },
   openrouter: {
@@ -153,7 +164,11 @@ const providers: Record<string, AIProvider> = {
         newestFirst(data)
           // Batch variants are priced for bulk jobs, not for someone waiting.
           .filter(row => row.supported_parameters?.includes('tools') && !/:batch$/.test(row.id))
-          .map(row => ({ id: row.id, name: row.name || row.id }))
+          .map(row => {
+            // `Anthropic: Claude Opus 5.6`
+            const [, maker, name] = /^([^:]+): (.+)$/.exec(row.name) ?? []
+            return { id: row.id, name: name || row.name || modelNameFromId(row.id), maker }
+          })
       )
     }
   },
@@ -166,7 +181,10 @@ const providers: Record<string, AIProvider> = {
       const body = await getJson(`${baseUrl}/models`, bearer(apiKey), safeFetch)
       const rows = Array.isArray(body) ? body : body?.data
       if (!Array.isArray(rows)) throw new Error('This address has no list of models')
-      return rows.map(row => ({ id: String(row.id), name: String(row.name || row.id) }))
+      return rows.map(row => {
+        const id = String(row.id)
+        return { id, name: row.name && row.name !== id ? String(row.name) : modelNameFromId(id) }
+      })
     }
   }
 }

@@ -713,19 +713,26 @@
     "aiModels": {
       "title": "AI-modeller",
       "description": "Anslut en AI-leverantör med din egen nyckel och välj sedan modell för AI-funktionerna i den här arbetsytan. Leverantören får det innehåll som funktionerna arbetar med.",
-      "model": "Standardmodell",
+      "default": "Standard",
       "sameAsDefault": "Samma som standard",
-      "off": "Avstängt tills du väljer en modell",
       "features": {
-        "forms": "Skapa formulär, logik och teman",
-        "translations": "Översättningar"
+        "default": {
+          "title": "Standardmodell",
+          "description": "Används av alla funktioner utan egen modell"
+        },
+        "forms": {
+          "title": "Skapa formulär",
+          "description": "Skriver frågor, logik och teman utifrån din beskrivning"
+        },
+        "translations": {
+          "title": "Översättningar",
+          "description": "Översätter formulär till andra språk"
+        }
       },
       "serverModel": "{{model}}, som är inställd på den här servern, används tills du väljer en modell.",
-      "noModel": "Ingen standardmodell är vald ännu.",
       "noProvider": "Anslut en leverantör nedan för att slå på AI-funktionerna.",
       "providers": "Leverantörer",
       "choose": "Välj modell",
-      "change": "Byt modell",
       "search": "Sök modeller",
       "noResults": "Inga modeller hittades",
       "trying": "Testar modellen…",
@@ -733,6 +740,7 @@
       "connect": "Anslut",
       "update": "Byt nyckel",
       "remove": "Ta bort",
+      "options": "Alternativ för {{provider}}",
       "removeHeadline": "Ta bort {{provider}}?",
       "removeDescription": "HeyForm raderar nyckeln. Funktioner som använder en av leverantörens modeller går tillbaka till standardmodellen. Om standardmodellen är en av dem behöver du välja en ny.",
       "custom": "Annan (OpenAI-kompatibel)",

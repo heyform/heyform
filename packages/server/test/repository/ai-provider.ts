@@ -50,7 +50,8 @@ async function contract(
   const choice = (feature: string, provider: string, modelId: string) => ({
     feature,
     provider,
-    modelId
+    modelId,
+    modelName: modelId.toUpperCase()
   })
   assert.deepEqual(await providers.findModels(team), [])
   await providers.selectModel(other, choice('default', 'openai', 'theirs'))

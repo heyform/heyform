@@ -708,19 +708,26 @@
     "aiModels": {
       "title": "KI-Modelle",
       "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
-      "model": "Standardmodell",
+      "default": "Standard",
       "sameAsDefault": "Wie der Standard",
-      "off": "Deaktiviert, bis ein Modell ausgewählt ist",
       "features": {
-        "forms": "Formulare, Logik und Designs erstellen",
-        "translations": "Übersetzungen"
+        "default": {
+          "title": "Standardmodell",
+          "description": "Für alle Funktionen ohne eigenes Modell"
+        },
+        "forms": {
+          "title": "Formulare erstellen",
+          "description": "Erstellt Fragen, Logik und Designs anhand einer Beschreibung"
+        },
+        "translations": {
+          "title": "Übersetzungen",
+          "description": "Übersetzt Formulare in andere Sprachen"
+        }
       },
       "serverModel": "Bis Sie ein Modell wählen, wird das auf diesem Server eingerichtete {{model}} verwendet.",
-      "noModel": "Es ist noch kein Standardmodell ausgewählt.",
       "noProvider": "Verbinden Sie unten einen Anbieter, um die KI-Funktionen zu aktivieren.",
       "providers": "Anbieter",
       "choose": "Modell wählen",
-      "change": "Modell ändern",
       "search": "Modelle suchen",
       "noResults": "Keine Modelle gefunden",
       "trying": "Modell wird getestet…",
@@ -728,6 +735,7 @@
       "connect": "Verbinden",
       "update": "Schlüssel ändern",
       "remove": "Entfernen",
+      "options": "Optionen für {{provider}}",
       "removeHeadline": "{{provider}} entfernen?",
       "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, nutzen danach wieder das Standardmodell. Gehört auch dieses dazu, muss ein neues ausgewählt werden.",
       "custom": "Andere (OpenAI-kompatibel)",

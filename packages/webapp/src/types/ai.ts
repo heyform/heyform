@@ -11,21 +11,23 @@ export interface AIProviderType {
 export interface AIModelChoiceType {
   // `default`, or the feature that has its own model
   feature: string
-  // Neither is set while nothing is chosen
+  // None of these is set while nothing is chosen
   provider?: string
   modelId?: string
+  modelName?: string
 }
 
 export interface AISettingsType {
   providers: AIProviderType[]
   models: AIModelChoiceType[]
   // The model from the server's environment, used until the workspace chooses a default
-  serverModelId?: string
+  serverModelName?: string
 }
 
 export interface AIProviderModelsType {
   provider: string
-  models: { id: string; name: string }[]
+  // The maker is only given where a provider has models of several companies
+  models: { id: string; name: string; maker?: string }[]
   // Why the provider gave no list
   error?: string
 }

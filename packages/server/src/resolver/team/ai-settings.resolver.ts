@@ -58,7 +58,7 @@ export class AISettingsResolver {
       models: AI_MODEL_SLOTS.map(
         feature => models.find(row => row.feature === feature) ?? { feature }
       ),
-      serverModelId: this.aiModelService.serverModelId ?? undefined
+      serverModelName: this.aiModelService.serverModelName ?? undefined
     }
   }
 

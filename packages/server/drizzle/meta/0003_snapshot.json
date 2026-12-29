@@ -1,5 +1,5 @@
 {
-  "id": "fe270f9a-d870-4824-950d-bad3cc0af586",
+  "id": "9e7f797d-f86e-4586-8fa0-9fed286d627b",
   "prevId": "39d5f51c-181a-4200-aff4-fbfe40a4c413",
   "version": "7",
   "dialect": "postgresql",
@@ -45,6 +45,12 @@
         },
         "model_id": {
           "name": "model_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "model_name": {
+          "name": "model_name",
           "type": "text",
           "primaryKey": false,
           "notNull": true

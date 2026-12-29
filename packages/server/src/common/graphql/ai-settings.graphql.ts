@@ -72,12 +72,15 @@ export class AIModelChoiceType {
   @Field()
   feature: string
 
-  // Neither is set while nothing is chosen
+  // None of these is set while nothing is chosen
   @Field({ nullable: true })
   provider?: string
 
   @Field({ nullable: true })
   modelId?: string
+
+  @Field({ nullable: true })
+  modelName?: string
 }
 
 @ObjectType()
@@ -91,7 +94,7 @@ export class AISettingsType {
 
   // The model from the server's environment, used until the workspace chooses a default
   @Field({ nullable: true })
-  serverModelId?: string
+  serverModelName?: string
 }
 
 @ObjectType()
@@ -101,6 +104,10 @@ export class AIModelType {
 
   @Field()
   name: string
+
+  // Who made it, where a provider has models of several companies
+  @Field({ nullable: true })
+  maker?: string
 }
 
 @ObjectType()

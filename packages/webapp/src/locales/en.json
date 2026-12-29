@@ -713,19 +713,26 @@
     "aiModels": {
       "title": "AI models",
       "description": "Connect an AI provider with your own key, then choose the models for the AI features in this workspace. The provider receives the content those features work with.",
-      "model": "Default model",
+      "default": "Default",
       "sameAsDefault": "Same as the default",
-      "off": "Off until you choose a model",
       "features": {
-        "forms": "Creating forms, logic and themes",
-        "translations": "Translations"
+        "default": {
+          "title": "Default model",
+          "description": "Used by every feature without its own model"
+        },
+        "forms": {
+          "title": "Creating forms",
+          "description": "Writes questions, logic and themes from your description"
+        },
+        "translations": {
+          "title": "Translations",
+          "description": "Translates forms into other languages"
+        }
       },
       "serverModel": "Using {{model}}, set up on this server, until you choose a model.",
-      "noModel": "No default model is chosen yet.",
       "noProvider": "Connect a provider below to turn on the AI features.",
       "providers": "Providers",
       "choose": "Choose model",
-      "change": "Change model",
       "search": "Search models",
       "noResults": "No models found",
       "trying": "Trying the model…",
@@ -733,6 +740,7 @@
       "connect": "Connect",
       "update": "Change key",
       "remove": "Remove",
+      "options": "{{provider}} options",
       "removeHeadline": "Remove {{provider}}?",
       "removeDescription": "HeyForm will delete its key. Features that use one of its models go back to the default. If the default is one of them, choose a new one.",
       "custom": "Other (OpenAI-compatible)",

@@ -4,6 +4,7 @@ CREATE TABLE `ai_models` (
 	`feature` varchar(64) NOT NULL,
 	`provider_id` bigint NOT NULL,
 	`model_id` text NOT NULL,
+	`model_name` text NOT NULL,
 	`created_at` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),
 	`updated_at` datetime(3) NOT NULL DEFAULT (CURRENT_TIMESTAMP(3)),
 	CONSTRAINT `ai_models_id` PRIMARY KEY(`id`),
