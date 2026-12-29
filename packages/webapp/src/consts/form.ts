@@ -1191,6 +1191,10 @@ export const NUMBER_CONDITIONS = [
     label: 'form.builder.logic.rule.greaterOrEqualThan'
   },
   {
+    value: 'less_than',
+    label: 'form.builder.logic.rule.lessThan'
+  },
+  {
     value: 'less_or_equal_than',
     label: 'form.builder.logic.rule.lessOrEqualThan'
   }
