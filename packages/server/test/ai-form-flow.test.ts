@@ -5,6 +5,7 @@ import { AIResolver } from '../src/resolver/form/ai.resolver'
 import { PublishFormResolver } from '../src/resolver/form/publish-form.resolver'
 import { UpdateFormSchemasResolver } from '../src/resolver/form/update-form-schemas.resolver'
 import { FormService } from '../src/service/form.service'
+import { fakeModel, modelService } from './ai-model'
 import { htmlUtils } from '@heyform-inc/answer-utils'
 
 import { formWrites } from './repository/form-fixture'
@@ -47,9 +48,7 @@ function harness(content: string) {
     }
   }
   const ai = new AIResolver(
-    {
-      chatCompletion: async () => ({ choices: [{ message: { content } }] })
-    } as any,
+    modelService(fakeModel({ text: () => content })),
     service as any,
     { throttler: async () => undefined } as any
   )

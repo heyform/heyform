@@ -3,6 +3,8 @@ import { MongooseModule } from '@nestjs/mongoose'
 import { ApiKey, ApiKeySchema } from './api-key.model'
 
 import {
+  AIProviderModel,
+  AIProviderSchema,
   AppCodeModel,
   AppCodeSchema,
   AppModel,
@@ -59,6 +61,7 @@ import {
 
 export const ModelModule = MongooseModule.forFeature([
   { name: ApiKey.name, schema: ApiKeySchema },
+  { name: AIProviderModel.name, schema: AIProviderSchema },
   { name: EmailTemplateModel.name, schema: EmailTemplateSchema },
   { name: FormModel.name, schema: FormSchema },
   { name: FormAnalyticModel.name, schema: FormAnalyticSchema },

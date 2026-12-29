@@ -1,6 +1,5 @@
 import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
-import { Completions } from 'openai/resources/chat/completions'
 
 import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import { FormService } from '../src/service/form.service'
@@ -18,6 +17,7 @@ import {
   normalizeTranslationLanguages,
   toStoredTranslation
 } from '../src/utils/translation'
+import { fakeModel, modelService } from './ai-model'
 import { getFormTranslationSource } from '@heyform-inc/answer-utils'
 
 import { TranslateFormQueue, chunkTranslations } from '../src/queue/translate-form.queue'
@@ -244,9 +244,6 @@ function testMissingStatusForRichAndPlainText() {
 }
 
 async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
-  const environments = require('@environments')
-  const originalKey = environments.OPENAI_API_KEY
-  const complete = Completions.prototype.create
   const jobs: Array<{ data: any; options: any }> = []
   const charges: number[] = []
   const writes: Array<{ language: string; changes: any[] }> = []
@@ -271,6 +268,14 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
       ]
     ])
   }
+  const models = modelService(
+    fakeModel({
+      text: ({ prompt }) => {
+        requests.push(JSON.parse(prompt))
+        return JSON.stringify({ fruit: { ...filled, title: 'Translated' } })
+      }
+    })
+  )
   const service = new FormService(
     {
       findById: async () => form,
@@ -282,80 +287,66 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
     } as any,
     null,
     { add: async (data, options) => jobs.push({ data, options }) } as any,
-    { throttler: async (_key, _limit, _ttl, amount) => charges.push(amount) } as any
+    { throttler: async (_key, _limit, _ttl, amount) => charges.push(amount) } as any,
+    models
   )
-  const resolver = new FormTranslationsResolver(service)
-  const worker = new TranslateFormQueue(service)
+  const resolver = new FormTranslationsResolver(service, models)
+  const worker = new TranslateFormQueue(service, models)
   const translate = (language?: string) =>
     resolver.translateForm(
       form,
       { id: 'user_1' } as any,
       language ? { formId: 'form_1', language } : { formId: 'form_1' }
     )
-  try {
-    environments.OPENAI_API_KEY = 'test'
-    Completions.prototype.create = (async body => {
-      requests.push(JSON.parse(body.messages[1].content))
-      return {
-        choices: [
-          { message: { content: JSON.stringify({ fruit: { ...filled, title: 'Translated' } }) } }
-        ]
-      }
-    }) as any
+  assert.strictEqual(await translate(), true)
+  assert.deepStrictEqual(charges, [2, 2])
+  assert.deepStrictEqual(
+    jobs.map(job => job.options.jobId),
+    ['translate:form_1:en:missing', 'translate:form_1:de:missing']
+  )
+  assert.ok(jobs.every(job => job.data.missingOnly === true))
 
-    assert.strictEqual(await translate(), true)
-    assert.deepStrictEqual(charges, [2, 2])
-    assert.deepStrictEqual(
-      jobs.map(job => job.options.jobId),
-      ['translate:form_1:en:missing', 'translate:form_1:de:missing']
-    )
-    assert.ok(jobs.every(job => job.data.missingOnly === true))
-
-    // A manual edit between enqueue and execution is excluded when the worker reads the form.
-    form.translations.get('de').fruit.title = ['Obst']
-    await worker.process(jobs[0] as any)
-    await worker.process(jobs[1] as any)
-    assert.deepStrictEqual(requests, [
-      { fruit: { title: 'Fruit' } },
-      { fruit: { choices: { a: 'Apple' } } }
-    ])
-    assert.deepStrictEqual(
-      writes.map(({ language, changes }) => [
-        language,
-        changes.map(({ path, expected }) => [path, expected])
-      ]),
+  // A manual edit between enqueue and execution is excluded when the worker reads the form.
+  form.translations.get('de').fruit.title = ['Obst']
+  await worker.process(jobs[0] as any)
+  await worker.process(jobs[1] as any)
+  assert.deepStrictEqual(requests, [
+    { fruit: { title: 'Fruit' } },
+    { fruit: { choices: { a: 'Apple' } } }
+  ])
+  assert.deepStrictEqual(
+    writes.map(({ language, changes }) => [
+      language,
+      changes.map(({ path, expected }) => [path, expected])
+    ]),
+    [
       [
+        'en',
         [
-          'en',
-          [
-            [['fruit', 'title'], blank],
-            [['fruit', '_source', 'title'], 'Old title']
-          ]
-        ],
+          [['fruit', 'title'], blank],
+          [['fruit', '_source', 'title'], 'Old title']
+        ]
+      ],
+      [
+        'de',
         [
-          'de',
-          [
-            [['fruit', 'choices', 'a'], ' '],
-            [['fruit', '_source', 'choices', 'a'], undefined]
-          ]
+          [['fruit', 'choices', 'a'], ' '],
+          [['fruit', '_source', 'choices', 'a'], undefined]
         ]
       ]
-    )
+    ]
+  )
 
-    form.translations.set('en', { fruit: filled }).set('de', { fruit: filled })
-    assert.strictEqual(await translate(), false)
-    assert.deepStrictEqual(charges, [2, 2])
-    assert.strictEqual(jobs.length, 2)
+  form.translations.set('en', { fruit: filled }).set('de', { fruit: filled })
+  assert.strictEqual(await translate(), false)
+  assert.deepStrictEqual(charges, [2, 2])
+  assert.strictEqual(jobs.length, 2)
 
-    assert.strictEqual(await translate('fr'), true)
-    assert.strictEqual(jobs[2].data.missingOnly, false)
-    assert.strictEqual(jobs[2].options.jobId, 'translate:form_1:fr')
-    await assert.rejects(translate('es'), /translated into es/)
-    await assert.rejects(translate('it'), /translated into it/)
-  } finally {
-    Completions.prototype.create = complete
-    environments.OPENAI_API_KEY = originalKey
-  }
+  assert.strictEqual(await translate('fr'), true)
+  assert.strictEqual(jobs[2].data.missingOnly, false)
+  assert.strictEqual(jobs[2].options.jobId, 'translate:form_1:fr')
+  await assert.rejects(translate('es'), /translated into es/)
+  await assert.rejects(translate('it'), /translated into it/)
 }
 
 function testOnlyRequestedStringsAreTakenFromTheReply() {
@@ -456,16 +447,19 @@ function testLongFormsAreSentInParts() {
 
 async function testHandTranslationsAreSavedWithTheirSource() {
   const updates: Record<string, any>[] = []
-  const resolver = new FormTranslationsResolver({
-    saveTranslations: FormService.prototype.saveTranslations,
-    get forms() {
-      return formWrites(this)
-    },
-    update: async (_: string, u: Record<string, any>) => {
-      updates.push(u)
-      return true
-    }
-  } as any)
+  const resolver = new FormTranslationsResolver(
+    {
+      saveTranslations: FormService.prototype.saveTranslations,
+      get forms() {
+        return formWrites(this)
+      },
+      update: async (_: string, u: Record<string, any>) => {
+        updates.push(u)
+        return true
+      }
+    } as any,
+    null
+  )
   const form: any = {
     id: 'form_1',
     settings: {
@@ -681,16 +675,19 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
 // null, so two saves at once keep each other's strings
 async function testSavesIntoAClearedEntryKeepOtherStrings() {
   const calls: Array<{ updates: Record<string, any>; conditions?: Record<string, any> }> = []
-  const resolver = new FormTranslationsResolver({
-    saveTranslations: FormService.prototype.saveTranslations,
-    get forms() {
-      return formWrites(this)
-    },
-    update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
-      calls.push({ updates, conditions })
-      return true
-    }
-  } as any)
+  const resolver = new FormTranslationsResolver(
+    {
+      saveTranslations: FormService.prototype.saveTranslations,
+      get forms() {
+        return formWrites(this)
+      },
+      update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
+        calls.push({ updates, conditions })
+        return true
+      }
+    } as any,
+    null
+  )
   const form: any = {
     id: 'form_1',
     settings: { languages: ['fr'] },
@@ -757,6 +754,7 @@ async function testPublicFormsIncludeSourceAndTargetLanguages() {
       const service = new FormService(
         { findById: async () => ({ settings, fields: [], toObject: () => ({}) }) } as any,
         { findById: async () => ({}) } as any,
+        null,
         null,
         null
       )

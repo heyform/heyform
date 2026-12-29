@@ -2,11 +2,11 @@ import { CaptchaKindEnum, FormField, FormStatusEnum } from '@heyform-inc/shared-
 import { InjectQueue } from '@nestjs/bull'
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
 import { Queue } from 'bull'
-import { OpenAI } from 'openai'
 
+import { AIModelService } from './ai-model.service'
 import { RedisService } from './redis.service'
 import { TeamService } from './team.service'
-import { GOOGLE_RECAPTCHA_KEY, OPENAI_API_KEY, OPENAI_BASE_URL } from '@environments'
+import { GOOGLE_RECAPTCHA_KEY } from '@environments'
 import { getFormTranslationSource, getSubmitButtonText, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, pickObject, timestamp } from '@heyform-inc/utils'
 import type { FormModel } from '@model'
@@ -61,7 +61,8 @@ export class FormService {
     private readonly teamService: TeamService,
     @InjectQueue('TranslateFormQueue')
     private readonly translateFormQueue: Queue,
-    private readonly redisService: RedisService
+    private readonly redisService: RedisService,
+    private readonly aiModelService: AIModelService
   ) {}
 
   async findById(id: string) {
@@ -432,17 +433,14 @@ export class FormService {
       }))
       .filter(({ cells }) => cells.length)
     if (!pending.length) return
-    if (helper.isEmpty(OPENAI_API_KEY)) {
-      throw new BadRequestException('OpenAI API key is not configured')
-    }
+    const model = await this.aiModelService.getModel(form.teamId)
 
     signal.throwIfAborted()
     const languages = pending.map(({ language }) => language)
     await this.reserveTranslations(form.teamId, userId, languages)
-    const client = new OpenAI({ apiKey: OPENAI_API_KEY, baseURL: OPENAI_BASE_URL })
     for (const { language, cells } of pending) {
       const createWrite = createConditionalTranslationWriter(translations[language])
-      const results = streamTranslationCells(client, language, cells, signal)
+      const results = streamTranslationCells(model, language, cells, signal)
       for await (const { id, value, ...cell } of results) {
         signal.throwIfAborted()
         const stored = toStoredTranslation(cell.key, value)

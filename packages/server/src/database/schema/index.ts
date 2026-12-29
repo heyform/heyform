@@ -506,3 +506,19 @@ export const apiKeyWorkspaces = pgTable(
     index('api_key_workspaces_workspace_id_idx').on(t.workspaceId)
   ]
 )
+
+export const aiProviders = pgTable(
+  'ai_providers',
+  {
+    id: id(),
+    teamId: bigint('team_id', { mode: 'bigint' })
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    provider: text('provider').notNull(),
+    baseUrl: text('base_url'),
+    apiKey: text('api_key'),
+    modelId: text('model_id'),
+    ...timestamps()
+  },
+  t => [uniqueIndex('ai_providers_team_id_provider_uq').on(t.teamId, t.provider)]
+)

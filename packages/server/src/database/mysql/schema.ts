@@ -523,3 +523,19 @@ export const apiKeyWorkspaces = mysqlTable(
     index('api_key_workspaces_workspace_id_idx').on(t.workspaceId)
   ]
 )
+
+export const aiProviders = mysqlTable(
+  'ai_providers',
+  {
+    id: id(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    provider: varchar('provider', { length: 64 }).notNull(),
+    baseUrl: text('base_url'),
+    apiKey: text('api_key'),
+    modelId: text('model_id'),
+    ...timestamps()
+  },
+  t => [uniqueIndex('ai_providers_team_id_provider_uq').on(t.teamId, t.provider)]
+)

@@ -3,6 +3,7 @@ import 'reflect-metadata'
 
 import { AIResolver } from '../src/resolver/form/ai.resolver'
 import { normalizeAIFields } from '../src/utils/ai-fields'
+import { fakeModel, modelService } from './ai-model'
 
 async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
   const throttleCalls: unknown[][] = []
@@ -15,17 +16,7 @@ async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
     JSON.stringify([{ id: 'logic-1' }]),
     JSON.stringify({ fontFamily: 'Inter' })
   ]
-  const openAIService = {
-    chatCompletion: async () => ({
-      choices: [
-        {
-          message: {
-            content: completions.shift()
-          }
-        }
-      ]
-    })
-  }
+  const models = modelService(fakeModel({ text: () => completions.shift()! }))
   const formService = {
     create: async (value: any) => {
       assert.deepStrictEqual(
@@ -40,7 +31,7 @@ async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
       throttleCalls.push(args)
     }
   }
-  const resolver = new AIResolver(openAIService as any, formService as any, redisService as any)
+  const resolver = new AIResolver(models, formService as any, redisService as any)
   const team = {
     id: 'team-1',
     plan: {
@@ -83,13 +74,13 @@ async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
   ])
 }
 
-async function testQuotaFailurePreventsOpenAIRequest() {
-  let openAIRequests = 0
+async function testQuotaFailurePreventsModelRequest() {
+  let requests = 0
   const quotaError = new Error('quota exceeded')
   const resolver = new AIResolver(
     {
-      chatCompletion: async () => {
-        openAIRequests += 1
+      getModel: async () => {
+        requests += 1
       }
     } as any,
     {} as any,
@@ -110,7 +101,26 @@ async function testQuotaFailurePreventsOpenAIRequest() {
       ),
     quotaError
   )
-  assert.strictEqual(openAIRequests, 0)
+  assert.strictEqual(requests, 0)
+}
+
+async function testProviderErrorsAreNotPassedOn() {
+  const resolver = new AIResolver(
+    modelService(
+      fakeModel({
+        text: () => {
+          throw new Error('Private provider details')
+        }
+      })
+    ),
+    {} as any,
+    { throttler: async () => undefined } as any
+  )
+  await assert.rejects(
+    () =>
+      resolver.createFormThemeWithAI({ id: 'team-1' } as any, { id: 'user-1' } as any, {} as any),
+    { message: 'The AI provider returned an error' }
+  )
 }
 
 async function testExplicitPlanRestrictions() {
@@ -136,20 +146,9 @@ async function testExplicitPlanRestrictions() {
 async function testInvalidAIFieldsAreRejected() {
   let created = false
   const resolver = new AIResolver(
-    {
-      chatCompletion: async () => ({
-        choices: [
-          {
-            message: {
-              content: JSON.stringify({
-                name: 42,
-                fields: [{ kind: 'invented' }]
-              })
-            }
-          }
-        ]
-      })
-    } as any,
+    modelService(
+      fakeModel({ text: () => JSON.stringify({ name: 42, fields: [{ kind: 'invented' }] }) })
+    ),
     {
       create: async () => {
         created = true
@@ -171,10 +170,11 @@ async function testInvalidAIFieldsAreRejected() {
 
 async function run() {
   await testExplicitPlanRestrictions()
+  await testProviderErrorsAreNotPassedOn()
   await testInvalidAIFieldsAreRejected()
   await testEveryAIMutationConsumesUserAndTeamQuota(true)
   await testEveryAIMutationConsumesUserAndTeamQuota()
-  await testQuotaFailurePreventsOpenAIRequest()
+  await testQuotaFailurePreventsModelRequest()
 }
 
 if (require.main === module) {

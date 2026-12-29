@@ -1,3 +1,4 @@
+export * from './ai-settings.graphql'
 export * from './auth.graphql'
 export * from './endpoint.graphql'
 export * from './form.graphql'

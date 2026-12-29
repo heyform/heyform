@@ -397,7 +397,8 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
       } as any,
       {} as any,
       {} as any,
-      {} as any
+      {} as any,
+      null
     )
 
     const expected = (deletedCount ?? 0) > 0

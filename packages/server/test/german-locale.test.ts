@@ -1,7 +1,6 @@
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import assert from 'assert/strict'
 import { readFileSync, readdirSync } from 'fs'
-import { Completions } from 'openai/resources/chat/completions'
 import { join } from 'path'
 
 import { EMAIL_TEMPLATES_DIR } from '../src/environments'
@@ -20,6 +19,7 @@ import {
   getTranslationTargetLanguages,
   normalizeTranslationLanguages
 } from '../src/utils/translation'
+import { fakeModel, modelService } from './ai-model'
 
 import { TranslateFormQueue } from '../src/queue/translate-form.queue'
 
@@ -151,81 +151,65 @@ async function testInformalEmailsFallBackToGerman() {
 }
 
 async function testStreamingAndQueuedTranslationTone() {
-  const environments = require('@environments')
-  const apiKey = environments.OPENAI_API_KEY
-  const create = Completions.prototype.create
-  try {
-    environments.OPENAI_API_KEY = 'test-key'
-    const formalTone = /\bformally \(Sie, Ihnen, Ihr\)/
-    const informalTone = /\binformally \(du, dich, dir, dein\b/
-    for (const [target, sourceText, expected, tone, otherTone] of [
-      [informal, 'Wie heißen Sie?', 'Wie heißt du?', informalTone, formalTone],
-      ['de', 'Wie heißt du?', 'Wie heißen Sie?', formalTone, informalTone]
-    ] as const) {
-      const source = target === 'de' ? informal : 'de'
-      const fields = [{ id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: [sourceText] }]
-      const writes: Array<[string, string, ConditionalTranslationWrite]> = []
-      const service = {
-        findById: async () => ({
-          fields,
-          settings: { sourceLanguage: source, languages: [target] }
-        }),
-        applyTranslationWrite: async (
-          formId: string,
-          language: string,
-          write: ConditionalTranslationWrite
-        ) => writes.push([formId, language, write])
-      }
-      const queue = new TranslateFormQueue(service as any)
-      let queuedRequest = false
-      Completions.prototype.create = (async body => {
-        queuedRequest = true
-        assert.match(String(body.messages[0].content), tone)
-        assert.doesNotMatch(String(body.messages[0].content), otherTone)
-        assert.match(String(body.messages[0].content), /German/)
-        assert.equal(JSON.parse(String(body.messages[1].content)).q.title, sourceText)
-        return { choices: [{ message: { content: JSON.stringify({ q: { title: expected } }) } }] }
-      }) as any
-      await queue.process({ data: { formId: 'form', language: target } } as any)
-      assert.equal(queuedRequest, true)
-      assert.equal(writes.length, 1)
-      assert.equal(writes[0][1], target)
-      assert.deepEqual(writes[0][2][0].value, [expected])
-
-      const client = {
-        chat: {
-          completions: {
-            create: async body => {
-              assert.match(body.messages[0].content, tone)
-              assert.doesNotMatch(body.messages[0].content, otherTone)
-              assert.equal(JSON.parse(body.messages[1].content)[0].source, sourceText)
-              return [
-                {
-                  choices: [
-                    {
-                      delta: { content: JSON.stringify({ index: 0, value: expected }) },
-                      finish_reason: 'stop'
-                    }
-                  ]
-                }
-              ]
-            }
-          }
-        }
-      }
-      const result = []
-      for await (const cell of streamTranslationCells(
-        client as any,
-        target,
-        [{ id: 'q', key: 'title', source: sourceText }],
-        new AbortController().signal
-      ))
-        result.push(cell)
-      assert.deepEqual(result, [{ id: 'q', key: 'title', source: sourceText, value: expected }])
+  const formalTone = /\bformally \(Sie, Ihnen, Ihr\)/
+  const informalTone = /\binformally \(du, dich, dir, dein\b/
+  for (const [target, sourceText, expected, tone, otherTone] of [
+    [informal, 'Wie heißen Sie?', 'Wie heißt du?', informalTone, formalTone],
+    ['de', 'Wie heißt du?', 'Wie heißen Sie?', formalTone, informalTone]
+  ] as const) {
+    const source = target === 'de' ? informal : 'de'
+    const fields = [{ id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: [sourceText] }]
+    const writes: Array<[string, string, ConditionalTranslationWrite]> = []
+    const service = {
+      findById: async () => ({
+        fields,
+        settings: { sourceLanguage: source, languages: [target] }
+      }),
+      applyTranslationWrite: async (
+        formId: string,
+        language: string,
+        write: ConditionalTranslationWrite
+      ) => writes.push([formId, language, write])
     }
-  } finally {
-    Completions.prototype.create = create
-    environments.OPENAI_API_KEY = apiKey
+    let queuedRequest = false
+    const queue = new TranslateFormQueue(
+      service as any,
+      modelService(
+        fakeModel({
+          text: ({ instructions, prompt }) => {
+            queuedRequest = true
+            assert.match(instructions, tone)
+            assert.doesNotMatch(instructions, otherTone)
+            assert.match(instructions, /German/)
+            assert.equal(JSON.parse(prompt).q.title, sourceText)
+            return JSON.stringify({ q: { title: expected } })
+          }
+        })
+      )
+    )
+    await queue.process({ data: { formId: 'form', language: target } } as any)
+    assert.equal(queuedRequest, true)
+    assert.equal(writes.length, 1)
+    assert.equal(writes[0][1], target)
+    assert.deepEqual(writes[0][2][0].value, [expected])
+
+    const model = fakeModel({
+      stream: ({ instructions, prompt }) => {
+        assert.match(instructions, tone)
+        assert.doesNotMatch(instructions, otherTone)
+        assert.equal(JSON.parse(prompt)[0].source, sourceText)
+        return [[JSON.stringify({ index: 0, value: expected }), 'stop']]
+      }
+    })
+    const result = []
+    for await (const cell of streamTranslationCells(
+      model,
+      target,
+      [{ id: 'q', key: 'title', source: sourceText }],
+      new AbortController().signal
+    ))
+      result.push(cell)
+    assert.deepEqual(result, [{ id: 'q', key: 'title', source: sourceText, value: expected }])
   }
 }
 

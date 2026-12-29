@@ -1,13 +1,11 @@
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Form, FormGuard, User } from '@decorator'
-import { OPENAI_API_KEY } from '@environments'
 import { TranslateFormInput, UpdateFormTranslationsInput } from '@graphql'
 import { getFormTranslationSource } from '@heyform-inc/answer-utils'
-import { helper } from '@heyform-inc/utils'
 import { FormModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { FormService } from '@service'
+import { AIModelService, FormService } from '@service'
 import {
   TranslatedString,
   getLatestFormFields,
@@ -31,7 +29,10 @@ function assertFormLanguage(form: FormModel, language: string) {
 @Resolver()
 @Auth()
 export class FormTranslationsResolver {
-  constructor(private readonly formService: FormService) {}
+  constructor(
+    private readonly formService: FormService,
+    private readonly aiModelService: AIModelService
+  ) {}
 
   // Saves translations written by hand. Each records the text it translates, so it shows on the
   // form until that text changes, and Auto translate leaves it alone until then.
@@ -98,9 +99,8 @@ export class FormTranslationsResolver {
       languages = [input.language]
     }
 
-    if (helper.isEmpty(OPENAI_API_KEY)) {
-      throw new BadRequestException('OpenAI API key is not configured')
-    }
+    // Says what to do when there is no model
+    await this.aiModelService.getModel(form.teamId)
 
     await this.formService.addTranslateQueue(
       input.formId,

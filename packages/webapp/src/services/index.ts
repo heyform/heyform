@@ -1,3 +1,4 @@
+export * from './ai-settings'
 export * from './app'
 export * from './auth'
 export * from './changelog'

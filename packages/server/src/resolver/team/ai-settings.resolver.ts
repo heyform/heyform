@@ -1,0 +1,106 @@
+import { BadRequestException } from '@nestjs/common'
+
+import { AI_PROVIDERS } from '../../service/ai-providers'
+import { Auth, Team, TeamGuard } from '@decorator'
+import {
+  AIProviderInput,
+  AIProviderModelsType,
+  AISettingsType,
+  ConnectAIProviderInput,
+  SelectAIModelInput,
+  TeamDetailInput
+} from '@graphql'
+import { TeamModel } from '@model'
+import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
+import { AIModelService, RedisService } from '@service'
+
+const HOURLY_REQUEST_LIMIT = 120
+
+function assertOwner(team: TeamModel) {
+  if (!team.isOwner) {
+    throw new BadRequestException("You don't have permission to change the workspace settings")
+  }
+}
+
+// The AI providers and the model of a workspace, for its owners. The keys never leave the server.
+@Resolver()
+@Auth()
+export class AISettingsResolver {
+  constructor(
+    private readonly aiModelService: AIModelService,
+    private readonly redisService: RedisService
+  ) {}
+
+  @Query(returns => AISettingsType)
+  @TeamGuard()
+  async aiSettings(
+    @Team() team: TeamModel,
+    @Args('input') _input: TeamDetailInput
+  ): Promise<AISettingsType> {
+    assertOwner(team)
+    const connected = await this.aiModelService.findAll(team.id)
+
+    return {
+      providers: [...AI_PROVIDERS].map(([id, { name, keyUrl, needsBaseUrl }]) => {
+        const row = connected.find(row => row.provider === id)
+        return {
+          id,
+          name,
+          keyUrl,
+          needsBaseUrl: !!needsBaseUrl,
+          connected: !!row,
+          baseUrl: row?.baseUrl ?? undefined,
+          modelId: row?.modelId ?? undefined
+        }
+      }),
+      serverModelId: this.aiModelService.serverModelId ?? undefined
+    }
+  }
+
+  @Query(returns => [AIProviderModelsType])
+  @TeamGuard()
+  async aiModels(
+    @Team() team: TeamModel,
+    @Args('input') _input: TeamDetailInput
+  ): Promise<AIProviderModelsType[]> {
+    await this.assertCanCallProviders(team)
+    return this.aiModelService.listModels(team.id)
+  }
+
+  @Mutation(returns => Boolean)
+  @TeamGuard()
+  async connectAIProvider(
+    @Team() team: TeamModel,
+    @Args('input') { provider, apiKey, baseUrl }: ConnectAIProviderInput
+  ): Promise<boolean> {
+    await this.assertCanCallProviders(team)
+    await this.aiModelService.connect(team.id, provider, { apiKey, baseUrl })
+    return true
+  }
+
+  @Mutation(returns => Boolean)
+  @TeamGuard()
+  async selectAIModel(
+    @Team() team: TeamModel,
+    @Args('input') { provider, modelId }: SelectAIModelInput
+  ): Promise<boolean> {
+    await this.assertCanCallProviders(team)
+    await this.aiModelService.select(team.id, provider, modelId)
+    return true
+  }
+
+  @Mutation(returns => Boolean)
+  @TeamGuard()
+  async disconnectAIProvider(
+    @Team() team: TeamModel,
+    @Args('input') { provider }: AIProviderInput
+  ): Promise<boolean> {
+    assertOwner(team)
+    return this.aiModelService.disconnect(team.id, provider)
+  }
+
+  private async assertCanCallProviders(team: TeamModel) {
+    assertOwner(team)
+    await this.redisService.throttler(`ai:settings:${team.id}`, HOURLY_REQUEST_LIMIT, '1h')
+  }
+}

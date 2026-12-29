@@ -1,3 +1,4 @@
+export * from './ai-provider.model'
 export * from './app.model'
 export * from './app-code.model'
 export * from './app-token.model'

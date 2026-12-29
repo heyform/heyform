@@ -1,0 +1,170 @@
+import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
+import { BadRequestException, Injectable } from '@nestjs/common'
+import { type LanguageModel, generateText, tool } from 'ai'
+import { z } from 'zod'
+
+import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
+import { helper } from '@heyform-inc/utils'
+
+import {
+  AIProviderRecord,
+  AIProviderRepository
+} from '../repository/ai-provider/ai-provider.repository'
+import { AIModel, AIProviderAccess, AI_PROVIDERS } from './ai-providers'
+import { aiProviderSecrets } from './integration-secrets'
+
+const TEST_TIMEOUT = 60_000
+const MAX_ERROR_LENGTH = 300
+
+export interface AIProviderModels {
+  provider: string
+  models: AIModel[]
+  error?: string
+}
+
+function getProvider(id: string) {
+  if (!AI_PROVIDERS.has(id)) throw new BadRequestException('Unknown AI provider')
+  return AI_PROVIDERS.get(id)!
+}
+
+// The provider's own explanation. Some repeat the key in it.
+function reason(error: any, { apiKey }: AIProviderAccess): string {
+  const message = String(error?.cause?.message || error?.message || error)
+  return (apiKey ? message.split(apiKey).join('•••') : message).slice(0, MAX_ERROR_LENGTH)
+}
+
+function access({ apiKey, baseUrl }: AIProviderRecord): AIProviderAccess {
+  try {
+    return {
+      apiKey: apiKey ? aiProviderSecrets.decrypt(apiKey) : undefined,
+      baseUrl: baseUrl ?? undefined
+    }
+  } catch {
+    throw new BadRequestException("The saved AI provider key can't be read. Enter it again.")
+  }
+}
+
+function parseBaseUrl(value?: string): string {
+  let url: URL
+  try {
+    url = new URL(value?.trim() || '')
+  } catch {
+    throw new BadRequestException('Enter a valid base URL')
+  }
+  if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new BadRequestException('Enter a valid base URL')
+  }
+  return url.href.replace(/\/+$/, '')
+}
+
+// The model each workspace's AI features use. Its owners connect providers with their own keys and
+// choose one. Until then, the OPENAI_* variables of the server apply, if they're set.
+@Injectable()
+export class AIModelService {
+  constructor(private readonly providers: AIProviderRepository) {}
+
+  get serverModelId(): string | null {
+    return helper.isEmpty(OPENAI_API_KEY) ? null : OPENAI_GPT_MODEL
+  }
+
+  private serverModel(): LanguageModel {
+    const apiKey = OPENAI_API_KEY
+    return OPENAI_BASE_URL
+      ? createOpenAICompatible({ name: 'openai', apiKey, baseURL: OPENAI_BASE_URL })(
+          OPENAI_GPT_MODEL
+        )
+      : getProvider('openai').model({ apiKey }, OPENAI_GPT_MODEL)
+  }
+
+  async findAll(teamId: string): Promise<AIProviderRecord[]> {
+    // One that a later version added and this one doesn't know is left alone.
+    return (await this.providers.findAll(teamId)).filter(row => AI_PROVIDERS.has(row.provider))
+  }
+
+  // The model chosen in the workspace settings, or null
+  async selectedModel(teamId: string): Promise<LanguageModel | null> {
+    const row = (await this.findAll(teamId)).find(row => row.modelId)
+    return row ? getProvider(row.provider).model(access(row), row.modelId!) : null
+  }
+
+  async isConfigured(teamId: string): Promise<boolean> {
+    return !!this.serverModelId || (await this.findAll(teamId)).some(row => row.modelId)
+  }
+
+  async getModel(teamId: string): Promise<LanguageModel> {
+    const model = await this.selectedModel(teamId)
+    if (model) return model
+    if (!this.serverModelId) {
+      throw new BadRequestException('Choose an AI model in the workspace settings first')
+    }
+    return this.serverModel()
+  }
+
+  // Saves the key once the provider has accepted it
+  async connect(teamId: string, id: string, input: AIProviderAccess): Promise<void> {
+    const provider = getProvider(id)
+    const apiKey = input.apiKey?.trim() || undefined
+    const baseUrl = provider.needsBaseUrl ? parseBaseUrl(input.baseUrl) : undefined
+    if (!apiKey && !provider.needsBaseUrl) throw new BadRequestException('Enter an API key')
+
+    const { models, error } = await this.list(id, { apiKey, baseUrl })
+    if (error) throw new BadRequestException(error)
+    if (!models.length) throw new BadRequestException('This key has no models that HeyForm can use')
+
+    const previous = (await this.findAll(teamId)).find(row => row.provider === id)
+    await this.providers.save(teamId, {
+      provider: id,
+      baseUrl: baseUrl ?? null,
+      apiKey: apiKey ? aiProviderSecrets.encrypt(apiKey) : null,
+      modelId: models.some(({ id }) => id === previous?.modelId) ? previous!.modelId : null
+    })
+  }
+
+  async disconnect(teamId: string, provider: string): Promise<boolean> {
+    return this.providers.delete(teamId, provider)
+  }
+
+  // What can be chosen, from every connected provider
+  async listModels(teamId: string): Promise<AIProviderModels[]> {
+    return Promise.all(
+      (await this.findAll(teamId)).map(async row => {
+        try {
+          return await this.list(row.provider, access(row))
+        } catch (error: any) {
+          return { provider: row.provider, models: [], error: error.message }
+        }
+      })
+    )
+  }
+
+  private async list(provider: string, access: AIProviderAccess): Promise<AIProviderModels> {
+    try {
+      return { provider, models: await getProvider(provider).listModels(access) }
+    } catch (error) {
+      return { provider, models: [], error: reason(error, access) }
+    }
+  }
+
+  // Tries the model first, since a provider also lists models that a key can't use or that don't
+  // support tools.
+  async select(teamId: string, provider: string, modelId: string): Promise<void> {
+    const row = (await this.findAll(teamId)).find(row => row.provider === provider)
+    if (!row) throw new BadRequestException('Connect this AI provider first')
+
+    const credentials = access(row)
+    try {
+      await generateText({
+        model: getProvider(provider).model(credentials, modelId),
+        prompt: 'Reply with OK.',
+        tools: {
+          ping: tool({ description: 'Tests the connection.', inputSchema: z.object({}) })
+        },
+        maxRetries: 0,
+        abortSignal: AbortSignal.timeout(TEST_TIMEOUT)
+      })
+    } catch (error) {
+      throw new BadRequestException(`This model didn't work: ${reason(error, credentials)}`)
+    }
+    await this.providers.select(teamId, provider, modelId)
+  }
+}

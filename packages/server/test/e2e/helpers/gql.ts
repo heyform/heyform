@@ -537,3 +537,33 @@ export const TEMPLATES_GQL = /* GraphQL */ `
     }
   }
 `
+
+export const AI_SETTINGS_GQL = /* GraphQL */ `
+  query aiSettings($input: TeamDetailInput!) {
+    aiSettings(input: $input) {
+      providers {
+        id
+        connected
+        modelId
+      }
+    }
+  }
+`
+
+export const CONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
+  mutation connectAIProvider($input: ConnectAIProviderInput!) {
+    connectAIProvider(input: $input)
+  }
+`
+
+export const SELECT_AI_MODEL_GQL = /* GraphQL */ `
+  mutation selectAIModel($input: SelectAIModelInput!) {
+    selectAIModel(input: $input)
+  }
+`
+
+export const DISCONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
+  mutation disconnectAIProvider($input: AIProviderInput!) {
+    disconnectAIProvider(input: $input)
+  }
+`
