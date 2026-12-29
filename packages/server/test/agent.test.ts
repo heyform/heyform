@@ -230,10 +230,26 @@ async function answersAndSaves() {
 }
 
 async function waitsForApproval() {
-  const agent = setup([
-    { tools: [{ name: 'move_form', input: { formId: 'f1', targetProjectId: 'p2' } }] },
-    { text: 'Moved.' }
-  ])
+  const agent = setup(
+    [
+      {
+        thought: 'It belongs in the archive.',
+        tools: [{ name: 'move_form', input: { formId: 'f1', targetProjectId: 'p2' } }]
+      },
+      { text: 'Moved.' }
+    ],
+    [
+      { id: 'q', role: 'user', parts: [{ type: 'text', text: 'How many forms?' }] },
+      {
+        id: 'a',
+        role: 'assistant',
+        parts: [
+          { type: 'reasoning', text: 'Counting them.' },
+          { type: 'text', text: 'One.' }
+        ]
+      }
+    ]
+  )
   const received = await agent.send({ text: 'Archive the survey' })
   assert.equal(agent.ran('moveForm').length, 0)
   const pending = agent.lastParts().find(part => part.type === 'tool-move_form')
@@ -244,7 +260,12 @@ async function waitsForApproval() {
 
   await agent.send({ approvals: [{ id: pending.approval.id, approved: true }] })
   assert.equal(agent.ran('moveForm').length, 1)
-  assert.equal(agent.store.messages.length, 2)
+  assert.equal(agent.store.messages.length, 4)
+  // Some providers refuse a tool call without the thinking that led to it. Older thinking isn't
+  // needed anymore.
+  const prompt = JSON.stringify(agent.prompts[1])
+  assert.match(prompt, /It belongs in the archive/)
+  assert.doesNotMatch(prompt, /Counting them/)
   assert.equal(
     agent.lastParts().find(part => part.type === 'tool-move_form').state,
     'output-available'

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import {
+  type ModelMessage,
   type UIMessage,
   type UIMessageChunk,
   convertToModelMessages,
@@ -29,6 +30,20 @@ const MAX_STEPS = 20
 const MAX_DURATION = '10m'
 
 const READ_ONLY = new Set(AGENT_TOOLS.filter(tool => tool.readOnly).map(tool => tool.name))
+
+// Drops what older replies thought and looked up. The current one stays whole, also while it
+// waits for approval: some providers refuse a tool call without the thinking that led to it.
+function pruned(messages: ModelMessage[]): ModelMessage[] {
+  const question = messages.map(({ role }) => role).lastIndexOf('user')
+  return [
+    ...pruneMessages({
+      messages: messages.slice(0, question),
+      reasoning: 'all',
+      toolCalls: 'before-last-20-messages'
+    }),
+    ...messages.slice(question)
+  ]
+}
 
 // The model and thinking level that came with a message. An answer to a change carries on with
 // the ones that asked for it, as a model can only read its own thinking.
@@ -113,11 +128,9 @@ export class AgentService {
           model: chosen.model,
           reasoning: effort,
           instructions: agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
-          messages: pruneMessages({
-            messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
-            reasoning: 'before-last-message',
-            toolCalls: 'before-last-20-messages'
-          }),
+          messages: pruned(
+            await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
+          ),
           tools: agentTools(this.api, principal),
           toolApproval: agentApprovals(this.api, principal),
           // The others cache the instructions and tools without being asked
