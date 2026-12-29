@@ -11,8 +11,6 @@ import { RequiredSettingsProps } from './Required'
 
 const VALIDATION_OPTIONS = [
   TextValidationTypeEnum.NONE,
-  TextValidationTypeEnum.EMAIL,
-  TextValidationTypeEnum.URL,
   TextValidationTypeEnum.IP,
   TextValidationTypeEnum.IPV4,
   TextValidationTypeEnum.IPV6,

@@ -136,8 +136,6 @@ export enum ActionEnum {
 
 export enum TextValidationTypeEnum {
   NONE = 'none',
-  EMAIL = 'email',
-  URL = 'url',
   IP = 'ip',
   IPV4 = 'ipv4',
   IPV6 = 'ipv6',

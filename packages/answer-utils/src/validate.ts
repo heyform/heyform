@@ -6,13 +6,11 @@ import {
 } from '@heyform-inc/shared-types-enums'
 import isAlpha from 'validator/lib/isAlpha'
 import isAlphanumeric from 'validator/lib/isAlphanumeric'
-import isEmail from 'validator/lib/isEmail'
 import isFQDN from 'validator/lib/isFQDN'
 import isHexadecimal from 'validator/lib/isHexadecimal'
 import isIP from 'validator/lib/isIP'
 import isJSON from 'validator/lib/isJSON'
 import isNumeric from 'validator/lib/isNumeric'
-import isURL from 'validator/lib/isURL'
 import isUUID from 'validator/lib/isUUID'
 
 import { helper, type } from '@heyform-inc/utils'
@@ -163,14 +161,6 @@ export function validateRequiredField(field: FormField, values: any): boolean {
 const TEXT_VALIDATION_HANDLERS: Partial<
   Record<TextValidationTypeEnum, { check: (value: string) => boolean; message: string }>
 > = {
-  [TextValidationTypeEnum.EMAIL]: {
-    check: value => isEmail(value),
-    message: 'Please enter a valid email address'
-  },
-  [TextValidationTypeEnum.URL]: {
-    check: value => isURL(value),
-    message: 'Please enter a valid URL'
-  },
   [TextValidationTypeEnum.IP]: {
     check: value => isIP(value),
     message: 'Please enter a valid IP address'

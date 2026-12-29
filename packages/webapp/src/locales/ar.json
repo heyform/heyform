@@ -1842,8 +1842,6 @@
           "errorMessagePlaceholder": "Optional error message",
           "rules": {
             "none": "None",
-            "email": "Email",
-            "url": "URL",
             "ip": "IP address",
             "ipv4": "IPv4 address",
             "ipv6": "IPv6 address",

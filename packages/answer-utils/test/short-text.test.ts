@@ -155,8 +155,6 @@ test('invalid regex pattern fails safely without throwing SyntaxError', () => {
 })
 
 test.each([
-  [TextValidationTypeEnum.EMAIL, 'user@example.com', 'not-an-email'],
-  [TextValidationTypeEnum.URL, 'https://heyform.net', 'not a url'],
   [TextValidationTypeEnum.IP, '192.168.1.1', '999.999.999.999'],
   [TextValidationTypeEnum.IPV4, '10.0.0.1', '2001:db8::1'],
   [TextValidationTypeEnum.IPV6, '2001:db8::1', '192.168.1.1'],

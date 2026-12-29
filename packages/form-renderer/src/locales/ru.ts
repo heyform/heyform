@@ -332,7 +332,6 @@ export default {
   reportSubmission_many: '{{count}} ответов',
   reportSubmission2_few: '{{count}} ответа · Среднее {{average}}',
   reportSubmission2_many: '{{count}} ответов · Среднее {{average}}',
-  'Please enter a valid URL': 'Please enter a valid URL',
   'Please enter a valid IP address': 'Please enter a valid IP address',
   'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
   'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',

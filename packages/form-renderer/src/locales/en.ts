@@ -77,7 +77,6 @@ export default {
   'Please enter a valid mobile phone number': 'Please enter a valid mobile phone number',
   'Please enter a valid email address': 'Please enter a valid email address',
   'Please enter a valid url': 'Please enter a valid url',
-  'Please enter a valid URL': 'Please enter a valid URL',
   'Please enter a valid IP address': 'Please enter a valid IP address',
   'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
   'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',

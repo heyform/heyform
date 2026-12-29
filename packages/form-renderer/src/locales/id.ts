@@ -327,7 +327,6 @@ export default {
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
   Language: 'Bahasa',
-  'Please enter a valid URL': 'Please enter a valid URL',
   'Please enter a valid IP address': 'Please enter a valid IP address',
   'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
   'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
