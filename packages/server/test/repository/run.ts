@@ -171,6 +171,36 @@ async function postgres(name: string) {
   }
 }
 
+// Replicas starting together or one after another share the migration lock without leaving it held.
+async function postgresReplicas(name: string) {
+  const url = new URL(DATABASE_URL || 'postgresql://heyform:heyform@localhost:5432/heyform')
+  const admin = new Pool({ connectionString: url.href })
+  try {
+    await admin.query('CREATE DATABASE ' + name)
+    try {
+      url.pathname = '/' + name
+      const pools = [1, 2, 3].map(() => new Pool({ connectionString: url.href }))
+      try {
+        await Promise.all(pools.slice(0, 2).map(pool => openPostgres(pool)))
+        await openPostgres(pools[2])
+        const journal = JSON.parse(
+          readFileSync(resolve(__dirname, '../../drizzle/meta/_journal.json'), 'utf8')
+        )
+        const { rows } = await pools[2].query(
+          "SELECT (SELECT count(*)::int FROM drizzle.__drizzle_migrations) AS applied, (SELECT count(*)::int FROM pg_locks WHERE locktype = 'advisory') AS locks"
+        )
+        assert.deepEqual(rows[0], { applied: journal.entries.length, locks: 0 })
+      } finally {
+        await Promise.all(pools.map(pool => pool.end()))
+      }
+    } finally {
+      await admin.query('DROP DATABASE ' + name)
+    }
+  } finally {
+    await admin.end()
+  }
+}
+
 async function mysql() {
   for (const [version, flavor] of [
     ['8.4.0', 'mysql'],
@@ -275,6 +305,7 @@ async function main() {
   const name = 'repo_' + randomUUID().replace(/-/g, '')
   await mongo(name)
   await postgres(name)
+  await postgresReplicas(name + '_replicas')
   await mysql()
   await runTeamProjectRepositoryTests()
   await runFormContracts()
