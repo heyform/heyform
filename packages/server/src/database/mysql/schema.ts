@@ -534,8 +534,27 @@ export const aiProviders = mysqlTable(
     provider: varchar('provider', { length: 64 }).notNull(),
     baseUrl: text('base_url'),
     apiKey: text('api_key'),
-    modelId: text('model_id'),
     ...timestamps()
   },
   t => [uniqueIndex('ai_providers_team_id_provider_uq').on(t.teamId, t.provider)]
+)
+
+export const aiModels = mysqlTable(
+  'ai_models',
+  {
+    id: id(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    feature: varchar('feature', { length: 64 }).notNull(),
+    providerId: ref('provider_id')
+      .references(() => aiProviders.id, { onDelete: 'cascade' })
+      .notNull(),
+    modelId: text('model_id').notNull(),
+    ...timestamps()
+  },
+  t => [
+    uniqueIndex('ai_models_team_id_feature_uq').on(t.teamId, t.feature),
+    index('ai_models_provider_id_idx').on(t.providerId)
+  ]
 )

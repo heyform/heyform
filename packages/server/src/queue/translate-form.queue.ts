@@ -89,7 +89,7 @@ export class TranslateFormQueue extends BaseQueue {
       return this.logger.info(`The form with ID ${formId} is not translated into ${language}`)
     }
 
-    if (!(await this.aiModelService.isConfigured(form.teamId))) {
+    if (!(await this.aiModelService.isConfigured(form.teamId, 'translations'))) {
       return this.logger.info(
         `Skipped translating the form with ID ${formId}: no AI model is configured`
       )
@@ -108,7 +108,7 @@ export class TranslateFormQueue extends BaseQueue {
       return this.logger.info(`The form with ID ${formId} is already translated into ${language}`)
     }
 
-    const model = await this.aiModelService.getModel(form.teamId)
+    const model = await this.aiModelService.getModel(form.teamId, 'translations')
     const strings: TranslatedString[] = []
 
     for (const chunk of chunkTranslations(pending)) {

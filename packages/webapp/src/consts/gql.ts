@@ -1638,6 +1638,10 @@ export const AI_SETTINGS_GQL = gql`
         needsBaseUrl
         connected
         baseUrl
+      }
+      models {
+        feature
+        provider
         modelId
       }
       serverModelId
@@ -1673,5 +1677,11 @@ export const DISCONNECT_AI_PROVIDER_GQL = gql`
 export const SELECT_AI_MODEL_GQL = gql`
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)
+  }
+`
+
+export const RESET_AI_MODEL_GQL = gql`
+  mutation resetAIModel($input: ResetAIModelInput!) {
+    resetAIModel(input: $input)
   }
 `

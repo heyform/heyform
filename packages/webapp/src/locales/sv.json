@@ -713,10 +713,17 @@
     "aiModels": {
       "title": "AI-modeller",
       "description": "Anslut en AI-leverantör med din egen nyckel och välj sedan modell för AI-funktionerna i den här arbetsytan. Leverantören får det innehåll som funktionerna arbetar med.",
-      "model": "Modell",
+      "model": "Standardmodell",
+      "sameAsDefault": "Samma som standard",
+      "off": "Avstängt tills du väljer en modell",
+      "features": {
+        "forms": "Skapa formulär, logik och teman",
+        "translations": "Översättningar"
+      },
       "serverModel": "{{model}}, som är inställd på den här servern, används tills du väljer en modell.",
-      "noModel": "Ingen modell är vald ännu, så AI-funktionerna är avstängda.",
+      "noModel": "Ingen standardmodell är vald ännu.",
       "noProvider": "Anslut en leverantör nedan för att slå på AI-funktionerna.",
+      "providers": "Leverantörer",
       "choose": "Välj modell",
       "change": "Byt modell",
       "search": "Sök modeller",
@@ -727,7 +734,7 @@
       "update": "Byt nyckel",
       "remove": "Ta bort",
       "removeHeadline": "Ta bort {{provider}}?",
-      "removeDescription": "HeyForm raderar nyckeln. Om arbetsytan använder en av leverantörens modeller behöver AI-funktionerna en annan modell för att fortsätta fungera.",
+      "removeDescription": "HeyForm raderar nyckeln. Funktioner som använder en av leverantörens modeller går tillbaka till standardmodellen. Om standardmodellen är en av dem behöver du välja en ny.",
       "custom": "Annan (OpenAI-kompatibel)",
       "connectHeadline": "Anslut {{provider}}",
       "keyNotice": "Nyckeln lagras krypterad och visas aldrig igen.",

@@ -6,6 +6,7 @@ import { fakeModel, modelService } from './ai-model'
 
 type Reply = Parameters<typeof fakeModel>[0]['stream']
 
+const used: string[] = []
 let reply: Reply
 
 const draft = {
@@ -49,7 +50,7 @@ function fixture() {
     {
       throttler: async (...args) => charges.push(args)
     } as any,
-    modelService(fakeModel({ stream: call => reply(call) }))
+    modelService(fakeModel({ stream: call => reply(call) }), used)
   )
   const abort = new AbortController()
   const start = () => service.streamMissingTranslations('form', 'user', abort.signal)
@@ -194,6 +195,7 @@ async function run() {
   await testPartialFailureAndRetry()
   await testInvalidReplies()
   await testAbortAndBudget()
+  assert.deepStrictEqual([...new Set(used)], ['translations'])
 }
 
 run().catch(error => {

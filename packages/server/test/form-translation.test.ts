@@ -268,13 +268,15 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
       ]
     ])
   }
+  const used: string[] = []
   const models = modelService(
     fakeModel({
       text: ({ prompt }) => {
         requests.push(JSON.parse(prompt))
         return JSON.stringify({ fruit: { ...filled, title: 'Translated' } })
       }
-    })
+    }),
+    used
   )
   const service = new FormService(
     {
@@ -310,6 +312,7 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
   form.translations.get('de').fruit.title = ['Obst']
   await worker.process(jobs[0] as any)
   await worker.process(jobs[1] as any)
+  assert.deepStrictEqual([...new Set(used)], ['translations'])
   assert.deepStrictEqual(requests, [
     { fruit: { title: 'Fruit' } },
     { fruit: { choices: { a: 'Apple' } } }

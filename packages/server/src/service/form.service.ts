@@ -433,7 +433,7 @@ export class FormService {
       }))
       .filter(({ cells }) => cells.length)
     if (!pending.length) return
-    const model = await this.aiModelService.getModel(form.teamId)
+    const model = await this.aiModelService.getModel(form.teamId, 'translations')
 
     signal.throwIfAborted()
     const languages = pending.map(({ language }) => language)

@@ -230,7 +230,7 @@ export class AIResolver {
   }
 
   private async createAIJson<T>(teamId: string, prompt: string, errorMessage: string): Promise<T> {
-    const model = await this.aiModelService.getModel(teamId)
+    const model = await this.aiModelService.getModel(teamId, 'forms')
     let text: string
 
     try {

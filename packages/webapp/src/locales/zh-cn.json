@@ -713,10 +713,17 @@
     "aiModels": {
       "title": "AI 模型",
       "description": "使用您自己的密钥连接 AI 服务商，然后选择此工作空间的 AI 功能所使用的模型。服务商会收到这些功能处理的内容。",
-      "model": "模型",
+      "model": "默认模型",
+      "sameAsDefault": "与默认模型相同",
+      "off": "选择模型前处于关闭状态",
+      "features": {
+        "forms": "创建表单、逻辑和主题",
+        "translations": "翻译"
+      },
       "serverModel": "在您选择模型之前，将使用此服务器上配置的 {{model}}。",
-      "noModel": "尚未选择模型，因此 AI 功能已关闭。",
+      "noModel": "尚未选择默认模型。",
       "noProvider": "请在下方连接服务商以启用 AI 功能。",
+      "providers": "服务商",
       "choose": "选择模型",
       "change": "更换模型",
       "search": "搜索模型",
@@ -727,7 +734,7 @@
       "update": "更换密钥",
       "remove": "移除",
       "removeHeadline": "移除 {{provider}}？",
-      "removeDescription": "HeyForm 将删除其密钥。如果工作空间正在使用该服务商的模型，AI 功能需要改用其他模型才能继续工作。",
+      "removeDescription": "HeyForm 将删除其密钥。使用该服务商模型的功能会恢复为默认模型。如果默认模型也属于该服务商，请重新选择。",
       "custom": "其他（兼容 OpenAI）",
       "connectHeadline": "连接 {{provider}}",
       "keyNotice": "密钥会加密存储，之后不会再显示。",

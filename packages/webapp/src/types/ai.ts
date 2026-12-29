@@ -6,13 +6,20 @@ export interface AIProviderType {
   needsBaseUrl: boolean
   connected: boolean
   baseUrl?: string
-  // The model in use, on the provider it belongs to
+}
+
+export interface AIModelChoiceType {
+  // `default`, or the feature that has its own model
+  feature: string
+  // Neither is set while nothing is chosen
+  provider?: string
   modelId?: string
 }
 
 export interface AISettingsType {
   providers: AIProviderType[]
-  // The model from the server's environment, used until the workspace chooses its own
+  models: AIModelChoiceType[]
+  // The model from the server's environment, used until the workspace chooses a default
   serverModelId?: string
 }
 

@@ -708,10 +708,17 @@
     "aiModels": {
       "title": "KI-Modelle",
       "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
-      "model": "Modell",
+      "model": "Standardmodell",
+      "sameAsDefault": "Wie der Standard",
+      "off": "Deaktiviert, bis ein Modell ausgewählt ist",
+      "features": {
+        "forms": "Formulare, Logik und Designs erstellen",
+        "translations": "Übersetzungen"
+      },
       "serverModel": "Bis Sie ein Modell wählen, wird das auf diesem Server eingerichtete {{model}} verwendet.",
-      "noModel": "Es ist noch kein Modell ausgewählt. Die KI-Funktionen sind daher deaktiviert.",
+      "noModel": "Es ist noch kein Standardmodell ausgewählt.",
       "noProvider": "Verbinden Sie unten einen Anbieter, um die KI-Funktionen zu aktivieren.",
+      "providers": "Anbieter",
       "choose": "Modell wählen",
       "change": "Modell ändern",
       "search": "Modelle suchen",
@@ -722,7 +729,7 @@
       "update": "Schlüssel ändern",
       "remove": "Entfernen",
       "removeHeadline": "{{provider}} entfernen?",
-      "removeDescription": "HeyForm löscht den Schlüssel. Falls der Arbeitsbereich ein Modell dieses Anbieters verwendet, benötigen die KI-Funktionen danach ein anderes Modell.",
+      "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, nutzen danach wieder das Standardmodell. Gehört auch dieses dazu, muss ein neues ausgewählt werden.",
       "custom": "Andere (OpenAI-kompatibel)",
       "connectHeadline": "{{provider}} verbinden",
       "keyNotice": "Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt.",

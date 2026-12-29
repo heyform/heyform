@@ -714,10 +714,17 @@
     "aiModels": {
       "title": "Modelos de IA",
       "description": "Conecta un proveedor de IA con tu propia clave y elige el modelo para las funciones de IA de este espacio de trabajo. El proveedor recibe el contenido con el que trabajan esas funciones.",
-      "model": "Modelo",
+      "model": "Modelo predeterminado",
+      "sameAsDefault": "Igual que el predeterminado",
+      "off": "Desactivado hasta que elijas un modelo",
+      "features": {
+        "forms": "Crear formularios, lógica y temas",
+        "translations": "Traducciones"
+      },
       "serverModel": "Se usa {{model}}, configurado en este servidor, hasta que elijas un modelo.",
-      "noModel": "Aún no has elegido ningún modelo, así que las funciones de IA están desactivadas.",
+      "noModel": "Aún no has elegido un modelo predeterminado.",
       "noProvider": "Conecta un proveedor para activar las funciones de IA.",
+      "providers": "Proveedores",
       "choose": "Elegir modelo",
       "change": "Cambiar modelo",
       "search": "Buscar modelos",
@@ -728,7 +735,7 @@
       "update": "Cambiar clave",
       "remove": "Quitar",
       "removeHeadline": "¿Quitar {{provider}}?",
-      "removeDescription": "HeyForm eliminará su clave. Si el espacio de trabajo usa uno de sus modelos, las funciones de IA necesitarán otro modelo para seguir funcionando.",
+      "removeDescription": "HeyForm eliminará su clave. Las funciones que usan uno de sus modelos volverán al predeterminado. Si el predeterminado es uno de ellos, elige otro.",
       "custom": "Otro (compatible con OpenAI)",
       "connectHeadline": "Conectar {{provider}}",
       "keyNotice": "La clave se guarda cifrada y no se vuelve a mostrar.",

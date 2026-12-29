@@ -1,5 +1,6 @@
-import { IsOptional, IsString, MaxLength } from 'class-validator'
+import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
 
+import { AIFeature, AIModelSlot, AI_FEATURES, AI_MODEL_SLOTS } from '../../service/ai-features'
 import { TeamDetailInput } from './team.graphql'
 import { Field, InputType, ObjectType } from '@nestjs/graphql'
 
@@ -27,10 +28,21 @@ export class ConnectAIProviderInput extends AIProviderInput {
 
 @InputType()
 export class SelectAIModelInput extends AIProviderInput {
+  @Field(type => String)
+  @IsIn(AI_MODEL_SLOTS)
+  feature: AIModelSlot
+
   @Field()
   @IsString()
   @MaxLength(200)
   modelId: string
+}
+
+@InputType()
+export class ResetAIModelInput extends TeamDetailInput {
+  @Field(type => String)
+  @IsIn(AI_FEATURES)
+  feature: AIFeature
 }
 
 @ObjectType()
@@ -53,8 +65,17 @@ export class AIProviderType {
 
   @Field({ nullable: true })
   baseUrl?: string
+}
 
-  // The model in use, on the provider it belongs to
+@ObjectType()
+export class AIModelChoiceType {
+  @Field()
+  feature: string
+
+  // Neither is set while nothing is chosen
+  @Field({ nullable: true })
+  provider?: string
+
   @Field({ nullable: true })
   modelId?: string
 }
@@ -64,7 +85,11 @@ export class AISettingsType {
   @Field(type => [AIProviderType])
   providers: AIProviderType[]
 
-  // The model from the server's environment, used until the workspace chooses its own
+  // The default, then every feature that can have its own
+  @Field(type => [AIModelChoiceType])
+  models: AIModelChoiceType[]
+
+  // The model from the server's environment, used until the workspace chooses a default
   @Field({ nullable: true })
   serverModelId?: string
 }

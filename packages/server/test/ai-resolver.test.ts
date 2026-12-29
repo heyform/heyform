@@ -16,7 +16,8 @@ async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
     JSON.stringify([{ id: 'logic-1' }]),
     JSON.stringify({ fontFamily: 'Inter' })
   ]
-  const models = modelService(fakeModel({ text: () => completions.shift()! }))
+  const used: string[] = []
+  const models = modelService(fakeModel({ text: () => completions.shift()! }), used)
   const formService = {
     create: async (value: any) => {
       assert.deepStrictEqual(
@@ -72,6 +73,7 @@ async function testEveryAIMutationConsumesUserAndTeamQuota(selfHosted = false) {
     ['ai:user:user-1', 20, '1h'],
     ['ai:team:team-1', 100, '1h']
   ])
+  assert.deepStrictEqual(used, ['forms', 'forms', 'forms', 'forms'])
 }
 
 async function testQuotaFailurePreventsModelRequest() {

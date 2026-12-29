@@ -55,9 +55,13 @@ export function fakeModel({
   })
 }
 
-export function modelService(model?: unknown) {
+// Pass `used` to see which features asked for the model
+export function modelService(model?: unknown, used: string[] = []) {
   return {
-    getModel: async () => model,
+    getModel: async (_: string, feature: string) => {
+      used.push(feature)
+      return model
+    },
     isConfigured: async () => !!model
   } as unknown as AIModelService
 }

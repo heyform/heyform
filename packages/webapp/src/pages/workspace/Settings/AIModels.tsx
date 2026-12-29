@@ -8,7 +8,9 @@ import { AISettingsService } from '@/services'
 import { useParam } from '@/utils'
 
 import { Badge, Button, Form, Input, Loader, Modal, useAlert } from '@/components'
-import { AIProviderType } from '@/types'
+import { AIModelChoiceType, AIProviderType } from '@/types'
+
+const DEFAULT_MODEL = 'default'
 
 function useProviderName() {
   const { t } = useTranslation()
@@ -69,11 +71,35 @@ const ProviderForm: FC<{
   )
 }
 
+const ModelItem: FC<{
+  value: string
+  label: string
+  modelId?: string
+  keywords?: string[]
+  isSelected: boolean
+  disabled: boolean
+  onSelect: () => void
+}> = ({ label, modelId, isSelected, ...props }) => (
+  <Command.Item
+    className="aria-selected:bg-accent-light mx-2 cursor-pointer rounded-lg aria-disabled:cursor-default aria-disabled:opacity-60"
+    {...props}
+  >
+    <div className="text-primary flex min-h-10 items-center gap-2 px-2 py-1 sm:min-h-9">
+      <span className="min-w-0 flex-1 truncate" dir="auto">
+        {label}
+        {modelId && modelId !== label && <span className="text-secondary ps-2">{modelId}</span>}
+      </span>
+      {isSelected && <IconCheck className="h-4 w-4 shrink-0" />}
+    </div>
+  </Command.Item>
+)
+
 const ModelPicker: FC<{
   providers: AIProviderType[]
+  choice: AIModelChoiceType
   onLoadingChange: (loading: boolean) => void
   onSelect: () => void
-}> = ({ providers, onLoadingChange, onSelect }) => {
+}> = ({ providers, choice, onLoadingChange, onSelect }) => {
   const { t } = useTranslation()
   const { workspaceId } = useParam()
   const providerName = useProviderName()
@@ -86,13 +112,13 @@ const ModelPicker: FC<{
     error
   } = useRequest(() => AISettingsService.models(workspaceId))
 
-  async function handleSelect(provider: string, modelId: string) {
+  async function handleSelect(value: string, save: () => Promise<unknown>) {
     if (trying) return
-    setTrying(`${provider}:${modelId}`)
+    setTrying(value)
     setFailure(undefined)
     onLoadingChange(true)
     try {
-      await AISettingsService.select(workspaceId, provider, modelId)
+      await save()
       onSelect()
     } catch (err: any) {
       setFailure(err.message)
@@ -129,6 +155,19 @@ const ModelPicker: FC<{
             {t('settings.aiModels.noResults')}
           </Command.Empty>
         )}
+        {choice.feature !== DEFAULT_MODEL && (
+          <Command.Group>
+            <ModelItem
+              value="default"
+              label={t('settings.aiModels.sameAsDefault')}
+              isSelected={!choice.modelId}
+              disabled={!!trying && trying !== 'default'}
+              onSelect={() =>
+                handleSelect('default', () => AISettingsService.reset(workspaceId, choice.feature))
+              }
+            />
+          </Command.Group>
+        )}
         {groups.map(group => {
           const provider = providers.find(row => row.id === group.provider)
           if (!provider) return null
@@ -143,24 +182,20 @@ const ModelPicker: FC<{
               {group.models.map(model => {
                 const value = `${group.provider}:${model.id}`
                 return (
-                  <Command.Item
+                  <ModelItem
                     key={value}
-                    className="aria-selected:bg-accent-light mx-2 cursor-pointer rounded-lg aria-disabled:cursor-default aria-disabled:opacity-60"
                     value={value}
+                    label={model.name}
+                    modelId={model.id}
                     keywords={[model.name, provider.name]}
+                    isSelected={choice.provider === provider.id && choice.modelId === model.id}
                     disabled={!!trying && trying !== value}
-                    onSelect={() => handleSelect(group.provider, model.id)}
-                  >
-                    <div className="text-primary flex min-h-10 items-center gap-2 px-2 py-1 sm:min-h-9">
-                      <span className="min-w-0 flex-1 truncate" dir="auto">
-                        {model.name}
-                        {model.name !== model.id && (
-                          <span className="text-secondary ps-2">{model.id}</span>
-                        )}
-                      </span>
-                      {provider.modelId === model.id && <IconCheck className="h-4 w-4 shrink-0" />}
-                    </div>
-                  </Command.Item>
+                    onSelect={() =>
+                      handleSelect(value, () =>
+                        AISettingsService.select(workspaceId, choice.feature, provider.id, model.id)
+                      )
+                    }
+                  />
                 )
               })}
             </Command.Group>
@@ -171,13 +206,14 @@ const ModelPicker: FC<{
   )
 }
 
-// The AI providers a workspace has connected with its own keys, and the model it uses
+// The AI providers a workspace has connected with its own keys, and the models it uses
 export default function WorkspaceAIModels() {
   const { t } = useTranslation()
   const alert = useAlert()
   const { workspaceId } = useParam()
   const providerName = useProviderName()
   const [connecting, setConnecting] = useState<AIProviderType>()
+  const [choosing, setChoosing] = useState<string>(DEFAULT_MODEL)
   const [dialog, setDialog] = useState<'connect' | 'models'>()
   const [busy, setBusy] = useState(false)
 
@@ -187,12 +223,22 @@ export default function WorkspaceAIModels() {
 
   const providers = data?.providers ?? []
   const connected = providers.filter(provider => provider.connected)
-  const selected = connected.find(provider => provider.modelId)
+  const [defaultModel, ...features] = data?.models ?? []
+
+  function chooseModel(feature: string) {
+    setChoosing(feature)
+    setDialog('models')
+  }
 
   async function handleConnect() {
-    const settings = await refreshAsync()
-    const hasModel = settings.providers.some(provider => provider.modelId)
-    setDialog(hasModel ? undefined : 'models')
+    const { models } = await refreshAsync()
+    if (models[0].modelId) setDialog(undefined)
+    else chooseModel(DEFAULT_MODEL)
+  }
+
+  function modelName({ provider: id, modelId }: AIModelChoiceType) {
+    const provider = connected.find(provider => provider.id === id)
+    return provider && `${modelId} (${providerName(provider)})`
   }
 
   function handleDisconnect(provider: AIProviderType) {
@@ -220,29 +266,56 @@ export default function WorkspaceAIModels() {
 
       {data && (
         <>
-          <div className="mt-6 flex items-center justify-between gap-6">
-            <div className="min-w-0 flex-1 text-base/5 sm:text-sm/5">
-              <h3 className="font-medium">{t('settings.aiModels.model')}</h3>
-              <p className="text-secondary mt-1 break-words">
-                {selected
-                  ? `${selected.modelId} (${providerName(selected)})`
-                  : data.serverModelId
-                    ? t('settings.aiModels.serverModel', { model: data.serverModelId })
-                    : t(
-                        connected.length
-                          ? 'settings.aiModels.noModel'
-                          : 'settings.aiModels.noProvider'
-                      )}
-              </p>
-            </div>
-            {connected.length > 0 && (
-              <Button size="md" onClick={() => setDialog('models')}>
-                {t(selected ? 'settings.aiModels.change' : 'settings.aiModels.choose')}
-              </Button>
-            )}
-          </div>
-
           <ul className="divide-accent-light mt-6 divide-y">
+            <li className="flex items-center justify-between gap-4 py-3">
+              <div className="min-w-0 flex-1 text-base/5 sm:text-sm/5">
+                <h3 className="font-medium">{t('settings.aiModels.model')}</h3>
+                <p className="text-secondary mt-1 break-words">
+                  {modelName(defaultModel) ??
+                    (data.serverModelId
+                      ? t('settings.aiModels.serverModel', { model: data.serverModelId })
+                      : t(
+                          connected.length
+                            ? 'settings.aiModels.noModel'
+                            : 'settings.aiModels.noProvider'
+                        ))}
+                </p>
+              </div>
+              {connected.length > 0 && (
+                <Button size="sm" onClick={() => chooseModel(DEFAULT_MODEL)}>
+                  {t(
+                    defaultModel.modelId ? 'settings.aiModels.change' : 'settings.aiModels.choose'
+                  )}
+                </Button>
+              )}
+            </li>
+            {connected.length > 0 &&
+              features.map(choice => (
+                <li key={choice.feature} className="flex items-center justify-between gap-4 py-3">
+                  <div className="min-w-0 flex-1 text-base/5 sm:text-sm/5">
+                    <h3 className="font-medium">
+                      {t(`settings.aiModels.features.${choice.feature}`)}
+                    </h3>
+                    <p className="text-secondary mt-1 break-words">
+                      {modelName(choice) ??
+                        t(
+                          defaultModel.modelId || data.serverModelId
+                            ? 'settings.aiModels.sameAsDefault'
+                            : 'settings.aiModels.off'
+                        )}
+                    </p>
+                  </div>
+                  <Button.Ghost size="sm" onClick={() => chooseModel(choice.feature)}>
+                    {t(choice.modelId ? 'settings.aiModels.change' : 'settings.aiModels.choose')}
+                  </Button.Ghost>
+                </li>
+              ))}
+          </ul>
+
+          <h3 className="mt-10 text-base/5 font-semibold sm:text-sm/5">
+            {t('settings.aiModels.providers')}
+          </h3>
+          <ul className="divide-accent-light mt-2 divide-y">
             {providers.map(provider => (
               <li key={provider.id} className="flex items-center justify-between gap-4 py-3">
                 <div className="min-w-0 flex-1 text-base/5 sm:text-sm/5">
@@ -312,7 +385,9 @@ export default function WorkspaceAIModels() {
         onOpenChange={open => !open && setDialog(undefined)}
       >
         <ModelPicker
+          key={choosing}
           providers={connected}
+          choice={data?.models.find(row => row.feature === choosing) ?? { feature: choosing }}
           onLoadingChange={setBusy}
           onSelect={async () => {
             await refreshAsync()

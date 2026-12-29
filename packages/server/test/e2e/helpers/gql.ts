@@ -544,6 +544,10 @@ export const AI_SETTINGS_GQL = /* GraphQL */ `
       providers {
         id
         connected
+      }
+      models {
+        feature
+        provider
         modelId
       }
     }
@@ -559,6 +563,12 @@ export const CONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
 export const SELECT_AI_MODEL_GQL = /* GraphQL */ `
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)
+  }
+`
+
+export const RESET_AI_MODEL_GQL = /* GraphQL */ `
+  mutation resetAIModel($input: ResetAIModelInput!) {
+    resetAIModel(input: $input)
   }
 `
 

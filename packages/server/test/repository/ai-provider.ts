@@ -8,6 +8,8 @@ import { MysqlUidResolver } from '../../src/database/mysql/uid-resolver'
 import { UidResolver } from '../../src/database/uid-resolver'
 import { DATABASE_URL, MONGO_URI } from '@environments'
 import {
+  AIModelModel,
+  AIModelSchema,
   AIProviderModel,
   AIProviderSchema,
   TeamInvitationModel,
@@ -36,29 +38,45 @@ async function contract(
   teamRepo: Pick<TeamRepository, 'delete'>,
   [team, other]: string[]
 ) {
-  const openai = { provider: 'openai', baseUrl: null, apiKey: 'a', modelId: null }
-  const custom = { provider: 'custom', baseUrl: 'http://x/v1', apiKey: null, modelId: null }
+  const openai = { provider: 'openai', baseUrl: null, apiKey: 'a' }
+  const custom = { provider: 'custom', baseUrl: 'http://x/v1', apiKey: null }
   assert.deepEqual(await providers.findAll(team), [])
   await providers.save(team, openai)
   await providers.save(team, custom)
   await providers.save(other, { ...openai, apiKey: 'b' })
   assert.deepEqual(await providers.findAll(team), [openai, custom])
 
-  // One model at a time, and only in this workspace
-  await providers.select(other, 'openai', 'theirs')
-  await providers.select(team, 'openai', 'one')
-  await providers.select(team, 'custom', 'two')
-  const models = async (id: string) => (await providers.findAll(id)).map(row => row.modelId)
-  assert.deepEqual(await models(team), [null, 'two'])
-  assert.deepEqual(await models(other), ['theirs'])
+  // One model per feature, and only in this workspace
+  const choice = (feature: string, provider: string, modelId: string) => ({
+    feature,
+    provider,
+    modelId
+  })
+  assert.deepEqual(await providers.findModels(team), [])
+  await providers.selectModel(other, choice('default', 'openai', 'theirs'))
+  await providers.selectModel(team, choice('default', 'openai', 'one'))
+  await providers.selectModel(team, choice('forms', 'openai', 'one'))
+  await providers.selectModel(team, choice('translations', 'custom', 'two'))
+  await providers.selectModel(team, choice('default', 'custom', 'three'))
+  assert.deepEqual(await providers.findModels(team), [
+    choice('default', 'custom', 'three'),
+    choice('forms', 'openai', 'one'),
+    choice('translations', 'custom', 'two')
+  ])
+  assert.deepEqual(await providers.findModels(other), [choice('default', 'openai', 'theirs')])
+  assert.equal(await providers.clearModel(team, 'translations'), true)
+  assert.equal(await providers.clearModel(team, 'translations'), false)
+  assert.equal(await providers.clearModel('missing', 'default'), false)
+  assert.deepEqual(await providers.findModels('missing'), [])
 
-  // Saving again replaces the row.
+  // Saving again replaces the row and keeps its models.
   await providers.save(team, { ...openai, apiKey: 'c' })
-  await providers.save(team, { ...custom, baseUrl: 'http://y/v1', modelId: 'two' })
+  await providers.save(team, { ...custom, baseUrl: 'http://y/v1' })
   assert.deepEqual(await providers.findAll(team), [
     { ...openai, apiKey: 'c' },
-    { ...custom, baseUrl: 'http://y/v1', modelId: 'two' }
+    { ...custom, baseUrl: 'http://y/v1' }
   ])
+  assert.equal((await providers.findModels(team)).length, 2)
 
   const keys = await providers.listApiKeys()
   assert.deepEqual(keys.map(row => row.apiKey).sort(), ['b', 'c'])
@@ -68,17 +86,21 @@ async function contract(
   assert.equal(await providers.replaceApiKey('invalid', 'd', 'e'), false)
   assert.equal((await providers.findAll(team))[0].apiKey, 'd')
 
+  // Removing a provider takes its models along, and no others.
   assert.equal(await providers.delete(team, 'custom'), true)
+  assert.deepEqual(await providers.findModels(team), [choice('forms', 'openai', 'one')])
   assert.equal(await providers.delete(team, 'custom'), false)
   assert.equal(await providers.delete('missing', 'openai'), false)
   assert.deepEqual(await providers.findAll('missing'), [])
 
-  // Deleting a workspace takes its keys along.
+  // Deleting a workspace takes its keys and models along.
   assert.equal(await teamRepo.delete(team), true)
   assert.deepEqual(
     (await providers.listApiKeys()).map(row => row.apiKey),
     ['b']
   )
+  assert.deepEqual(await providers.findModels(team), [])
+  assert.deepEqual(await providers.findModels(other), [choice('default', 'openai', 'theirs')])
 }
 
 async function mongo(name: string) {
@@ -94,7 +116,10 @@ async function mongo(name: string) {
       ['One', 'Two'].map(name => ({ name, ownerId: new mongoose.Types.ObjectId().toString() }))
     )
     await contract(
-      new MongoAIProviderRepository(conn.model(AIProviderModel.name, AIProviderSchema)),
+      new MongoAIProviderRepository(
+        conn.model(AIProviderModel.name, AIProviderSchema),
+        conn.model(AIModelModel.name, AIModelSchema)
+      ),
       new MongoTeamRepository(
         teamModel,
         conn.model(TeamMemberModel.name, TeamMemberSchema),

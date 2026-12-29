@@ -5,8 +5,8 @@ import { UidResolver } from '../../database/uid-resolver'
 
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { aiProviders as rows } from '../../database/schema'
-import { AIProviderRecord, AIProviderRepository } from './ai-provider.repository'
+import { aiModels as models, aiProviders as rows } from '../../database/schema'
+import { AIModelChoice, AIProviderRecord, AIProviderRepository } from './ai-provider.repository'
 
 @Injectable()
 export class PgAIProviderRepository extends AIProviderRepository {
@@ -24,8 +24,7 @@ export class PgAIProviderRepository extends AIProviderRepository {
       .select({
         provider: rows.provider,
         baseUrl: rows.baseUrl,
-        apiKey: rows.apiKey,
-        modelId: rows.modelId
+        apiKey: rows.apiKey
       })
       .from(rows)
       .where(eq(rows.teamId, team))
@@ -44,20 +43,47 @@ export class PgAIProviderRepository extends AIProviderRepository {
       })
   }
 
-  async select(teamId: string, provider: string, modelId: string) {
-    const team = await this.uids.resolve('teams', teamId)
-    if (!team) return
-    await this.db
-      .update(rows)
-      .set({ modelId: sql`CASE WHEN ${rows.provider} = ${provider} THEN ${modelId} END` })
-      .where(eq(rows.teamId, team))
-  }
-
   async delete(teamId: string, provider: string) {
     const team = await this.uids.resolve('teams', teamId)
     if (!team) return false
     const where = and(eq(rows.teamId, team), eq(rows.provider, provider))
     return (await this.db.delete(rows).where(where)).rowCount > 0
+  }
+
+  async findModels(teamId: string) {
+    const team = await this.uids.resolve('teams', teamId)
+    if (!team) return []
+    return this.db
+      .select({ feature: models.feature, provider: rows.provider, modelId: models.modelId })
+      .from(models)
+      .innerJoin(rows, eq(rows.id, models.providerId))
+      .where(eq(models.teamId, team))
+      .orderBy(models.id)
+  }
+
+  async selectModel(teamId: string, { feature, provider, modelId }: AIModelChoice) {
+    const team = await this.uids.resolve('teams', teamId)
+    if (!team) throw new NotFoundException('Workspace not found')
+    const [row] = await this.db
+      .select({ id: rows.id })
+      .from(rows)
+      .where(and(eq(rows.teamId, team), eq(rows.provider, provider)))
+    if (!row) throw new NotFoundException('AI provider not found')
+    const values = { providerId: row.id, modelId }
+    await this.db
+      .insert(models)
+      .values({ teamId: team, feature, ...values })
+      .onConflictDoUpdate({
+        target: [models.teamId, models.feature],
+        set: { ...values, updatedAt: new Date() }
+      })
+  }
+
+  async clearModel(teamId: string, feature: string) {
+    const team = await this.uids.resolve('teams', teamId)
+    if (!team) return false
+    const where = and(eq(models.teamId, team), eq(models.feature, feature))
+    return (await this.db.delete(models).where(where)).rowCount > 0
   }
 
   async listApiKeys() {

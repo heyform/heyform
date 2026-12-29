@@ -100,7 +100,7 @@ export class FormTranslationsResolver {
     }
 
     // Says what to do when there is no model
-    await this.aiModelService.getModel(form.teamId)
+    await this.aiModelService.getModel(form.teamId, 'translations')
 
     await this.formService.addTranslateQueue(
       input.formId,

@@ -1,5 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
+import { AI_MODEL_SLOTS } from '../../service/ai-features'
 import { AI_PROVIDERS } from '../../service/ai-providers'
 import { Auth, Team, TeamGuard } from '@decorator'
 import {
@@ -7,6 +8,7 @@ import {
   AIProviderModelsType,
   AISettingsType,
   ConnectAIProviderInput,
+  ResetAIModelInput,
   SelectAIModelInput,
   TeamDetailInput
 } from '@graphql'
@@ -22,7 +24,7 @@ function assertOwner(team: TeamModel) {
   }
 }
 
-// The AI providers and the model of a workspace, for its owners. The keys never leave the server.
+// The AI providers and the models of a workspace, for its owners. The keys never leave the server.
 @Resolver()
 @Auth()
 export class AISettingsResolver {
@@ -39,6 +41,7 @@ export class AISettingsResolver {
   ): Promise<AISettingsType> {
     assertOwner(team)
     const connected = await this.aiModelService.findAll(team.id)
+    const models = await this.aiModelService.findModels(team.id)
 
     return {
       providers: [...AI_PROVIDERS].map(([id, { name, keyUrl, needsBaseUrl }]) => {
@@ -49,10 +52,12 @@ export class AISettingsResolver {
           keyUrl,
           needsBaseUrl: !!needsBaseUrl,
           connected: !!row,
-          baseUrl: row?.baseUrl ?? undefined,
-          modelId: row?.modelId ?? undefined
+          baseUrl: row?.baseUrl ?? undefined
         }
       }),
+      models: AI_MODEL_SLOTS.map(
+        feature => models.find(row => row.feature === feature) ?? { feature }
+      ),
       serverModelId: this.aiModelService.serverModelId ?? undefined
     }
   }
@@ -82,11 +87,21 @@ export class AISettingsResolver {
   @TeamGuard()
   async selectAIModel(
     @Team() team: TeamModel,
-    @Args('input') { provider, modelId }: SelectAIModelInput
+    @Args('input') { feature, provider, modelId }: SelectAIModelInput
   ): Promise<boolean> {
     await this.assertCanCallProviders(team)
-    await this.aiModelService.select(team.id, provider, modelId)
+    await this.aiModelService.select(team.id, feature, provider, modelId)
     return true
+  }
+
+  @Mutation(returns => Boolean)
+  @TeamGuard()
+  async resetAIModel(
+    @Team() team: TeamModel,
+    @Args('input') { feature }: ResetAIModelInput
+  ): Promise<boolean> {
+    assertOwner(team)
+    return this.aiModelService.reset(team.id, feature)
   }
 
   @Mutation(returns => Boolean)

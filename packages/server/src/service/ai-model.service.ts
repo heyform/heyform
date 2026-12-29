@@ -7,9 +7,17 @@ import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments
 import { helper } from '@heyform-inc/utils'
 
 import {
+  AIModelChoice,
   AIProviderRecord,
   AIProviderRepository
 } from '../repository/ai-provider/ai-provider.repository'
+import {
+  AIFeature,
+  AIModelSlot,
+  AI_MODEL_SLOTS,
+  DEFAULT_MODEL,
+  SLOTS_WITH_TOOLS
+} from './ai-features'
 import { AIModel, AIProviderAccess, AI_PROVIDERS } from './ai-providers'
 import { aiProviderSecrets } from './integration-secrets'
 
@@ -57,8 +65,9 @@ function parseBaseUrl(value?: string): string {
   return url.href.replace(/\/+$/, '')
 }
 
-// The model each workspace's AI features use. Its owners connect providers with their own keys and
-// choose one. Until then, the OPENAI_* variables of the server apply, if they're set.
+// The models each workspace's AI features use. Its owners connect providers with their own keys and
+// choose a default, and a different one for a feature if they like. Until then, the OPENAI_*
+// variables of the server apply, if they're set.
 @Injectable()
 export class AIModelService {
   constructor(private readonly providers: AIProviderRepository) {}
@@ -81,18 +90,34 @@ export class AIModelService {
     return (await this.providers.findAll(teamId)).filter(row => AI_PROVIDERS.has(row.provider))
   }
 
+  async findModels(teamId: string): Promise<AIModelChoice[]> {
+    return (await this.providers.findModels(teamId)).filter(
+      ({ feature, provider }) =>
+        AI_PROVIDERS.has(provider) && AI_MODEL_SLOTS.includes(feature as AIModelSlot)
+    )
+  }
+
+  private async choice(teamId: string, feature: AIFeature): Promise<AIModelChoice | undefined> {
+    const models = await this.findModels(teamId)
+    return (
+      models.find(row => row.feature === feature) ??
+      models.find(row => row.feature === DEFAULT_MODEL)
+    )
+  }
+
   // The model chosen in the workspace settings, or null
-  async selectedModel(teamId: string): Promise<LanguageModel | null> {
-    const row = (await this.findAll(teamId)).find(row => row.modelId)
-    return row ? getProvider(row.provider).model(access(row), row.modelId!) : null
+  async selectedModel(teamId: string, feature: AIFeature): Promise<LanguageModel | null> {
+    const choice = await this.choice(teamId, feature)
+    const row = choice && (await this.findAll(teamId)).find(row => row.provider === choice.provider)
+    return row ? getProvider(row.provider).model(access(row), choice.modelId) : null
   }
 
-  async isConfigured(teamId: string): Promise<boolean> {
-    return !!this.serverModelId || (await this.findAll(teamId)).some(row => row.modelId)
+  async isConfigured(teamId: string, feature: AIFeature): Promise<boolean> {
+    return !!this.serverModelId || !!(await this.choice(teamId, feature))
   }
 
-  async getModel(teamId: string): Promise<LanguageModel> {
-    const model = await this.selectedModel(teamId)
+  async getModel(teamId: string, feature: AIFeature): Promise<LanguageModel> {
+    const model = await this.selectedModel(teamId, feature)
     if (model) return model
     if (!this.serverModelId) {
       throw new BadRequestException('Choose an AI model in the workspace settings first')
@@ -111,13 +136,17 @@ export class AIModelService {
     if (error) throw new BadRequestException(error)
     if (!models.length) throw new BadRequestException('This key has no models that HeyForm can use')
 
-    const previous = (await this.findAll(teamId)).find(row => row.provider === id)
     await this.providers.save(teamId, {
       provider: id,
       baseUrl: baseUrl ?? null,
-      apiKey: apiKey ? aiProviderSecrets.encrypt(apiKey) : null,
-      modelId: models.some(({ id }) => id === previous?.modelId) ? previous!.modelId : null
+      apiKey: apiKey ? aiProviderSecrets.encrypt(apiKey) : null
     })
+    // The new key may not be able to use what was chosen with the old one.
+    for (const { feature, provider, modelId } of await this.findModels(teamId)) {
+      if (provider === id && !models.some(model => model.id === modelId)) {
+        await this.providers.clearModel(teamId, feature)
+      }
+    }
   }
 
   async disconnect(teamId: string, provider: string): Promise<boolean> {
@@ -147,7 +176,12 @@ export class AIModelService {
 
   // Tries the model first, since a provider also lists models that a key can't use or that don't
   // support tools.
-  async select(teamId: string, provider: string, modelId: string): Promise<void> {
+  async select(
+    teamId: string,
+    feature: AIModelSlot,
+    provider: string,
+    modelId: string
+  ): Promise<void> {
     const row = (await this.findAll(teamId)).find(row => row.provider === provider)
     if (!row) throw new BadRequestException('Connect this AI provider first')
 
@@ -156,15 +190,20 @@ export class AIModelService {
       await generateText({
         model: getProvider(provider).model(credentials, modelId),
         prompt: 'Reply with OK.',
-        tools: {
-          ping: tool({ description: 'Tests the connection.', inputSchema: z.object({}) })
-        },
+        tools: SLOTS_WITH_TOOLS.has(feature)
+          ? { ping: tool({ description: 'Tests the connection.', inputSchema: z.object({}) }) }
+          : undefined,
         maxRetries: 0,
         abortSignal: AbortSignal.timeout(TEST_TIMEOUT)
       })
     } catch (error) {
       throw new BadRequestException(`This model didn't work: ${reason(error, credentials)}`)
     }
-    await this.providers.select(teamId, provider, modelId)
+    await this.providers.selectModel(teamId, { feature, provider, modelId })
+  }
+
+  // Goes back to the default model
+  async reset(teamId: string, feature: AIFeature): Promise<boolean> {
+    return this.providers.clearModel(teamId, feature)
   }
 }
