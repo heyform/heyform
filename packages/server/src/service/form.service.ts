@@ -54,6 +54,17 @@ function serviceForm(form: Form) {
   }) as Form & FormModel
 }
 
+function isPublicFormClosed(form: Form) {
+  const settings = form?.settings
+  const now = timestamp()
+  return (
+    form?.suspended ||
+    !settings?.active ||
+    (settings.enableExpirationDate &&
+      (now < settings.enabledAt || (now > settings.closedAt && settings.closedAt > 0)))
+  )
+}
+
 @Injectable()
 export class FormService {
   constructor(
@@ -264,6 +275,18 @@ export class FormService {
     return true
   }
 
+  async findPublicFormMetadata(formId: string) {
+    const form = await this.findById(formId)
+    if (!form || isPublicFormClosed(form) || form.settings.requirePassword) return
+
+    const { metaTitle, metaDescription, metaOGImageUrl } = form.settings
+    return {
+      title: metaTitle?.trim() || form.name?.trim() || 'HeyForm',
+      description: metaDescription?.trim(),
+      image: metaOGImageUrl?.trim()
+    }
+  }
+
   // `unlocked`: the respondent has entered the form's password
   public async findPublicForm(
     formId: string,
@@ -272,13 +295,7 @@ export class FormService {
     const form = await this.findById(formId)
 
     const settings = form?.settings
-    const now = timestamp()
-    if (
-      form?.suspended ||
-      !settings?.active ||
-      (settings.enableExpirationDate &&
-        (now < settings.enabledAt || (now > settings.closedAt && settings.closedAt > 0)))
-    ) {
+    if (isPublicFormClosed(form)) {
       return {
         id: formId,
         suspended: form?.suspended,
