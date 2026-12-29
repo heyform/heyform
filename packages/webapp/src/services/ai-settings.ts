@@ -47,7 +47,9 @@ export class AISettingsService {
   static async select(teamId: string, provider: string, modelId: string) {
     return apollo.mutate({
       mutation: SELECT_AI_MODEL_GQL,
-      variables: { input: { teamId, provider, modelId } }
+      variables: { input: { teamId, provider, modelId } },
+      // The server tries the model first and gives it a minute
+      context: { timeout: 70_000 }
     })
   }
 }
