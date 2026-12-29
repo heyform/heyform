@@ -156,7 +156,7 @@ const ModelPicker: FC<{
           </Command.Empty>
         )}
         {choice.feature !== DEFAULT_MODEL && (
-          <Command.Group>
+          <Command.Group className="text-sm/6">
             <ModelItem
               value="default"
               label={t('settings.aiModels.sameAsDefault')}
