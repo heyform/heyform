@@ -1,0 +1,90 @@
+import { Inject, Injectable, NotFoundException } from '@nestjs/common'
+import type { UIMessage } from 'ai'
+import { and, desc, eq, sql } from 'drizzle-orm'
+
+import { MysqlUidResolver } from '../../database/mysql/uid-resolver'
+
+import { parsePgEntityId } from '../../database/entity-id'
+import { MYSQL_DB, MysqlDatabase } from '../../database/mysql'
+import { agentChats as chats } from '../../database/mysql/schema'
+import { AgentChatOwner, AgentChatRepository } from './agent-chat.repository'
+
+const summary = {
+  id: sql<string>`${chats.id}`.mapWith(String),
+  title: chats.title,
+  updatedAt: chats.updatedAt
+}
+
+@Injectable()
+export class MysqlAgentChatRepository extends AgentChatRepository {
+  constructor(
+    @Inject(MYSQL_DB) private readonly db: MysqlDatabase,
+    private readonly uids: MysqlUidResolver
+  ) {
+    super()
+  }
+
+  private async owner({ userId, teamId }: AgentChatOwner) {
+    const user = parsePgEntityId(userId)
+    const team = await this.uids.resolve('teams', teamId)
+    return user && team ? { userId: user, teamId: team } : null
+  }
+
+  private async owned(chatOwner: AgentChatOwner, chatId: string) {
+    const id = parsePgEntityId(chatId)
+    const owner = id && (await this.owner(chatOwner))
+    return owner
+      ? and(eq(chats.id, id), eq(chats.userId, owner.userId), eq(chats.teamId, owner.teamId))
+      : null
+  }
+
+  async findAll(chatOwner: AgentChatOwner, limit: number) {
+    const owner = await this.owner(chatOwner)
+    if (!owner) return []
+    return this.db
+      .select(summary)
+      .from(chats)
+      .where(and(eq(chats.userId, owner.userId), eq(chats.teamId, owner.teamId)))
+      .orderBy(desc(chats.updatedAt), desc(chats.id))
+      .limit(limit)
+  }
+
+  async findById(owner: AgentChatOwner, id: string) {
+    const where = await this.owned(owner, id)
+    if (!where) return null
+    const [row] = await this.db
+      .select({ ...summary, messages: chats.messages })
+      .from(chats)
+      .where(where)
+    return row ? { ...row, messages: JSON.parse(row.messages) } : null
+  }
+
+  async create(chatOwner: AgentChatOwner, title: string) {
+    const owner = await this.owner(chatOwner)
+    if (!owner) throw new NotFoundException('Workspace or user not found')
+    const [row] = await this.db
+      .insert(chats)
+      .values({ ...owner, title })
+      .$returningId()
+    return String(row.id)
+  }
+
+  async rename(owner: AgentChatOwner, id: string, title: string) {
+    const where = await this.owned(owner, id)
+    if (!where) return false
+    // A new name isn't use, so the chat keeps its place in the list.
+    return (await this.db.update(chats).set({ title }).where(where))[0].affectedRows > 0
+  }
+
+  async saveMessages(owner: AgentChatOwner, id: string, messages: UIMessage[]) {
+    const where = await this.owned(owner, id)
+    if (!where) return false
+    const values = { messages: JSON.stringify(messages), updatedAt: new Date() }
+    return (await this.db.update(chats).set(values).where(where))[0].affectedRows > 0
+  }
+
+  async delete(owner: AgentChatOwner, id: string) {
+    const where = await this.owned(owner, id)
+    return where ? (await this.db.delete(chats).where(where))[0].affectedRows > 0 : false
+  }
+}

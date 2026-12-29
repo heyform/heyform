@@ -1,0 +1,60 @@
+import type { UIMessage } from 'ai'
+
+import { apollo } from '@/utils'
+
+import {
+  AGENT_CHATS_GQL,
+  AGENT_CHAT_GQL,
+  AGENT_MODEL_GQL,
+  CREATE_AGENT_CHAT_GQL,
+  DELETE_AGENT_CHAT_GQL,
+  RENAME_AGENT_CHAT_GQL
+} from '@/consts'
+import { AgentChatSummaryType, AgentChatType, AgentModelType } from '@/types'
+
+export class AgentService {
+  static model(teamId: string) {
+    return apollo.query<AgentModelType | null>({
+      query: AGENT_MODEL_GQL,
+      variables: { input: { teamId } },
+      fetchPolicy: 'no-cache'
+    })
+  }
+
+  static chats(teamId: string) {
+    return apollo.query<AgentChatSummaryType[]>({
+      query: AGENT_CHATS_GQL,
+      variables: { input: { teamId } },
+      fetchPolicy: 'no-cache'
+    })
+  }
+
+  static chat(teamId: string, chatId: string) {
+    return apollo.query<AgentChatType<UIMessage>>({
+      query: AGENT_CHAT_GQL,
+      variables: { input: { teamId, chatId } },
+      fetchPolicy: 'no-cache'
+    })
+  }
+
+  static create(teamId: string, title: string) {
+    return apollo.mutate<string>({
+      mutation: CREATE_AGENT_CHAT_GQL,
+      variables: { input: { teamId, title } }
+    })
+  }
+
+  static rename(teamId: string, chatId: string, title: string) {
+    return apollo.mutate<boolean>({
+      mutation: RENAME_AGENT_CHAT_GQL,
+      variables: { input: { teamId, chatId, title } }
+    })
+  }
+
+  static delete(teamId: string, chatId: string) {
+    return apollo.mutate<boolean>({
+      mutation: DELETE_AGENT_CHAT_GQL,
+      variables: { input: { teamId, chatId } }
+    })
+  }
+}

@@ -5,6 +5,7 @@ import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { MYSQL_DB, MysqlDatabase } from '../../database/mysql'
 import {
+  agentChats,
   apiKeyWorkspaces,
   apiKeys,
   forms,
@@ -129,6 +130,7 @@ export class MysqlUserRepository extends UserRepository {
       const ownedKeys = tx.select({ id: apiKeys.id }).from(apiKeys).where(eq(apiKeys.ownerId, key))
       await tx.delete(apiKeyWorkspaces).where(inArray(apiKeyWorkspaces.apiKeyId, ownedKeys))
       await tx.delete(apiKeys).where(eq(apiKeys.ownerId, key))
+      await tx.delete(agentChats).where(eq(agentChats.userId, key))
       await tx.delete(projectMembers).where(eq(projectMembers.memberId, key))
       await tx.delete(teamMembers).where(eq(teamMembers.memberId, key))
       await tx.update(forms).set({ memberId: null }).where(eq(forms.memberId, key))

@@ -633,6 +633,81 @@
       "emptyState": "Aucun résultat trouvé."
     }
   },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Nouvelle discussion",
+    "chats": "Discussions",
+    "search": "Rechercher des discussions",
+    "noChats": "Vos discussions apparaissent ici. Vous seul pouvez les voir.",
+    "menuTip": "Options de la discussion",
+    "today": "Aujourd'hui",
+    "yesterday": "Hier",
+    "previous7Days": "7 derniers jours",
+    "older": "Plus anciennes",
+    "headline": "Que souhaitez-vous savoir ?",
+    "placeholder": "Écrire à l'agent…",
+    "stop": "Arrêter",
+    "notice": "Vos messages et les données consultées par l'agent sont envoyés au fournisseur d'IA choisi pour cet espace de travail. L'agent peut faire des erreurs.",
+    "noModel": {
+      "headline": "L'agent a besoin d'un modèle d'IA",
+      "owner": "Connectez un fournisseur d'IA avec votre propre clé et choisissez un modèle dans les paramètres de l'espace de travail.",
+      "member": "Demandez au propriétaire de cet espace de travail d'en choisir un dans les paramètres."
+    },
+    "working": "En cours…",
+    "workedFor": "A travaillé pendant {{duration}}",
+    "steps": "Étapes",
+    "approval": "Modifications à approuver",
+    "approve": "Approuver",
+    "approveAll": "Tout approuver",
+    "decline": "Refuser",
+    "declined": "Refusé",
+    "suggestions": {
+      "submissions": "Quels formulaires ont reçu le plus de soumissions ce mois-ci ?",
+      "feedback": "Résume ce que les gens ont écrit dans les dernières soumissions",
+      "completion": "Quels formulaires les gens quittent-ils sans les terminer ?"
+    },
+    "rename": {
+      "headline": "Renommer la discussion",
+      "label": "Nom de la discussion",
+      "required": "Le nom de la discussion est requis"
+    },
+    "delete": {
+      "headline": "Supprimer la discussion",
+      "description": "« {{title}} » sera définitivement supprimée."
+    },
+    "tools": {
+      "get_current_user": "Consulter votre compte",
+      "get_user": "Consulter un membre",
+      "get_workspace": "Consulter l'espace de travail",
+      "rename_workspace": "Renommer l'espace de travail",
+      "list_projects": "Lister les projets",
+      "create_project": "Créer un projet",
+      "rename_project": "Renommer un projet",
+      "list_members": "Lister les membres",
+      "invite_members": "Inviter des personnes",
+      "remove_member": "Retirer un membre",
+      "list_forms": "Lister les formulaires",
+      "get_form": "Lire un formulaire",
+      "create_form": "Créer un formulaire",
+      "rename_form": "Renommer un formulaire",
+      "duplicate_form": "Dupliquer un formulaire",
+      "move_form": "Déplacer un formulaire",
+      "unpublish_form": "Dépublier un formulaire",
+      "set_form_availability": "Ouvrir ou fermer un formulaire",
+      "update_form_settings": "Modifier les paramètres du formulaire",
+      "update_form_theme": "Modifier le thème d'un formulaire",
+      "update_form_hidden_fields": "Modifier les champs cachés",
+      "update_form_variables": "Modifier les variables",
+      "trash_form": "Mettre un formulaire à la corbeille",
+      "restore_form": "Restaurer un formulaire",
+      "get_form_analytics": "Lire les analyses du formulaire",
+      "get_form_report": "Lire le rapport d'un formulaire",
+      "list_submissions": "Parcourir les soumissions",
+      "get_submission": "Lire une soumission",
+      "update_submission_category": "Déplacer une soumission",
+      "update_submission_answer": "Modifier une réponse"
+    }
+  },
   "members": {
     "title": "Membres",
     "name": "Nom",
@@ -715,6 +790,10 @@
         "default": {
           "title": "Modèle par défaut",
           "description": "Utilisé par toutes les fonctionnalités sans modèle propre"
+        },
+        "agent": {
+          "title": "Agent",
+          "description": "Répond aux questions sur vos formulaires et résultats, et effectue des modifications"
         },
         "forms": {
           "title": "Création de formulaires",

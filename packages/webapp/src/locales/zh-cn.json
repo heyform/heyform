@@ -632,6 +632,81 @@
       "emptyState": "未找到结果。"
     }
   },
+  "agent": {
+    "title": "智能体",
+    "newChat": "新对话",
+    "chats": "对话",
+    "search": "搜索对话",
+    "noChats": "您的对话会显示在这里，只有您自己能看到。",
+    "menuTip": "对话选项",
+    "today": "今天",
+    "yesterday": "昨天",
+    "previous7Days": "过去 7 天",
+    "older": "更早",
+    "headline": "您想了解什么？",
+    "placeholder": "给智能体发消息…",
+    "stop": "停止",
+    "notice": "您的消息以及智能体查询的数据会发送给此工作空间所选的 AI 服务商。智能体可能会出错。",
+    "noModel": {
+      "headline": "智能体需要一个 AI 模型",
+      "owner": "使用您自己的密钥连接 AI 服务商，并在工作空间设置中选择模型。",
+      "member": "请让此工作空间的所有者在设置中选择模型。"
+    },
+    "working": "正在处理…",
+    "workedFor": "用时 {{duration}}",
+    "steps": "步骤",
+    "approval": "待批准的更改",
+    "approve": "批准",
+    "approveAll": "全部批准",
+    "decline": "拒绝",
+    "declined": "已拒绝",
+    "suggestions": {
+      "submissions": "本月哪些表单收到的提交最多？",
+      "feedback": "总结一下最近的提交中大家写了什么",
+      "completion": "哪些表单经常没有填完就被放弃？"
+    },
+    "rename": {
+      "headline": "重命名对话",
+      "label": "对话名称",
+      "required": "请输入对话名称"
+    },
+    "delete": {
+      "headline": "删除对话",
+      "description": "“{{title}}”将被永久删除。"
+    },
+    "tools": {
+      "get_current_user": "查看您的账户",
+      "get_user": "查看成员",
+      "get_workspace": "查看工作空间",
+      "rename_workspace": "重命名工作空间",
+      "list_projects": "列出项目",
+      "create_project": "创建项目",
+      "rename_project": "重命名项目",
+      "list_members": "列出成员",
+      "invite_members": "邀请成员",
+      "remove_member": "移除成员",
+      "list_forms": "列出表单",
+      "get_form": "读取表单",
+      "create_form": "创建表单",
+      "rename_form": "重命名表单",
+      "duplicate_form": "复制表单",
+      "move_form": "移动表单",
+      "unpublish_form": "取消发布表单",
+      "set_form_availability": "开启或关闭表单",
+      "update_form_settings": "更改表单设置",
+      "update_form_theme": "更改表单主题",
+      "update_form_hidden_fields": "更改隐藏字段",
+      "update_form_variables": "更改变量",
+      "trash_form": "将表单移至回收站",
+      "restore_form": "恢复表单",
+      "get_form_analytics": "读取表单分析",
+      "get_form_report": "读取表单报告",
+      "list_submissions": "查阅提交",
+      "get_submission": "读取提交",
+      "update_submission_category": "移动提交",
+      "update_submission_answer": "编辑答案"
+    }
+  },
   "members": {
     "title": "成员管理",
     "name": "姓名",
@@ -719,6 +794,10 @@
         "default": {
           "title": "默认模型",
           "description": "用于所有未单独选择模型的功能"
+        },
+        "agent": {
+          "title": "智能体",
+          "description": "回答有关表单和结果的问题，并进行更改"
         },
         "forms": {
           "title": "创建表单",

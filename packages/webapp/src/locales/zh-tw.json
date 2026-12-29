@@ -633,6 +633,81 @@
       "emptyState": "未找到結果。"
     }
   },
+  "agent": {
+    "title": "智慧代理",
+    "newChat": "新對話",
+    "chats": "對話",
+    "search": "搜尋對話",
+    "noChats": "您的對話會顯示在這裡，只有您自己看得到。",
+    "menuTip": "對話選項",
+    "today": "今天",
+    "yesterday": "昨天",
+    "previous7Days": "過去 7 天",
+    "older": "更早",
+    "headline": "您想了解什麼？",
+    "placeholder": "傳訊息給智慧代理…",
+    "stop": "停止",
+    "notice": "您的訊息以及智慧代理查詢的資料會傳送給此工作空間所選的 AI 服務商。智慧代理可能會出錯。",
+    "noModel": {
+      "headline": "智慧代理需要一個 AI 模型",
+      "owner": "使用您自己的金鑰連接 AI 服務商，並在工作空間設定中選擇模型。",
+      "member": "請讓此工作空間的擁有者在設定中選擇模型。"
+    },
+    "working": "正在處理…",
+    "workedFor": "用時 {{duration}}",
+    "steps": "步驟",
+    "approval": "待核准的變更",
+    "approve": "核准",
+    "approveAll": "全部核准",
+    "decline": "拒絕",
+    "declined": "已拒絕",
+    "suggestions": {
+      "submissions": "本月哪些表單收到的提交最多？",
+      "feedback": "總結一下最近的提交中大家寫了什麼",
+      "completion": "哪些表單經常沒有填完就被放棄？"
+    },
+    "rename": {
+      "headline": "重新命名對話",
+      "label": "對話名稱",
+      "required": "請輸入對話名稱"
+    },
+    "delete": {
+      "headline": "刪除對話",
+      "description": "「{{title}}」將被永久刪除。"
+    },
+    "tools": {
+      "get_current_user": "查看您的帳戶",
+      "get_user": "查看成員",
+      "get_workspace": "查看工作空間",
+      "rename_workspace": "重新命名工作空間",
+      "list_projects": "列出專案",
+      "create_project": "建立專案",
+      "rename_project": "重新命名專案",
+      "list_members": "列出成員",
+      "invite_members": "邀請成員",
+      "remove_member": "移除成員",
+      "list_forms": "列出表單",
+      "get_form": "讀取表單",
+      "create_form": "建立表單",
+      "rename_form": "重新命名表單",
+      "duplicate_form": "複製表單",
+      "move_form": "移動表單",
+      "unpublish_form": "取消發佈表單",
+      "set_form_availability": "開啟或關閉表單",
+      "update_form_settings": "變更表單設定",
+      "update_form_theme": "變更表單主題",
+      "update_form_hidden_fields": "變更隱藏欄位",
+      "update_form_variables": "變更變數",
+      "trash_form": "將表單移至回收站",
+      "restore_form": "還原表單",
+      "get_form_analytics": "讀取表單數據分析",
+      "get_form_report": "讀取表單報告",
+      "list_submissions": "查閱提交",
+      "get_submission": "讀取提交",
+      "update_submission_category": "移動提交",
+      "update_submission_answer": "編輯答案"
+    }
+  },
   "members": {
     "title": "成員管理",
     "name": "姓名",
@@ -714,6 +789,10 @@
         "default": {
           "title": "預設模型",
           "description": "用於所有未單獨選擇模型的功能"
+        },
+        "agent": {
+          "title": "智慧代理",
+          "description": "回答有關表單和結果的問題，並進行變更"
         },
         "forms": {
           "title": "建立表單",

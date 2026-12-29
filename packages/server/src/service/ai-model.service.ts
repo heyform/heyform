@@ -102,7 +102,8 @@ export class AIModelService {
     )
   }
 
-  private async choice(teamId: string, feature: AIFeature): Promise<AIModelChoice | undefined> {
+  // The model chosen for the feature, or else the default
+  async choice(teamId: string, feature: AIFeature): Promise<AIModelChoice | undefined> {
     const models = await this.findModels(teamId)
     return (
       models.find(row => row.feature === feature) ??

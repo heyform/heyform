@@ -54,6 +54,8 @@ export const AnchorNavigation: FC<AnchorNavigationProps> = ({ className, menus }
   )
 
   useEffect(() => {
+    // The browser only does this itself when the page is loaded, not when the app opens it
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView()
     handleHashChange()
     handleScroll()
 

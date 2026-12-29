@@ -6,7 +6,8 @@ import {
   IconForms,
   IconLanguage,
   IconSearch,
-  IconSelector
+  IconSelector,
+  IconSparkles
 } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import { Command } from 'cmdk'
@@ -32,6 +33,7 @@ import { AIModelChoiceType, AIProviderType } from '@/types'
 const DEFAULT_MODEL = 'default'
 
 const FEATURE_ICONS: Record<string, typeof IconCpu> = {
+  agent: IconSparkles,
   forms: IconForms,
   translations: IconLanguage
 }
@@ -279,7 +281,8 @@ const ModelRow: FC<{
   const title = t(`settings.aiModels.features.${feature}.title`)
 
   const { modelId, modelName } = choice.modelId ? choice : defaultModel
-  const name = modelName ?? serverModelName
+  // The agent never uses the server's model
+  const name = modelName ?? (feature === 'agent' ? undefined : serverModelName)
   const isInherited = !choice.modelId && !isDefault
 
   return (

@@ -632,6 +632,81 @@
       "emptyState": "No se encontraron resultados."
     }
   },
+  "agent": {
+    "title": "Agente",
+    "newChat": "Nuevo chat",
+    "chats": "Chats",
+    "search": "Buscar chats",
+    "noChats": "Tus chats aparecen aquí. Solo tú puedes verlos.",
+    "menuTip": "Opciones del chat",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "previous7Days": "Últimos 7 días",
+    "older": "Anteriores",
+    "headline": "¿Qué te gustaría saber?",
+    "placeholder": "Escribe al agente…",
+    "stop": "Detener",
+    "notice": "Tus mensajes y los datos que consulta el agente se envían al proveedor de IA elegido para este espacio de trabajo. El agente puede cometer errores.",
+    "noModel": {
+      "headline": "El agente necesita un modelo de IA",
+      "owner": "Conecta un proveedor de IA con tu propia clave y elige un modelo en los ajustes del espacio de trabajo.",
+      "member": "Pide al propietario de este espacio de trabajo que elija uno en los ajustes."
+    },
+    "working": "Trabajando…",
+    "workedFor": "Trabajó durante {{duration}}",
+    "steps": "Pasos",
+    "approval": "Cambios por aprobar",
+    "approve": "Aprobar",
+    "approveAll": "Aprobar todo",
+    "decline": "Rechazar",
+    "declined": "Rechazado",
+    "suggestions": {
+      "submissions": "¿Qué formularios recibieron más respuestas este mes?",
+      "feedback": "Resume lo que escribió la gente en los últimas respuestas",
+      "completion": "¿Qué formularios abandona la gente sin terminar?"
+    },
+    "rename": {
+      "headline": "Renombrar chat",
+      "label": "Nombre del chat",
+      "required": "El nombre del chat es obligatorio"
+    },
+    "delete": {
+      "headline": "Eliminar chat",
+      "description": "«{{title}}» se eliminará de forma permanente."
+    },
+    "tools": {
+      "get_current_user": "Consultar tu cuenta",
+      "get_user": "Consultar un miembro",
+      "get_workspace": "Consultar el espacio de trabajo",
+      "rename_workspace": "Renombrar el espacio de trabajo",
+      "list_projects": "Listar proyectos",
+      "create_project": "Crear un proyecto",
+      "rename_project": "Renombrar un proyecto",
+      "list_members": "Listar miembros",
+      "invite_members": "Invitar a personas",
+      "remove_member": "Eliminar a un miembro",
+      "list_forms": "Listar formularios",
+      "get_form": "Leer un formulario",
+      "create_form": "Crear un formulario",
+      "rename_form": "Renombrar un formulario",
+      "duplicate_form": "Duplicar un formulario",
+      "move_form": "Mover un formulario",
+      "unpublish_form": "Anular la publicación de un formulario",
+      "set_form_availability": "Abrir o cerrar un formulario",
+      "update_form_settings": "Cambiar la configuración del formulario",
+      "update_form_theme": "Cambiar el tema de un formulario",
+      "update_form_hidden_fields": "Cambiar los campos ocultos",
+      "update_form_variables": "Cambiar las variables",
+      "trash_form": "Mover un formulario a la papelera",
+      "restore_form": "Restaurar un formulario",
+      "get_form_analytics": "Leer las analíticas del formulario",
+      "get_form_report": "Leer el informe de un formulario",
+      "list_submissions": "Revisar las respuestas",
+      "get_submission": "Leer una respuesta",
+      "update_submission_category": "Mover una respuesta",
+      "update_submission_answer": "Editar una respuesta"
+    }
+  },
   "members": {
     "title": "Miembros",
     "name": "Nombre",
@@ -720,6 +795,10 @@
         "default": {
           "title": "Modelo predeterminado",
           "description": "Lo usan todas las funciones sin modelo propio"
+        },
+        "agent": {
+          "title": "Agente",
+          "description": "Responde preguntas sobre tus formularios y resultados, y hace cambios por ti"
         },
         "forms": {
           "title": "Crear formularios",

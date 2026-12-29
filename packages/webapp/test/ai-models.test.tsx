@@ -224,6 +224,14 @@ test('says who made a model, and tells models with the same name apart', async (
   expect(items.map(item => !!item.querySelector('svg'))).toEqual([true, false, false])
 })
 
+test('the agent stays off until a model is chosen, even with one on the server', async () => {
+  providers[0].connected = true
+  models = [{ feature: 'default' }, { feature: 'agent' }, { feature: 'forms' }]
+  await render('GPT-6 Luna')
+  expect(row('Agent').textContent).toContain('Choose model')
+  expect(row('Creating forms').textContent).toContain('GPT-6 LunaDefault')
+})
+
 test('names the model set on the server until one is chosen', async () => {
   await render('GPT-6 Luna')
   expect(text()).toContain('Using GPT-6 Luna, set up on this server')

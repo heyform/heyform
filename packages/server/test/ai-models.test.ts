@@ -274,12 +274,15 @@ async function testAFeatureCanHaveItsOwnModel() {
   )
   assert.equal(await service.isConfigured('team', 'forms'), false)
   assert.equal(await service.isConfigured('team', 'translations'), true)
+  assert.equal(await service.choice('team', 'agent'), undefined)
 
   await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
   assert.deepEqual(
     [await modelId('forms'), await modelId('translations')],
     ['gpt-6.2-sol', 'gpt-6-luna']
   )
+
+  assert.equal((await service.choice('team', 'agent'))?.modelName, 'GPT-6.2 Sol')
 
   // A new key only clears what it can't use.
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
@@ -462,6 +465,7 @@ async function testOnlyOwnersManageModels() {
   )
   assert.deepEqual(settings.models, [
     { feature: 'default' },
+    { feature: 'agent' },
     { feature: 'forms', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' },
     { feature: 'translations' }
   ])

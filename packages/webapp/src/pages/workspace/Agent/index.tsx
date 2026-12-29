@@ -1,0 +1,202 @@
+import { IconMessages, IconSparkles } from '@tabler/icons-react'
+import { useRequest } from 'ahooks'
+import { FC, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+
+import { AgentService } from '@/services'
+import { cn, useParam, useRouter } from '@/utils'
+
+import { Button, EmptyState, Loader, useToast } from '@/components'
+import { useWorkspaceStore } from '@/store'
+import { AgentChatSummaryType, AgentModelType } from '@/types'
+
+import { ChatList, ChatMenu } from './ChatList'
+import { Composer } from './Composer'
+import { Conversation } from './Conversation'
+import { type AgentMessage, getRunningChat, openChat } from './chat'
+
+const SUGGESTIONS = [
+  'agent.suggestions.submissions',
+  'agent.suggestions.feedback',
+  'agent.suggestions.completion'
+]
+
+const NoModel: FC = () => {
+  const { t } = useTranslation()
+
+  const navigate = useNavigate()
+  const { workspaceId } = useParam()
+  const { workspace } = useWorkspaceStore()
+
+  return (
+    <EmptyState
+      className="m-auto border-none bg-transparent"
+      icon={<IconSparkles className="h-8 w-8" />}
+      headline={t('agent.noModel.headline')}
+      subHeadline={t(workspace?.isOwner ? 'agent.noModel.owner' : 'agent.noModel.member')}
+      buttonTitle={workspace?.isOwner ? t('settings.aiModels.choose') : undefined}
+      onClick={() => navigate(`/workspace/${workspaceId}/settings#ai-models`)}
+    />
+  )
+}
+
+interface NewChatProps {
+  model?: AgentModelType | null
+  onCreated: () => void
+}
+
+const NewChat: FC<NewChatProps> = ({ model, onCreated }) => {
+  const { t } = useTranslation()
+
+  const router = useRouter()
+  const toast = useToast()
+  const { workspaceId } = useParam()
+
+  const { loading, run, runAsync } = useRequest(
+    async (text: string) => {
+      const chatId = await AgentService.create(workspaceId, text)
+      openChat(workspaceId, chatId).sendMessage({ text })
+      router.push(`/workspace/${workspaceId}/agent/${chatId}`)
+      onCreated()
+    },
+    {
+      manual: true,
+      onError: err => {
+        toast({
+          title: t('components.error.title'),
+          message: err.message
+        })
+      }
+    }
+  )
+
+  return (
+    <>
+      <div className="scrollbar flex min-h-0 flex-1 flex-col items-center px-4">
+        <div className="my-auto w-full max-w-md py-6 text-center">
+          <h2 className="text-xl font-semibold" data-slot="headline">
+            {t('agent.headline')}
+          </h2>
+          <div className="mt-6 flex flex-col gap-2">
+            {SUGGESTIONS.map(suggestion => (
+              <button
+                key={suggestion}
+                type="button"
+                className="hf-card hover:bg-accent-light px-4 py-2.5 text-start text-sm/6 disabled:opacity-50"
+                disabled={loading}
+                onClick={() => run(t(suggestion))}
+              >
+                {t(suggestion)}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <Composer model={model} isBusy={loading} onSend={runAsync} />
+    </>
+  )
+}
+
+interface SavedChatProps {
+  model?: AgentModelType | null
+  onReplied: () => void
+}
+
+const SavedChat: FC<SavedChatProps> = ({ model, onReplied }) => {
+  const { t } = useTranslation()
+
+  const router = useRouter()
+  const { workspaceId, chatId } = useParam()
+
+  const { data: chat, error } = useRequest(async () => {
+    const running = getRunningChat(chatId)
+
+    if (running) {
+      return running
+    }
+
+    const { messages } = await AgentService.chat(workspaceId, chatId)
+    return openChat(workspaceId, chatId, messages as AgentMessage[])
+  })
+
+  if (error) {
+    return (
+      <EmptyState
+        className="m-auto border-none bg-transparent"
+        headline={error.message}
+        buttonTitle={t('agent.newChat')}
+        onClick={() => router.replace(`/workspace/${workspaceId}/agent`)}
+      />
+    )
+  }
+
+  if (!chat) {
+    return <Loader className="m-auto h-6 w-6" />
+  }
+
+  return <Conversation chat={chat} model={model} onReplied={onReplied} />
+}
+
+const AgentPage: FC = () => {
+  const { t } = useTranslation()
+
+  const { workspaceId, chatId } = useParam()
+  const [isListOpen, setListOpen] = useState(false)
+
+  const { data: chats, refresh } = useRequest(() => AgentService.chats(workspaceId))
+  const { data: model, loading: isModelLoading } = useRequest(() => AgentService.model(workspaceId))
+  const chat: AgentChatSummaryType | undefined = chats?.find(({ id }) => id === chatId)
+
+  return (
+    <div className="relative flex min-h-0 flex-1">
+      <aside
+        className={cn(
+          'border-accent-light bg-foreground flex w-full flex-col lg:w-72 lg:shrink-0 lg:border-e',
+          isListOpen ? 'max-lg:absolute max-lg:inset-0 max-lg:z-[1]' : 'max-lg:hidden'
+        )}
+      >
+        <ChatList chats={chats} onChanged={refresh} onSelect={() => setListOpen(false)} />
+      </aside>
+
+      <section className="flex min-w-0 flex-1 flex-col">
+        <header
+          className={cn('border-accent-light flex h-12 shrink-0 items-center gap-2 border-b px-4', {
+            'lg:hidden': !chat
+          })}
+        >
+          <Button.Link
+            className="-ms-2 lg:hidden"
+            size="sm"
+            iconOnly
+            aria-label={t('agent.chats')}
+            onClick={() => setListOpen(true)}
+          >
+            <IconMessages className="h-5 w-5" />
+          </Button.Link>
+          <h2 className="truncate text-sm/6 font-medium">
+            <bdi>{chat?.title ?? t(chatId ? 'agent.title' : 'agent.newChat')}</bdi>
+          </h2>
+          {chat && <ChatMenu chat={chat} onChanged={refresh} />}
+        </header>
+
+        {chatId ? (
+          <SavedChat key={chatId} model={model} onReplied={refresh} />
+        ) : isModelLoading ? (
+          <Loader className="m-auto h-6 w-6" />
+        ) : model === null ? (
+          <NoModel />
+        ) : (
+          <NewChat model={model} onCreated={refresh} />
+        )}
+      </section>
+    </div>
+  )
+}
+
+export default function WorkspaceAgent() {
+  const { workspaceId } = useParam()
+
+  return <AgentPage key={workspaceId} />
+}

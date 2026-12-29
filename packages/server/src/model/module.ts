@@ -7,6 +7,8 @@ import {
   AIModelSchema,
   AIProviderModel,
   AIProviderSchema,
+  AgentChatModel,
+  AgentChatSchema,
   AppCodeModel,
   AppCodeSchema,
   AppModel,
@@ -62,6 +64,7 @@ import {
 } from './index'
 
 export const ModelModule = MongooseModule.forFeature([
+  { name: AgentChatModel.name, schema: AgentChatSchema },
   { name: ApiKey.name, schema: ApiKeySchema },
   { name: AIModelModel.name, schema: AIModelSchema },
   { name: AIProviderModel.name, schema: AIProviderSchema },
