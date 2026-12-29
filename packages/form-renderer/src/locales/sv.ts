@@ -325,5 +325,17 @@ export default {
   Yemen: 'Jemen',
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
-  Language: 'Språk'
+  Language: 'Språk',
+  'Please enter a valid URL': 'Please enter a valid URL',
+  'Please enter a valid IP address': 'Please enter a valid IP address',
+  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
+  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
+  'Please enter a valid domain name': 'Please enter a valid domain name',
+  'Please enter a valid UUID': 'Please enter a valid UUID',
+  'Please enter letters only': 'Please enter letters only',
+  'Please enter letters and numbers only': 'Please enter letters and numbers only',
+  'Please enter numbers only': 'Please enter numbers only',
+  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
+  'Please enter valid JSON': 'Please enter valid JSON',
+  'The value does not match the required format': 'The value does not match the required format'
 }

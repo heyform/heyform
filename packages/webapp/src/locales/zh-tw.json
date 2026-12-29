@@ -1738,6 +1738,30 @@
             "description": "留空表示不限次數。某個選項達到上限後，後續填答者就無法再選取該項。",
             "option": "選項 {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "invalidRegex": "Invalid regular expression",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "email": "Email",
+            "url": "URL",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "alpha": "Letters only",
+            "alphanumeric": "Letters and numbers",
+            "numeric": "Numbers only",
+            "hexadecimal": "Hexadecimal",
+            "json": "JSON",
+            "regex": "Custom regex"
+          }
         }
       },
       "design": {

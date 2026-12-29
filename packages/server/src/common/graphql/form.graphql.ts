@@ -19,6 +19,7 @@ import {
   LogicCondition,
   LogicPayload,
   Property,
+  TextValidationTypeEnum,
   Validation,
   Variable
 } from '@heyform-inc/shared-types-enums'
@@ -223,7 +224,7 @@ export class PropertyInput extends SharedPropertyInput {
 }
 
 @InputType()
-class ValidationInput {
+export class ValidationInput {
   @Field({ nullable: true })
   required?: boolean
 
@@ -235,6 +236,23 @@ class ValidationInput {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  @IsOptional()
+  @IsEnum(TextValidationTypeEnum)
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  pattern?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  errorMessage?: string
 }
 
 @InputType()
@@ -1036,6 +1054,15 @@ export class ValidationType {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  pattern?: string
+
+  @Field({ nullable: true })
+  errorMessage?: string
 }
 
 @ObjectType()

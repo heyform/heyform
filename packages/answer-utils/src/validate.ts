@@ -1,4 +1,19 @@
-import { AnswerValue, FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
+import {
+  AnswerValue,
+  FieldKindEnum,
+  FormField,
+  TextValidationTypeEnum
+} from '@heyform-inc/shared-types-enums'
+import isAlpha from 'validator/lib/isAlpha'
+import isAlphanumeric from 'validator/lib/isAlphanumeric'
+import isEmail from 'validator/lib/isEmail'
+import isFQDN from 'validator/lib/isFQDN'
+import isHexadecimal from 'validator/lib/isHexadecimal'
+import isIP from 'validator/lib/isIP'
+import isJSON from 'validator/lib/isJSON'
+import isNumeric from 'validator/lib/isNumeric'
+import isURL from 'validator/lib/isURL'
+import isUUID from 'validator/lib/isUUID'
 
 import { helper, type } from '@heyform-inc/utils'
 
@@ -145,6 +160,115 @@ export function validateRequiredField(field: FormField, values: any): boolean {
   }
 }
 
+const TEXT_VALIDATION_HANDLERS: Partial<
+  Record<TextValidationTypeEnum, { check: (value: string) => boolean; message: string }>
+> = {
+  [TextValidationTypeEnum.EMAIL]: {
+    check: value => isEmail(value),
+    message: 'Please enter a valid email address'
+  },
+  [TextValidationTypeEnum.URL]: {
+    check: value => isURL(value),
+    message: 'Please enter a valid URL'
+  },
+  [TextValidationTypeEnum.IP]: {
+    check: value => isIP(value),
+    message: 'Please enter a valid IP address'
+  },
+  [TextValidationTypeEnum.IPV4]: {
+    check: value => isIP(value, 4),
+    message: 'Please enter a valid IPv4 address'
+  },
+  [TextValidationTypeEnum.IPV6]: {
+    check: value => isIP(value, 6),
+    message: 'Please enter a valid IPv6 address'
+  },
+  [TextValidationTypeEnum.FQDN]: {
+    check: value => isFQDN(value),
+    message: 'Please enter a valid domain name'
+  },
+  [TextValidationTypeEnum.UUID]: {
+    check: value => isUUID(value),
+    message: 'Please enter a valid UUID'
+  },
+  [TextValidationTypeEnum.ALPHA]: {
+    check: value => isAlpha(value),
+    message: 'Please enter letters only'
+  },
+  [TextValidationTypeEnum.ALPHANUMERIC]: {
+    check: value => isAlphanumeric(value),
+    message: 'Please enter letters and numbers only'
+  },
+  [TextValidationTypeEnum.NUMERIC]: {
+    check: value => isNumeric(value),
+    message: 'Please enter numbers only'
+  },
+  [TextValidationTypeEnum.HEXADECIMAL]: {
+    check: value => isHexadecimal(value),
+    message: 'Please enter a valid hexadecimal value'
+  },
+  [TextValidationTypeEnum.JSON]: {
+    check: value => isJSON(value),
+    message: 'Please enter valid JSON'
+  }
+}
+
+export function isValidRegex(pattern: string): boolean {
+  try {
+    new RegExp(pattern)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function validateTextRule(
+  value: string,
+  rule?: TextValidationTypeEnum,
+  pattern?: string
+): boolean {
+  if (!rule || rule === TextValidationTypeEnum.NONE) {
+    return true
+  }
+
+  if (rule === TextValidationTypeEnum.REGEX) {
+    if (!pattern) {
+      return true
+    }
+
+    try {
+      return new RegExp(pattern).test(value)
+    } catch {
+      return false
+    }
+  }
+
+  const handler = TEXT_VALIDATION_HANDLERS[rule]
+  return handler ? handler.check(value) : true
+}
+
+export function getTextRuleErrorMessage(
+  rule?: TextValidationTypeEnum,
+  customMessage?: string
+): string {
+  if (customMessage) {
+    return customMessage
+  }
+
+  if (rule === TextValidationTypeEnum.REGEX) {
+    return 'The value does not match the required format'
+  }
+
+  if (rule) {
+    const handler = TEXT_VALIDATION_HANDLERS[rule]
+    if (handler) {
+      return handler.message
+    }
+  }
+
+  return 'The value does not match the required format'
+}
+
 function validateText(rule: FieldsToValidateRules, value: AnswerValue) {
   if (!helper.isString(value)) {
     throw new ValidateError({
@@ -161,6 +285,19 @@ function validateText(rule: FieldsToValidateRules, value: AnswerValue) {
       kind: rule.kind,
       title: rule.title,
       message: `The text length must be between ${rule.min} to ${rule.max}`
+    })
+  }
+
+  if (
+    rule.kind === FieldKindEnum.SHORT_TEXT &&
+    value.length > 0 &&
+    !validateTextRule(value, rule.rule, rule.pattern)
+  ) {
+    throw new ValidateError({
+      id: rule.id,
+      kind: rule.kind,
+      title: rule.title,
+      message: getTextRuleErrorMessage(rule.rule, rule.errorMessage)
     })
   }
 }

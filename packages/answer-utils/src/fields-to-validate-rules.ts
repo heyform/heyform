@@ -80,6 +80,18 @@ function convert(field: FormField): FieldsToValidateRules {
     rule.max = field.validations!.max
   }
 
+  if (helper.isString(field.validations?.rule)) {
+    rule.rule = field.validations!.rule
+  }
+
+  if (helper.isString(field.validations?.pattern)) {
+    rule.pattern = field.validations!.pattern
+  }
+
+  if (helper.isString(field.validations?.errorMessage)) {
+    rule.errorMessage = field.validations!.errorMessage
+  }
+
   // Choice
   if (helper.isBool(field.properties?.allowMultiple)) {
     rule.allowMultiple = field.properties!.allowMultiple

@@ -1802,6 +1802,30 @@
             "description": "Lämna tomt för obegränsat antal. När ett alternativ har nått sin gräns kan det inte längre väljas i nya svar.",
             "option": "Alternativ {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "invalidRegex": "Invalid regular expression",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "email": "Email",
+            "url": "URL",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "alpha": "Letters only",
+            "alphanumeric": "Letters and numbers",
+            "numeric": "Numbers only",
+            "hexadecimal": "Hexadecimal",
+            "json": "JSON",
+            "regex": "Custom regex"
+          }
         }
       },
       "design": {
