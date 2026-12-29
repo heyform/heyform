@@ -188,9 +188,9 @@ export function build(baseUrl: string) {
     assert.strictEqual(analytics.submissionCount.value, 1)
     assert.strictEqual(analytics.completeRate.value, 100)
 
-    // The report is built in the background after a submission
+    // Its counts are built in the background after a submission. The total is always current.
     let report = await ok('get_form_report', { formId })
-    for (let tries = 0; report.total === 0 && tries < 50; tries += 1) {
+    for (let tries = 0; !report.questions[0].answered && tries < 50; tries += 1) {
       await new Promise(resolve => setTimeout(resolve, 100))
       report = await ok('get_form_report', { formId })
     }
