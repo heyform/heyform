@@ -92,6 +92,27 @@ test(
 )
 
 test(
+  'connected accounts stay in view while the AI models above them load',
+  { tag: ['@route:WorkspaceSettings'] },
+  async ({ ownerPage: page, survey }) => {
+    let load = () => {}
+    const loading = new Promise<void>(resolve => (load = resolve))
+    await page.route('**/graphql', async route => {
+      if (route.request().postData()?.includes('query aiSettings')) await loading
+      await route.fallback()
+    })
+    await page.goto(`${survey.workspacePath}/settings`)
+    const accounts = page.getByText('No accounts are connected yet.')
+    await expect(accounts).toBeAttached()
+    await page.getByRole('link', { name: 'Connected accounts' }).click()
+    await expect(accounts).toBeInViewport()
+    load()
+    await expect(page.getByRole('heading', { name: 'Anthropic' })).toBeAttached()
+    await expect(accounts).toBeInViewport()
+  }
+)
+
+test(
   'the project lists the active form and offers creation options',
   { tag: ['@route:ProjectForms', '@p0'] },
   async ({ ownerPage: page, survey }) => {

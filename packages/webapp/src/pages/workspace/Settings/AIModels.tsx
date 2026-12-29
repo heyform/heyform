@@ -25,6 +25,7 @@ import {
   Input,
   Loader,
   Modal,
+  Repeat,
   useAlert
 } from '@/components'
 import { AIModelChoiceType, AIProviderType } from '@/types'
@@ -386,7 +387,7 @@ export default function WorkspaceAIModels() {
   const [dialog, setDialog] = useState<'connect' | 'models'>()
   const [busy, setBusy] = useState(false)
 
-  const { data, refreshAsync } = useRequest(() => AISettingsService.get(workspaceId), {
+  const { data, loading, refreshAsync } = useRequest(() => AISettingsService.get(workspaceId), {
     refreshDeps: [workspaceId]
   })
 
@@ -427,6 +428,19 @@ export default function WorkspaceAIModels() {
       <p data-slot="text" className="text-secondary mt-1 text-base/5 sm:text-sm/5">
         {t('settings.aiModels.description')}
       </p>
+
+      {/* As tall as the providers, so the sections below don't move away while someone goes there */}
+      {!data && loading && (
+        <div className="mt-6" aria-hidden>
+          <div className="skeleton h-5 w-52 rounded-sm" />
+          <div className="skeleton mt-8 h-5 w-24 rounded-sm" />
+          <div className="mt-3 grid gap-3 xl:grid-cols-2">
+            <Repeat count={6}>
+              {index => <div key={index} className="skeleton h-20 rounded-lg" />}
+            </Repeat>
+          </div>
+        </div>
+      )}
 
       {data && (
         <>
