@@ -10,7 +10,7 @@ import {
 } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import { Command } from 'cmdk'
-import { FC, ReactNode, useState } from 'react'
+import { FC, ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AISettingsService } from '@/services'
@@ -107,7 +107,7 @@ const ModelItem: FC<{
   onSelect: () => void
 }> = ({ label, note, icon, isSelected, isTrying, ...props }) => (
   <Command.Item
-    className="aria-selected:bg-accent-light mx-2 cursor-pointer scroll-mt-12 rounded-lg aria-disabled:cursor-default aria-disabled:opacity-50"
+    className="aria-selected:bg-accent-light mx-2 cursor-pointer rounded-lg aria-disabled:cursor-default aria-disabled:opacity-50"
     {...props}
   >
     <div className="flex min-h-11 items-center gap-3 px-3 py-1.5 text-base/6 sm:min-h-10 sm:text-sm/6">
@@ -139,6 +139,7 @@ const ModelPicker: FC<{
   const { t } = useTranslation()
   const { workspaceId } = useParam()
   const providerName = useProviderName()
+  const listRef = useRef<HTMLDivElement>(null)
   const [trying, setTrying] = useState<string>()
   const [failure, setFailure] = useState<string>()
 
@@ -175,6 +176,12 @@ const ModelPicker: FC<{
           autoFocus
           className="text-primary flex-1 border-none bg-transparent p-0 text-base/6 outline-none focus:outline-none focus:ring-0 sm:text-sm/6"
           placeholder={t('settings.aiModels.search')}
+          onValueChange={() =>
+            // Shows the results from the top, once they are there
+            requestAnimationFrame(() => {
+              if (listRef.current) listRef.current.scrollTop = 0
+            })
+          }
         />
         {loading && <Loader />}
       </div>
@@ -188,7 +195,10 @@ const ModelPicker: FC<{
         </p>
       )}
 
-      <Command.List className="scrollbar max-h-[min(28rem,60vh)] overflow-y-auto py-3 [&_[cmdk-list-sizer]]:space-y-3">
+      <Command.List
+        ref={listRef}
+        className="scrollbar max-h-[min(28rem,60vh)] overflow-y-auto py-3 [&_[cmdk-list-sizer]]:space-y-3"
+      >
         {!loading && (
           <Command.Empty className="px-4 text-sm/6">
             {t('settings.aiModels.noResults')}
