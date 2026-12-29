@@ -1,4 +1,4 @@
-import { ForbiddenException, NotFoundException } from '@nestjs/common'
+import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common'
 import type { UIMessage, UIMessageChunk } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import assert from 'node:assert/strict'
@@ -15,13 +15,25 @@ const usage = {
   outputTokens: { total: 1, text: 1, reasoning: undefined }
 }
 
-type Reply = { text?: string; tools?: { name: string; input: object }[]; error?: Error }
+type Reply = {
+  thought?: string
+  text?: string
+  tools?: { name: string; input: object }[]
+  error?: Error
+}
 
 let callId = 0
 
-function chunks({ text, tools = [], error }: Reply) {
+function chunks({ thought, text, tools = [], error }: Reply) {
   return [
     { type: 'stream-start', warnings: [] },
+    ...(thought
+      ? [
+          { type: 'reasoning-start', id: 'r' },
+          { type: 'reasoning-delta', id: 'r', delta: thought },
+          { type: 'reasoning-end', id: 'r' }
+        ]
+      : []),
     ...(text
       ? [
           { type: 'text-start', id: 't' },
@@ -51,6 +63,7 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   const calls: { name: string; args: unknown[] }[] = []
   const saves: UIMessage[][] = []
   const prompts: any[] = []
+  const settings: any[] = []
   const throttled: string[] = []
   const store = { messages: history }
 
@@ -91,8 +104,9 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   }
 
   const model = new MockLanguageModelV4({
-    doStream: async ({ prompt, abortSignal }: any) => {
+    doStream: async ({ prompt, abortSignal, reasoning, providerOptions }: any) => {
       prompts.push(prompt)
+      settings.push({ reasoning, providerOptions })
       const reply = replies.shift()
       assert.ok(reply, 'Unexpected model call')
       return {
@@ -111,14 +125,27 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
     }
   })
 
-  let chosen: unknown = model
+  let chosen: object | undefined = { provider: 'anthropic', modelId: 'claude-opus-5-6' }
   const models = {
-    selectedModel: async (id: string, feature: string) => {
+    choice: async (id: string, feature: string) => {
       assert.deepEqual([id, feature], [owner.teamId, 'agent'])
       return chosen
+    },
+    chatModel: async (_: string, __: string, picked: any) => {
+      const { provider, modelId } = picked ?? chosen
+      if (modelId === 'gone') throw new BadRequestException("This model isn't available anymore")
+      return {
+        provider,
+        modelId,
+        modelName: modelId === 'claude-opus-5-6' ? 'Claude Opus 5.6' : 'GPT-6 Luna',
+        model,
+        efforts: ['low', 'high'],
+        providerOptions: { anthropic: { thinking: { type: 'adaptive' } } },
+        explain: (error: Error) => error.message.replace('sk-secret', '•••')
+      }
     }
   }
-  const removeModel = () => (chosen = null)
+  const removeModel = () => (chosen = undefined)
   const service = new AgentService(
     chats as any,
     api as any,
@@ -129,9 +156,21 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   const errors: unknown[] = []
   ;(service as any).logger = { error: (error: unknown) => errors.push(error) }
 
-  async function send(input: unknown, controller = new AbortController(), chatId = 'chat') {
+  async function send(
+    input: unknown,
+    controller = new AbortController(),
+    chatId = 'chat',
+    isOwner = false
+  ) {
     const received: UIMessageChunk[] = []
-    const run = { ...owner, workspaceName: 'Research', chatId, input, signal: controller.signal }
+    const run = {
+      ...owner,
+      workspaceName: 'Research',
+      chatId,
+      input,
+      isOwner,
+      signal: controller.signal
+    }
     await service.respond(run, async stream => {
       const reader = stream.getReader()
       for (;;) {
@@ -147,7 +186,21 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
 
   const ran = (name: string) => calls.filter(call => call.name === name)
   const lastParts = () => store.messages[store.messages.length - 1].parts as any[]
-  return { send, removeModel, ran, calls, saves, prompts, throttled, store, lastParts, errors }
+  const metadata = () => store.messages[store.messages.length - 1].metadata as any
+  return {
+    send,
+    removeModel,
+    ran,
+    calls,
+    saves,
+    prompts,
+    settings,
+    throttled,
+    store,
+    lastParts,
+    metadata,
+    errors
+  }
 }
 
 async function answersAndSaves() {
@@ -164,7 +217,14 @@ async function answersAndSaves() {
   const [question, answer] = agent.store.messages
   assert.deepEqual(question.parts, [{ type: 'text', text: 'Which forms are there?' }])
   assert.equal(answer.role, 'assistant')
-  assert.ok((answer.metadata as any).duration >= 0)
+  const { duration, ...metadata } = answer.metadata as any
+  assert.ok(duration >= 0)
+  assert.deepEqual(metadata, {
+    provider: 'anthropic',
+    modelId: 'claude-opus-5-6',
+    modelName: 'Claude Opus 5.6',
+    changed: false
+  })
   assert.equal(agent.lastParts().find(part => part.type === 'text').text, 'One form.')
   assert.match(JSON.stringify(agent.prompts[0]), /Research/)
 }
@@ -324,7 +384,10 @@ async function reportsToolErrors() {
   ])
   const received = await broken.send({ text: 'Hi' })
   const failure = received.find(chunk => chunk.type === 'error') as any
-  assert.equal(failure.errorText, 'The AI provider returned an error')
+  assert.equal(
+    failure.errorText,
+    'Claude Opus 5.6 returned an error. Try again or choose another model.'
+  )
   assert.equal(broken.errors.length, 1)
   assert.ok(!JSON.stringify([received, broken.store]).includes('sk-secret'))
 
@@ -335,6 +398,93 @@ async function reportsToolErrors() {
     broken.store.messages.map(message => message.role),
     ['user', 'assistant']
   )
+
+  // An owner can fix it, so they see the reason, without the key.
+  const mine = setup([{ error: new Error('Incorrect API key provided: sk-secret') }])
+  const seen = await mine.send({ text: 'Hi' }, undefined, undefined, true)
+  assert.equal(
+    (seen.find(chunk => chunk.type === 'error') as any).errorText,
+    'Claude Opus 5.6 returned an error: Incorrect API key provided: •••'
+  )
+}
+
+async function usesThePickedModel() {
+  const agent = setup([
+    { thought: 'They want it gone.', tools: [{ name: 'trash_form', input: { formId: 'f1' } }] },
+    { text: 'Gone.' }
+  ])
+  const luna = { provider: 'openai', modelId: 'gpt-6-luna' }
+  await agent.send({ text: 'Delete it', model: luna, effort: 'high' })
+  assert.equal(agent.settings[0].reasoning, 'high')
+  // The caching stays on next to what the provider needs to show its thinking.
+  assert.deepEqual(agent.settings[0].providerOptions.anthropic, {
+    thinking: { type: 'adaptive' },
+    cacheControl: { type: 'ephemeral' }
+  })
+  assert.equal(agent.lastParts().find(part => part.type === 'reasoning').text, 'They want it gone.')
+  assert.equal(agent.metadata().modelName, 'GPT-6 Luna')
+
+  // The answer goes back to the model that asked, whatever is picked by then.
+  const { id } = agent.lastParts().find(part => part.approval).approval
+  const other = { provider: 'anthropic', modelId: 'claude-opus-5-6' }
+  await agent.send({ approvals: [{ id, approved: true }], model: other, effort: 'low' })
+  assert.equal(agent.settings[1].reasoning, 'high')
+  assert.equal(agent.metadata().modelId, 'gpt-6-luna')
+
+  // A level the model doesn't know, or no real model, leaves the defaults.
+  for (const input of [
+    { effort: 'max', model: 'gpt-6-luna' },
+    { effort: 1, model: { provider: {}, modelId: 'gpt-6-luna' } }
+  ]) {
+    const plain = setup([{ text: 'Hello.' }])
+    await plain.send({ text: 'Hi', ...input })
+    assert.equal(plain.settings[0].reasoning, undefined)
+    assert.equal(plain.metadata().modelId, 'claude-opus-5-6')
+  }
+
+  const gone = setup([])
+  await assert.rejects(
+    gone.send({ text: 'Hi', model: { provider: 'openai', modelId: 'gone' } }),
+    /isn't available/
+  )
+  assert.equal(gone.saves.length, 0)
+}
+
+async function writesAReplyAgain() {
+  const look = { tools: [{ name: 'list_forms', input: { projectId: 'p1' } }] }
+  const agent = setup([look, { text: 'One form.' }, { text: 'Just one.' }])
+  await agent.send({ text: 'Which forms are there?' })
+  await agent.send({ regenerate: true })
+  assert.equal(agent.store.messages.length, 2)
+  assert.deepEqual(
+    agent.lastParts().filter(part => part.type === 'text'),
+    [{ type: 'text', text: 'Just one.', state: 'done' }]
+  )
+  assert.ok(!JSON.stringify(agent.prompts[2]).includes('One form.'))
+
+  // Not after it added something, with or without asking
+  const create = { name: 'create_form', input: { projectId: 'p1', name: 'New' } }
+  const added = setup([{ tools: [create] }, { text: 'Added.' }])
+  const received = await added.send({ text: 'Add a form' })
+  assert.ok(received.some(chunk => (chunk as any).messageMetadata?.changed))
+  assert.equal(added.metadata().changed, true)
+  await assert.rejects(added.send({ regenerate: true }), /changed something/)
+  assert.equal(added.store.messages.length, 2)
+
+  const approved = {
+    type: 'tool-trash_form',
+    toolCallId: 'call',
+    state: 'approval-responded',
+    input: { formId: 'f1' },
+    approval: { id: 'a', approved: true }
+  }
+  const halfway = [
+    { id: '1', role: 'user', parts: [{ type: 'text', text: 'Delete it' }] },
+    { id: '2', role: 'assistant', parts: [approved] }
+  ] as UIMessage[]
+  assert.throws(() => nextMessages(halfway, { regenerate: true }), /changed something/)
+  assert.throws(() => nextMessages([], { regenerate: true }), /no reply/)
+  assert.deepEqual(nextMessages(halfway.slice(0, 1), { regenerate: true }), halfway.slice(0, 1))
 }
 
 async function savesWhenStopped() {
@@ -394,6 +544,8 @@ async function run() {
   await savesWhenStopped()
   await assert.rejects(setup([]).send({ text: 'Hi' }, undefined, 'other'), /Chat not found/)
   await needsAChosenModel()
+  await usesThePickedModel()
+  await writesAReplyAgain()
 }
 
 run().catch(error => {

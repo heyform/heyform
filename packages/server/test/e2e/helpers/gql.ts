@@ -583,8 +583,25 @@ export const DISCONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
 export const AGENT_MODEL_GQL = /* GraphQL */ `
   query agentModel($input: TeamDetailInput!) {
     agentModel(input: $input) {
+      provider
       modelId
       modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = /* GraphQL */ `
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
     }
   }
 `

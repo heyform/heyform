@@ -1,3 +1,4 @@
+import { AI_PROVIDERS } from '../service/ai-providers'
 import { AgentChatService } from './agent-chat.service'
 import { Auth, Team, TeamGuard, User } from '@decorator'
 import {
@@ -5,6 +6,7 @@ import {
   AgentChatInput,
   AgentChatSummaryType,
   AgentChatType,
+  AgentModelsType,
   CreateAgentChatInput,
   RenameAgentChatInput,
   TeamDetailInput
@@ -30,6 +32,22 @@ export class AgentChatResolver {
   @TeamGuard()
   agentModel(@Team() team: TeamModel, @Args('input') input: TeamDetailInput) {
     return this.models.choice(team.id, 'agent')
+  }
+
+  // What people can pick for a chat, from the providers the owners connected
+  @Query(returns => [AgentModelsType])
+  @TeamGuard()
+  async agentModels(
+    @Team() team: TeamModel,
+    @Args('input') input: TeamDetailInput
+  ): Promise<AgentModelsType[]> {
+    return (await this.models.listRecentModels(team.id)).map(({ provider, models, error }) => ({
+      provider,
+      name: AI_PROVIDERS.get(provider)!.name,
+      models,
+      // The reason is for the owners, who see it in the settings
+      error: error && "This provider can't be reached right now"
+    }))
   }
 
   @Query(returns => [AgentChatSummaryType])

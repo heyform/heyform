@@ -19,16 +19,35 @@ import {
   DEFAULT_MODEL,
   SLOTS_WITH_TOOLS
 } from './ai-features'
-import { AIModel, AIProviderAccess, AI_PROVIDERS } from './ai-providers'
+import {
+  AIEffort,
+  AIModel,
+  AIProviderAccess,
+  AIProviderOptions,
+  AI_PROVIDERS
+} from './ai-providers'
 import { aiProviderSecrets } from './integration-secrets'
 
 const TEST_TIMEOUT = 60_000
 const MAX_ERROR_LENGTH = 300
 
+// Reading a list takes a second or so, and it rarely changes
+const LIST_TTL = 10 * 60_000
+const FAILED_LIST_TTL = 30_000
+
 export interface AIProviderModels {
   provider: string
   models: AIModel[]
   error?: string
+}
+
+export interface AIChatModel extends Pick<AIModelChoice, 'provider' | 'modelId' | 'modelName'> {
+  model: LanguageModel
+  efforts: AIEffort[]
+  // Asks the model to send its thinking along
+  providerOptions: AIProviderOptions
+  // The provider's own explanation of an error, without the key
+  explain: (error: unknown) => string
 }
 
 function getProvider(id: string) {
@@ -71,6 +90,8 @@ function parseBaseUrl(value?: string): string {
 // variables of the server apply, if they're set.
 @Injectable()
 export class AIModelService {
+  private readonly lists = new Map<string, { expiresAt: number; list: Promise<AIProviderModels> }>()
+
   constructor(private readonly providers: AIProviderRepository) {}
 
   get serverModelId(): string | null {
@@ -116,6 +137,39 @@ export class AIModelService {
     const choice = await this.choice(teamId, feature)
     const row = choice && (await this.findAll(teamId)).find(row => row.provider === choice.provider)
     return row ? getProvider(row.provider).model(access(row), choice.modelId) : null
+  }
+
+  // The model for one chat: the one its owner picked, or else the one chosen in the settings
+  async chatModel(
+    teamId: string,
+    feature: AIFeature,
+    picked?: { provider: string; modelId: string }
+  ): Promise<AIChatModel> {
+    const choice = await this.choice(teamId, feature)
+    const { provider, modelId } = picked ?? choice ?? {}
+    const row = (await this.findAll(teamId)).find(row => row.provider === provider)
+    if (!choice || (!picked && !row)) {
+      throw new BadRequestException('Choose an AI model in the workspace settings first')
+    }
+
+    const info = row && (await this.recentList(teamId, row)).models.find(({ id }) => id === modelId)
+    const isChoice = provider === choice.provider && modelId === choice.modelId
+    // Only what the picker offers. The ID ends up in a request made with the workspace's key.
+    if (!row || (!info && !isChoice)) {
+      throw new BadRequestException("This model isn't available anymore. Choose another one.")
+    }
+
+    const credentials = access(row)
+    const { model, thoughts } = getProvider(row.provider)
+    return {
+      provider: row.provider,
+      modelId: modelId!,
+      modelName: info?.name ?? choice.modelName,
+      model: model(credentials, modelId!),
+      efforts: info?.efforts ?? [],
+      providerOptions: (info?.thoughts ?? row.provider === 'openai') ? (thoughts ?? {}) : {},
+      explain: error => reason(error, credentials)
+    }
   }
 
   async isConfigured(teamId: string, feature: AIFeature): Promise<boolean> {
@@ -170,6 +224,33 @@ export class AIModelService {
         }
       })
     )
+  }
+
+  // The same for everyone in the workspace, so it doesn't ask the providers each time
+  async listRecentModels(teamId: string): Promise<AIProviderModels[]> {
+    return Promise.all((await this.findAll(teamId)).map(row => this.recentList(teamId, row)))
+  }
+
+  private recentList(teamId: string, row: AIProviderRecord): Promise<AIProviderModels> {
+    // A new key is encrypted differently, so it gets a new list.
+    const key = [teamId, row.provider, row.apiKey, row.baseUrl].join(' ')
+    const now = Date.now()
+    for (const [key, { expiresAt }] of this.lists) if (expiresAt <= now) this.lists.delete(key)
+
+    const recent = this.lists.get(key)
+    if (recent) return recent.list
+
+    const entry = {
+      expiresAt: now + LIST_TTL,
+      list: Promise.resolve()
+        .then(() => this.list(row.provider, access(row)))
+        .catch(error => ({ provider: row.provider, models: [], error: error.message }))
+    }
+    this.lists.set(key, entry)
+    entry.list.then(({ error }) => {
+      if (error) entry.expiresAt = Date.now() + FAILED_LIST_TTL
+    })
+    return entry.list
   }
 
   private async list(provider: string, access: AIProviderAccess): Promise<AIProviderModels> {

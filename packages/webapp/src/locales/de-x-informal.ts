@@ -91,7 +91,7 @@ export default {
     noChats: 'Hier erscheinen deine Chats. Nur du kannst sie sehen.',
     headline: 'Was möchtest du wissen?',
     notice:
-      'Deine Nachrichten und die Daten, die der Agent abruft, werden an den KI-Anbieter gesendet, der für diesen Arbeitsbereich ausgewählt ist. Der Agent kann Fehler machen.',
+      'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
     noModel: {
       ...de.agent.noModel,
       owner:

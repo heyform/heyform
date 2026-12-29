@@ -19,7 +19,7 @@ const environments = require('@environments')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
 const { modelNameFromId } = require('../src/service/ai-model-name')
-const { AI_PROVIDERS } = require('../src/service/ai-providers')
+const { AI_PROVIDERS, openAIEfforts } = require('../src/service/ai-providers')
 const { IntegrationSecrets } = require('../src/service/integration-secrets')
 
 const KEY = 'sk-secret-key'
@@ -112,21 +112,54 @@ async function testListsOnlyModelsThatCanBeUsed() {
   assert.equal(openai.requests[0].url, 'https://api.openai.com/v1/models')
   assert.equal(openai.requests[0].headers.get('authorization'), `Bearer ${KEY}`)
 
+  const yes = { supported: true }
   const anthropic = await list('anthropic', {
-    data: [{ id: 'claude-opus-5-6', display_name: 'Claude Opus 5.6' }]
+    data: [
+      {
+        id: 'claude-opus-5-6',
+        display_name: 'Claude Opus 5.6',
+        capabilities: {
+          effort: { supported: true, high: yes, low: yes, max: yes, medium: yes, xhigh: null },
+          thinking: { supported: true, types: { adaptive: yes, enabled: { supported: false } } }
+        }
+      },
+      { id: 'claude-haiku-4-5', display_name: 'Claude Haiku 4.5', capabilities: null }
+    ]
   })
-  assert.deepEqual(anthropic.models, [{ id: 'claude-opus-5-6', name: 'Claude Opus 5.6' }])
+  assert.deepEqual(anthropic.models, [
+    {
+      id: 'claude-opus-5-6',
+      name: 'Claude Opus 5.6',
+      efforts: ['low', 'medium', 'high', 'max'],
+      thoughts: true
+    },
+    { id: 'claude-haiku-4-5', name: 'Claude Haiku 4.5', efforts: [], thoughts: false }
+  ])
   assert.equal(anthropic.requests[0].headers.get('x-api-key'), KEY)
 
   const generateContent = { supportedGenerationMethods: ['generateContent'] }
   const google = await list('google', {
     models: [
-      { name: 'models/gemini-3-pro', displayName: 'Gemini 3 Pro', ...generateContent },
+      {
+        name: 'models/gemini-3-pro',
+        displayName: 'Gemini 3 Pro',
+        thinking: true,
+        ...generateContent
+      },
+      { name: 'models/gemma-4', displayName: 'Gemma 4', ...generateContent },
       { name: 'models/gemini-3-flash-tts', displayName: 'TTS', ...generateContent },
       { name: 'models/embedding-001', supportedGenerationMethods: ['embedContent'] }
     ]
   })
-  assert.deepEqual(google.models, [{ id: 'gemini-3-pro', name: 'Gemini 3 Pro' }])
+  assert.deepEqual(google.models, [
+    {
+      id: 'gemini-3-pro',
+      name: 'Gemini 3 Pro',
+      efforts: ['low', 'medium', 'high'],
+      thoughts: true
+    },
+    { id: 'gemma-4', name: 'Gemma 4', efforts: [], thoughts: false }
+  ])
   assert.equal(google.requests[0].headers.get('x-goog-api-key'), KEY)
   assert.ok(!google.requests[0].url.includes(KEY))
 
@@ -135,13 +168,13 @@ async function testListsOnlyModelsThatCanBeUsed() {
     data: [
       { id: 'mistral-large-2512', aliases: ['mistral-large-latest'], capabilities },
       { id: 'mistral-large-latest', aliases: ['mistral-large-2512'], capabilities },
-      { id: 'codestral-2508', aliases: [], capabilities },
+      { id: 'codestral-2508', aliases: [], capabilities, reasoning_efforts: ['none', 'high'] },
       { id: 'mistral-ocr', capabilities: { ...capabilities, function_calling: false } }
     ]
   })
   assert.deepEqual(mistral.models, [
-    { id: 'mistral-large-latest', name: 'Mistral Large (latest)' },
-    { id: 'codestral-2508', name: 'Codestral 2508' }
+    { id: 'mistral-large-latest', name: 'Mistral Large (latest)', efforts: [] },
+    { id: 'codestral-2508', name: 'Codestral 2508', efforts: ['high'] }
   ])
 
   const openrouter = await list('openrouter', {
@@ -149,15 +182,138 @@ async function testListsOnlyModelsThatCanBeUsed() {
       { id: 'a/old', name: 'Old', created: 1, supported_parameters: ['tools'] },
       { id: 'a/new:batch', name: 'New (batch)', created: 2, supported_parameters: ['tools'] },
       { id: 'a/plain', name: 'Plain', created: 3, supported_parameters: ['seed'] },
-      { id: 'a/new', name: 'Maker: New', created: 2, supported_parameters: ['tools'] }
+      {
+        id: 'a/new',
+        name: 'Maker: New',
+        created: 2,
+        supported_parameters: ['tools', 'reasoning_effort'],
+        reasoning: { supported_efforts: ['max', 'xhigh', 'low', 'minimal'] }
+      }
     ]
   })
   assert.deepEqual(openrouter.models, [
-    { id: 'a/new', name: 'New', maker: 'Maker' },
-    { id: 'a/old', name: 'Old', maker: undefined }
+    { id: 'a/new', name: 'New', maker: 'Maker', efforts: ['low', 'xhigh', 'max'] },
+    { id: 'a/old', name: 'Old', maker: undefined, efforts: [] }
   ])
   // Its list is public, so the key is checked first.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
+}
+
+function testOpenAIThinkingLevels() {
+  for (const [id, levels] of [
+    ['gpt-4o', ''],
+    ['gpt-5', 'low medium high'],
+    ['gpt-5-pro', 'high'],
+    ['gpt-5.2-chat-latest', ''],
+    ['gpt-5.4-mini', 'low medium high xhigh'],
+    ['gpt-5.4-pro', 'medium high xhigh'],
+    ['gpt-6.3-astra', 'low medium high xhigh max'],
+    ['ft:gpt-6-luna:acme:support:abc', 'low medium high xhigh max'],
+    ['o4-mini', 'low medium high'],
+    ['chatgpt-4o-latest', '']
+  ]) {
+    assert.equal(openAIEfforts(id).join(' '), levels, id)
+  }
+}
+
+async function testAChatCanUseAnotherModel() {
+  const { service } = setup()
+  const luna = { provider: 'openai', modelId: 'gpt-6-luna' }
+  await assert.rejects(service.chatModel('team', 'agent', luna), /Choose an AI model/)
+
+  mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-4o' }] }])
+  await service.connect('team', 'openai', { apiKey: KEY })
+  // Connected, but nothing chosen yet
+  await assert.rejects(service.chatModel('team', 'agent', luna), /Choose an AI model/)
+  mockFetch(() => [200, answer])
+  await service.select('team', 'default', 'openai', 'gpt-4o')
+
+  const requests = mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-4o' }] }])
+  const chosen = await service.chatModel('team', 'agent')
+  assert.deepEqual([chosen.modelName, chosen.efforts], ['GPT-4o', []])
+  const picked = await service.chatModel('team', 'agent', luna)
+  assert.deepEqual([picked.modelId, picked.modelName], ['gpt-6-luna', 'GPT-6 Luna'])
+  assert.equal(picked.efforts.length, 5)
+  assert.equal(picked.explain(new Error(`Bad key ${KEY}`)), 'Bad key •••')
+  assert.deepEqual(ids((await service.listRecentModels('team'))[0].models), [
+    'gpt-6-luna',
+    'gpt-4o'
+  ])
+  // The list is only read once, but again for a new key.
+  assert.equal(requests.length, 1)
+  await service.connect('team', 'openai', { apiKey: 'other' })
+  await service.listRecentModels('team')
+  assert.equal(requests.length, 3)
+
+  for (const other of [
+    { provider: 'openai', modelId: '../files' },
+    { provider: 'anthropic', modelId: 'gpt-6-luna' },
+    { provider: 'constructor', modelId: 'gpt-6-luna' }
+  ]) {
+    await assert.rejects(service.chatModel('team', 'agent', other), /isn't available anymore/)
+  }
+
+  // The chosen one still works while the provider can't list its models.
+  const down = setup()
+  mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
+  await down.service.connect('team', 'openai', { apiKey: KEY })
+  mockFetch(() => [200, answer])
+  await down.service.select('team', 'default', 'openai', 'gpt-4o')
+  mockFetch(() => [500, { error: { message: 'Down' } }])
+  assert.equal((await down.service.chatModel('team', 'agent')).modelName, 'GPT-4o')
+  await assert.rejects(down.service.chatModel('team', 'agent', luna), /isn't available anymore/)
+}
+
+async function testProviderQuirks() {
+  const stream = (provider: string, id: string, options: object) =>
+    AI_PROVIDERS.get(provider)!
+      .model({ apiKey: KEY }, id)
+      .doStream({ prompt: [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }], ...options })
+
+  // OpenAI refuses to summarize the thinking for organizations it hasn't verified.
+  let requests = mockFetch(({ body }) =>
+    body.reasoning?.summary
+      ? [400, { error: { message: 'Verify your organization to generate reasoning summaries.' } }]
+      : [401, { error: { message: 'Reached' } }]
+  )
+  const { thoughts } = AI_PROVIDERS.get('openai')!
+  const summary = { reasoning: 'high', providerOptions: thoughts }
+  await assert.rejects(stream('openai', 'gpt-6-luna', summary), /Reached/)
+  assert.deepEqual(
+    requests.map(({ body }) => [body.reasoning, body.store]),
+    [
+      [{ effort: 'high', summary: 'auto' }, false],
+      [{ effort: 'high' }, false]
+    ]
+  )
+  // Any other refusal is final.
+  requests = mockFetch(() => [400, { error: { message: 'Unknown model' } }])
+  await assert.rejects(stream('openai', 'gpt-6-luna', summary), /Unknown model/)
+  assert.equal(requests.length, 1)
+
+  // Tool calls another provider's model made earlier in the chat
+  const call = { toolCallId: 'functions.list_forms:0', toolName: 'list_forms' }
+  const prompt = [
+    { role: 'user', content: [{ type: 'text', text: 'Hi' }] },
+    { role: 'assistant', content: [{ type: 'tool-call', ...call, input: {} }] },
+    {
+      role: 'tool',
+      content: [{ type: 'tool-result', ...call, output: { type: 'text', value: 'None' } }]
+    }
+  ]
+  requests = mockFetch(() => [400, { error: { message: 'Stop' } }])
+  for (const [provider, id] of [
+    ['anthropic', 'claude-opus-5-6'],
+    ['mistral', 'mistral-large-latest']
+  ]) {
+    await assert.rejects(stream(provider, id, { prompt }))
+  }
+  const [anthropic, mistral] = requests.map(({ body }) => JSON.stringify(body.messages))
+  for (const sent of [anthropic, mistral]) {
+    const [first, second] = sent.match(/"[a-f0-9]{9}"/g)!
+    assert.equal(first, second)
+    assert.ok(!sent.includes(call.toolCallId))
+  }
 }
 
 function testNamesFromIds() {
@@ -322,7 +478,10 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
       : [200, { data: [{ id: 'gpt-6-luna', display_name: 'x' }] }]
   )
   assert.deepEqual(await service.listModels('team'), [
-    { provider: 'openai', models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna' }] },
+    {
+      provider: 'openai',
+      models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna', efforts: openAIEfforts('gpt-6-luna') }]
+    },
     { provider: 'anthropic', models: [], error: 'The provider answered with status 500' },
     {
       provider: 'google',
@@ -479,6 +638,9 @@ async function testOnlyOwnersManageModels() {
 async function run() {
   try {
     testNamesFromIds()
+    testOpenAIThinkingLevels()
+    await testAChatCanUseAnotherModel()
+    await testProviderQuirks()
     await testListsOnlyModelsThatCanBeUsed()
     await testKeysAreCheckedAndStoredEncrypted()
     await testTheModelIsTriedBeforeItIsUsed()

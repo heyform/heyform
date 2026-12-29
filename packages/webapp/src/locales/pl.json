@@ -647,7 +647,18 @@
     "headline": "Czego chcesz się dowiedzieć?",
     "placeholder": "Napisz do agenta…",
     "stop": "Zatrzymaj",
-    "notice": "Twoje wiadomości i dane sprawdzane przez agenta są wysyłane do dostawcy AI wybranego dla tego miejsca pracy. Agent może się mylić.",
+    "notice": "Twoje wiadomości i dane sprawdzane przez agenta są wysyłane do dostawcy wybranego modelu. Agent może się mylić.",
+    "model": "Model",
+    "manageModels": "Zarządzaj modelami",
+    "thinkingLevel": "Myślenie",
+    "efforts": {
+      "auto": "Automatyczne",
+      "low": "Niskie",
+      "medium": "Średnie",
+      "high": "Wysokie",
+      "xhigh": "Bardzo wysokie",
+      "max": "Maksymalne"
+    },
     "noModel": {
       "headline": "Agent potrzebuje modelu AI",
       "owner": "Połącz dostawcę AI własnym kluczem i wybierz model w ustawieniach miejsca pracy.",
@@ -655,6 +666,8 @@
     },
     "working": "Pracuje…",
     "workedFor": "Czas pracy: {{duration}}",
+    "thinking": "Myśli…",
+    "thoughtFor": "Czas myślenia: {{duration}}",
     "steps": "Kroki",
     "approval": "Zmiany do zatwierdzenia",
     "approve": "Zatwierdź",

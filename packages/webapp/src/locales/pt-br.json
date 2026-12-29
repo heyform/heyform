@@ -646,7 +646,18 @@
     "headline": "O que você gostaria de saber?",
     "placeholder": "Mensagem para o agente…",
     "stop": "Parar",
-    "notice": "Suas mensagens e os dados consultados pelo agente são enviados ao provedor de IA escolhido para este espaço de trabalho. O agente pode cometer erros.",
+    "notice": "Suas mensagens e os dados consultados pelo agente são enviados ao provedor do modelo que você escolher. O agente pode cometer erros.",
+    "model": "Modelo",
+    "manageModels": "Gerenciar modelos",
+    "thinkingLevel": "Raciocínio",
+    "efforts": {
+      "auto": "Automático",
+      "low": "Baixo",
+      "medium": "Médio",
+      "high": "Alto",
+      "xhigh": "Muito alto",
+      "max": "Máximo"
+    },
     "noModel": {
       "headline": "O agente precisa de um modelo de IA",
       "owner": "Conecte um provedor de IA com sua própria chave e escolha um modelo nas configurações do espaço de trabalho.",
@@ -654,6 +665,8 @@
     },
     "working": "Trabalhando…",
     "workedFor": "Trabalhou por {{duration}}",
+    "thinking": "Pensando…",
+    "thoughtFor": "Pensou por {{duration}}",
     "steps": "Etapas",
     "approval": "Alterações para aprovar",
     "approve": "Aprovar",

@@ -10,7 +10,17 @@ import {
 
 import { getDeviceId } from '@/utils'
 
-export type AgentMessage = UIMessage<{ duration?: number }>
+// See AgentReplyMetadata on the server
+export interface AgentMessageMetadata {
+  duration?: number
+  provider?: string
+  modelId?: string
+  modelName?: string
+  effort?: string
+  changed?: boolean
+}
+
+export type AgentMessage = UIMessage<AgentMessageMetadata>
 export type AgentChat = Chat<AgentMessage>
 export type AgentToolPart = ToolUIPart | DynamicToolUIPart
 
@@ -50,15 +60,24 @@ export function openChat(workspaceId: string, chatId: string, messages: AgentMes
     }
   }
 
+  let input: object
+
   const chat: AgentChat = new Chat<AgentMessage>({
     id: chatId,
     messages,
     transport: new DefaultChatTransport({
       api: `/api/workspaces/${workspaceId}/agent/chats/${chatId}/messages`,
-      prepareSendMessagesRequest: ({ messages }) => ({
-        headers: { 'X-Device-Id': getDeviceId() || '' },
-        body: newInput(messages)
-      })
+      prepareSendMessagesRequest: ({ messages, trigger, body: { isRetry, ...settings } = {} }) => {
+        // The server may or may not have saved a request that failed. It can tell from the same one.
+        if (!isRetry) {
+          input = trigger === 'regenerate-message' ? { regenerate: true } : newInput(messages)
+        }
+
+        return {
+          headers: { 'X-Device-Id': getDeviceId() || '' },
+          body: { ...input, ...settings }
+        }
+      }
     }),
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses
   })
@@ -72,9 +91,9 @@ function hasContent({ parts }: AgentMessage) {
 }
 
 // Sends the last message or approval again, without the empty reply a failure can leave behind
-export function retry(chat: AgentChat) {
+export function retry(chat: AgentChat, body: object) {
   chat.messages = chat.messages.filter(hasContent)
-  return chat.sendMessage()
+  return chat.sendMessage(undefined, { body: { ...body, isRetry: true } })
 }
 
 export function canRetry({ messages }: Pick<AgentChat, 'messages'>) {

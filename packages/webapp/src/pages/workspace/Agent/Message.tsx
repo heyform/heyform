@@ -4,7 +4,8 @@ import {
   IconChevronRight,
   IconCircle,
   IconCopy,
-  IconExclamationCircle
+  IconExclamationCircle,
+  IconRefresh
 } from '@tabler/icons-react'
 import { getToolName, isToolUIPart } from 'ai'
 import { FC, memo, useState } from 'react'
@@ -12,7 +13,7 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
 
-import { Button, CopyButton, Loader } from '@/components'
+import { Button, CopyButton, Loader, Tooltip } from '@/components'
 
 import { Markdown } from './Markdown'
 import { type AgentMessage, type AgentToolPart, formatDuration } from './chat'
@@ -21,6 +22,7 @@ interface MessageProps {
   message: AgentMessage
   isLast: boolean
   isBusy: boolean
+  onRegenerate?: () => void
 }
 
 function useToolLabel(part: AgentToolPart) {
@@ -118,17 +120,26 @@ export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
   )
 }
 
-const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy }) => {
+const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegenerate }) => {
   const { t, i18n } = useTranslation()
   const [isOpen, setOpen] = useState(false)
 
   const isRunning = isLast && isBusy
   const isWaiting =
     isLast && message.parts.some(p => 'state' in p && p.state === 'approval-requested')
-  const answerStart = message.parts.map(part => isToolUIPart(part)).lastIndexOf(true) + 1
+  // Everything up to the last tool or thought is on the way to the answer
+  const isStep = (part: AgentMessage['parts'][number]) =>
+    isToolUIPart(part) || part.type === 'reasoning'
+  const answerStart = message.parts.map(isStep).lastIndexOf(true) + 1
+  // Some models think without saying what, which leaves an empty thought
   const steps = message.parts
     .slice(0, answerStart)
-    .filter(part => isToolUIPart(part) || (part.type === 'text' && part.text))
+    .filter(
+      part =>
+        isToolUIPart(part) ||
+        ((part.type === 'text' || part.type === 'reasoning') && part.text.trim())
+    )
+  const hasTools = steps.some(isToolUIPart)
   const answer = message.parts
     .slice(answerStart)
     .map(part => (part.type === 'text' ? part.text : ''))
@@ -137,7 +148,8 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy }) => {
 
   const isWorking = isRunning && !answer
   const areStepsShown = isWorking || isOpen
-  const duration = message.metadata?.duration
+  const isThinking = isWorking && message.parts[message.parts.length - 1]?.type === 'reasoning'
+  const { duration, modelName, effort, changed } = message.metadata ?? {}
 
   return (
     <div className="space-y-3">
@@ -153,12 +165,14 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy }) => {
             {isWorking ? (
               <>
                 <Loader className="h-4 w-4" />
-                {t('agent.working')}
+                {t(isThinking ? 'agent.thinking' : 'agent.working')}
               </>
             ) : (
               <>
                 {duration
-                  ? t('agent.workedFor', { duration: formatDuration(duration, i18n.language) })
+                  ? t(hasTools ? 'agent.workedFor' : 'agent.thoughtFor', {
+                      duration: formatDuration(duration, i18n.language)
+                    })
                   : t('agent.steps')}
                 <IconChevronRight
                   className={cn('h-4 w-4 transition-transform rtl:-scale-x-100', {
@@ -175,7 +189,7 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy }) => {
                 isToolUIPart(part) ? (
                   <ToolStep key={part.toolCallId} part={part} isRunning={isRunning || isWaiting} />
                 ) : (
-                  <li key={index}>{part.type === 'text' && <Markdown>{part.text}</Markdown>}</li>
+                  <li key={index}>{'text' in part && <Markdown>{part.text}</Markdown>}</li>
                 )
               )}
             </ul>
@@ -187,14 +201,34 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy }) => {
         <div>
           <Markdown>{answer}</Markdown>
           {!isRunning && (
-            <CopyButton
-              className="text-secondary -ms-2 mt-1"
-              size="sm"
-              text={answer}
-              label={t('components.copy')}
-              aria-label={t('components.copy')}
-              icon={<IconCopy className="h-4 w-4" />}
-            />
+            <div className="text-secondary -ms-2 mt-1 flex items-center gap-1 text-xs/5">
+              <CopyButton
+                size="sm"
+                text={answer}
+                label={t('components.copy')}
+                aria-label={t('components.copy')}
+                icon={<IconCopy className="h-4 w-4" />}
+              />
+              {/* Not after a change, which could then happen twice */}
+              {isLast && onRegenerate && message.metadata && !changed && (
+                <Tooltip label={t('components.error.retry')}>
+                  <Button.Link
+                    size="sm"
+                    iconOnly
+                    aria-label={t('components.error.retry')}
+                    onClick={onRegenerate}
+                  >
+                    <IconRefresh className="h-4 w-4" />
+                  </Button.Link>
+                </Tooltip>
+              )}
+              {modelName && (
+                <span className="ms-1 min-w-0 truncate">
+                  <bdi>{modelName}</bdi>
+                  {effort && ` · ${t(`agent.efforts.${effort}`)}`}
+                </span>
+              )}
+            </div>
           )}
         </div>
       )}

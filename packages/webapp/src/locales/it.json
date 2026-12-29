@@ -646,7 +646,18 @@
     "headline": "Cosa vorresti sapere?",
     "placeholder": "Scrivi all'agente…",
     "stop": "Interrompi",
-    "notice": "I tuoi messaggi e i dati consultati dall'agente vengono inviati al fornitore di IA scelto per questo workspace. L'agente può commettere errori.",
+    "notice": "I tuoi messaggi e i dati consultati dall'agente vengono inviati al fornitore del modello che scegli. L'agente può commettere errori.",
+    "model": "Modello",
+    "manageModels": "Gestisci modelli",
+    "thinkingLevel": "Ragionamento",
+    "efforts": {
+      "auto": "Automatico",
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Molto alto",
+      "max": "Massimo"
+    },
     "noModel": {
       "headline": "L'agente ha bisogno di un modello di IA",
       "owner": "Collega un fornitore di IA con la tua chiave e scegli un modello nelle impostazioni del workspace.",
@@ -654,6 +665,8 @@
     },
     "working": "In corso…",
     "workedFor": "Ha lavorato per {{duration}}",
+    "thinking": "Sto pensando…",
+    "thoughtFor": "Ha pensato per {{duration}}",
     "steps": "Passaggi",
     "approval": "Modifiche da approvare",
     "approve": "Approva",

@@ -1,6 +1,13 @@
+import { AIProviderModelsType } from './ai'
+
 export interface AgentModelType {
+  provider: string
   modelId: string
   modelName: string
+}
+
+export interface AgentModelsType extends AIProviderModelsType {
+  name: string
 }
 
 export interface AgentChatSummaryType {

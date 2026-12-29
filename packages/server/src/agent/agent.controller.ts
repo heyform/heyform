@@ -38,6 +38,7 @@ export class AgentController {
           workspaceName: team.name,
           chatId,
           input,
+          isOwner: !!team.isOwner,
           signal: controller.signal
         },
         async stream => {

@@ -1,3 +1,4 @@
+import { AIProviderModelsType } from './ai-settings.graphql'
 import { TeamDetailInput } from './team.graphql'
 import { Field, InputType, ObjectType } from '@nestjs/graphql'
 import GraphQLJSON from 'graphql-type-json'
@@ -36,4 +37,10 @@ export class AgentChatSummaryType {
 export class AgentChatType extends AgentChatSummaryType {
   @Field(type => GraphQLJSON)
   messages: unknown[]
+}
+
+@ObjectType()
+export class AgentModelsType extends AIProviderModelsType {
+  @Field()
+  name: string
 }

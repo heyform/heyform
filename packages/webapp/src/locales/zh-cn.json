@@ -646,7 +646,18 @@
     "headline": "您想了解什么？",
     "placeholder": "给智能体发消息…",
     "stop": "停止",
-    "notice": "您的消息以及智能体查询的数据会发送给此工作空间所选的 AI 服务商。智能体可能会出错。",
+    "notice": "您的消息以及智能体查询的数据会发送给您所选模型的服务商。智能体可能会出错。",
+    "model": "模型",
+    "manageModels": "管理模型",
+    "thinkingLevel": "思考",
+    "efforts": {
+      "auto": "自动",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "很高",
+      "max": "最高"
+    },
     "noModel": {
       "headline": "智能体需要一个 AI 模型",
       "owner": "使用您自己的密钥连接 AI 服务商，并在工作空间设置中选择模型。",
@@ -654,6 +665,8 @@
     },
     "working": "正在处理…",
     "workedFor": "用时 {{duration}}",
+    "thinking": "正在思考…",
+    "thoughtFor": "思考用时 {{duration}}",
     "steps": "步骤",
     "approval": "待批准的更改",
     "approve": "批准",

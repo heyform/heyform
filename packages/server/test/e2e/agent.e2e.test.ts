@@ -5,6 +5,7 @@ import { signUpUser } from './helpers/fixtures'
 import {
   AGENT_CHATS_GQL,
   AGENT_CHAT_GQL,
+  AGENT_MODELS_GQL,
   AGENT_MODEL_GQL,
   CREATE_AGENT_CHAT_GQL,
   CREATE_TEAM_GQL,
@@ -70,6 +71,8 @@ export function build(baseUrl: string) {
     assert.ok(listed.errors.length)
     const model = await client.gql('agentModel', AGENT_MODEL_GQL, { input: { teamId } })
     assert.match(model.errors[0]?.message, /don't have permission/)
+    const models = await client.gql('agentModels', AGENT_MODELS_GQL, { input: { teamId } })
+    assert.match(models.errors[0]?.message, /don't have permission/)
     const sent = await client.restPostJson(
       `/api/workspaces/${teamId}/agent/chats/${chatId}/messages`,
       { text: 'Hello' }
@@ -90,10 +93,12 @@ export function build(baseUrl: string) {
     for (const client of [owner, admin]) {
       const { data } = await client.gql('agentModel', AGENT_MODEL_GQL, { input: { teamId } })
       assert.deepStrictEqual(data, { agentModel: null })
+      const models = await client.gqlOk('agentModels', AGENT_MODELS_GQL, { input: { teamId } })
+      assert.deepStrictEqual(models, [])
     }
     const sent = await owner.restPostJson(
       `/api/workspaces/${teamId}/agent/chats/${chatId}/messages`,
-      { text: 'Hello' }
+      { text: 'Hello', model: { provider: 'openai', modelId: 'gpt-6-luna' } }
     )
     assert.strictEqual(sent.status, 400)
     assert.strictEqual(sent.body.message, 'Choose an AI model in the workspace settings first')

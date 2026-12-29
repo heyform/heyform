@@ -647,7 +647,18 @@
     "headline": "Was möchten Sie wissen?",
     "placeholder": "Nachricht an den Agenten…",
     "stop": "Stoppen",
-    "notice": "Ihre Nachrichten und die Daten, die der Agent abruft, werden an den KI-Anbieter gesendet, der für diesen Arbeitsbereich ausgewählt ist. Der Agent kann Fehler machen.",
+    "notice": "Ihre Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das Sie auswählen. Der Agent kann Fehler machen.",
+    "model": "Modell",
+    "manageModels": "Modelle verwalten",
+    "thinkingLevel": "Nachdenken",
+    "efforts": {
+      "auto": "Automatisch",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Maximal"
+    },
     "noModel": {
       "headline": "Der Agent benötigt ein KI-Modell",
       "owner": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie in den Einstellungen des Arbeitsbereichs ein Modell.",
@@ -655,6 +666,8 @@
     },
     "working": "Arbeitet…",
     "workedFor": "Hat {{duration}} gearbeitet",
+    "thinking": "Denkt nach…",
+    "thoughtFor": "Hat {{duration}} nachgedacht",
     "steps": "Schritte",
     "approval": "Zu genehmigende Änderungen",
     "approve": "Genehmigen",

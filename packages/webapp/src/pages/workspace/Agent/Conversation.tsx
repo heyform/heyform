@@ -4,8 +4,9 @@ import { isToolUIPart } from 'ai'
 import { FC, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { useAgentModel } from './models'
+
 import { Button } from '@/components'
-import { AgentModelType } from '@/types'
 
 import { Composer } from './Composer'
 import { Approval, Message } from './Message'
@@ -13,17 +14,18 @@ import { type AgentChat, canRetry, getErrorMessage, isBusy, retry } from './chat
 
 interface ConversationProps {
   chat: AgentChat
-  model?: AgentModelType | null
   onReplied: () => void
 }
 
-export const Conversation: FC<ConversationProps> = ({ chat, model, onReplied }) => {
+export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
   const { t } = useTranslation()
-  const { messages, status, error, sendMessage, stop, addToolApprovalResponse } = useChat({
-    chat,
-    throttle: 50
-  })
+  const { messages, status, error, sendMessage, regenerate, stop, addToolApprovalResponse } =
+    useChat({
+      chat,
+      throttle: 50
+    })
 
+  const model = useAgentModel(messages)
   const busy = isBusy({ status })
   const last = messages[messages.length - 1]
   const approvals = busy
@@ -50,7 +52,12 @@ export const Conversation: FC<ConversationProps> = ({ chat, model, onReplied }) 
 
   function handleSend(text: string) {
     isAtBottomRef.current = true
-    sendMessage({ text })
+    sendMessage({ text }, { body: model.body })
+  }
+
+  function handleRegenerate() {
+    isAtBottomRef.current = true
+    regenerate({ body: model.body })
   }
 
   function approveAll() {
@@ -73,6 +80,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, model, onReplied }) 
               message={message}
               isLast={index === messages.length - 1}
               isBusy={busy}
+              onRegenerate={handleRegenerate}
             />
           ))}
 
@@ -111,7 +119,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, model, onReplied }) 
             <div className="text-error flex items-center gap-3 text-sm/6" role="alert">
               <span className="min-w-0 break-words">{getErrorMessage(error)}</span>
               {canRetry({ messages }) && (
-                <Button.Ghost size="sm" onClick={() => retry(chat)}>
+                <Button.Ghost size="sm" onClick={() => retry(chat, model.body)}>
                   {t('components.error.retry')}
                 </Button.Ghost>
               )}

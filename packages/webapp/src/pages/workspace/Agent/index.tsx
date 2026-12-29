@@ -4,12 +4,13 @@ import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 
+import { AgentModelsContext, useAgentModel } from './models'
 import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
 
 import { Button, EmptyState, Loader, useToast } from '@/components'
 import { useWorkspaceStore } from '@/store'
-import { AgentChatSummaryType, AgentModelType } from '@/types'
+import { AgentChatSummaryType } from '@/types'
 
 import { ChatList, ChatMenu } from './ChatList'
 import { Composer } from './Composer'
@@ -42,13 +43,13 @@ const NoModel: FC = () => {
 }
 
 interface NewChatProps {
-  model?: AgentModelType | null
   onCreated: () => void
 }
 
-const NewChat: FC<NewChatProps> = ({ model, onCreated }) => {
+const NewChat: FC<NewChatProps> = ({ onCreated }) => {
   const { t } = useTranslation()
 
+  const model = useAgentModel()
   const router = useRouter()
   const toast = useToast()
   const { workspaceId } = useParam()
@@ -56,7 +57,7 @@ const NewChat: FC<NewChatProps> = ({ model, onCreated }) => {
   const { loading, run, runAsync } = useRequest(
     async (text: string) => {
       const chatId = await AgentService.create(workspaceId, text)
-      openChat(workspaceId, chatId).sendMessage({ text })
+      openChat(workspaceId, chatId).sendMessage({ text }, { body: model.body })
       router.push(`/workspace/${workspaceId}/agent/${chatId}`)
       onCreated()
     },
@@ -100,11 +101,10 @@ const NewChat: FC<NewChatProps> = ({ model, onCreated }) => {
 }
 
 interface SavedChatProps {
-  model?: AgentModelType | null
   onReplied: () => void
 }
 
-const SavedChat: FC<SavedChatProps> = ({ model, onReplied }) => {
+const SavedChat: FC<SavedChatProps> = ({ onReplied }) => {
   const { t } = useTranslation()
 
   const router = useRouter()
@@ -136,7 +136,7 @@ const SavedChat: FC<SavedChatProps> = ({ model, onReplied }) => {
     return <Loader className="m-auto h-6 w-6" />
   }
 
-  return <Conversation chat={chat} model={model} onReplied={onReplied} />
+  return <Conversation chat={chat} onReplied={onReplied} />
 }
 
 const AgentPage: FC = () => {
@@ -147,6 +147,9 @@ const AgentPage: FC = () => {
 
   const { data: chats, refresh } = useRequest(() => AgentService.chats(workspaceId))
   const { data: model, loading: isModelLoading } = useRequest(() => AgentService.model(workspaceId))
+  const { data: groups = [], loading: isListLoading } = useRequest(() =>
+    AgentService.models(workspaceId)
+  )
   const chat: AgentChatSummaryType | undefined = chats?.find(({ id }) => id === chatId)
 
   return (
@@ -181,15 +184,19 @@ const AgentPage: FC = () => {
           {chat && <ChatMenu chat={chat} onChanged={refresh} />}
         </header>
 
-        {chatId ? (
-          <SavedChat key={chatId} model={model} onReplied={refresh} />
-        ) : isModelLoading ? (
-          <Loader className="m-auto h-6 w-6" />
-        ) : model === null ? (
-          <NoModel />
-        ) : (
-          <NewChat model={model} onCreated={refresh} />
-        )}
+        <AgentModelsContext.Provider
+          value={{ defaultModel: model, groups, loading: isListLoading }}
+        >
+          {chatId ? (
+            <SavedChat key={chatId} onReplied={refresh} />
+          ) : isModelLoading ? (
+            <Loader className="m-auto h-6 w-6" />
+          ) : model === null ? (
+            <NoModel />
+          ) : (
+            <NewChat onCreated={refresh} />
+          )}
+        </AgentModelsContext.Provider>
       </section>
     </div>
   )

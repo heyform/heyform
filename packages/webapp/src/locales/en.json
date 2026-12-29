@@ -646,7 +646,18 @@
     "headline": "What would you like to know?",
     "placeholder": "Message Agent…",
     "stop": "Stop",
-    "notice": "Your messages and the data the agent looks up are sent to the AI provider chosen for this workspace. The agent can make mistakes.",
+    "notice": "Your messages and the data the agent looks up are sent to the provider of the model you choose. The agent can make mistakes.",
+    "model": "Model",
+    "manageModels": "Manage models",
+    "thinkingLevel": "Thinking",
+    "efforts": {
+      "auto": "Auto",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
+    },
     "noModel": {
       "headline": "The agent needs an AI model",
       "owner": "Connect an AI provider with your own key and choose a model in the workspace settings.",
@@ -654,6 +665,8 @@
     },
     "working": "Working…",
     "workedFor": "Worked for {{duration}}",
+    "thinking": "Thinking…",
+    "thoughtFor": "Thought for {{duration}}",
     "steps": "Steps",
     "approval": "Changes to approve",
     "approve": "Approve",

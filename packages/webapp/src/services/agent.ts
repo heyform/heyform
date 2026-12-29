@@ -5,17 +5,27 @@ import { apollo } from '@/utils'
 import {
   AGENT_CHATS_GQL,
   AGENT_CHAT_GQL,
+  AGENT_MODELS_GQL,
   AGENT_MODEL_GQL,
   CREATE_AGENT_CHAT_GQL,
   DELETE_AGENT_CHAT_GQL,
   RENAME_AGENT_CHAT_GQL
 } from '@/consts'
-import { AgentChatSummaryType, AgentChatType, AgentModelType } from '@/types'
+import { AgentChatSummaryType, AgentChatType, AgentModelType, AgentModelsType } from '@/types'
 
 export class AgentService {
   static model(teamId: string) {
     return apollo.query<AgentModelType | null>({
       query: AGENT_MODEL_GQL,
+      variables: { input: { teamId } },
+      fetchPolicy: 'no-cache'
+    })
+  }
+
+  // What people can pick for a chat
+  static models(teamId: string) {
+    return apollo.query<AgentModelsType[]>({
+      query: AGENT_MODELS_GQL,
       variables: { input: { teamId } },
       fetchPolicy: 'no-cache'
     })

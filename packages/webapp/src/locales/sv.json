@@ -646,7 +646,18 @@
     "headline": "Vad vill du veta?",
     "placeholder": "Skriv till agenten…",
     "stop": "Stoppa",
-    "notice": "Dina meddelanden och de data som agenten slår upp skickas till den AI-leverantör som är vald för den här arbetsytan. Agenten kan göra misstag.",
+    "notice": "Dina meddelanden och de data som agenten slår upp skickas till leverantören av den modell du väljer. Agenten kan göra misstag.",
+    "model": "Modell",
+    "manageModels": "Hantera modeller",
+    "thinkingLevel": "Tänkande",
+    "efforts": {
+      "auto": "Automatiskt",
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög",
+      "xhigh": "Mycket hög",
+      "max": "Max"
+    },
     "noModel": {
       "headline": "Agenten behöver en AI-modell",
       "owner": "Anslut en AI-leverantör med din egen nyckel och välj en modell i arbetsytans inställningar.",
@@ -654,6 +665,8 @@
     },
     "working": "Arbetar…",
     "workedFor": "Arbetade i {{duration}}",
+    "thinking": "Tänker…",
+    "thoughtFor": "Tänkte i {{duration}}",
     "steps": "Steg",
     "approval": "Ändringar att godkänna",
     "approve": "Godkänn",

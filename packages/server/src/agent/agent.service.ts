@@ -19,19 +19,38 @@ import { AIModelService, RedisService } from '@service'
 import { Logger } from '@utils'
 
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
-import { hasContent, nextMessages } from './agent-messages'
+import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions } from './agent-prompt'
-import { agentApprovals, agentTools } from './agent-tools'
+import { AGENT_TOOLS, agentApprovals, agentTools } from './agent-tools'
 
 const USER_HOURLY_LIMIT = 60
 const TEAM_HOURLY_LIMIT = 300
 const MAX_STEPS = 20
-const MAX_DURATION = '5m'
+const MAX_DURATION = '10m'
+
+const READ_ONLY = new Set(AGENT_TOOLS.filter(tool => tool.readOnly).map(tool => tool.name))
+
+// The model and thinking level that came with a message. An answer to a change carries on with
+// the ones that asked for it, as a model can only read its own thinking.
+function pickedModel(messages: UIMessage[], input: unknown) {
+  const last = messages[messages.length - 1]
+  const { model, effort } = (input ?? {}) as { model?: any; effort?: unknown }
+  const picked = last.role === 'assistant' ? (last.metadata as AgentReplyMetadata) : model
+  return {
+    model:
+      typeof picked?.provider === 'string' && typeof picked?.modelId === 'string'
+        ? { provider: picked.provider, modelId: picked.modelId }
+        : undefined,
+    effort: last.role === 'assistant' ? (last.metadata as AgentReplyMetadata)?.effort : effort
+  }
+}
 
 export interface AgentRun extends AgentChatOwner {
   workspaceName: string
   chatId: string
   input: unknown
+  // Owners can fix the settings, so they see why a provider refused
+  isOwner: boolean
   signal: AbortSignal
 }
 
@@ -50,14 +69,13 @@ export class AgentService {
   // Answers one message, or carries on after changes were approved or declined. Resolves once
   // the reply is saved. The lock stops a second tab from answering the same chat at once.
   async respond(
-    { chatId, userId, teamId, workspaceName, input, signal }: AgentRun,
+    { chatId, userId, teamId, workspaceName, input, isOwner, signal }: AgentRun,
     send: (stream: ReadableStream<UIMessageChunk>) => Promise<void>
   ): Promise<void> {
     const owner = { userId, teamId }
     // The agent reads submissions, so it only runs on a provider the owners chose themselves,
     // never on the one from the server's environment.
-    const model = await this.models.selectedModel(teamId, 'agent')
-    if (!model) {
+    if (!(await this.models.choice(teamId, 'agent'))) {
       throw new BadRequestException('Choose an AI model in the workspace settings first')
     }
 
@@ -70,6 +88,9 @@ export class AgentService {
       async () => {
         const { messages: history } = await this.chats.findById(owner, chatId)
         const messages = nextMessages(history, input)
+        const picked = pickedModel(messages, input)
+        const chosen = await this.models.chatModel(teamId, 'agent', picked.model)
+        const effort = chosen.efforts.find(effort => effort === picked.effort)
         const principal = await this.keys.sessionPrincipal(userId, teamId)
         // Saved before the model runs. Approved changes are then never waiting twice, even if
         // the server stops halfway.
@@ -77,11 +98,20 @@ export class AgentService {
 
         const startedAt = Date.now()
         const last = messages[messages.length - 1]
-        const previous = last.role === 'assistant' ? (last.metadata as any)?.duration || 0 : 0
-        const duration = () => previous + Date.now() - startedAt
+        const isContinued = last.role === 'assistant'
+        const previous = (isContinued && (last.metadata as AgentReplyMetadata)?.duration) || 0
+        const metadata: AgentReplyMetadata = {
+          provider: chosen.provider,
+          modelId: chosen.modelId,
+          modelName: chosen.modelName,
+          effort,
+          changed: isContinued
+        }
+        const finished = () => ({ ...metadata, duration: previous + Date.now() - startedAt })
 
         const result = streamText({
-          model,
+          model: chosen.model,
+          reasoning: effort,
           instructions: agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
           messages: pruneMessages({
             messages: await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true }),
@@ -91,7 +121,13 @@ export class AgentService {
           tools: agentTools(this.api, principal),
           toolApproval: agentApprovals(this.api, principal),
           // The others cache the instructions and tools without being asked
-          providerOptions: { anthropic: { cacheControl: { type: 'ephemeral' } } },
+          providerOptions: {
+            ...chosen.providerOptions,
+            anthropic: {
+              ...chosen.providerOptions.anthropic,
+              cacheControl: { type: 'ephemeral' }
+            }
+          },
           stopWhen: isStepCount(MAX_STEPS),
           abortSignal: AbortSignal.any([signal, AbortSignal.timeout(ms(MAX_DURATION))]),
           onError: ({ error }) => this.logger.error(error, (error as Error)?.stack)
@@ -105,12 +141,21 @@ export class AgentService {
             generateMessageId: generateId,
             // Tools only throw messages that are safe to show. Provider errors are not.
             redactToolErrors: false,
-            onError: () => 'The AI provider returned an error',
-            messageMetadata: ({ part }) =>
-              part.type === 'finish' ? { duration: duration() } : undefined,
+            onError: error =>
+              isOwner
+                ? `${chosen.modelName} returned an error: ${chosen.explain(error)}`
+                : `${chosen.modelName} returned an error. Try again or choose another model.`,
+            messageMetadata: ({ part }) => {
+              if (part.type === 'start') return { ...metadata }
+              if (part.type === 'finish') return finished()
+              if (part.type !== 'tool-result' && part.type !== 'tool-error') return
+              if (READ_ONLY.has(part.toolName)) return
+              metadata.changed = true
+              return { ...metadata }
+            },
             onEnd: ({ messages: replied, responseMessage }) => {
               if (!hasContent(responseMessage)) return
-              const reply = { ...responseMessage, metadata: { duration: duration() } }
+              const reply = { ...responseMessage, metadata: finished() }
               const saved: UIMessage[] = [...replied.slice(0, -1), reply]
               save = this.chats.saveMessages(owner, chatId, saved)
               return save.then(() => undefined)

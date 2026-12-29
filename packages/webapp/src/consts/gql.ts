@@ -1691,8 +1691,25 @@ export const RESET_AI_MODEL_GQL = gql`
 export const AGENT_MODEL_GQL = gql`
   query agentModel($input: TeamDetailInput!) {
     agentModel(input: $input) {
+      provider
       modelId
       modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = gql`
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
     }
   }
 `
