@@ -666,6 +666,7 @@
     "invalidApprovals": "Ungültige Genehmigungen",
     "noPendingChange": "Keine Änderung wartet auf Genehmigung",
     "chatFull": "Dieser Chat ist voll. Starten Sie einen neuen Chat.",
+    "tooLong": "Das ist mehr, als das Modell auf einmal lesen kann. Starten Sie einen neuen Chat oder wählen Sie ein Modell, das mehr lesen kann.",
     "projectNotFound": "Projekt nicht gefunden",
     "providerStatus": "Der Anbieter hat den Statuscode {{status}} zurückgegeben",
     "messageLength": "Nachrichten müssen zwischen 1 und {{max}} Zeichen lang sein",
@@ -1953,6 +1954,7 @@
           "matrixRows": "Zeile",
           "matrixColumns": "Spalte",
           "tableColumns": "Spalte",
+          "errorMessage": "Benutzerdefinierte Fehlermeldung",
           "closedFormTitle": "Titel",
           "closedFormDescription": "Beschreibung",
           "submitButtonText": "Einreichen-Schaltfläche"

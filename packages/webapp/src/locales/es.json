@@ -665,6 +665,7 @@
     "invalidApprovals": "Aprobaciones no válidas",
     "noPendingChange": "No hay cambios pendientes de aprobación",
     "chatFull": "Este chat está lleno. Inicia uno nuevo.",
+    "tooLong": "Esto es más de lo que el modelo puede leer de una vez. Inicia un chat nuevo o elige un modelo que pueda leer más.",
     "projectNotFound": "No se encontró el proyecto",
     "providerStatus": "El proveedor respondió con el código de estado {{status}}",
     "messageLength": "Los mensajes deben tener entre 1 y {{max}} caracteres",
@@ -2018,6 +2019,7 @@
           "matrixRows": "Fila",
           "matrixColumns": "Columna",
           "tableColumns": "Columna",
+          "errorMessage": "Mensaje de error personalizado",
           "closedFormTitle": "Título",
           "closedFormDescription": "Descripción",
           "submitButtonText": "Botón de envío"
