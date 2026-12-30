@@ -20,6 +20,10 @@ export function documentId(query: string) {
   return digest(print(document))
 }
 
+const ANSWER_PATHS = ['answers', 'edits.from', 'edits.to'].map(
+  path => '.submissions.submissions.' + path
+)
+
 // Every element contributes, including heterogeneous arrays. Never persist payloads.
 export function shape(value: unknown, path = ''): string {
   if (value === null) return 'null'
@@ -33,8 +37,7 @@ export function shape(value: unknown, path = ''): string {
     .flatMap(key => {
       const field = shape((value as Record<string, unknown>)[key], path + '.' + key)
       // Mongo omits empty answer properties. SQL stores {}. Keep any nonempty properties.
-      if (path === '.submissions.submissions.answers' && key === 'properties' && field === '{}')
-        return []
+      if (ANSWER_PATHS.includes(path) && key === 'properties' && field === '{}') return []
       return [JSON.stringify(key) + ':' + field]
     })
   return '{' + fields.join(',') + '}'
