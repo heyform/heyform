@@ -1,5 +1,5 @@
 import { BadRequestException, ConflictException } from '@nestjs/common'
-import { type UIMessage, generateId, getToolName, isToolUIPart } from 'ai'
+import { type FileUIPart, type UIMessage, generateId, getToolName, isToolUIPart } from 'ai'
 import { isDeepStrictEqual } from 'util'
 
 import { limited } from './agent-tools'
@@ -28,6 +28,8 @@ export interface AgentReplyMetadata {
 // on their own to carry on with the reply.
 interface AgentInput {
   text?: unknown
+  // IDs of what was attached. AgentService looks them up.
+  files?: unknown
   approvals?: unknown
   regenerate?: unknown
   results?: unknown
@@ -116,7 +118,11 @@ function withoutFailedStep(message: UIMessage): UIMessage {
 
 // Adds what the browser sent to the stored history. The browser never sends history, so it can't
 // invent approvals, or results of tools that ran on the server.
-export function nextMessages(history: UIMessage[], input: unknown): UIMessage[] {
+export function nextMessages(
+  history: UIMessage[],
+  input: unknown,
+  files: FileUIPart[] = []
+): UIMessage[] {
   const { text, approvals, regenerate, results } = (input ?? {}) as AgentInput
   const stored = history[history.length - 1]
   const last = stored && settleResults(stored, results)
@@ -154,7 +160,11 @@ export function nextMessages(history: UIMessage[], input: unknown): UIMessage[] 
     return [...earlier, withoutFailedStep(last)]
   }
 
-  if (typeof text !== 'string' || !text.trim() || text.length > MAX_TEXT_LENGTH)
+  if (
+    typeof text !== 'string' ||
+    (!text.trim() && files.length === 0) ||
+    text.length > MAX_TEXT_LENGTH
+  )
     throw new BadRequestException(`Messages must be 1-${MAX_TEXT_LENGTH} characters`)
   if (JSON.stringify(history).length > MAX_HISTORY_LENGTH)
     throw new BadRequestException('This chat is full. Please start a new one.')
@@ -162,7 +172,7 @@ export function nextMessages(history: UIMessage[], input: unknown): UIMessage[] 
   const message: UIMessage = {
     id: generateId(),
     role: 'user',
-    parts: [{ type: 'text', text: text.trim() }]
+    parts: [...files, ...(text.trim() ? [{ type: 'text' as const, text: text.trim() }] : [])]
   }
   // Trying again after the provider failed sends the unanswered message once more.
   if (last?.role === 'user' && isDeepStrictEqual(last.parts, message.parts)) return history

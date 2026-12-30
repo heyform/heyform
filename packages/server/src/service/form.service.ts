@@ -29,6 +29,8 @@ import {
   toStoredTranslation
 } from '@utils'
 
+import { deleteAgentFiles } from '../agent/agent-file-store'
+import { AgentChatRepository } from '../repository/agent-chat/agent-chat.repository'
 import {
   Form,
   FormData,
@@ -73,7 +75,8 @@ export class FormService {
     @InjectQueue('TranslateFormQueue')
     private readonly translateFormQueue: Queue,
     private readonly redisService: RedisService,
-    private readonly aiModelService: AIModelService
+    private readonly aiModelService: AIModelService,
+    private readonly chats: AgentChatRepository
   ) {}
 
   async findById(id: string) {
@@ -247,8 +250,16 @@ export class FormService {
     return this.forms.migrateLegacyPassword(id, oldPassword, password)
   }
 
-  delete(id: string | string[]) {
-    return this.forms.deleteTrashed([id].flat())
+  async delete(id: string | string[]) {
+    const ids = [id].flat()
+    const chats = await this.chats.findByForms(ids)
+    const deleted = await this.forms.deleteTrashed(ids)
+    // A form that was restored in the meantime keeps its chats.
+    const kept = new Set((await this.chats.findByForms(ids)).map(({ id }) => id))
+    for (const { id, ...owner } of chats) {
+      if (!kept.has(id)) await deleteAgentFiles({ ...owner, chatId: id })
+    }
+    return deleted
   }
 
   createField(id: string, field: FormField) {

@@ -6,7 +6,8 @@ import { UidResolver } from '../../database/uid-resolver'
 
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { agentChats as chats, forms } from '../../database/schema'
+import { agentChats as chats, forms, teams } from '../../database/schema'
+import { uidIn } from '../form/pg-uid'
 import { AgentChatOwner, AgentChatRepository } from './agent-chat.repository'
 
 const summary = {
@@ -54,6 +55,19 @@ export class PgAgentChatRepository extends AgentChatRepository {
       )
       .orderBy(desc(chats.updatedAt), desc(chats.id))
       .limit(limit)
+  }
+
+  async findByForms(formIds: string[]) {
+    return this.db
+      .select({
+        id: summary.id,
+        userId: sql<string>`${chats.userId}`.mapWith(String),
+        teamId: teams.uid
+      })
+      .from(chats)
+      .innerJoin(forms, eq(chats.formId, forms.id))
+      .innerJoin(teams, eq(chats.teamId, teams.id))
+      .where(uidIn(forms.uid, formIds))
   }
 
   async findById(owner: AgentChatOwner, id: string) {

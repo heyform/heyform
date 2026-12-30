@@ -32,6 +32,11 @@ export class MongoAgentChatRepository extends AgentChatRepository {
     return rows.map(summary)
   }
 
+  async findByForms(formIds: string[]) {
+    const rows = await this.chats.find({ formId: { $in: formIds } }).select('userId teamId')
+    return rows.map(({ id, userId, teamId }) => ({ id, userId, teamId }))
+  }
+
   async findById(owner: AgentChatOwner, id: string) {
     const where = owned(owner, id)
     const row = where && (await this.chats.findOne(where))

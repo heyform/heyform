@@ -50,7 +50,8 @@ function fixture() {
     {
       throttler: async (...args) => charges.push(args)
     } as any,
-    modelService(fakeModel({ stream: call => reply(call) }), used)
+    modelService(fakeModel({ stream: call => reply(call) }), used),
+    null
   )
   const abort = new AbortController()
   const start = () => service.streamMissingTranslations('form', 'user', abort.signal)

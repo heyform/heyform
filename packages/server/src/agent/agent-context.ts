@@ -4,6 +4,7 @@ type StreamOptions = Parameters<NonNullable<LanguageModelMiddleware['wrapStream'
 type StreamResult = Awaited<ReturnType<StreamOptions['doStream']>>
 type Prompt = StreamOptions['params']['prompt']
 type Message = Prompt[number]
+type FilePart = Extract<Extract<Message, { role: 'user' }>['content'][number], { type: 'file' }>
 type ToolOutput = Extract<
   Extract<Message, { role: 'tool' }>['content'][number],
   { type: 'tool-result' }
@@ -30,9 +31,45 @@ const REMOVED: ToolOutput = {
 const EARLIER_REMOVED =
   '[HeyForm left out the messages before this one because the chat is long. If you need something from them, look it up again or ask the user.]'
 
+// Near the most that a model of the providers in the settings counts for an image of the size the
+// web app sends, and about what they count for a page of a PDF, which they read as text and image.
+const IMAGE_TOKENS = 4000
+const PAGE_TOKENS = 3000
+// Where a PDF doesn't show how many pages it has
+const PAGE_BYTES = 50_000
+
+const isFile = (value: any): value is FilePart =>
+  value?.type === 'file' && value.data?.type === 'data'
+
+const pageCounts = new WeakMap<Uint8Array, number>()
+
+function pagesOf(pdf: Uint8Array): number {
+  let pages = pageCounts.get(pdf)
+  if (pages === undefined) {
+    const text = Buffer.from(pdf.buffer, pdf.byteOffset, pdf.byteLength).toString('latin1')
+    const found = text.match(/\/Type\s*\/Page(?![a-zA-Z])/g)?.length
+    pages = found || Math.ceil(pdf.byteLength / PAGE_BYTES)
+    pageCounts.set(pdf, pages)
+  }
+  return pages
+}
+
+const fileTokens = ({ data, mediaType }: FilePart) =>
+  mediaType === 'application/pdf' && data.type === 'data' && typeof data.data !== 'string'
+    ? pagesOf(data.data) * PAGE_TOKENS
+    : IMAGE_TOKENS
+
 // Every model counts differently. For submissions and forms as JSON this comes out close, in any
-// language, and it's on the high side for plain text.
-const tokens = (value: unknown) => Math.ceil(Buffer.byteLength(JSON.stringify(value) ?? '') / 3)
+// language, and it's on the high side for plain text. The bytes of a file say little about it.
+function tokens(value: unknown): number {
+  let files = 0
+  const text = JSON.stringify(value, (_, item) => {
+    if (!isFile(item)) return item
+    files += fileTokens(item)
+    return undefined
+  })
+  return Math.ceil(Buffer.byteLength(text ?? '') / 3) + files
+}
 
 function mapResults(message: Message, change: (output: ToolOutput) => ToolOutput): Message {
   if (message.role !== 'tool') return message
@@ -40,6 +77,19 @@ function mapResults(message: Message, change: (output: ToolOutput) => ToolOutput
     // Errors and declined changes are short, and they stop the model from trying again.
     part.type === 'tool-result' && (part.output.type === 'json' || part.output.type === 'text')
       ? { ...part, output: change(part.output) }
+      : part
+  )
+  return { ...message, content }
+}
+
+function withoutFiles(message: Message): Message {
+  if (message.role !== 'user' || !message.content.some(isFile)) return message
+  const content = message.content.map(part =>
+    isFile(part)
+      ? {
+          type: 'text' as const,
+          text: `[The user attached ${JSON.stringify(part.filename)} here. It was left out because the chat is long. Ask for it again if you need it.]`
+        }
       : part
   )
   return { ...message, content }
@@ -59,9 +109,9 @@ function cut(output: ToolOutput, max: number): ToolOutput {
   }
 }
 
-// Leaves out the oldest parts of a chat that is too long: first what tools returned, then whole
-// questions with their replies. The last question and its reply always stay, with every tool call
-// and all thinking, as some providers refuse one without the other.
+// Leaves out the oldest parts of a chat that is too long: first what tools returned and what was
+// attached, then whole questions with their replies. The last question and its reply always stay,
+// with every tool call and all thinking, as some providers refuse one without the other.
 export function shortened(prompt: Prompt, limit: number): Prompt {
   if (tokens(prompt) <= limit) return prompt
 
@@ -72,8 +122,15 @@ export function shortened(prompt: Prompt, limit: number): Prompt {
 
   // The model hasn't read the results after its last message yet.
   const lastCall = messages.map(({ role }) => role).lastIndexOf('assistant')
+  const lastQuestion = messages.map(({ role }) => role).lastIndexOf('user')
   let left = excess()
-  for (let i = 0; i < lastCall && left > 0; i++) {
+  for (let i = 0; i < Math.max(lastCall, lastQuestion) && left > 0; i++) {
+    if (i < lastQuestion) {
+      const length = tokens(messages[i])
+      messages[i] = withoutFiles(messages[i])
+      left -= length - tokens(messages[i])
+    }
+    if (i >= lastCall) continue
     messages[i] = mapResults(messages[i], output => {
       const length = tokens(output)
       if (left <= 0 || length < MIN_REMOVED) return output

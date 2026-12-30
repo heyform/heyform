@@ -26,6 +26,8 @@ export abstract class AgentChatRepository {
     limit: number,
     formId?: string
   ): Promise<AgentChatSummary[]>
+  // Of everyone
+  abstract findByForms(formIds: string[]): Promise<(AgentChatOwner & { id: string })[]>
   abstract findById(owner: AgentChatOwner, id: string): Promise<AgentChat | null>
   abstract create(owner: AgentChatOwner, title: string, formId?: string): Promise<string>
   abstract rename(owner: AgentChatOwner, id: string, title: string): Promise<boolean>

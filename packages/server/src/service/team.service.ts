@@ -8,6 +8,7 @@ import { date, hs, nanoid, timestamp } from '@heyform-inc/utils'
 import { getTeamOwnerIds, isTeamOwner } from '@model'
 import { PERSONAL_INVITATION_SEPARATOR } from '@utils'
 
+import { deleteAgentFiles } from '../agent/agent-file-store'
 import { rethrowDeletionError } from '../database/deletion-error'
 import { AgentChatRepository } from '../repository/agent-chat/agent-chat.repository'
 import {
@@ -146,7 +147,9 @@ export class TeamService {
     try {
       const projects = await this.projectService.findAllInTeam(id)
       for (const project of projects) await this.projectService.delete(project.id)
-      return await this.repo.delete(id)
+      const deleted = await this.repo.delete(id)
+      if (deleted) await deleteAgentFiles({ teamId: id })
+      return deleted
     } catch (error) {
       rethrowDeletionError(error)
     }
@@ -232,6 +235,7 @@ export class TeamService {
   private async deleteMemberRecord(teamId: string, memberId: string): Promise<boolean> {
     const removed = await this.repo.deleteMembers(teamId, memberId)
     await this.chats.deleteAll({ teamId, userId: memberId })
+    await deleteAgentFiles({ teamId, userId: memberId })
     return removed
   }
 

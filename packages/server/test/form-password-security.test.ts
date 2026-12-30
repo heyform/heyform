@@ -10,7 +10,7 @@ async function testLazyPasswordMigrationDoesNotOverwriteConcurrentChanges() {
       return true
     }
   }
-  const service = new FormService(model as any, {} as any, {} as any, {} as any, null)
+  const service = new FormService(model as any, {} as any, {} as any, {} as any, null, null)
   const hashedPassword = '$2b$10$Zy8jFR9J4jeK9MThnBnE.OuHX6wUGu6zrICnq8Dqf0zJjFj6QJ56i'
 
   assert.strictEqual(
