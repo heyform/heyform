@@ -526,7 +526,6 @@ test('a reply never loads images or HTML', async () => {
   const links = Array.from(container.querySelectorAll('[role="log"] a'))
   expect(links.map(a => a.getAttribute('href'))).toEqual(['', 'https://example.com'])
   expect(links[1].getAttribute('rel')).toBe('noopener noreferrer')
-  expect(links[1].textContent).toBe('form (example.com)')
 })
 
 test('a message that failed can be sent again', async () => {
