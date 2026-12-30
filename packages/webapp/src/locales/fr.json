@@ -1436,7 +1436,7 @@
         "description": "Description",
         "preview": {
           "headline": "Aperçu",
-          "subHeadline": "HeyForm génère automatiquement une image <a>Open Graph</a> pour vous. Vous pouvez également <button>télécharger votre propre image</button>.",
+          "subHeadline": "<button>Importez une image</button> pour l’aperçu <a>Open Graph</a>. Sinon, HeyForm ne partage que le titre et la description. Les aperçus personnalisés sont réservés aux formulaires publiés, ouverts et sans mot de passe.",
           "uploadTitle": "Téléchargez votre propre image Open Graph",
           "uploadDescription": "Taille recommandée : 1200x630 | JPG, PNG."
         }
