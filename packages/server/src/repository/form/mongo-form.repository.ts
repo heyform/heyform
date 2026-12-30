@@ -5,6 +5,8 @@ import { Model } from 'mongoose'
 
 import { timestamp } from '@heyform-inc/utils'
 import {
+  AgentChatModel,
+  AgentChatSchema,
   FormAnalyticModel,
   FormAnalyticSchema,
   FormModel,
@@ -157,6 +159,7 @@ export class MongoFormRepository extends FormRepository {
         .deleteMany({ formId: id })
       await db.model(FormAnalyticModel.name, FormAnalyticSchema).deleteMany({ formId: id })
       await db.model(FormReportModel.name, FormReportSchema).deleteMany({ formId: id })
+      await db.model(AgentChatModel.name, AgentChatSchema).deleteMany({ formId: id })
       const result = await this.forms.deleteOne({ _id: id, purgeStarted: true })
       if (result.deletedCount) deleted = true
     }
