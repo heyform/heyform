@@ -282,10 +282,26 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
     { id: 'integration_new', apiKey: current.encrypt('api-key-2') },
     { id: 'integration_none' }
   ])
+  const formKey = new IntegrationSecrets('form-key')
+  const aiProviders = createRepository([
+    { id: 'ai_old', apiKey: old.encrypt('ai-key-1') },
+    // Saved before there was an INTEGRATION_ENCRYPTION_KEY
+    { id: 'ai_form', apiKey: formKey.encrypt('ai-key-2') },
+    { id: 'ai_new', apiKey: current.encrypt('ai-key-3') }
+  ])
+  const aiSecrets = new IntegrationSecrets(NEW_KEY, OLD_KEY, 'form-key')
 
-  const result = await reencryptIntegrationSecrets({ connections, integrations }, current)
+  const result = await reencryptIntegrationSecrets(
+    { connections, integrations, aiProviders },
+    current,
+    aiSecrets
+  )
 
-  assert.deepStrictEqual(result, { reencrypted: 2, skipped: 0, unreadable: 1 })
+  assert.deepStrictEqual(
+    aiProviders.docs.map((doc: any) => new IntegrationSecrets(NEW_KEY).decrypt(doc.apiKey)),
+    ['ai-key-1', 'ai-key-2', 'ai-key-3']
+  )
+  assert.deepStrictEqual(result, { reencrypted: 4, skipped: 0, unreadable: 1 })
 
   const moved = connections.docs[0]
   const newId = secretKeyId(NEW_KEY)
@@ -310,7 +326,11 @@ async function testReencryptionMovesEverythingToTheCurrentKey() {
 
   // Running it again finds nothing left to move
   assert.deepStrictEqual(
-    await reencryptIntegrationSecrets({ connections, integrations }, current),
+    await reencryptIntegrationSecrets(
+      { connections, integrations, aiProviders },
+      current,
+      aiSecrets
+    ),
     { reencrypted: 0, skipped: 0, unreadable: 1 }
   )
 }
@@ -322,6 +342,7 @@ async function testReencryptionSkipsValuesThatChangedMeanwhile() {
     { id: 'connection_1', tokenVersion: 2, tokens: { refreshToken: old.encrypt('r') } }
   ])
   const integrations = createRepository([{ id: 'integration_1', apiKey: old.encrypt('k') }])
+  const aiProviders = createRepository([])
   // A refresh and a key change land between the read and the write
   const readTokens = connections.listTokens
   connections.listTokens = async () => {
@@ -337,7 +358,7 @@ async function testReencryptionSkipsValuesThatChangedMeanwhile() {
   }
 
   assert.deepStrictEqual(
-    await reencryptIntegrationSecrets({ connections, integrations }, current),
+    await reencryptIntegrationSecrets({ connections, integrations, aiProviders }, current, current),
     { reencrypted: 0, skipped: 2, unreadable: 0 }
   )
   assert.strictEqual(current.decrypt(integrations.docs[0].apiKey), 'new-key', 'not overwritten')

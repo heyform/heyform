@@ -705,6 +705,50 @@
         "next": "次へ"
       }
     },
+    "aiModels": {
+      "title": "AI モデル",
+      "description": "ご自身のキーで AI プロバイダーを接続し、このワークスペースの AI 機能で使うモデルを選択してください。AI 機能が扱う内容はプロバイダーに送信されます。",
+      "default": "デフォルト",
+      "sameAsDefault": "デフォルトと同じ",
+      "features": {
+        "default": {
+          "title": "デフォルトのモデル",
+          "description": "個別のモデルがない機能すべてで使用します"
+        },
+        "forms": {
+          "title": "フォームの作成",
+          "description": "説明をもとに質問、ロジック、テーマを作成します"
+        },
+        "translations": {
+          "title": "翻訳",
+          "description": "フォームを他の言語に翻訳します"
+        }
+      },
+      "serverModel": "モデルを選択するまで、このサーバーに設定されている {{model}} を使用します。",
+      "noProvider": "AI 機能を使うには、以下からプロバイダーを接続してください。",
+      "providers": "プロバイダー",
+      "choose": "モデルを選択",
+      "search": "モデルを検索",
+      "noResults": "モデルが見つかりません",
+      "trying": "モデルを確認しています…",
+      "connected": "接続済み",
+      "connect": "接続",
+      "update": "キーを変更",
+      "remove": "削除",
+      "options": "{{provider}} のオプション",
+      "removeHeadline": "{{provider}} を削除しますか？",
+      "removeDescription": "HeyForm はキーを削除します。このプロバイダーのモデルを使用している機能は、デフォルトのモデルに戻ります。デフォルトのモデルも含まれる場合は、新しいモデルを選択してください。",
+      "custom": "その他（OpenAI 互換）",
+      "connectHeadline": "{{provider}} を接続",
+      "keyNotice": "キーは暗号化して保存され、再び表示されることはありません。",
+      "apiKey": "API キー",
+      "apiKeyRequired": "API キーを入力してください",
+      "apiKeyOptional": "サーバーがキーを必要としない場合は空のままにしてください。",
+      "getKey": "{{provider}} でキーを取得",
+      "baseUrl": "ベース URL",
+      "baseUrlDescription": "OpenAI と同じように動作する API のアドレス（例：https://api.groq.com/openai/v1）",
+      "baseUrlRequired": "ベース URL を入力してください"
+    },
     "connectedAccounts": {
       "title": "接続済みアカウント",
       "description": "統合のために接続したアカウントです。ワークスペースの全員が、どのフォームでも使えます。",

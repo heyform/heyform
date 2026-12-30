@@ -711,6 +711,50 @@
         "next": "Avanti"
       }
     },
+    "aiModels": {
+      "title": "Modelli IA",
+      "description": "Collega un fornitore di IA con la tua chiave, poi scegli il modello per le funzioni di IA di questo workspace. Il fornitore riceve i contenuti su cui lavorano queste funzioni.",
+      "default": "Predefinito",
+      "sameAsDefault": "Uguale al predefinito",
+      "features": {
+        "default": {
+          "title": "Modello predefinito",
+          "description": "Usato da tutte le funzioni senza un modello proprio"
+        },
+        "forms": {
+          "title": "Creazione di moduli",
+          "description": "Scrive domande, logica e temi in base alla tua descrizione"
+        },
+        "translations": {
+          "title": "Traduzioni",
+          "description": "Traduce i moduli in altre lingue"
+        }
+      },
+      "serverModel": "Finché non scegli un modello viene usato {{model}}, configurato su questo server.",
+      "noProvider": "Collega un fornitore qui sotto per attivare le funzioni di IA.",
+      "providers": "Fornitori",
+      "choose": "Scegli modello",
+      "search": "Cerca modelli",
+      "noResults": "Nessun modello trovato",
+      "trying": "Prova del modello in corso…",
+      "connected": "Collegato",
+      "connect": "Collega",
+      "update": "Cambia chiave",
+      "remove": "Rimuovi",
+      "options": "Opzioni di {{provider}}",
+      "removeHeadline": "Rimuovere {{provider}}?",
+      "removeDescription": "HeyForm eliminerà la chiave. Le funzioni che usano uno dei suoi modelli torneranno a quello predefinito. Se anche il predefinito è tra questi, scegline un altro.",
+      "custom": "Altro (compatibile con OpenAI)",
+      "connectHeadline": "Collega {{provider}}",
+      "keyNotice": "La chiave viene salvata cifrata e non sarà più mostrata.",
+      "apiKey": "Chiave API",
+      "apiKeyRequired": "Inserisci una chiave API",
+      "apiKeyOptional": "Lascia vuoto se il server non la richiede.",
+      "getKey": "Ottieni una chiave da {{provider}}",
+      "baseUrl": "URL di base",
+      "baseUrlDescription": "L'indirizzo di un'API che funziona come quella di OpenAI, per esempio https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Inserisci l'URL di base"
+    },
     "connectedAccounts": {
       "title": "Account collegati",
       "description": "Gli account sono collegati alle integrazioni. Chiunque faccia parte del workspace può usarli in qualsiasi modulo.",

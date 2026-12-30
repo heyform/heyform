@@ -710,6 +710,50 @@
         "next": "Next"
       }
     },
+    "aiModels": {
+      "title": "AI models",
+      "description": "Connect an AI provider with your own key, then choose the models for the AI features in this workspace. The provider receives the content those features work with.",
+      "default": "Default",
+      "sameAsDefault": "Same as the default",
+      "features": {
+        "default": {
+          "title": "Default model",
+          "description": "Used by every feature without its own model"
+        },
+        "forms": {
+          "title": "Creating forms",
+          "description": "Writes questions, logic and themes from your description"
+        },
+        "translations": {
+          "title": "Translations",
+          "description": "Translates forms into other languages"
+        }
+      },
+      "serverModel": "Using {{model}}, set up on this server, until you choose a model.",
+      "noProvider": "Connect a provider below to turn on the AI features.",
+      "providers": "Providers",
+      "choose": "Choose model",
+      "search": "Search models",
+      "noResults": "No models found",
+      "trying": "Trying the model…",
+      "connected": "Connected",
+      "connect": "Connect",
+      "update": "Change key",
+      "remove": "Remove",
+      "options": "{{provider}} options",
+      "removeHeadline": "Remove {{provider}}?",
+      "removeDescription": "HeyForm will delete its key. Features that use one of its models go back to the default. If the default is one of them, choose a new one.",
+      "custom": "Other (OpenAI-compatible)",
+      "connectHeadline": "Connect {{provider}}",
+      "keyNotice": "The key is stored encrypted and never shown again.",
+      "apiKey": "API key",
+      "apiKeyRequired": "Enter an API key",
+      "apiKeyOptional": "Leave it empty if the server doesn't need one.",
+      "getKey": "Get a key from {{provider}}",
+      "baseUrl": "Base URL",
+      "baseUrlDescription": "The address of an API that works like OpenAI's, for example https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Enter the base URL"
+    },
     "connectedAccounts": {
       "title": "Connected accounts",
       "description": "Accounts connected for integrations. Everyone in the workspace can use them on any form.",

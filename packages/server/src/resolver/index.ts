@@ -21,6 +21,7 @@ export { TeamRecentFormsResolver } from './team/team-recent-forms.resolver'
 export { CreateBrandKitResolver } from './team/create-brand-kit.resolver'
 export { UpdateBrandKitResolver } from './team/update-brand-kit.resolver'
 export { SearchTeamResolver } from './team/search-team.resolver'
+export { AISettingsResolver } from './team/ai-settings.resolver'
 
 export { ProjectsResolver } from './project/projects.resolver'
 export { DeleteProjectCodeResolver } from './project/delete-project-code.resolver'

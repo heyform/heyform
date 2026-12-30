@@ -710,6 +710,50 @@
         "next": "Nästa"
       }
     },
+    "aiModels": {
+      "title": "AI-modeller",
+      "description": "Anslut en AI-leverantör med din egen nyckel och välj sedan modell för AI-funktionerna i den här arbetsytan. Leverantören får det innehåll som funktionerna arbetar med.",
+      "default": "Standard",
+      "sameAsDefault": "Samma som standard",
+      "features": {
+        "default": {
+          "title": "Standardmodell",
+          "description": "Används av alla funktioner utan egen modell"
+        },
+        "forms": {
+          "title": "Skapa formulär",
+          "description": "Skriver frågor, logik och teman utifrån din beskrivning"
+        },
+        "translations": {
+          "title": "Översättningar",
+          "description": "Översätter formulär till andra språk"
+        }
+      },
+      "serverModel": "{{model}}, som är inställd på den här servern, används tills du väljer en modell.",
+      "noProvider": "Anslut en leverantör nedan för att slå på AI-funktionerna.",
+      "providers": "Leverantörer",
+      "choose": "Välj modell",
+      "search": "Sök modeller",
+      "noResults": "Inga modeller hittades",
+      "trying": "Testar modellen…",
+      "connected": "Ansluten",
+      "connect": "Anslut",
+      "update": "Byt nyckel",
+      "remove": "Ta bort",
+      "options": "Alternativ för {{provider}}",
+      "removeHeadline": "Ta bort {{provider}}?",
+      "removeDescription": "HeyForm raderar nyckeln. Funktioner som använder en av leverantörens modeller går tillbaka till standardmodellen. Om standardmodellen är en av dem behöver du välja en ny.",
+      "custom": "Annan (OpenAI-kompatibel)",
+      "connectHeadline": "Anslut {{provider}}",
+      "keyNotice": "Nyckeln lagras krypterad och visas aldrig igen.",
+      "apiKey": "API-nyckel",
+      "apiKeyRequired": "Ange en API-nyckel",
+      "apiKeyOptional": "Lämna tomt om servern inte behöver någon.",
+      "getKey": "Skaffa en nyckel från {{provider}}",
+      "baseUrl": "Bas-URL",
+      "baseUrlDescription": "Adressen till ett API som fungerar som OpenAI:s, till exempel https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Ange bas-URL:en"
+    },
     "connectedAccounts": {
       "title": "Anslutna konton",
       "description": "Konton som är anslutna för integrationer. Alla i arbetsytan kan använda dem i valfritt formulär.",

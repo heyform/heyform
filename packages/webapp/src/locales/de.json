@@ -705,6 +705,50 @@
         "next": "Weiter"
       }
     },
+    "aiModels": {
+      "title": "KI-Modelle",
+      "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
+      "default": "Standard",
+      "sameAsDefault": "Wie der Standard",
+      "features": {
+        "default": {
+          "title": "Standardmodell",
+          "description": "Für alle Funktionen ohne eigenes Modell"
+        },
+        "forms": {
+          "title": "Formulare erstellen",
+          "description": "Erstellt Fragen, Logik und Designs anhand einer Beschreibung"
+        },
+        "translations": {
+          "title": "Übersetzungen",
+          "description": "Übersetzt Formulare in andere Sprachen"
+        }
+      },
+      "serverModel": "Bis Sie ein Modell wählen, wird das auf diesem Server eingerichtete {{model}} verwendet.",
+      "noProvider": "Verbinden Sie unten einen Anbieter, um die KI-Funktionen zu aktivieren.",
+      "providers": "Anbieter",
+      "choose": "Modell wählen",
+      "search": "Modelle suchen",
+      "noResults": "Keine Modelle gefunden",
+      "trying": "Modell wird getestet…",
+      "connected": "Verbunden",
+      "connect": "Verbinden",
+      "update": "Schlüssel ändern",
+      "remove": "Entfernen",
+      "options": "Optionen für {{provider}}",
+      "removeHeadline": "{{provider}} entfernen?",
+      "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, nutzen danach wieder das Standardmodell. Gehört auch dieses dazu, muss ein neues ausgewählt werden.",
+      "custom": "Andere (OpenAI-kompatibel)",
+      "connectHeadline": "{{provider}} verbinden",
+      "keyNotice": "Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "apiKey": "API-Schlüssel",
+      "apiKeyRequired": "Geben Sie einen API-Schlüssel ein",
+      "apiKeyOptional": "Lassen Sie das Feld leer, wenn der Server keinen Schlüssel benötigt.",
+      "getKey": "Schlüssel bei {{provider}} erstellen",
+      "baseUrl": "Basis-URL",
+      "baseUrlDescription": "Die Adresse einer API, die wie die von OpenAI funktioniert, zum Beispiel https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Geben Sie die Basis-URL ein"
+    },
     "connectedAccounts": {
       "title": "Verbundene Konten",
       "description": "Alle Mitglieder des Arbeitsbereichs können diese Konten für Integrationen in beliebigen Formularen verwenden.",

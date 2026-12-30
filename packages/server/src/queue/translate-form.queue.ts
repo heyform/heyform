@@ -1,11 +1,10 @@
 import { Process, Processor } from '@nestjs/bull'
+import { generateText } from 'ai'
 import { Job } from 'bull'
-import { OpenAI } from 'openai'
 
-import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
 import { TranslationSource, getFormTranslationSource } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
-import { FormService } from '@service'
+import { AIModelService, FormService } from '@service'
 import {
   TRANSLATION_LANGUAGE_NAMES,
   TranslatedString,
@@ -70,7 +69,10 @@ export function chunkTranslations(
 
 @Processor('TranslateFormQueue')
 export class TranslateFormQueue extends BaseQueue {
-  constructor(private readonly formService: FormService) {
+  constructor(
+    private readonly formService: FormService,
+    private readonly aiModelService: AIModelService
+  ) {
     super()
   }
 
@@ -80,17 +82,17 @@ export class TranslateFormQueue extends BaseQueue {
   async process(job: Job<TranslateFormQueueJob>): Promise<any> {
     const { formId, language, missingOnly } = job.data
 
-    if (helper.isEmpty(OPENAI_API_KEY)) {
-      return this.logger.info(
-        `Skipped translating the form with ID ${formId}: no OpenAI API key is configured`
-      )
-    }
-
     const form = await this.formService.findById(formId)
 
     const languages = getTranslationTargetLanguages(form?.settings)
     if (!form || !languages.includes(language)) {
       return this.logger.info(`The form with ID ${formId} is not translated into ${language}`)
+    }
+
+    if (!(await this.aiModelService.isConfigured(form.teamId, 'translations'))) {
+      return this.logger.info(
+        `Skipped translating the form with ID ${formId}: no AI model is configured`
+      )
     }
 
     // The builder's latest version, which is what was just published or is about to be
@@ -106,40 +108,22 @@ export class TranslateFormQueue extends BaseQueue {
       return this.logger.info(`The form with ID ${formId} is already translated into ${language}`)
     }
 
-    const openai = new OpenAI({
-      apiKey: OPENAI_API_KEY,
-      baseURL: OPENAI_BASE_URL
-    })
+    const model = await this.aiModelService.getModel(form.teamId, 'translations')
     const strings: TranslatedString[] = []
 
     for (const chunk of chunkTranslations(pending)) {
       try {
-        const { choices } = await openai.chat.completions.create({
-          model: OPENAI_GPT_MODEL,
-          response_format: {
-            type: 'json_object'
-          },
-          temperature: 0,
-          max_tokens: 4096,
-          stream: false,
-          messages: [
-            {
-              role: 'user',
-              content: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}.${getTranslationToneInstruction(language)} Return the same JSON with the same keys, and keep all HTML tags and their attributes!`
-            },
-            {
-              role: 'user',
-              content: JSON.stringify(chunk)
-            }
-          ]
+        const { text } = await generateText({
+          model,
+          instructions: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}.${getTranslationToneInstruction(language)} Return only the same JSON with the same keys, and keep all HTML tags and their attributes!`,
+          prompt: JSON.stringify(chunk)
         })
-        const content = choices?.[0]?.message?.content
 
-        if (!helper.isValid(content)) {
+        if (!helper.isValid(text)) {
           continue
         }
 
-        getReturnedTranslations(chunk, parseAIJson(content!)).forEach(string => {
+        getReturnedTranslations(chunk, parseAIJson(text)).forEach(string => {
           try {
             const value = toStoredTranslation(string.key, string.value)
 

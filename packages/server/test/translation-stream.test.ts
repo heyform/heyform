@@ -1,10 +1,14 @@
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
-import { Completions } from 'openai/resources/chat/completions'
 
 import { FormService } from '../src/service/form.service'
+import { fakeModel, modelService } from './ai-model'
 
-const environments = require('@environments')
+type Reply = Parameters<typeof fakeModel>[0]['stream']
+
+const used: string[] = []
+let reply: Reply
+
 const draft = {
   id: 'q',
   kind: FieldKindEnum.MULTIPLE_CHOICE,
@@ -39,37 +43,39 @@ function fixture() {
       return { acknowledged: true, matchedCount: 1 }
     }
   }
-  const service = new FormService(model as any, null, null, {
-    throttler: async (...args) => charges.push(args)
-  } as any)
+  const service = new FormService(
+    model as any,
+    null,
+    null,
+    {
+      throttler: async (...args) => charges.push(args)
+    } as any,
+    modelService(fakeModel({ stream: call => reply(call) }), used)
+  )
   const abort = new AbortController()
   const start = () => service.streamMissingTranslations('form', 'user', abort.signal)
   return { form, model, charges, writes, service, abort, start }
 }
 
-function delta(content: string, finish_reason: string | null = null) {
-  return { choices: [{ delta: { content }, finish_reason }] }
-}
-
 async function testIncrementalMatchedWrites() {
-  const { start, abort, writes, model, charges } = fixture()
+  const { start, writes, model, charges } = fixture()
   const requests = []
-  let readingSecond = false
-  Completions.prototype.create = (async (body, options) => {
-    assert.strictEqual(body.stream, true)
-    assert.strictEqual(options.signal, abort.signal)
-    const cells = JSON.parse(body.messages[1].content)
+  // Held back until the first translation has come through
+  let sendRest: () => void
+  const rest = new Promise<void>(resolve => (sendRest = resolve))
+  reply = ({ prompt }) => {
+    const cells = JSON.parse(prompt)
     requests.push(cells)
     if (requests.length === 1) {
       return (async function* () {
-        yield delta('{"index":0,"val')
-        yield delta('ue":"<b>Fruit</b>"}\r\n{"ind')
-        readingSecond = true
-        yield delta('ex":1,"value":"Pomme"}', 'stop')
+        yield ['{"index":0,"val']
+        yield ['ue":"<b>Fruit</b>"}\r\n{"ind']
+        await rest
+        yield ['ex":1,"value":"Pomme"}', 'stop']
       })()
     }
-    return [delta('{"index":0,"value":" Mela "}\n', 'stop')]
-  }) as any
+    return [['{"index":0,"value":" Mela "}\n', 'stop']]
+  }
 
   const update = model.writeTranslations
   model.writeTranslations = async (id, language, changes) => {
@@ -86,8 +92,8 @@ async function testIncrementalMatchedWrites() {
     source: 'Fruit',
     value: '<b>Fruit</b>'
   })
-  assert.strictEqual(readingSecond, false)
   assert.strictEqual(writes.length, 1)
+  sendRest()
   assert.equal(writes[0].language, 'fr')
   assert.ok(Array.isArray(writes[0].changes[0].value))
   assert.deepEqual(writes[0].changes[0].path, ['q', 'title'])
@@ -114,21 +120,16 @@ async function testIncrementalMatchedWrites() {
 async function testPartialFailureAndRetry() {
   const { start, form, writes } = fixture()
   form.settings.languages = ['fr']
-  Completions.prototype.create = (async () => [
-    delta('{"index":1,"value":"Pomme"}\n'),
-    delta('', 'length')
-  ]) as any
+  reply = () => [['{"index":1,"value":"Pomme"}\n'], ['', 'length']]
   const stream = start()
   assert.strictEqual((await stream.next()).value.value, 'Pomme')
   await assert.rejects(stream.next(), /incomplete/)
   assert.strictEqual(writes.length, 1)
   form.translations.get('fr').q.choices.a = 'Pomme'
-  Completions.prototype.create = (async body => {
-    assert.deepStrictEqual(JSON.parse(body.messages[1].content), [
-      { index: 0, key: 'title', source: 'Fruit' }
-    ])
-    return [delta('{"index":0,"value":"Fruit"}', 'stop')]
-  }) as any
+  reply = ({ prompt }) => {
+    assert.deepStrictEqual(JSON.parse(prompt), [{ index: 0, key: 'title', source: 'Fruit' }])
+    return [['{"index":0,"value":"Fruit"}', 'stop']]
+  }
   const retry = start()
   assert.strictEqual((await retry.next()).value.value, 'Fruit')
   assert.strictEqual((await retry.next()).done, true)
@@ -144,14 +145,12 @@ async function testInvalidReplies() {
     '{"index":0,"value":false}'
   ]) {
     const { start, writes } = fixture()
-    Completions.prototype.create = (async () => [delta(content, 'stop')]) as any
+    reply = () => [[content, 'stop']]
     await assert.rejects(start().next())
     assert.strictEqual(writes.length, 0)
   }
   const { start, writes } = fixture()
-  Completions.prototype.create = (async () => [
-    delta('{"index":1,"value":"Pomme"}\n{"index":1,"value":"Duplicate"}', 'stop')
-  ]) as any
+  reply = () => [['{"index":1,"value":"Pomme"}\n{"index":1,"value":"Duplicate"}', 'stop']]
   const stream = start()
   await stream.next()
   await assert.rejects(stream.next(), /Invalid translation record/)
@@ -161,14 +160,14 @@ async function testInvalidReplies() {
 async function testAbortAndBudget() {
   const { start, abort, writes, service, form, charges } = fixture()
   let requests = 0
-  Completions.prototype.create = (async (_, options) => {
+  reply = ({ signal }) => {
     requests++
     return (async function* () {
-      yield delta('{"index":0,"value":"Fruit"}\n')
-      assert.strictEqual(options.signal.aborted, true)
-      yield delta('{"index":1,"value":"Pomme"}', 'stop')
+      yield ['{"index":0,"value":"Fruit"}\n']
+      assert.strictEqual(signal.aborted, true)
+      yield ['{"index":1,"value":"Pomme"}', 'stop']
     })()
-  }) as any
+  }
   const stream = start()
   await stream.next()
   abort.abort()
@@ -192,18 +191,11 @@ async function testAbortAndBudget() {
 }
 
 async function run() {
-  const original = Completions.prototype.create
-  const apiKey = environments.OPENAI_API_KEY
-  try {
-    environments.OPENAI_API_KEY = 'unit-test'
-    await testIncrementalMatchedWrites()
-    await testPartialFailureAndRetry()
-    await testInvalidReplies()
-    await testAbortAndBudget()
-  } finally {
-    Completions.prototype.create = original
-    environments.OPENAI_API_KEY = apiKey
-  }
+  await testIncrementalMatchedWrites()
+  await testPartialFailureAndRetry()
+  await testInvalidReplies()
+  await testAbortAndBudget()
+  assert.deepStrictEqual([...new Set(used)], ['translations'])
 }
 
 run().catch(error => {

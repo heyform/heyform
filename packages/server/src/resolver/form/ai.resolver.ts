@@ -6,6 +6,7 @@ import {
 } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, InternalServerErrorException, UseGuards } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
+import { generateText } from 'ai'
 
 import { normalizeAIFields } from '../../utils/ai-fields'
 import {
@@ -24,7 +25,7 @@ import { GqlThrottlerGuard } from '@guard'
 import { helper, ms, parseJson } from '@heyform-inc/utils'
 import { FormModel, TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { FormService, OpenAIService, RedisService } from '@service'
+import { AIModelService, FormService, RedisService } from '@service'
 import { Logger, parseAIJson } from '@utils'
 import { GraphQLJSONObject } from 'graphql-type-json'
 
@@ -59,7 +60,7 @@ export class AIResolver {
   private readonly logger = new Logger(AIResolver.name)
 
   constructor(
-    private readonly openAIService: OpenAIService,
+    private readonly aiModelService: AIModelService,
     private readonly formService: FormService,
     private readonly redisService: RedisService
   ) {}
@@ -78,6 +79,7 @@ export class AIResolver {
     await this.enforceAIUsageLimits(team.id, user.id)
 
     const json = await this.createAIJson<AIFormResult>(
+      team.id,
       createFormPrompt(input.topic, input.reference),
       'Failed to generate question object'
     )
@@ -130,6 +132,7 @@ export class AIResolver {
     await this.enforceAIUsageLimits(team.id, user.id)
 
     const fields = await this.createAIJson<Record<string, unknown>[]>(
+      team.id,
       createFieldsPrompt(form.name, parseJson(form._drafts), input.prompt),
       'Failed to create fields'
     )
@@ -156,6 +159,7 @@ export class AIResolver {
     await this.enforceAIUsageLimits(team.id, user.id)
 
     const logics = await this.createAIJson<Record<string, unknown>[]>(
+      team.id,
       createLogicsPrompt(parseJson(form._drafts), form.draftLogics ?? form.logics, input.prompt),
       'Failed to generate logics'
     )
@@ -187,6 +191,7 @@ export class AIResolver {
     await this.enforceAIUsageLimits(team.id, user.id)
 
     const theme = await this.createAIJson<Record<string, unknown>>(
+      team.id,
       createThemePrompt(input.theme, input.prompt),
       'Failed to create theme'
     )
@@ -224,25 +229,25 @@ export class AIResolver {
     )
   }
 
-  private async createAIJson<T>(prompt: string, errorMessage: string): Promise<T> {
-    const result = await this.openAIService.chatCompletion({
-      messages: [
-        {
-          role: 'user',
-          content: prompt
-        }
-      ]
-    })
-    const content = result.choices[0]?.message?.content
+  private async createAIJson<T>(teamId: string, prompt: string, errorMessage: string): Promise<T> {
+    const model = await this.aiModelService.getModel(teamId, 'forms')
+    let text: string
 
-    this.logger.info(content)
+    try {
+      ;({ text } = await generateText({ model, prompt }))
+    } catch (error) {
+      this.logger.error(error)
+      throw new BadRequestException('The AI provider returned an error')
+    }
 
-    if (helper.isEmpty(content)) {
+    this.logger.info(text)
+
+    if (helper.isEmpty(text)) {
       throw new InternalServerErrorException(errorMessage)
     }
 
     try {
-      return parseAIJson<T>(content)
+      return parseAIJson<T>(text)
     } catch (error) {
       this.logger.error(error)
       throw new InternalServerErrorException(errorMessage)

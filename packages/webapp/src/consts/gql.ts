@@ -1627,3 +1627,63 @@ export const VERIFY_FORM_PASSWORD_GQL = gql`
     verifyFormPassword(input: $input)
   }
 `
+
+export const AI_SETTINGS_GQL = gql`
+  query aiSettings($input: TeamDetailInput!) {
+    aiSettings(input: $input) {
+      providers {
+        id
+        name
+        keyUrl
+        needsBaseUrl
+        connected
+        baseUrl
+      }
+      models {
+        feature
+        provider
+        modelId
+        modelName
+      }
+      serverModelName
+    }
+  }
+`
+
+export const AI_MODELS_GQL = gql`
+  query aiModels($input: TeamDetailInput!) {
+    aiModels(input: $input) {
+      provider
+      models {
+        id
+        name
+        maker
+      }
+      error
+    }
+  }
+`
+
+export const CONNECT_AI_PROVIDER_GQL = gql`
+  mutation connectAIProvider($input: ConnectAIProviderInput!) {
+    connectAIProvider(input: $input)
+  }
+`
+
+export const DISCONNECT_AI_PROVIDER_GQL = gql`
+  mutation disconnectAIProvider($input: AIProviderInput!) {
+    disconnectAIProvider(input: $input)
+  }
+`
+
+export const SELECT_AI_MODEL_GQL = gql`
+  mutation selectAIModel($input: SelectAIModelInput!) {
+    selectAIModel(input: $input)
+  }
+`
+
+export const RESET_AI_MODEL_GQL = gql`
+  mutation resetAIModel($input: ResetAIModelInput!) {
+    resetAIModel(input: $input)
+  }
+`

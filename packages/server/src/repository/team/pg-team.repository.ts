@@ -7,6 +7,8 @@ import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
 import {
+  aiModels,
+  aiProviders,
   apiKeyWorkspaces,
   brandKits,
   integrationConnections,
@@ -166,6 +168,8 @@ export class PgTeamRepository extends TeamRepository {
     if (!id) return false
     const removed = await this.db.transaction(async tx => {
       await tx.delete(brandKits).where(eq(brandKits.teamId, id))
+      await tx.delete(aiModels).where(eq(aiModels.teamId, id))
+      await tx.delete(aiProviders).where(eq(aiProviders.teamId, id))
       await tx.delete(integrationConnections).where(eq(integrationConnections.teamId, id))
       await tx.delete(apiKeyWorkspaces).where(eq(apiKeyWorkspaces.workspaceId, id))
       await tx.delete(teamInvitations).where(eq(teamInvitations.teamId, id))

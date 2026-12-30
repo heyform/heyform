@@ -26,6 +26,11 @@
     "test:repository": "ts-node --transpile-only -r tsconfig-paths/register test/repository/run.ts"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.128",
+    "@ai-sdk/google": "4.0.149",
+    "@ai-sdk/mistral": "4.0.107",
+    "@ai-sdk/openai": "4.0.144",
+    "@ai-sdk/openai-compatible": "3.0.112",
     "@apollo/server": "5.5.4",
     "@as-integrations/express5": "1.1.2",
     "@aws-sdk/client-s3": "3.846.0",
@@ -45,6 +50,7 @@
     "@nestjs/schedule": "12.0.4",
     "@nestjs/throttler": "6.8.0",
     "@svtslv/nestjs-ioredis": "1.0.2",
+    "ai": "7.1.20",
     "akismet-api": "6.0.0",
     "axios": "1.22.0",
     "bcrypt": "6.0.0",
@@ -75,7 +81,6 @@
     "multer": "2.5.0",
     "mysql2": "3.27.0",
     "nodemailer": "10.6.7",
-    "openai": "4.38.2",
     "openid-client": "6.8.7",
     "pg": "8.23.1",
     "raw-body": "2.4.1",
@@ -87,6 +92,7 @@
     "ts-node": "10.9.2",
     "tsconfig-paths": "3.9.0",
     "typescript": "5.9.3",
+    "undici": "7.29.1",
     "validator": "13.15.35",
     "which-browser": "0.5.1",
     "zod": "4.6.7"

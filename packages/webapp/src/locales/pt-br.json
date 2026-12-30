@@ -711,6 +711,50 @@
         "next": "Próximo"
       }
     },
+    "aiModels": {
+      "title": "Modelos de IA",
+      "description": "Conecte um provedor de IA com sua própria chave e escolha o modelo para os recursos de IA deste espaço de trabalho. O provedor recebe o conteúdo com que esses recursos trabalham.",
+      "default": "Padrão",
+      "sameAsDefault": "Igual ao padrão",
+      "features": {
+        "default": {
+          "title": "Modelo padrão",
+          "description": "Usado por todos os recursos sem modelo próprio"
+        },
+        "forms": {
+          "title": "Criação de formulários",
+          "description": "Escreve perguntas, lógica e temas a partir da sua descrição"
+        },
+        "translations": {
+          "title": "Traduções",
+          "description": "Traduz formulários para outros idiomas"
+        }
+      },
+      "serverModel": "{{model}}, configurado neste servidor, será usado até você escolher um modelo.",
+      "noProvider": "Conecte um provedor abaixo para ativar os recursos de IA.",
+      "providers": "Provedores",
+      "choose": "Escolher modelo",
+      "search": "Buscar modelos",
+      "noResults": "Nenhum modelo encontrado",
+      "trying": "Testando o modelo…",
+      "connected": "Conectado",
+      "connect": "Conectar",
+      "update": "Trocar chave",
+      "remove": "Remover",
+      "options": "Opções de {{provider}}",
+      "removeHeadline": "Remover {{provider}}?",
+      "removeDescription": "O HeyForm excluirá a chave. Os recursos que usam um dos modelos desse provedor voltarão ao padrão. Se o padrão for um deles, escolha outro.",
+      "custom": "Outro (compatível com OpenAI)",
+      "connectHeadline": "Conectar {{provider}}",
+      "keyNotice": "A chave é armazenada criptografada e não será exibida novamente.",
+      "apiKey": "Chave de API",
+      "apiKeyRequired": "Insira uma chave de API",
+      "apiKeyOptional": "Deixe em branco se o servidor não precisar de uma.",
+      "getKey": "Obter uma chave no {{provider}}",
+      "baseUrl": "URL base",
+      "baseUrlDescription": "O endereço de uma API que funcione como a da OpenAI, por exemplo https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Insira a URL base"
+    },
     "connectedAccounts": {
       "title": "Contas conectadas",
       "description": "Contas conectadas para uso em integrações. Todos no espaço de trabalho podem usá-las em qualquer formulário.",

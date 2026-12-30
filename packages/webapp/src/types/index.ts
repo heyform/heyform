@@ -6,6 +6,8 @@ import {
   ThemeSettings
 } from '@heyform-inc/shared-types-enums'
 
+export * from './ai'
+
 export interface SubmissionType extends SubmissionModel {
   pseudonymId?: string
 }
