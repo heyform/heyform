@@ -44,10 +44,23 @@ function clientError(error: unknown, { provider, modelId }: AgentToolContext): E
   return safe
 }
 
+// Large results are cut so they fit the model.
+export function limited(value: unknown): unknown {
+  const output = JSON.stringify(value) ?? 'null'
+  return output.length > MAX_OUTPUT_LENGTH
+    ? {
+        truncated: true,
+        note: 'The result was cut off. Ask for less, for example with a lower limit.',
+        content: output.slice(0, MAX_OUTPUT_LENGTH)
+      }
+    : JSON.parse(output)
+}
+
 export function agentTools(
   api: RestApiService,
   context: AgentToolContext,
-  parts: UIMessage['parts']
+  parts: UIMessage['parts'],
+  tools: ApiTool[] = AGENT_TOOLS
 ): ToolSet {
   const executed = new Set<string>()
   let additions = 0
@@ -55,11 +68,11 @@ export function agentTools(
     if (!isToolUIPart(part) || (part.state !== 'output-available' && part.state !== 'output-error'))
       continue
     executed.add(part.toolCallId)
-    if (AGENT_TOOLS.some(tool => tool.additive && tool.name === getToolName(part))) additions++
+    if (tools.some(tool => tool.additive && tool.name === getToolName(part))) additions++
   }
 
   return Object.fromEntries(
-    AGENT_TOOLS.map(({ name, description, input, run, readOnly, additive }) => [
+    tools.map(({ name, description, input, run, readOnly, additive }) => [
       name,
       tool({
         description,
@@ -76,14 +89,7 @@ export function agentTools(
                   `Limit of ${MAX_ADDITIONS} additions per reply reached. Stop adding items.`
                 )
             }
-            const output = JSON.stringify(await run(api, await context.principal(), args))
-            return output.length > MAX_OUTPUT_LENGTH
-              ? {
-                  truncated: true,
-                  note: 'The result was cut off. Ask for less, for example with a lower limit.',
-                  content: output.slice(0, MAX_OUTPUT_LENGTH)
-                }
-              : JSON.parse(output)
+            return limited(await run(api, await context.principal(), args))
           } catch (error) {
             throw clientError(error, context)
           }
@@ -131,13 +137,20 @@ export async function describeTarget(
   return (await api.getWorkspace(principal, args.workspaceId)).name
 }
 
-export function agentApprovals(api: RestApiService, context: AgentToolContext) {
+// In the builder the model doesn't name the form, as the chat is about one.
+export function agentApprovals(
+  api: RestApiService,
+  context: AgentToolContext,
+  tools: ApiTool[] = AGENT_TOOLS,
+  formId?: string
+) {
   return Object.fromEntries(
-    AGENT_TOOLS.filter(needsApproval).map(({ name }) => [
+    tools.filter(needsApproval).map(({ name }) => [
       name,
       async (args: any) => {
         try {
-          const reason = await describeTarget(api, await context.principal(), args)
+          const target = formId ? { formId } : args
+          const reason = await describeTarget(api, await context.principal(), target)
           return { type: 'user-approval' as const, reason }
         } catch (error) {
           // Nobody can approve a change they can't identify.

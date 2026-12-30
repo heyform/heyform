@@ -79,7 +79,7 @@ export default function Question() {
       {/* Settings */}
       <div className="border-accent-light mb-4 border-b pb-4">
         <div className="text-sm/6 font-medium">{t('form.builder.settings.title')}</div>
-        <Settings field={state.currentField} />
+        <Settings key={state.fieldRevision} field={state.currentField} />
       </div>
 
       {/* Cover layout */}

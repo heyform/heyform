@@ -21,8 +21,9 @@ import { Logger } from '@utils'
 
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
 import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
-import { agentInstructions } from './agent-prompt'
+import { agentInstructions, builderInstructions } from './agent-prompt'
 import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
+import { BROWSER_TOOLS, READ_ONLY_TOOLS, builderTools, formTools } from './builder-tools'
 
 const USER_HOURLY_LIMIT = 60
 const TEAM_HOURLY_LIMIT = 300
@@ -30,7 +31,6 @@ const MAX_STEPS = 20
 const MAX_DURATION = '10m'
 
 const APPROVAL_REQUIRED = new Set(AGENT_TOOLS.filter(needsApproval).map(tool => tool.name))
-const READ_ONLY = new Set(AGENT_TOOLS.filter(tool => tool.readOnly).map(tool => tool.name))
 
 // Drops what older replies thought and looked up. The current one stays whole, also while it
 // waits for approval: some providers refuse a tool call without the thinking that led to it.
@@ -95,11 +95,14 @@ export class AgentService {
     }
 
     chatId = chatId.toLowerCase()
+    // One message in the builder takes several requests, as its tools run in the browser
+    const { text, approvals, results } = (input ?? {}) as Record<string, unknown>
+    const hasOnlyResults = !!results && text === undefined && approvals === undefined
     await this.redis.withLock(
       `agent:chat:${chatId}`,
       '30s',
       async () => {
-        const { messages: history } = await this.chats.findById(owner, chatId)
+        const { messages: history, formId } = await this.chats.findById(owner, chatId)
         const messages = nextMessages(history, input)
         const picked = pickedModel(messages, input)
         const chosen = await this.models.chatModel(teamId, 'agent', picked.model)
@@ -117,11 +120,16 @@ export class AgentService {
           )
 
         const principal = () => this.keys.sessionPrincipal(userId, teamId)
-        await principal()
+        const current = await principal()
+        // Fails when the person can't open the form anymore
+        const form = formId && (await this.api.getForm(current, formId))
+        const tools = formId ? formTools(formId) : AGENT_TOOLS
         const context = { principal, provider: chosen.provider, modelId: chosen.modelId }
-        if (!continued) {
-          await this.redis.throttler(`agent:user:${userId}`, USER_HOURLY_LIMIT, '1h')
-          await this.redis.throttler(`agent:team:${teamId}`, TEAM_HOURLY_LIMIT, '1h')
+        // Results can be sent again when the model failed, which the step limit doesn't count
+        if (!continued || hasOnlyResults) {
+          const [kind, factor] = hasOnlyResults ? ['agent:results', MAX_STEPS] : ['agent', 1]
+          await this.redis.throttler(`${kind}:user:${userId}`, USER_HOURLY_LIMIT * factor, '1h')
+          await this.redis.throttler(`${kind}:team:${teamId}`, TEAM_HOURLY_LIMIT * factor, '1h')
         }
         // Persist the approval before executing it. Never run a change if the chat disappeared.
         if (!(await this.chats.saveMessages(owner, chatId, messages)))
@@ -141,12 +149,20 @@ export class AgentService {
         const result = streamText({
           model: chosen.model,
           reasoning: effort,
-          instructions: agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
+          instructions: form
+            ? builderInstructions(form.name)
+            : agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
           messages: pruned(
             await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
           ),
-          tools: agentTools(this.api, context, last.parts),
-          toolApproval: agentApprovals(this.api, context),
+          tools: {
+            ...agentTools(this.api, context, last.parts, tools),
+            ...(form && builderTools)
+          },
+          toolApproval: agentApprovals(this.api, context, tools, formId),
+          // Nothing carries on after the last step in the builder, so the model has to wrap up
+          prepareStep: ({ stepNumber }) =>
+            form && stepNumber >= remainingSteps - 1 ? { toolChoice: 'none' } : undefined,
           // The others cache the instructions and tools without being asked
           providerOptions: {
             ...chosen.providerOptions,
@@ -187,8 +203,11 @@ export class AgentService {
             messageMetadata: ({ part }) => {
               if (part.type === 'start') return { ...metadata }
               if (part.type === 'finish') return finished()
-              if (part.type !== 'tool-result') return
-              if (READ_ONLY.has(part.toolName)) return
+              // The builder runs a tool as soon as it's called, and may never send the result
+              const hasRun =
+                part.type === 'tool-result' ||
+                (part.type === 'tool-call' && BROWSER_TOOLS.has(part.toolName))
+              if (!hasRun || READ_ONLY_TOOLS.has(part.toolName)) return
               metadata.changed = true
               return { ...metadata }
             },
@@ -203,7 +222,8 @@ export class AgentService {
         )
         await save
       },
-      0
+      // The request before this one may still be letting go of the lock
+      hasOnlyResults ? undefined : 0
     )
   }
 }
