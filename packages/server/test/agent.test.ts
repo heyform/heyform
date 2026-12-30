@@ -1212,6 +1212,15 @@ async function goesOnAfterARefusedFile() {
     assert.equal(questionsIn(agent.prompts[1])[0].content[0].type, 'file')
   }
 
+  // Trying again can fail for another reason, which doesn't make the file any better.
+  const busy = Object.assign(refusal(529), { isRetryable: true })
+  const unlucky = setup([{ error: refusal(400) }, { error: busy }, { text: 'Hello.' }])
+  const again = { text: 'Look', files: [await attachPng()] }
+  await unlucky.send(again)
+  await unlucky.send(again)
+  await unlucky.send({ text: 'Hello?' })
+  assert.match(JSON.stringify(questionsIn(unlucky.prompts[2])[0]), /so it was left out/)
+
   // Trying again after a refusal can work, and then the file stays.
   const agent = setup([{ error: refusal(400) }, { text: 'Seen.' }, { text: 'Yes.' }])
   const input = { text: 'Look', files: [await attachPng()] }

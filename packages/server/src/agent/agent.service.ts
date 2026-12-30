@@ -128,9 +128,8 @@ export class AgentService {
       async () => {
         const { id, messages: history, formId } = await this.chats.findById(owner, chatId)
         const chatFiles = new ChatFiles({ ...owner, chatId: id })
-        const messages = withFreshQuestion(
-          nextMessages(history, input, await chatFiles.parts(files))
-        )
+        const asked = nextMessages(history, input, await chatFiles.parts(files))
+        const messages = withFreshQuestion(asked)
         const picked = pickedModel(messages, input)
         const chosen = await this.models.chatModel(teamId, 'agent', picked.model)
         const effort = chosen.efforts.find(effort => effort === picked.effort)
@@ -161,7 +160,8 @@ export class AgentService {
           await this.redis.throttler(`${kind}:team:${teamId}`, TEAM_HOURLY_LIMIT * factor, '1h')
         }
         // Persist the approval before executing it. Never run a change if the chat disappeared.
-        if (!(await this.chats.saveMessages(owner, chatId, messages)))
+        // A question that was refused stays marked until it gets a reply.
+        if (!(await this.chats.saveMessages(owner, chatId, asked)))
           throw new BadRequestException('Chat not found')
 
         let refused = false
