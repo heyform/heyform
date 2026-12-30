@@ -104,6 +104,7 @@ const WorkspaceSidebarComponent = () => {
                 to={`/workspace/${workspaceId}/settings`}
                 icon={IconSettings}
                 label={t('settings.title')}
+                end={false}
               />
             </>
           )}

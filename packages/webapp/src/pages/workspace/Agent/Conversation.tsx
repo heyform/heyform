@@ -1,16 +1,69 @@
 import { useChat } from '@ai-sdk/react'
 import { useUpdateEffect } from 'ahooks'
-import { isToolUIPart } from 'ai'
+import { getToolName, isToolUIPart } from 'ai'
 import { FC, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentModel } from './models'
+import { translateAIError } from '@/utils/ai-errors'
 
 import { Button } from '@/components'
 
 import { Composer } from './Composer'
 import { Approval, Message } from './Message'
-import { type AgentChat, canRetry, getErrorMessage, isBusy, retry } from './chat'
+import {
+  type AgentChat,
+  type AgentMessage,
+  type AgentToolPart,
+  canRetry,
+  getErrorMessage,
+  isBusy,
+  retry
+} from './chat'
+
+// Finds the last known snapshot of this form's questions in the chat so approval cards only show changes.
+function findPreviousDrafts(messages: AgentMessage[], target: AgentToolPart): AnyMap[] | undefined {
+  const toolName = getToolName(target)
+  if (toolName !== 'update_form_drafts' && toolName !== 'publish_form') return undefined
+  const formId = (target.input as AnyMap | undefined)?.formId
+  if (typeof formId !== 'string') return undefined
+
+  let seenTarget = false
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const parts = messages[i].parts
+    for (let j = parts.length - 1; j >= 0; j--) {
+      const part = parts[j]
+      if (!isToolUIPart(part)) continue
+      if (part.toolCallId === target.toolCallId) {
+        seenTarget = true
+        continue
+      }
+      if (!seenTarget || part.state !== 'output-available') continue
+
+      const name = getToolName(part)
+      const output = part.output as AnyMap | undefined
+      const input = part.input as AnyMap | undefined
+
+      if (toolName === 'update_form_drafts') {
+        if (
+          (name === 'update_form_drafts' || name === 'get_form') &&
+          output?.id === formId &&
+          Array.isArray(output?.drafts)
+        ) {
+          return output.drafts
+        }
+      } else {
+        if (name === 'publish_form' && input?.formId === formId && Array.isArray(input?.drafts)) {
+          return input.drafts
+        }
+        if (name === 'get_form' && output?.id === formId && Array.isArray(output?.fields)) {
+          return output.fields
+        }
+      }
+    }
+  }
+  return undefined
+}
 
 interface ConversationProps {
   chat: AgentChat
@@ -31,6 +84,10 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
   const approvals = busy
     ? []
     : (last?.parts ?? []).filter(isToolUIPart).filter(part => part.state === 'approval-requested')
+
+  const bulkApprovals = approvals.filter(
+    part => !/^(invite_members$|(?:delete|remove|trash|purge)_)/.test(getToolName(part))
+  )
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const isAtBottomRef = useRef(true)
@@ -61,7 +118,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
   }
 
   function approveAll() {
-    approvals.forEach(({ approval }) =>
+    bulkApprovals.forEach(({ approval }) =>
       addToolApprovalResponse({ id: approval.id, approved: true })
     )
   }
@@ -99,13 +156,14 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
                   <Approval
                     key={part.toolCallId}
                     part={part}
+                    previousDrafts={findPreviousDrafts(messages, part)}
                     onAnswer={approved =>
                       addToolApprovalResponse({ id: part.approval.id, approved })
                     }
                   />
                 ))}
               </ul>
-              {approvals.length > 1 && (
+              {approvals.length > 1 && bulkApprovals.length > 0 && (
                 <div className="border-accent-light border-t p-4">
                   <Button.Ghost size="sm" onClick={approveAll}>
                     {t('agent.approveAll')}
@@ -117,7 +175,9 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
 
           {error && !busy && (
             <div className="text-error flex items-center gap-3 text-sm/6" role="alert">
-              <span className="min-w-0 break-words">{getErrorMessage(error)}</span>
+              <span className="min-w-0 break-words">
+                {translateAIError(getErrorMessage(error))}
+              </span>
               {canRetry({ messages }) && (
                 <Button.Ghost size="sm" onClick={() => retry(chat, model.body)}>
                   {t('components.error.retry')}

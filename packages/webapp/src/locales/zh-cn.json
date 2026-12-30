@@ -613,7 +613,7 @@
     "evening": "晚上好，{{name}}",
     "overview": "概览",
     "forms": "表单",
-    "submission": "提交",
+    "submission": "提交记录",
     "resetsOn": "将于 {{date}} 重置",
     "members": "成员",
     "storage": "存储空间",
@@ -631,6 +631,37 @@
       "placeholder": "搜索表单和帮助文档",
       "emptyState": "未找到结果。"
     }
+  },
+  "aiErrors": {
+    "unknownProvider": "未知的 AI 服务商",
+    "unreadableKey": "无法读取已保存的 AI 服务商密钥，请重新输入。",
+    "invalidBaseUrl": "请输入有效的接口地址（Base URL）",
+    "chooseModel": "请先在工作空间设置中选择 AI 模型",
+    "modelUnavailable": "此模型已不可用，请选择其他模型。",
+    "noUsableModels": "此密钥下没有 HeyForm 可用的模型",
+    "connectProvider": "请先连接此 AI 服务商",
+    "noModelList": "此地址未提供模型列表",
+    "providerUnavailable": "暂时无法连接此服务商",
+    "chatNotFound": "未找到对话",
+    "noReply": "没有可重新生成的回复",
+    "replyChanged": "此回复已执行更改，无法重新生成",
+    "invalidApprovals": "批准信息无效",
+    "noPendingChange": "没有待批准的更改",
+    "chatFull": "此对话已满，请新建对话。",
+    "projectNotFound": "未找到项目",
+    "providerStatus": "服务商返回了状态码 {{status}}",
+    "messageLength": "消息长度须为 1 至 {{max}} 个字符",
+    "modelFailed": "模型测试失败：{{reason}}",
+    "modelError": "{{model}} 返回错误：{{reason}}",
+    "retryModel": "{{model}} 返回错误，请重试或选择其他模型。",
+    "settingsForbidden": "您没有权限修改工作空间设置",
+    "toolsUnsupported": "此模型不支持工具调用",
+    "outcomeUnknown": "执行结果未知，请勿重复此更改。",
+    "replyLimit": "本次回复已达到上限。请发送新消息以继续。",
+    "alreadyAttempted": "已尝试执行此更改",
+    "additionLimit": "本次回复已达到新增 10 项的上限，无法继续添加。",
+    "questionNotFound": "未找到问题",
+    "reenterKey": "地址已更改，请重新输入 API 密钥"
   },
   "agent": {
     "title": "智能体",
@@ -655,7 +686,7 @@
       "low": "低",
       "medium": "中",
       "high": "高",
-      "xhigh": "很高",
+      "xhigh": "极高",
       "max": "最高"
     },
     "noModel": {
@@ -673,9 +704,14 @@
     "approveAll": "全部批准",
     "decline": "拒绝",
     "declined": "已拒绝",
+    "changes": {
+      "added": "新增",
+      "edited": "已修改",
+      "removed": "已删除"
+    },
     "suggestions": {
-      "submissions": "本月哪些表单收到的提交最多？",
-      "feedback": "总结一下最近的提交中大家写了什么",
+      "submissions": "本月哪些表单收到的提交记录最多？",
+      "feedback": "总结一下最近的提交记录中大家写了什么",
       "completion": "哪些表单经常没有填完就被放弃？"
     },
     "rename": {
@@ -704,6 +740,8 @@
       "rename_form": "重命名表单",
       "duplicate_form": "复制表单",
       "move_form": "移动表单",
+      "update_form_drafts": "编辑题目",
+      "publish_form": "发布表单",
       "unpublish_form": "取消发布表单",
       "set_form_availability": "开启或关闭表单",
       "update_form_settings": "更改表单设置",
@@ -714,10 +752,10 @@
       "restore_form": "恢复表单",
       "get_form_analytics": "读取表单分析",
       "get_form_report": "读取表单报告",
-      "list_submissions": "查阅提交",
-      "get_submission": "读取提交",
-      "update_submission_category": "移动提交",
-      "update_submission_answer": "编辑答案"
+      "list_submissions": "查阅提交记录",
+      "get_submission": "读取提交记录",
+      "update_submission_category": "移动提交记录",
+      "update_submission_answer": "编辑回答"
     }
   },
   "members": {
@@ -794,47 +832,58 @@
         "number": "问题 1",
         "title": "你的名字是什么？",
         "description": "在这里输入你的名字",
-        "input": "在此输入你的答案",
+        "input": "在此输入你的回答",
         "next": "下一步"
       }
     },
     "aiModels": {
-      "title": "AI 模型",
+      "legacyNotice": "在您为“翻译”选择模型之前，此功能会使用服务器的 OpenAI 密钥（OPENAI_API_KEY）。连接服务商并选择模型后，即可改用工作空间的设置。",
+      "server": "服务器",
+      "keepKey": "留空以保留当前密钥",
+      "removeKey": "移除密钥",
+      "title": "AI 智能体",
       "description": "使用您自己的密钥连接 AI 服务商，然后选择此工作空间的 AI 功能所使用的模型。服务商会收到这些功能处理的内容。",
+      "defaultModels": "默认模型",
+      "defaultModelsDescription": "为每个 AI 功能选择要使用的模型。未选择模型的功能将保持关闭。",
+      "chooseModels": "选择模型",
+      "done": "完成",
       "default": "默认",
-      "sameAsDefault": "与默认模型相同",
       "features": {
-        "default": {
-          "title": "默认模型",
-          "description": "用于所有未单独选择模型的功能"
-        },
         "agent": {
           "title": "智能体",
           "description": "回答有关表单和结果的问题，并进行更改"
-        },
-        "forms": {
-          "title": "创建表单",
-          "description": "根据您的描述编写问题、逻辑和主题"
         },
         "translations": {
           "title": "翻译",
           "description": "将表单翻译成其他语言"
         }
       },
-      "serverModel": "在您选择模型之前，将使用此服务器上配置的 {{model}}。",
-      "noProvider": "请在下方连接服务商以启用 AI 功能。",
+      "noProvider": "请先连接服务商以启用 AI 功能。",
       "providers": "服务商",
+      "addProvider": "添加提供商",
+      "provider": "提供商",
+      "noProviders": "还没有提供商",
+      "noModels": "此提供商没有返回任何模型。",
+      "favorites": "收藏",
+      "noFavorites": "还没有收藏。点亮模型旁的星标即可添加到这里。",
+      "favorite": "收藏 {{model}}",
+      "unfavorite": "取消收藏 {{model}}",
+      "show": "显示模型",
+      "edit": "编辑",
+      "disableAll": "全部停用",
+      "enableAll": "全部启用",
+      "refresh": "刷新",
+      "moveUp": "上移 {{model}}",
+      "moveDown": "下移 {{model}}",
       "choose": "选择模型",
       "search": "搜索模型",
       "noResults": "未找到模型",
       "trying": "正在测试模型…",
-      "connected": "已连接",
       "connect": "连接",
-      "update": "更换密钥",
       "remove": "移除",
       "options": "{{provider}} 选项",
       "removeHeadline": "移除 {{provider}}？",
-      "removeDescription": "HeyForm 将删除其密钥。使用该服务商模型的功能会恢复为默认模型。如果默认模型也属于该服务商，请重新选择。",
+      "removeDescription": "HeyForm 将删除其密钥。使用其模型的功能将保持关闭，直到选择其他模型。",
       "custom": "其他（兼容 OpenAI）",
       "connectHeadline": "连接 {{provider}}",
       "keyNotice": "密钥会加密存储，之后不会再显示。",
@@ -842,9 +891,9 @@
       "apiKeyRequired": "请输入 API 密钥",
       "apiKeyOptional": "如果服务器不需要密钥，请留空。",
       "getKey": "从 {{provider}} 获取密钥",
-      "baseUrl": "基础 URL",
+      "baseUrl": "接口地址（Base URL）",
       "baseUrlDescription": "与 OpenAI 接口兼容的 API 地址，例如 https://api.groq.com/openai/v1",
-      "baseUrlRequired": "请输入基础 URL"
+      "baseUrlRequired": "请输入接口地址（Base URL）"
     },
     "connectedAccounts": {
       "title": "已连接的账号",
@@ -906,7 +955,7 @@
     "members": {
       "title": "成员",
       "headline": "本项目中的成员",
-      "subHeadline": "只有<strong>被添加到此项目</strong>的用户才能访问其数据，包括表单、提交和其他信息。",
+      "subHeadline": "只有<strong>被添加到此项目</strong>的用户才能访问其数据，包括表单、提交记录和其他信息。",
       "addMember": "添加成员到此项目",
       "unjoinedMembers": "未加入的成员",
       "add": "添加",
@@ -967,12 +1016,12 @@
       "title": "表单"
     },
     "menuTip": "重命名、创建副本等...",
-    "metadata_zero": "尚无提交 · 编辑于 {{date}}",
-    "metadata_one": "{{count}} 次提交 · 编辑于 {{date}}",
-    "metadata_other": "{{count}} 次提交 · 编辑于 {{date}}",
-    "metadata2_zero": "暂无提交 · 剩余 {{date}}",
-    "metadata2_one": "{{count}} 条提交 · 剩余 {{date}}",
-    "metadata2_other": "{{count}} 条提交 · 剩余 {{date}}",
+    "metadata_zero": "尚无提交记录 · 编辑于 {{date}}",
+    "metadata_one": "{{count}} 条提交记录 · 编辑于 {{date}}",
+    "metadata_other": "{{count}} 条提交记录 · 编辑于 {{date}}",
+    "metadata2_zero": "暂无提交记录 · 剩余 {{date}}",
+    "metadata2_one": "{{count}} 条提交记录 · 剩余 {{date}}",
+    "metadata2_other": "{{count}} 条提交记录 · 剩余 {{date}}",
     "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
@@ -995,10 +1044,6 @@
       "template": {
         "headline": "选择模板",
         "subHeadline": "从精心制作的模板中选择，立即开始使用"
-      },
-      "ai": {
-        "headline": "使用 AI 创建",
-        "subHeadline": "在几秒钟内生成自定义问题"
       },
       "project": {
         "label": "项目",
@@ -1043,32 +1088,6 @@
       ],
       "use": "使用此模板"
     },
-    "ai": {
-      "topic": {
-        "label": "你想创建什么？",
-        "description": "请尽可能详细地提供您想要创建的表单信息。",
-        "ideasForYou": "为你推荐的创意",
-        "examples": [
-          "创建一个求职申请表，以收集候选人的详细信息和简历。",
-          "客户满意度调查，用于评估产品质量和客户服务。",
-          "给我一个活动注册表，以收集参与者的信息。"
-        ],
-        "required": "此字段不能为空"
-      },
-      "reference": {
-        "label": "参考（可选）",
-        "description": "提供参考后，AI 将严格在参考范围内生成问题和选项。"
-      },
-      "submit": "生成问题"
-    },
-    "chat": {
-      "title": "HeyForm AI 助手",
-      "welcome": "欢迎使用 HeyForm 的 AI 助手！这是一个由最先进的 AI 技术驱动的创新功能，旨在帮助您创建表单问题和逻辑。",
-      "compose": "问我任何问题...",
-      "fieldsUpdated": "您的表单问题已更新。",
-      "logicUpdated": "您的表单逻辑已更新。",
-      "themeUpdated": "您的表单主题已更新。"
-    },
     "rename": {
       "headline": "重命名此表单",
       "name": {
@@ -1094,20 +1113,20 @@
       "1yTrend": "比一年前 {{change}}%",
       "report": {
         "headline": "报告",
-        "submission_zero": "暂无提交",
-        "submission_one": "{{count}} 次提交",
-        "submission_other": "{{count}} 次提交",
-        "submission2_zero": "暂无提交 · 平均 {{average}}",
-        "submission2_one": "{{count}} 次提交 · 平均 {{average}}",
-        "submission2_other": "{{count}} 次提交 · 平均 {{average}}",
+        "submission_zero": "暂无提交记录",
+        "submission_one": "{{count}} 条提交记录",
+        "submission_other": "{{count}} 条提交记录",
+        "submission2_zero": "暂无提交记录 · 平均 {{average}}",
+        "submission2_one": "{{count}} 条提交记录 · 平均 {{average}}",
+        "submission2_other": "{{count}} 条提交记录 · 平均 {{average}}",
         "noOtherText": "选择“其他”的人都没有填写说明。"
       }
     },
     "customReport": {
       "title": "自定义报告",
-      "metadata_zero": "尚无提交",
-      "metadata_one": "{{count}} 次提交",
-      "metadata_other": "{{count}} 次提交",
+      "metadata_zero": "尚无提交记录",
+      "metadata_one": "{{count}} 条提交记录",
+      "metadata_other": "{{count}} 条提交记录",
       "enablePublicAccess": "启用公共访问权限",
       "copyLink": "复制报告链接",
       "theme": "主题",
@@ -1121,8 +1140,8 @@
     "submissions": {
       "paymentSucceeded": "支付成功",
       "paymentIncomplete": "支付未完成",
-      "title": "提交列表",
-      "headline": "暂无提交",
+      "title": "提交记录",
+      "headline": "暂无提交记录",
       "subHeadline": "在线分享表单以吸引更多受众。",
       "inbox": "收件箱",
       "spam": "垃圾邮件",
@@ -1133,7 +1152,7 @@
       "minimize": "最小化表格",
       "moveTo": "移动到 {{name}}",
       "detail": {
-        "headline": "提交详情",
+        "headline": "提交记录详情",
         "menuTip": "打印及更多..."
       }
     },
@@ -1350,8 +1369,8 @@
         "retrying": "重试中",
         "attempt": "第 {{attempt}} 次尝试，共 {{maxAttempts}} 次",
         "waiting": "等待中",
-        "waitingCount_one": "{{count}} 条提交等待发送。",
-        "waitingCount_other": "{{count}} 条提交等待发送。"
+        "waitingCount_one": "{{count}} 条提交记录等待发送。",
+        "waitingCount_other": "{{count}} 条提交记录等待发送。"
       },
       "apps": {
         "privatusanalytics": {
@@ -1364,7 +1383,7 @@
           }
         },
         "webhook": {
-          "description": "通过 Webhook 集成，你可以在收到每次提交后立即将其发送到任意 URL。",
+          "description": "通过 Webhook 集成，你可以在收到每条提交记录后立即将其发送到任意 URL。",
           "settings": {
             "endpointUrl": {
               "label": "端点 URL"
@@ -1497,7 +1516,7 @@
         },
         "autoAdvance": {
           "headline": "自动前进",
-          "subHeadline": "在单选、是/否、评分等问题中，受访者选择答案后直接进入下一题，无需“下一步”按钮。"
+          "subHeadline": "在单选、是/否、评分等问题中，受访者选择回答后直接进入下一题，无需“下一步”按钮。"
         },
         "submitButtonText": {
           "headline": "提交按钮文字",
@@ -1514,11 +1533,11 @@
         "title": "访问",
         "closeForm": {
           "headline": "关闭表单",
-          "subHeadline": "您可以关闭此表单，停止接收新的提交并阻止公共访问。"
+          "subHeadline": "您可以关闭此表单，停止接收新的提交记录并阻止公共访问。"
         },
         "scheduledDate": {
           "headline": "在预定日期关闭表单",
-          "subHeadline": "如果您希望在特定日期范围内接收提交，可以在此设置开始和结束日期。",
+          "subHeadline": "如果您希望在特定日期范围内接收提交记录，可以在此设置开始和结束日期。",
           "startDate": "开始日期",
           "endDate": "结束日期"
         },
@@ -1542,7 +1561,7 @@
         },
         "displayIpAddress": {
           "headline": "显示填写者的 IP 地址",
-          "subHeadline": "在提交列表、CSV 导出和 Webhook 中显示每位填写者的 IP 地址。"
+          "subHeadline": "在提交记录、CSV 导出和 Webhook 中显示每位填写者的 IP 地址。"
         },
         "quotaLimit": {
           "headline": "限制提交数量",
@@ -1564,7 +1583,7 @@
         },
         "translations": {
           "headline": "翻译",
-          "subHeadline": "通过 <a>OpenAI ChatGPT</a> 自动将表单的问题翻译成您选择的语言。",
+          "subHeadline": "使用此工作空间选定的 AI 模型，自动将表单问题翻译成您选择的语言。",
           "placeholder": "选择语言"
         },
         "languageSwitcher": {
@@ -1627,7 +1646,7 @@
       "question": {
         "menuTip": "创建副本、删除等...",
         "title": "问题",
-        "answer": "答案",
+        "answer": "回答",
         "recommended": "推荐",
         "welcome": "欢迎屏幕",
         "thankYou": "结束屏幕",
@@ -1780,7 +1799,7 @@
           "favicon": "浏览器标签页图标",
           "systemFonts": "系统字体",
           "question": "问题",
-          "answer": "答案",
+          "answer": "回答",
           "buttons": "按钮",
           "buttonText": "按钮文本",
           "background": "背景",
@@ -1862,18 +1881,18 @@
           "description": "未满足任何跳转条件时，将进入这里指定的问题。选择“按表单顺序进入下一题”可恢复默认顺序。"
         },
         "branching": {
-          "label": "按答案分支",
-          "description": "将每个答案分别导向对应的问题。每个选项都需要指定目标，且该问题将被设为必答。",
-          "incompatible": "请先关闭多选，再按答案设置分支。",
+          "label": "按回答分支",
+          "description": "将每个回答分别导向对应的问题。每个选项都需要指定目标，且该问题将被设为必答。",
+          "incompatible": "请先关闭多选，再按回答设置分支。",
           "destinationPlaceholder": "选择目标",
-          "destinationRequired": "请选择此答案的去向",
+          "destinationRequired": "请选择此回答的去向",
           "untitledOption": "选项 {{index}}",
           "droppedRules_one": "有 1 条现有跳转规则无法匹配到单个选项，保存时将被移除。",
           "droppedRules_other": "有 {{count}} 条现有跳转规则无法匹配到单个选项，保存时将被移除。",
-          "incomplete": "部分答案尚未指定目标",
-          "requiredLocked": "此问题按答案分支时，该问题为必答",
-          "settingLocked": "此问题按答案分支时，该设置不可用",
-          "publishError": "“{{title}}”已启用按答案分支。请将此题设为必答单选题，并在逻辑设置中为每个答案指定跳转目标。"
+          "incomplete": "部分回答尚未指定目标",
+          "requiredLocked": "此问题按回答分支时，该问题为必答",
+          "settingLocked": "此问题按回答分支时，该设置不可用",
+          "publishError": "“{{title}}”已启用按回答分支。请将此题设为必答单选题，并在逻辑设置中为每个回答指定跳转目标。"
         }
       },
       "preview": {
@@ -2051,7 +2070,7 @@
     "deletion": {
       "headline": "删除账户",
       "subHeadline": "您的账户和由您独自拥有的工作空间将被永久删除。",
-      "tip": "此操作无法撤销。由您独自拥有的工作空间及其中的表单和提交将被删除。您将退出其他所有工作空间。",
+      "tip": "此操作无法撤销。由您独自拥有的工作空间及其中的表单和提交记录将被删除。您将退出其他所有工作空间。",
       "code": {
         "label": "请输入发送至 <strong>{{email}}</strong> 的删除验证码。",
         "required": "验证码不能为空"

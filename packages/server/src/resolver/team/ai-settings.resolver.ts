@@ -1,18 +1,19 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { AI_MODEL_SLOTS } from '../../service/ai-features'
+import { AI_FEATURES, LEGACY_AI_FEATURES } from '../../service/ai-features'
+import { modelNameFromId } from '../../service/ai-model-name'
 import { AI_PROVIDERS } from '../../service/ai-providers'
-import { Auth, Team, TeamGuard } from '@decorator'
+import { Auth, Team, TeamGuard, User } from '@decorator'
+import { OPENAI_API_KEY, OPENAI_GPT_MODEL } from '@environments'
 import {
   AIProviderInput,
   AIProviderModelsType,
   AISettingsType,
   ConnectAIProviderInput,
-  ResetAIModelInput,
   SelectAIModelInput,
   TeamDetailInput
 } from '@graphql'
-import { TeamModel } from '@model'
+import { TeamModel, UserModel } from '@model'
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql'
 import { AIModelService, RedisService } from '@service'
 
@@ -44,6 +45,9 @@ export class AISettingsResolver {
     const models = await this.aiModelService.findModels(team.id)
 
     return {
+      legacyModel: OPENAI_API_KEY
+        ? { name: modelNameFromId(OPENAI_GPT_MODEL), features: LEGACY_AI_FEATURES }
+        : undefined,
       providers: [...AI_PROVIDERS].map(([id, { name, keyUrl, needsBaseUrl }]) => {
         const row = connected.find(row => row.provider === id)
         return {
@@ -52,13 +56,11 @@ export class AISettingsResolver {
           keyUrl,
           needsBaseUrl: !!needsBaseUrl,
           connected: !!row,
+          hasApiKey: !!row?.apiKey,
           baseUrl: row?.baseUrl ?? undefined
         }
       }),
-      models: AI_MODEL_SLOTS.map(
-        feature => models.find(row => row.feature === feature) ?? { feature }
-      ),
-      serverModelName: this.aiModelService.serverModelName ?? undefined
+      models: AI_FEATURES.map(feature => models.find(row => row.feature === feature) ?? { feature })
     }
   }
 
@@ -76,10 +78,11 @@ export class AISettingsResolver {
   @TeamGuard()
   async connectAIProvider(
     @Team() team: TeamModel,
-    @Args('input') { provider, apiKey, baseUrl }: ConnectAIProviderInput
+    @Args('input') { provider, apiKey, clearApiKey, baseUrl }: ConnectAIProviderInput,
+    @User() user: UserModel
   ): Promise<boolean> {
     await this.assertCanCallProviders(team)
-    await this.aiModelService.connect(team.id, provider, { apiKey, baseUrl })
+    await this.aiModelService.connect(team.id, provider, { apiKey, clearApiKey, baseUrl }, user.id)
     return true
   }
 
@@ -87,31 +90,23 @@ export class AISettingsResolver {
   @TeamGuard()
   async selectAIModel(
     @Team() team: TeamModel,
-    @Args('input') { feature, provider, modelId }: SelectAIModelInput
+    @Args('input') { feature, provider, modelId }: SelectAIModelInput,
+    @User() user: UserModel
   ): Promise<boolean> {
     await this.assertCanCallProviders(team)
-    await this.aiModelService.select(team.id, feature, provider, modelId)
+    await this.aiModelService.select(team.id, feature, provider, modelId, user.id)
     return true
-  }
-
-  @Mutation(returns => Boolean)
-  @TeamGuard()
-  async resetAIModel(
-    @Team() team: TeamModel,
-    @Args('input') { feature }: ResetAIModelInput
-  ): Promise<boolean> {
-    assertOwner(team)
-    return this.aiModelService.reset(team.id, feature)
   }
 
   @Mutation(returns => Boolean)
   @TeamGuard()
   async disconnectAIProvider(
     @Team() team: TeamModel,
-    @Args('input') { provider }: AIProviderInput
+    @Args('input') { provider }: AIProviderInput,
+    @User() user: UserModel
   ): Promise<boolean> {
     assertOwner(team)
-    return this.aiModelService.disconnect(team.id, provider)
+    return this.aiModelService.disconnect(team.id, provider, user.id)
   }
 
   private async assertCanCallProviders(team: TeamModel) {

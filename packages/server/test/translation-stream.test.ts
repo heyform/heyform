@@ -68,10 +68,11 @@ async function testIncrementalMatchedWrites() {
     requests.push(cells)
     if (requests.length === 1) {
       return (async function* () {
-        yield ['{"index":0,"val']
+        yield ['``']
+        yield ['`jsonl\r\n{"index":0,"val']
         yield ['ue":"<b>Fruit</b>"}\r\n{"ind']
         await rest
-        yield ['ex":1,"value":"Pomme"}', 'stop']
+        yield ['ex":1,"value":"Pomme"}\n```', 'stop']
       })()
     }
     return [['{"index":0,"value":" Mela "}\n', 'stop']]

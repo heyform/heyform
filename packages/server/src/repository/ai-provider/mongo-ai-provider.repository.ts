@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common'
+import { BadRequestException, Injectable } from '@nestjs/common'
 import { InjectModel } from '@nestjs/mongoose'
 import { Model } from 'mongoose'
 
@@ -39,6 +39,10 @@ export class MongoAIProviderRepository extends AIProviderRepository {
   }
 
   async selectModel(teamId: string, { feature, ...values }: AIModelChoice) {
+    // The service holds the membership lock across this check and the write.
+    if (!(await this.rows.exists({ teamId, provider: values.provider }))) {
+      throw new BadRequestException('Connect this AI provider first')
+    }
     await this.models.updateOne({ teamId, feature }, values, { upsert: true })
   }
 

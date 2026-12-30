@@ -541,9 +541,14 @@ export const TEMPLATES_GQL = /* GraphQL */ `
 export const AI_SETTINGS_GQL = /* GraphQL */ `
   query aiSettings($input: TeamDetailInput!) {
     aiSettings(input: $input) {
+      legacyModel {
+        name
+        features
+      }
       providers {
         id
         connected
+        hasApiKey
       }
       models {
         feature
@@ -564,12 +569,6 @@ export const CONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
 export const SELECT_AI_MODEL_GQL = /* GraphQL */ `
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)
-  }
-`
-
-export const RESET_AI_MODEL_GQL = /* GraphQL */ `
-  mutation resetAIModel($input: ResetAIModelInput!) {
-    resetAIModel(input: $input)
   }
 `
 

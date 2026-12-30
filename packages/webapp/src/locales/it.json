@@ -632,6 +632,37 @@
       "emptyState": "Nessun risultato trovato."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Fornitore di IA sconosciuto",
+    "unreadableKey": "Impossibile leggere la chiave salvata del fornitore di IA. Inseriscila di nuovo.",
+    "invalidBaseUrl": "Inserisci un URL di base valido",
+    "chooseModel": "Scegli prima un modello di IA nelle impostazioni dello spazio di lavoro",
+    "modelUnavailable": "Questo modello non è più disponibile. Scegline un altro.",
+    "noUsableModels": "Questa chiave non consente di accedere a modelli compatibili con HeyForm",
+    "connectProvider": "Collega prima questo fornitore di IA",
+    "noModelList": "A questo indirizzo non è disponibile un elenco di modelli",
+    "providerUnavailable": "Al momento non è possibile raggiungere questo fornitore",
+    "chatNotFound": "Chat non trovata",
+    "noReply": "Non ci sono risposte da rigenerare",
+    "replyChanged": "Questa risposta ha apportato modifiche e non può essere rigenerata",
+    "invalidApprovals": "Approvazioni non valide",
+    "noPendingChange": "Nessuna modifica in attesa di approvazione",
+    "chatFull": "Questa chat è piena. Avviane una nuova.",
+    "projectNotFound": "Progetto non trovato",
+    "providerStatus": "Il fornitore ha risposto con il codice di stato {{status}}",
+    "messageLength": "I messaggi devono contenere da 1 a {{max}} caratteri",
+    "modelFailed": "Il modello non ha funzionato: {{reason}}",
+    "modelError": "{{model}} ha restituito un errore: {{reason}}",
+    "retryModel": "{{model}} ha restituito un errore. Riprova o scegli un altro modello.",
+    "settingsForbidden": "Non hai il permesso di modificare le impostazioni dello spazio di lavoro",
+    "toolsUnsupported": "Questo modello non supporta le chiamate agli strumenti",
+    "outcomeUnknown": "Esito sconosciuto. Non ripetere questa modifica.",
+    "replyLimit": "Questa risposta ha raggiunto il limite. Invia un nuovo messaggio per continuare.",
+    "alreadyAttempted": "Questa modifica è già stata tentata",
+    "additionLimit": "È stato raggiunto il limite di 10 aggiunte per risposta. Non aggiungere altri elementi.",
+    "questionNotFound": "Domanda non trovata",
+    "reenterKey": "Inserisci di nuovo la chiave API per il nuovo indirizzo"
+  },
   "agent": {
     "title": "Agente",
     "newChat": "Nuova chat",
@@ -673,6 +704,11 @@
     "approveAll": "Approva tutto",
     "decline": "Rifiuta",
     "declined": "Rifiutato",
+    "changes": {
+      "added": "Aggiunto",
+      "edited": "Modificato",
+      "removed": "Rimosso"
+    },
     "suggestions": {
       "submissions": "Quali moduli hanno ricevuto più invii questo mese?",
       "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",
@@ -704,6 +740,8 @@
       "rename_form": "Rinomina un modulo",
       "duplicate_form": "Duplica un modulo",
       "move_form": "Sposta un modulo",
+      "update_form_drafts": "Modifica domande",
+      "publish_form": "Pubblica un modulo",
       "unpublish_form": "Annulla la pubblicazione di un modulo",
       "set_form_availability": "Apri o chiudi un modulo",
       "update_form_settings": "Modifica le impostazioni del modulo",
@@ -800,42 +838,53 @@
       }
     },
     "aiModels": {
-      "title": "Modelli IA",
+      "legacyNotice": "La funzione Traduzioni usa la chiave OpenAI del server (OPENAI_API_KEY) finché non scegli qui un modello. Collega un fornitore e scegli un modello per usare le impostazioni dello spazio di lavoro.",
+      "server": "Server",
+      "keepKey": "Lascia vuoto per mantenere la chiave attuale",
+      "removeKey": "Rimuovi la chiave",
+      "title": "Agente IA",
       "description": "Collega un fornitore di IA con la tua chiave, poi scegli il modello per le funzioni di IA di questo workspace. Il fornitore riceve i contenuti su cui lavorano queste funzioni.",
+      "defaultModels": "Modelli predefiniti",
+      "defaultModelsDescription": "Scegli il modello usato da ogni funzione IA. Una funzione senza modello resta disattivata.",
+      "chooseModels": "Scegli i modelli",
+      "done": "Fine",
       "default": "Predefinito",
-      "sameAsDefault": "Uguale al predefinito",
       "features": {
-        "default": {
-          "title": "Modello predefinito",
-          "description": "Usato da tutte le funzioni senza un modello proprio"
-        },
         "agent": {
           "title": "Agente",
           "description": "Risponde alle domande su moduli e risultati e apporta modifiche"
-        },
-        "forms": {
-          "title": "Creazione di moduli",
-          "description": "Scrive domande, logica e temi in base alla tua descrizione"
         },
         "translations": {
           "title": "Traduzioni",
           "description": "Traduce i moduli in altre lingue"
         }
       },
-      "serverModel": "Finché non scegli un modello viene usato {{model}}, configurato su questo server.",
-      "noProvider": "Collega un fornitore qui sotto per attivare le funzioni di IA.",
+      "noProvider": "Collega prima un fornitore per attivare le funzioni di IA.",
       "providers": "Fornitori",
+      "addProvider": "Aggiungi provider",
+      "provider": "Provider",
+      "noProviders": "Ancora nessun provider",
+      "noModels": "Questo provider non ha indicato alcun modello.",
+      "favorites": "Preferiti",
+      "noFavorites": "Ancora nessun preferito. Clicca sulla stella di un modello per aggiungerlo qui.",
+      "favorite": "Aggiungi {{model}} ai preferiti",
+      "unfavorite": "Rimuovi {{model}} dai preferiti",
+      "show": "Mostra modelli",
+      "edit": "Modifica",
+      "disableAll": "Disattiva tutti",
+      "enableAll": "Attiva tutti",
+      "refresh": "Aggiorna",
+      "moveUp": "Sposta su {{model}}",
+      "moveDown": "Sposta giù {{model}}",
       "choose": "Scegli modello",
       "search": "Cerca modelli",
       "noResults": "Nessun modello trovato",
       "trying": "Prova del modello in corso…",
-      "connected": "Collegato",
       "connect": "Collega",
-      "update": "Cambia chiave",
       "remove": "Rimuovi",
       "options": "Opzioni di {{provider}}",
       "removeHeadline": "Rimuovere {{provider}}?",
-      "removeDescription": "HeyForm eliminerà la chiave. Le funzioni che usano uno dei suoi modelli torneranno a quello predefinito. Se anche il predefinito è tra questi, scegline un altro.",
+      "removeDescription": "HeyForm eliminerà la sua chiave. Le funzioni che usano uno dei suoi modelli restano disattivate finché non ne scegli un altro.",
       "custom": "Altro (compatibile con OpenAI)",
       "connectHeadline": "Collega {{provider}}",
       "keyNotice": "La chiave viene salvata cifrata e non sarà più mostrata.",
@@ -1001,10 +1050,6 @@
         "headline": "Seleziona un modello",
         "subHeadline": "Scegli tra modelli curati a mano per iniziare subito"
       },
-      "ai": {
-        "headline": "Crea con l'IA",
-        "subHeadline": "Genera domande personalizzate con l'IA in pochi secondi"
-      },
       "project": {
         "label": "Progetto",
         "required": "Il progetto non può essere vuoto"
@@ -1047,32 +1092,6 @@
         "Altro"
       ],
       "use": "Usa questo modello"
-    },
-    "ai": {
-      "topic": {
-        "label": "Cosa vorresti creare?",
-        "description": "Fornisci quanti più dettagli possibili sul modulo che desideri creare.",
-        "ideasForYou": "Idee per te",
-        "examples": [
-          "Crea un modulo di candidatura per raccogliere dettagli sui candidati e i loro CV.",
-          "Sondaggio sulla soddisfazione dei clienti per valutare la qualità del prodotto e il servizio.",
-          "Dammi un modulo di registrazione a un evento per raccogliere informazioni sui partecipanti."
-        ],
-        "required": "Questo campo non può essere vuoto"
-      },
-      "reference": {
-        "label": "Riferimento (opzionale)",
-        "description": "Dopo aver fornito un riferimento, l'IA genererà domande e opzioni strettamente collegate all'ambito specificato."
-      },
-      "submit": "Genera domande"
-    },
-    "chat": {
-      "title": "Assistente IA HeyForm",
-      "welcome": "Benvenuto nell'assistente IA di HeyForm! Questa è una funzione innovativa basata su tecnologie IA all'avanguardia, progettata per aiutarti a creare domande e logiche per i moduli.",
-      "compose": "Chiedimi qualsiasi cosa...",
-      "fieldsUpdated": "Le domande del tuo modulo sono state aggiornate.",
-      "logicUpdated": "La logica del tuo modulo è stata aggiornata.",
-      "themeUpdated": "Il tema del tuo modulo è stato aggiornato."
     },
     "rename": {
       "headline": "Rinomina questo modulo",
@@ -1573,7 +1592,7 @@
         },
         "translations": {
           "headline": "Traduzioni",
-          "subHeadline": "Traduci automaticamente le domande del modulo nelle lingue scelte utilizzando <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Traduci automaticamente le domande del modulo nelle lingue che preferisci con il modello di IA selezionato per questo spazio di lavoro.",
           "placeholder": "Seleziona lingue"
         },
         "languageSwitcher": {

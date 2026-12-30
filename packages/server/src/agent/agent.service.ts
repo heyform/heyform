@@ -22,13 +22,14 @@ import { Logger } from '@utils'
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
 import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions } from './agent-prompt'
-import { AGENT_TOOLS, agentApprovals, agentTools } from './agent-tools'
+import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
 
 const USER_HOURLY_LIMIT = 60
 const TEAM_HOURLY_LIMIT = 300
 const MAX_STEPS = 20
 const MAX_DURATION = '10m'
 
+const APPROVAL_REQUIRED = new Set(AGENT_TOOLS.filter(needsApproval).map(tool => tool.name))
 const READ_ONLY = new Set(AGENT_TOOLS.filter(tool => tool.readOnly).map(tool => tool.name))
 
 // Drops what older replies thought and looked up. The current one stays whole, also while it
@@ -88,15 +89,12 @@ export class AgentService {
     send: (stream: ReadableStream<UIMessageChunk>) => Promise<void>
   ): Promise<void> {
     const owner = { userId, teamId }
-    // The agent reads submissions, so it only runs on a provider the owners chose themselves,
-    // never on the one from the server's environment.
+    // The agent reads submissions, so it only runs on a provider the owners chose themselves.
     if (!(await this.models.choice(teamId, 'agent'))) {
       throw new BadRequestException('Choose an AI model in the workspace settings first')
     }
 
-    await this.redis.throttler(`agent:user:${userId}`, USER_HOURLY_LIMIT, '1h')
-    await this.redis.throttler(`agent:team:${teamId}`, TEAM_HOURLY_LIMIT, '1h')
-
+    chatId = chatId.toLowerCase()
     await this.redis.withLock(
       `agent:chat:${chatId}`,
       '30s',
@@ -106,23 +104,39 @@ export class AgentService {
         const picked = pickedModel(messages, input)
         const chosen = await this.models.chatModel(teamId, 'agent', picked.model)
         const effort = chosen.efforts.find(effort => effort === picked.effort)
-        const principal = await this.keys.sessionPrincipal(userId, teamId)
-        // Saved before the model runs. Approved changes are then never waiting twice, even if
-        // the server stops halfway.
-        await this.chats.saveMessages(owner, chatId, messages)
+        const last = messages[messages.length - 1]
+        const continued = last.role === 'assistant'
+        const previous = continued ? (last.metadata as AgentReplyMetadata) : undefined
+        const duration = previous?.duration ?? 0
+        const remainingTime = ms(MAX_DURATION) - duration
+        const remainingSteps =
+          MAX_STEPS - last.parts.filter(part => part.type === 'step-start').length
+        if (remainingSteps <= 0 || remainingTime <= 0)
+          throw new BadRequestException(
+            'This reply reached its limit. Send a new message to continue.'
+          )
+
+        const principal = () => this.keys.sessionPrincipal(userId, teamId)
+        await principal()
+        const context = { principal, provider: chosen.provider, modelId: chosen.modelId }
+        if (!continued) {
+          await this.redis.throttler(`agent:user:${userId}`, USER_HOURLY_LIMIT, '1h')
+          await this.redis.throttler(`agent:team:${teamId}`, TEAM_HOURLY_LIMIT, '1h')
+        }
+        // Persist the approval before executing it. Never run a change if the chat disappeared.
+        if (!(await this.chats.saveMessages(owner, chatId, messages)))
+          throw new BadRequestException('Chat not found')
 
         const startedAt = Date.now()
-        const last = messages[messages.length - 1]
-        const isContinued = last.role === 'assistant'
-        const previous = (isContinued && (last.metadata as AgentReplyMetadata)?.duration) || 0
+        const abortSignal = AbortSignal.any([signal, AbortSignal.timeout(remainingTime)])
         const metadata: AgentReplyMetadata = {
           provider: chosen.provider,
           modelId: chosen.modelId,
           modelName: chosen.modelName,
           effort,
-          changed: isContinued
+          changed: previous?.changed ?? false
         }
-        const finished = () => ({ ...metadata, duration: previous + Date.now() - startedAt })
+        const finished = () => ({ ...metadata, duration: duration + Date.now() - startedAt })
 
         const result = streamText({
           model: chosen.model,
@@ -131,8 +145,8 @@ export class AgentService {
           messages: pruned(
             await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
           ),
-          tools: agentTools(this.api, principal),
-          toolApproval: agentApprovals(this.api, principal),
+          tools: agentTools(this.api, context, last.parts),
+          toolApproval: agentApprovals(this.api, context),
           // The others cache the instructions and tools without being asked
           providerOptions: {
             ...chosen.providerOptions,
@@ -141,9 +155,21 @@ export class AgentService {
               cacheControl: { type: 'ephemeral' }
             }
           },
-          stopWhen: isStepCount(MAX_STEPS),
-          abortSignal: AbortSignal.any([signal, AbortSignal.timeout(ms(MAX_DURATION))]),
-          onError: ({ error }) => this.logger.error(error, (error as Error)?.stack)
+          stopWhen: isStepCount(remainingSteps),
+          abortSignal,
+          // An approved operation can take effect before its result reaches the stream.
+          onToolExecutionStart: ({ toolCall }) => {
+            if (APPROVAL_REQUIRED.has(toolCall.toolName)) metadata.changed = true
+          },
+          onError: ({ error }) => {
+            const statusCode = (error as { statusCode?: unknown })?.statusCode
+            this.logger.error({
+              provider: chosen.provider,
+              modelId: chosen.modelId,
+              statusCode: typeof statusCode === 'number' ? statusCode : undefined,
+              message: error instanceof Error ? chosen.explain(error) : 'AI provider error'
+            })
+          }
         })
 
         let save: Promise<unknown> = Promise.resolve()
@@ -161,7 +187,7 @@ export class AgentService {
             messageMetadata: ({ part }) => {
               if (part.type === 'start') return { ...metadata }
               if (part.type === 'finish') return finished()
-              if (part.type !== 'tool-result' && part.type !== 'tool-error') return
+              if (part.type !== 'tool-result') return
               if (READ_ONLY.has(part.toolName)) return
               metadata.changed = true
               return { ...metadata }

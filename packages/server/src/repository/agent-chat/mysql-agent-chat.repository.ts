@@ -87,4 +87,12 @@ export class MysqlAgentChatRepository extends AgentChatRepository {
     const where = await this.owned(owner, id)
     return where ? (await this.db.delete(chats).where(where))[0].affectedRows > 0 : false
   }
+
+  async deleteAll(chatOwner: AgentChatOwner) {
+    const owner = await this.owner(chatOwner)
+    if (!owner) return
+    await this.db
+      .delete(chats)
+      .where(and(eq(chats.userId, owner.userId), eq(chats.teamId, owner.teamId)))
+  }
 }

@@ -680,18 +680,6 @@ export const CREATE_FORM_GQL = gql`
   }
 `
 
-export const CREATE_FORM_WITH_AI_GQL = gql`
-  mutation createFormWithAI($input: CreateFormWithAIInput!) {
-    createFormWithAI(input: $input)
-  }
-`
-
-export const CREATE_FIELDS_WITH_AI_GQL = gql`
-  mutation createFieldsWithAI($input: CreateFieldsWithAIInput!) {
-    createFieldsWithAI(input: $input)
-  }
-`
-
 export const IMPORT_FORM_GQL = gql`
   query importExternalForm($input: ImportExternalFormInput!) {
     importExternalForm(input: $input)
@@ -729,18 +717,6 @@ export const PUBLISH_FORM_SQL = gql`
 export const UPDATE_FORM_LOGICS_GQL = gql`
   mutation ($input: UpdateFormLogicsInput!) {
     updateFormLogics(input: $input)
-  }
-`
-
-export const CREATE_FORM_LOGICS_WITH_AI_GQL = gql`
-  mutation createFormLogicsWithAI($input: CreateFieldsWithAIInput!) {
-    createFormLogicsWithAI(input: $input)
-  }
-`
-
-export const CREATE_FORM_THEME_WITH_AI_GQL = gql`
-  mutation createFormThemeWithAI($input: CreateFormThemeWithAIInput!) {
-    createFormThemeWithAI(input: $input)
   }
 `
 
@@ -1631,11 +1607,16 @@ export const VERIFY_FORM_PASSWORD_GQL = gql`
 export const AI_SETTINGS_GQL = gql`
   query aiSettings($input: TeamDetailInput!) {
     aiSettings(input: $input) {
+      legacyModel {
+        name
+        features
+      }
       providers {
         id
         name
         keyUrl
         needsBaseUrl
+        hasApiKey
         connected
         baseUrl
       }
@@ -1645,7 +1626,6 @@ export const AI_SETTINGS_GQL = gql`
         modelId
         modelName
       }
-      serverModelName
     }
   }
 `
@@ -1679,12 +1659,6 @@ export const DISCONNECT_AI_PROVIDER_GQL = gql`
 export const SELECT_AI_MODEL_GQL = gql`
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)
-  }
-`
-
-export const RESET_AI_MODEL_GQL = gql`
-  mutation resetAIModel($input: ResetAIModelInput!) {
-    resetAIModel(input: $input)
   }
 `
 

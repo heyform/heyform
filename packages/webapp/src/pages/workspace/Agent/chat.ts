@@ -31,8 +31,8 @@ export function isBusy({ status }: Pick<AgentChat, 'status'>) {
   return status === 'submitted' || status === 'streaming'
 }
 
-export function getRunningChat(chatId: string) {
-  const chat = chats.get(chatId)
+export function getRunningChat(workspaceId: string, chatId: string) {
+  const chat = chats.get(`${workspaceId}:${chatId}`)
   return chat && isBusy(chat) ? chat : undefined
 }
 
@@ -82,7 +82,7 @@ export function openChat(workspaceId: string, chatId: string, messages: AgentMes
     sendAutomaticallyWhen: lastAssistantMessageIsCompleteWithApprovalResponses
   })
 
-  chats.set(chatId, chat)
+  chats.set(`${workspaceId}:${chatId}`, chat)
   return chat
 }
 
@@ -90,7 +90,7 @@ function hasContent({ parts }: AgentMessage) {
   return parts.some(part => part.type !== 'step-start')
 }
 
-// Sends the last message or approval again, without the empty reply a failure can leave behind
+// Sends the last message again, without the empty reply a failure can leave behind
 export function retry(chat: AgentChat, body: object) {
   chat.messages = chat.messages.filter(hasContent)
   return chat.sendMessage(undefined, { body: { ...body, isRetry: true } })
@@ -99,10 +99,7 @@ export function retry(chat: AgentChat, body: object) {
 export function canRetry({ messages }: Pick<AgentChat, 'messages'>) {
   const last = messages.filter(hasContent).pop()
 
-  return (
-    last?.role === 'user' ||
-    !!last?.parts.some(part => isToolUIPart(part) && part.state === 'approval-responded')
-  )
+  return last?.role === 'user'
 }
 
 export function getErrorMessage({ message }: Error): string {

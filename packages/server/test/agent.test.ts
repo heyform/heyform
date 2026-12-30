@@ -7,7 +7,7 @@ import 'reflect-metadata'
 import { AgentService } from '../src/agent/agent.service'
 
 import { nextMessages } from '../src/agent/agent-messages'
-import { AGENT_TOOLS, needsApproval } from '../src/agent/agent-tools'
+import { AGENT_TOOLS, agentTools, needsApproval } from '../src/agent/agent-tools'
 
 const owner = { userId: 'user', teamId: 'workspace' }
 const usage = {
@@ -65,6 +65,8 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   const prompts: any[] = []
   const settings: any[] = []
   const throttled: string[] = []
+  const locks: string[] = []
+  const principals: unknown[] = []
   const store = { messages: history }
 
   const api = new Proxy(overrides as Record<string, unknown>, {
@@ -72,9 +74,14 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
       (target, name: string) =>
       async (principal: unknown, ...args: any[]) => {
         calls.push({ name, args })
+        principals.push(principal)
         if (target[name]) return (target[name] as any)(...args)
-        if (name === 'getForm') return { id: args[0], name: 'Onboarding Survey' }
-        if (name === 'listProjects') return [{ id: 'p2', name: 'Archive' }]
+        if (name === 'getForm') return { id: args[0], projectId: 'p1', name: 'Onboarding Survey' }
+        if (name === 'listProjects')
+          return [
+            { id: 'p1', name: 'Research' },
+            { id: 'p2', name: 'Archive' }
+          ]
         return { ok: true }
       }
   })
@@ -100,7 +107,10 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   }
   const redis = {
     throttler: async (key: string) => void throttled.push(key),
-    withLock: async (_: string, __: string, callback: () => Promise<void>) => callback()
+    withLock: async (key: string, _: string, callback: () => Promise<void>) => {
+      locks.push(key)
+      return callback()
+    }
   }
 
   const model = new MockLanguageModelV4({
@@ -196,6 +206,9 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
     prompts,
     settings,
     throttled,
+    locks,
+    principals,
+    keys,
     store,
     lastParts,
     metadata,
@@ -255,12 +268,14 @@ async function waitsForApproval() {
   const pending = agent.lastParts().find(part => part.type === 'tool-move_form')
   assert.equal(pending.state, 'approval-requested')
   // The names come from the database, not from the model.
-  assert.equal(pending.approval.requestReason, 'Onboarding Survey → Archive')
+  assert.equal(pending.approval.requestReason, 'Research / Onboarding Survey → Archive')
   assert.ok(received.some(chunk => chunk.type === 'tool-approval-request'))
 
   await agent.send({ approvals: [{ id: pending.approval.id, approved: true }] })
   assert.equal(agent.ran('moveForm').length, 1)
   assert.equal(agent.store.messages.length, 4)
+  assert.equal(agent.metadata().changed, true)
+  assert.equal(agent.throttled.length, 2)
   // Some providers refuse a tool call without the thinking that led to it. Older thinking isn't
   // needed anymore.
   const prompt = JSON.stringify(agent.prompts[1])
@@ -279,8 +294,8 @@ async function waitsForApproval() {
   assert.equal(agent.ran('moveForm').length, 1)
 }
 
-// The server stopped after saving the approval, but before the change ran.
-async function resumesApprovedChange() {
+// The server stopped after saving the approval. It is unsafe to assume the change never ran.
+async function neverReplaysApprovedChange() {
   const history = [
     { id: '1', role: 'user', parts: [{ type: 'text', text: 'Delete it' }] },
     {
@@ -305,21 +320,38 @@ async function resumesApprovedChange() {
     }
   ] as UIMessage[]
   const agent = setup([{ text: 'Done.' }], history)
-  // The saved answers count, not what is sent now.
   const approvals = [
     { id: 'a', approved: true },
     { id: 'b', approved: true }
   ]
-  await agent.send({ approvals })
-  assert.equal(agent.ran('trashForm').length, 1)
-  assert.equal(agent.ran('renameForm').length, 0)
   await assert.rejects(agent.send({ approvals }), /no change waiting/)
-  assert.equal(agent.ran('trashForm').length, 1)
+  await agent.send({ text: 'What happened?' })
+  assert.equal(agent.ran('trashForm').length, 0)
+  assert.equal(agent.ran('renameForm').length, 0)
+  assert.match(JSON.stringify(agent.prompts[0]), /Outcome unknown/)
+
+  const completed = { ...history[1].parts[0], state: 'output-available', output: true }
+  const tools = agentTools(
+    {} as any,
+    {
+      principal: async () => assert.fail('Duplicate call ran'),
+      provider: 'test',
+      modelId: 'test'
+    },
+    [completed] as UIMessage['parts']
+  )
+  await assert.rejects(
+    tools.trash_form.execute!(
+      { formId: 'f1' },
+      { toolCallId: 'call', messages: [], context: {} }
+    ) as Promise<unknown>,
+    /already attempted/
+  )
 }
 
 async function declines() {
   const trash = { tools: [{ name: 'trash_form', input: { formId: 'f1' } }] }
-  const declined = setup([trash, { text: 'Kept.' }])
+  const declined = setup([trash, { text: 'Kept.' }, { text: 'Still kept.' }])
   await declined.send({ text: 'Delete it' })
   const { id } = declined.lastParts().find(part => part.approval).approval
   // An unknown ID approves nothing.
@@ -328,6 +360,10 @@ async function declines() {
   assert.equal(declined.lastParts().find(part => part.approval).state, 'output-denied')
   assert.match(JSON.stringify(declined.prompts[1]), /The user declined this change/)
   assert.ok(id)
+  assert.equal(declined.metadata().changed, false)
+  assert.equal(declined.throttled.length, 2)
+  await declined.send({ regenerate: true })
+  assert.equal(declined.throttled.length, 4)
 
   // So does moving on without an answer.
   const skipped = setup([trash, { text: 'Sure.' }])
@@ -400,7 +436,12 @@ async function reportsToolErrors() {
   assert.equal(part('tool-list_submissions').output.content.length, 60_000)
 
   const broken = setup([
-    { error: new Error('Incorrect API key provided: sk-secret') },
+    {
+      error: Object.assign(new Error('Incorrect API key provided: sk-secret'), {
+        statusCode: 401,
+        requestBodyValues: { secret: 'private' }
+      })
+    },
     { text: 'Hello.' }
   ])
   const received = await broken.send({ text: 'Hi' })
@@ -409,7 +450,14 @@ async function reportsToolErrors() {
     failure.errorText,
     'Claude Opus 5.6 returned an error. Try again or choose another model.'
   )
-  assert.equal(broken.errors.length, 1)
+  assert.deepEqual(broken.errors, [
+    {
+      provider: 'anthropic',
+      modelId: 'claude-opus-5-6',
+      statusCode: 401,
+      message: 'Incorrect API key provided: •••'
+    }
+  ])
   assert.ok(!JSON.stringify([received, broken.store]).includes('sk-secret'))
 
   // No empty reply is saved, and trying again doesn't repeat the question.
@@ -469,6 +517,7 @@ async function usesThePickedModel() {
     /isn't available/
   )
   assert.equal(gone.saves.length, 0)
+  assert.equal(gone.throttled.length, 0)
 }
 
 async function writesAReplyAgain() {
@@ -542,8 +591,9 @@ function asksBeforeChanges() {
     ['create_project', 'create_form', 'duplicate_form', 'restore_form']
   )
   const names = AGENT_TOOLS.map(tool => tool.name)
-  for (const name of ['list_workspaces', 'update_form_drafts', 'publish_form'])
-    assert.ok(!names.includes(name))
+  assert.ok(!names.includes('list_workspaces'))
+  for (const name of ['update_form_drafts', 'publish_form', 'trash_form'])
+    assert.ok(names.includes(name) && needsApproval(AGENT_TOOLS.find(tool => tool.name === name)!))
 }
 
 async function needsAChosenModel() {
@@ -553,12 +603,127 @@ async function needsAChosenModel() {
   assert.equal(agent.saves.length, 0)
 }
 
+async function refreshesAccess() {
+  let projects: string[] = []
+  const agent = setup(
+    [
+      { tools: [{ name: 'create_project', input: { workspaceId: 'workspace', name: 'New' } }] },
+      { tools: [{ name: 'create_form', input: { projectId: 'p1', name: 'New' } }] },
+      { tools: [{ name: 'list_forms', input: { projectId: 'p1' } }] },
+      { text: 'Done.' }
+    ],
+    [],
+    {
+      createProject: () => {
+        projects = ['p1']
+        return { id: 'p1' }
+      },
+      createForm: () => {
+        projects = []
+        return { id: 'f1' }
+      }
+    }
+  )
+  agent.keys.sessionPrincipal = async (userId, id) => ({
+    userId,
+    workspaces: new Map([[id, { projectIds: projects }]])
+  })
+  await agent.send({ text: 'Create and check' })
+  assert.deepEqual(
+    agent.principals.map((p: any) => p.workspaces.get('workspace').projectIds),
+    [[], ['p1'], []]
+  )
+}
+
+async function namesQuestions() {
+  const agent = setup(
+    [
+      {
+        tools: [
+          {
+            name: 'update_submission_answer',
+            input: {
+              formId: 'f1',
+              submissionId: 's1',
+              fieldId: 'q1',
+              value: 'Hello'
+            }
+          }
+        ]
+      }
+    ],
+    [],
+    {
+      getForm: () => ({
+        name: 'Survey',
+        projectId: 'p1',
+        fields: [{ id: 'q1', title: '<b>Your name?</b>' }]
+      })
+    }
+  )
+  await agent.send({ text: 'Edit answer' })
+  assert.equal(
+    agent.lastParts().find(p => p.approval).approval.requestReason,
+    'Research / Survey / Your name?'
+  )
+}
+
+async function limitsEachReply() {
+  const create = { name: 'create_form', input: { projectId: 'p1', name: 'New' } }
+  const trash = { name: 'trash_form', input: { formId: 'f1' } }
+  const agent = setup([
+    { tools: [...Array(9).fill(create), trash] },
+    { tools: [create, create] },
+    { text: 'Stopped.' }
+  ])
+  await agent.send({ text: 'Create many forms' })
+  await agent.send({ approvals: [] })
+  assert.equal(agent.ran('createForm').length, 10)
+  assert.equal(agent.metadata().changed, true)
+  assert.match(JSON.stringify(agent.prompts.at(-1)), /Limit of 10/)
+
+  const long = setup([
+    { tools: [trash] },
+    { tools: [{ name: 'list_forms', input: { projectId: 'p1' } }] }
+  ])
+  await long.send({ text: 'Remove it' })
+  const pending = long.lastParts().find(p => p.approval)
+  const approvals = [{ id: pending.approval.id, approved: true }]
+  assert.equal(long.lastParts().filter(part => part.type === 'step-start').length, 1)
+  long.lastParts().unshift(...Array(19).fill({ type: 'step-start' }))
+  await assert.rejects(long.send({ approvals }), /reached its limit/)
+  long.lastParts().shift()
+  long.metadata().duration = 600_000
+  await assert.rejects(long.send({ approvals }), /reached its limit/)
+  assert.equal(long.ran('trashForm').length, 0)
+  long.metadata().duration = 500_000
+  await long.send({ approvals })
+  assert.equal(long.prompts.length, 2)
+  assert.ok(long.metadata().duration >= 500_000)
+  assert.equal(long.ran('trashForm').length, 1)
+}
+
+async function checksBeforeCounting() {
+  const agent = setup([{ text: 'Hello' }])
+  await assert.rejects(agent.send({ text: '' }), /1-10000/)
+  await assert.rejects(
+    agent.send({ text: 'Hi' }, undefined, 'ABCDEF123456789012345678'),
+    /Chat not found/
+  )
+  assert.equal(agent.locks.at(-1), 'agent:chat:abcdef123456789012345678')
+  assert.deepEqual(agent.throttled, [])
+}
+
 async function run() {
+  await refreshesAccess()
+  await namesQuestions()
+  await limitsEachReply()
+  await checksBeforeCounting()
   trustsNoHistory()
   asksBeforeChanges()
   await answersAndSaves()
   await waitsForApproval()
-  await resumesApprovedChange()
+  await neverReplaysApprovedChange()
   await declines()
   await refusesWhatItCannotName()
   await reportsToolErrors()

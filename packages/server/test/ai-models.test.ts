@@ -12,14 +12,21 @@ process.env.FORM_ENCRYPTION_KEY = 'form-key'
 delete process.env.INTEGRATION_ENCRYPTION_KEY
 delete process.env.INTEGRATION_ENCRYPTION_KEY_PREVIOUS
 delete process.env.ALLOW_PRIVATE_OUTBOUND
+delete process.env.OPENAI_API_KEY
+delete process.env.OPENAI_GPT_MODEL
+process.env.OPENAI_BASE_URL = ''
+process.env.ANTHROPIC_BASE_URL = ''
+const { AI_PROVIDERS, openAIEfforts, jsonTemperature } = require('../src/service/ai-providers')
+const env = require('@environments')
+assert.equal(env.OPENAI_BASE_URL, undefined)
+assert.equal(process.env.ANTHROPIC_BASE_URL, undefined)
+assert.equal(env.OPENAI_GPT_MODEL, 'gpt-6-luna')
 // The AI SDK reads this one by itself. A workspace's key must never go there.
 process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 
-const environments = require('@environments')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
 const { modelNameFromId } = require('../src/service/ai-model-name')
-const { AI_PROVIDERS, openAIEfforts } = require('../src/service/ai-providers')
 const { IntegrationSecrets } = require('../src/service/integration-secrets')
 
 const KEY = 'sk-secret-key'
@@ -55,35 +62,57 @@ function setup() {
   const chosen = new Map<string, AIModelChoice[]>()
   const rows = (teamId: string) => store.get(teamId) ?? []
   const choices = (teamId: string) => chosen.get(teamId) ?? []
-  const service = new AIModelService({
-    findAll: async (teamId: string) => structuredClone(rows(teamId)),
-    save: async (teamId: string, record: AIProviderRecord) => {
-      const others = rows(teamId).filter(row => row.provider !== record.provider)
-      store.set(teamId, [...others, record])
+  const team = { ownerId: 'owner' }
+  let locked = false
+  const teams = {
+    withMembershipLock: async (_: string, write: () => Promise<unknown>) => {
+      locked = true
+      try {
+        return await write()
+      } finally {
+        locked = false
+      }
     },
-    findModels: async (teamId: string) => structuredClone(choices(teamId)),
-    selectModel: async (teamId: string, choice: AIModelChoice) => {
-      const others = choices(teamId).filter(row => row.feature !== choice.feature)
-      chosen.set(teamId, [...others, choice])
-    },
-    clearModel: async (teamId: string, feature: string) => {
-      const kept = choices(teamId).filter(row => row.feature !== feature)
-      const removed = kept.length < choices(teamId).length
-      chosen.set(teamId, kept)
-      return removed
-    },
-    delete: async (teamId: string, provider: string) => {
-      const kept = rows(teamId).filter(row => row.provider !== provider)
-      const removed = kept.length < rows(teamId).length
-      store.set(teamId, kept)
-      chosen.set(
-        teamId,
-        choices(teamId).filter(row => row.provider !== provider)
-      )
-      return removed
+    findById: async () => {
+      assert.ok(locked)
+      return team
     }
-  } as any)
-  return { service, rows, choices }
+  }
+  const service = new AIModelService(
+    {
+      findAll: async (teamId: string) => structuredClone(rows(teamId)),
+      save: async (teamId: string, record: AIProviderRecord) => {
+        assert.ok(locked)
+        const others = rows(teamId).filter(row => row.provider !== record.provider)
+        store.set(teamId, [...others, record])
+      },
+      findModels: async (teamId: string) => structuredClone(choices(teamId)),
+      selectModel: async (teamId: string, choice: AIModelChoice) => {
+        assert.ok(locked)
+        const others = choices(teamId).filter(row => row.feature !== choice.feature)
+        chosen.set(teamId, [...others, choice])
+      },
+      clearModel: async (teamId: string, feature: string) => {
+        const kept = choices(teamId).filter(row => row.feature !== feature)
+        const removed = kept.length < choices(teamId).length
+        chosen.set(teamId, kept)
+        return removed
+      },
+      delete: async (teamId: string, provider: string) => {
+        assert.ok(locked)
+        const kept = rows(teamId).filter(row => row.provider !== provider)
+        const removed = kept.length < rows(teamId).length
+        store.set(teamId, kept)
+        chosen.set(
+          teamId,
+          choices(teamId).filter(row => row.provider !== provider)
+        )
+        return removed
+      }
+    } as any,
+    teams
+  )
+  return { service, rows, choices, team }
 }
 
 const ids = (models: { id: string }[]) => models.map(model => model.id)
@@ -94,6 +123,9 @@ const list = async (provider: string, body: unknown) => {
 }
 
 async function testListsOnlyModelsThatCanBeUsed() {
+  for (const provider of ['openai', 'anthropic', 'google', 'mistral', 'openrouter']) {
+    assert.deepEqual((await list(provider, {})).models, [])
+  }
   const openai = await list('openai', {
     data: [
       { id: 'gpt-3.5-turbo', created: 1 },
@@ -195,8 +227,9 @@ async function testListsOnlyModelsThatCanBeUsed() {
     { id: 'a/new', name: 'New', maker: 'Maker', efforts: ['low', 'xhigh', 'max'] },
     { id: 'a/old', name: 'Old', maker: undefined, efforts: [] }
   ])
-  // Its list is public, so the key is checked first.
+  // Its list is public, so the key is checked separately.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
+  assert.equal(openrouter.requests[1].url, 'https://openrouter.ai/api/v1/models')
 }
 
 function testOpenAIThinkingLevels() {
@@ -222,18 +255,20 @@ async function testAChatCanUseAnotherModel() {
   await assert.rejects(service.chatModel('team', 'agent', luna), /Choose an AI model/)
 
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-4o' }] }])
-  await service.connect('team', 'openai', { apiKey: KEY })
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
   // Connected, but nothing chosen yet
   await assert.rejects(service.chatModel('team', 'agent', luna), /Choose an AI model/)
-  mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-4o')
+  mockFetch(() => [200, pingAnswer])
+  await service.select('team', 'agent', 'openai', 'gpt-4o', 'owner')
 
   const requests = mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-4o' }] }])
   const chosen = await service.chatModel('team', 'agent')
   assert.deepEqual([chosen.modelName, chosen.efforts], ['GPT-4o', []])
+  assert.deepEqual(chosen.providerOptions, {})
   const picked = await service.chatModel('team', 'agent', luna)
   assert.deepEqual([picked.modelId, picked.modelName], ['gpt-6-luna', 'GPT-6 Luna'])
   assert.equal(picked.efforts.length, 5)
+  assert.deepEqual(picked.providerOptions, { openai: { reasoningSummary: 'auto' } })
   assert.equal(picked.explain(new Error(`Bad key ${KEY}`)), 'Bad key •••')
   assert.deepEqual(ids((await service.listRecentModels('team'))[0].models), [
     'gpt-6-luna',
@@ -241,9 +276,12 @@ async function testAChatCanUseAnotherModel() {
   ])
   // The list is only read once, but again for a new key.
   assert.equal(requests.length, 1)
-  await service.connect('team', 'openai', { apiKey: 'other' })
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
   await service.listRecentModels('team')
   assert.equal(requests.length, 3)
+  await service.connect('team', 'openai', {}, 'owner')
+  await service.listRecentModels('team')
+  assert.equal(requests.length, 5, 'reconnecting with the same key drops the cached list')
 
   for (const other of [
     { provider: 'openai', modelId: '../files' },
@@ -253,15 +291,26 @@ async function testAChatCanUseAnotherModel() {
     await assert.rejects(service.chatModel('team', 'agent', other), /isn't available anymore/)
   }
 
-  // The chosen one still works while the provider can't list its models.
+  // Both the workspace and a continued chat keep working while the provider can't list models.
   const down = setup()
   mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
-  await down.service.connect('team', 'openai', { apiKey: KEY })
-  mockFetch(() => [200, answer])
-  await down.service.select('team', 'default', 'openai', 'gpt-4o')
+  await down.service.connect('team', 'openai', { apiKey: KEY }, 'owner')
+  mockFetch(() => [200, pingAnswer])
+  await down.service.select('team', 'agent', 'openai', 'gpt-4o', 'owner')
   mockFetch(() => [500, { error: { message: 'Down' } }])
   assert.equal((await down.service.chatModel('team', 'agent')).modelName, 'GPT-4o')
+  assert.equal((await down.service.chatModel('team', 'agent', luna)).modelName, 'GPT-6 Luna')
+  await assert.rejects(
+    down.service.chatModel('team', 'agent', { ...luna, modelId: '../files' }),
+    /isn't available anymore/
+  )
+  const refreshed = mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
+  await down.service.listModels('team')
   await assert.rejects(down.service.chatModel('team', 'agent', luna), /isn't available anymore/)
+  assert.equal(refreshed.length, 1)
+  mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
+  await down.service.listModels('team')
+  await assert.rejects(down.service.chatModel('team', 'agent'), /isn't available anymore/)
 }
 
 async function testProviderQuirks() {
@@ -339,23 +388,34 @@ function testNamesFromIds() {
 async function testKeysAreCheckedAndStoredEncrypted() {
   const { service, rows } = setup()
   mockFetch(() => [401, { error: { message: `Incorrect API key provided: ${KEY}.` } }])
-  await assert.rejects(service.connect('team', 'openai', { apiKey: KEY }), {
+  await assert.rejects(service.connect('team', 'openai', { apiKey: KEY }, 'owner'), {
     message: 'Incorrect API key provided: •••.'
   })
-  await assert.rejects(service.connect('team', 'openai', { apiKey: ' ' }), /Enter an API key/)
-  await assert.rejects(service.connect('team', 'constructor', { apiKey: KEY }), /Unknown/)
+  await assert.rejects(
+    service.connect('team', 'openai', { apiKey: ' ' }, 'owner'),
+    /Enter an API key/
+  )
+  await assert.rejects(service.connect('team', 'constructor', { apiKey: KEY }, 'owner'), /Unknown/)
   mockFetch(() => [200, { data: [{ id: 'whisper-1' }] }])
-  await assert.rejects(service.connect('team', 'openai', { apiKey: KEY }), /no models/)
+  await assert.rejects(service.connect('team', 'openai', { apiKey: KEY }, 'owner'), /no models/)
   assert.deepEqual(rows('team'), [])
 
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
-  await service.connect('team', 'openai', { apiKey: ` ${KEY} ` })
+  await service.connect('team', 'openai', { apiKey: ` ${KEY} ` }, 'owner')
   const [saved] = rows('team')
   assert.ok(!saved.apiKey!.includes(KEY))
   // Without an INTEGRATION_ENCRYPTION_KEY the server's own key is used. It stays readable when
   // that is set later.
   assert.equal(new IntegrationSecrets('form-key').decrypt(saved.apiKey!), KEY)
   assert.equal(new IntegrationSecrets('new', undefined, 'form-key').decrypt(saved.apiKey!), KEY)
+  const requests = mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
+  await service.connect('team', 'openai', { apiKey: ' ' }, 'owner')
+  assert.equal(requests[0].headers.get('authorization'), `Bearer ${KEY}`)
+  assert.equal(rows('team')[0].apiKey, saved.apiKey)
+  await assert.rejects(
+    service.connect('team', 'openai', { clearApiKey: true }, 'owner'),
+    /Enter an API key/
+  )
 }
 
 const answer = {
@@ -375,23 +435,34 @@ const answer = {
   usage: { input_tokens: 1, output_tokens: 1 }
 }
 
+const pingAnswer = {
+  ...answer,
+  output: [{ type: 'function_call', id: 'fc', call_id: 'call', name: 'ping', arguments: '{}' }]
+}
+
 async function testTheModelIsTriedBeforeItIsUsed() {
   const { service, choices } = setup()
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-6.2-sol' }] }])
-  await service.connect('team', 'openai', { apiKey: KEY })
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
   await assert.rejects(
-    service.select('team', 'default', 'google', 'gemini'),
+    service.select('team', 'agent', 'google', 'gemini', 'owner'),
     /Connect this AI provider/
   )
 
   mockFetch(() => [429, { error: { message: `Quota exceeded for ${KEY}` } }])
-  await assert.rejects(service.select('team', 'default', 'openai', 'gpt-6-luna'), {
+  await assert.rejects(service.select('team', 'agent', 'openai', 'gpt-6-luna', 'owner'), {
     message: "This model didn't work: Quota exceeded for •••"
   })
-  assert.equal(await service.selectedModel('team', 'forms'), null)
+  assert.equal(await service.selectedModel('team', 'agent'), null)
 
-  const requests = mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-6-luna')
+  mockFetch(() => [200, answer])
+  await assert.rejects(
+    service.select('team', 'agent', 'openai', 'gpt-6-luna', 'owner'),
+    /doesn't support tool calls/
+  )
+  assert.deepEqual(choices('team'), [])
+  const requests = mockFetch(() => [200, pingAnswer])
+  await service.select('team', 'agent', 'openai', 'gpt-6-luna', 'owner')
   // Its name comes from the list, or from the id when that fails like here.
   assert.equal(choices('team')[0].modelName, 'GPT-6 Luna')
   requests.sort((a, b) => b.url.localeCompare(a.url))
@@ -401,14 +472,15 @@ async function testTheModelIsTriedBeforeItIsUsed() {
   assert.equal(requests[0].body.model, 'gpt-6-luna')
   assert.equal(requests[0].body.store, false)
   assert.equal(requests[0].body.tools.length, 1)
-  assert.equal(((await service.selectedModel('team', 'forms')) as any).modelId, 'gpt-6-luna')
+  assert.deepEqual(requests[0].body.tool_choice, { type: 'function', name: 'ping' })
+  assert.equal(((await service.selectedModel('team', 'agent')) as any).modelId, 'gpt-6-luna')
 
   // A new key keeps the model while it can still use it.
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
-  await service.connect('team', 'openai', { apiKey: 'other' })
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
   assert.equal(choices('team')[0].modelId, 'gpt-6-luna')
   mockFetch(() => [200, { data: [{ id: 'gpt-6.2-sol' }] }])
-  await service.connect('team', 'openai', { apiKey: 'other' })
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
   assert.deepEqual(choices('team'), [])
 }
 
@@ -417,47 +489,41 @@ async function testAFeatureCanHaveItsOwnModel() {
   const modelId = async (feature: string) =>
     ((await service.selectedModel('team', feature)) as any)?.modelId
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-6.2-sol' }] }])
-  await service.connect('team', 'openai', { apiKey: KEY })
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
 
-  // Without a default, only the feature with a model works.
+  // Only the feature with a model works.
   const requests = mockFetch(() => [200, answer])
-  await service.select('team', 'translations', 'openai', 'gpt-6-luna')
+  await service.select('team', 'translations', 'openai', 'gpt-6-luna', 'owner')
   // Translating needs no tools, so a model without them will do.
   assert.equal(requests.find(({ url }) => url.endsWith('/responses'))!.body.tools, undefined)
   assert.deepEqual(
-    [await modelId('forms'), await modelId('translations')],
+    [await modelId('agent'), await modelId('translations')],
     [undefined, 'gpt-6-luna']
   )
-  assert.equal(await service.isConfigured('team', 'forms'), false)
+  assert.equal(await service.isConfigured('team', 'agent'), false)
   assert.equal(await service.isConfigured('team', 'translations'), true)
   assert.equal(await service.choice('team', 'agent'), undefined)
 
-  await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
+  mockFetch(() => [200, pingAnswer])
+  await service.select('team', 'agent', 'openai', 'gpt-6.2-sol', 'owner')
   assert.deepEqual(
-    [await modelId('forms'), await modelId('translations')],
+    [await modelId('agent'), await modelId('translations')],
     ['gpt-6.2-sol', 'gpt-6-luna']
   )
 
-  assert.equal((await service.choice('team', 'agent'))?.modelName, 'GPT-6.2 Sol')
-
   // A new key only clears what it can't use.
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
-  await service.connect('team', 'openai', { apiKey: 'other' })
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
   assert.deepEqual(choices('team'), [
     { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
   ])
-
-  mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
-  assert.equal(await service.reset('team', 'translations'), true)
-  assert.equal(await modelId('translations'), 'gpt-6.2-sol')
 }
 
 async function testOneFailingProviderDoesNotHideTheOthers() {
   const { service, rows, choices } = setup()
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
-  await service.connect('team', 'openai', { apiKey: KEY })
-  await service.connect('team', 'anthropic', { apiKey: KEY })
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
+  await service.connect('team', 'anthropic', { apiKey: KEY }, 'owner')
   rows('team').push(
     {
       provider: 'google',
@@ -467,7 +533,7 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
     { provider: 'from-a-later-version', baseUrl: null, apiKey: null }
   )
   choices('team').push({
-    feature: 'default',
+    feature: 'translations',
     provider: 'from-a-later-version',
     modelId: 'x',
     modelName: 'X'
@@ -480,7 +546,14 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
   assert.deepEqual(await service.listModels('team'), [
     {
       provider: 'openai',
-      models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna', efforts: openAIEfforts('gpt-6-luna') }]
+      models: [
+        {
+          id: 'gpt-6-luna',
+          name: 'GPT-6 Luna',
+          efforts: openAIEfforts('gpt-6-luna'),
+          thoughts: true
+        }
+      ]
     },
     { provider: 'anthropic', models: [], error: 'The provider answered with status 500' },
     {
@@ -489,39 +562,66 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
       error: "The saved AI provider key can't be read. Enter it again."
     }
   ])
-  assert.equal(await service.selectedModel('team', 'forms'), null)
+  assert.equal(await service.selectedModel('team', 'translations'), null)
 }
 
-async function testTheServerModelIsTheFallback() {
+async function testThereIsNoModelUntilOneIsChosen() {
   const { service } = setup()
-  const { OPENAI_API_KEY, OPENAI_BASE_URL } = environments
+  assert.equal(await service.isConfigured('team', 'translations'), false)
+  assert.equal(await service.selectedModel('team', 'translations'), null)
+  await assert.rejects(
+    service.getModel('team', 'translations'),
+    /Choose an AI model in the workspace settings/
+  )
+
+  mockFetch(() => [200, { data: [{ id: 'gpt-6.2-sol' }] }])
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
+  mockFetch(() => [200, answer])
+  await service.select('team', 'translations', 'openai', 'gpt-6.2-sol', 'owner')
+  assert.equal(await service.isConfigured('team', 'translations'), true)
+  assert.equal(((await service.getModel('team', 'translations')) as any).modelId, 'gpt-6.2-sol')
+  await assert.rejects(service.getModel('other', 'translations'), /Choose an AI model/)
+}
+
+async function testLegacyTranslations() {
+  const { service } = setup()
+  const resolver = new AISettingsResolver(service, {})
+  const modelId = env.OPENAI_GPT_MODEL
+  env.OPENAI_API_KEY = 'legacy-key'
   try {
-    environments.OPENAI_API_KEY = ''
-    assert.equal(await service.isConfigured('team', 'forms'), false)
-    assert.equal(service.serverModelId, null)
-    await assert.rejects(
-      service.getModel('team', 'forms'),
-      /Choose an AI model in the workspace settings/
-    )
-
-    environments.OPENAI_API_KEY = 'server-key'
-    assert.equal(await service.isConfigured('team', 'forms'), true)
-    assert.equal(await service.selectedModel('team', 'forms'), null)
-    const compatible: any = await service.getModel('team', 'forms')
-    assert.equal(compatible.provider, 'openai.chat')
-    environments.OPENAI_BASE_URL = ''
-    const openai: any = await service.getModel('team', 'forms')
-    assert.equal(openai.provider, 'openai.responses')
-    assert.equal(openai.modelId, 'gpt-6-luna')
-
-    mockFetch(() => [200, { data: [{ id: 'gpt-6.2-sol' }] }])
-    await service.connect('team', 'openai', { apiKey: KEY })
+    const settings = await resolver.aiSettings({ id: 'team', isOwner: true }, {})
+    assert.deepEqual(settings.legacyModel, {
+      name: modelNameFromId(modelId),
+      features: ['translations']
+    })
+    assert.ok(!JSON.stringify(settings).includes(env.OPENAI_API_KEY))
+    assert.equal(await service.isConfigured('team', 'translations'), true)
+    assert.equal((await service.selectedModel('team', 'translations')).modelId, modelId)
+    assert.equal(await service.isConfigured('team', 'agent'), false)
+    assert.equal(await service.selectedModel('team', 'agent'), null)
+    await assert.rejects(service.getModel('team', 'agent'), /Choose an AI model/)
+    for (const baseURL of [undefined, 'https://server.example/v1']) {
+      env.OPENAI_BASE_URL = baseURL
+      const model = await service.getModel('team', 'translations')
+      const requests = mockFetch(() => [401, { error: { message: 'Reached' } }])
+      await assert.rejects(model.doGenerate({ prompt: [] }), /Reached/)
+      assert.equal(requests[0].url, `${baseURL || 'https://api.openai.com/v1'}/chat/completions`)
+      assert.equal(requests[0].headers.get('authorization'), 'Bearer legacy-key')
+      assert.equal(requests[0].body.model, modelId)
+      // The default is a reasoning model, which rejects a temperature
+      assert.equal(jsonTemperature(model), undefined)
+    }
+    mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
+    await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
     mockFetch(() => [200, answer])
-    await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
-    assert.equal(((await service.getModel('team', 'forms')) as any).modelId, 'gpt-6.2-sol')
-    assert.equal(((await service.getModel('other', 'forms')) as any).modelId, 'gpt-6-luna')
+    await service.select('team', 'translations', 'openai', 'gpt-6-luna', 'owner')
+    const workspace = await service.getModel('team', 'translations')
+    assert.equal(workspace.modelId, 'gpt-6-luna')
+    assert.equal(jsonTemperature(workspace), undefined)
+    assert.equal((await service.getModel('other', 'translations')).modelId, modelId)
   } finally {
-    Object.assign(environments, { OPENAI_API_KEY, OPENAI_BASE_URL })
+    env.OPENAI_API_KEY = undefined
+    env.OPENAI_BASE_URL = undefined
   }
 }
 
@@ -536,7 +636,18 @@ async function testCustomServers() {
     if (req.url === '/v1/chat/completions') {
       return res.end(
         JSON.stringify({
-          choices: [{ message: { role: 'assistant', content: 'OK' }, finish_reason: 'stop' }]
+          choices: [
+            {
+              message: {
+                role: 'assistant',
+                content: null,
+                tool_calls: [
+                  { id: 'call', type: 'function', function: { name: 'ping', arguments: '{}' } }
+                ]
+              },
+              finish_reason: 'tool_calls'
+            }
+          ]
         })
       )
     }
@@ -546,29 +657,65 @@ async function testCustomServers() {
   const origin = `http://127.0.0.1:${(server.address() as AddressInfo).port}`
   const { service, rows, choices } = setup()
   try {
-    for (const baseUrl of ['', 'nope', 'ftp://example.com', 'https://a:b@example.com/v1']) {
-      await assert.rejects(service.connect('team', 'custom', { baseUrl }), /valid base URL/)
+    for (const baseUrl of [
+      '',
+      'nope',
+      'ftp://example.com',
+      'https://a:b@example.com/v1',
+      'http://example.com/v1'
+    ]) {
+      await assert.rejects(
+        service.connect('team', 'custom', { baseUrl }, 'owner'),
+        /valid base URL/
+      )
     }
     // Private addresses are refused, like for webhooks.
-    await assert.rejects(service.connect('team', 'custom', { baseUrl: `${origin}/v1` }), /Private/)
+    await assert.rejects(
+      service.connect('team', 'custom', { baseUrl: `${origin}/v1` }, 'owner'),
+      /Private/
+    )
     assert.equal(seen.length, 0)
 
     process.env.ALLOW_PRIVATE_OUTBOUND = 'true'
-    await assert.rejects(service.connect('team', 'custom', { baseUrl: origin }), /not found/)
-    await assert.rejects(service.connect('team', 'custom', { baseUrl: `${origin}/moved` }))
+    await assert.rejects(
+      service.connect('team', 'custom', { baseUrl: 'http://8.8.8.8/v1' }, 'owner'),
+      /valid base URL/
+    )
+    await assert.rejects(
+      service.connect('team', 'custom', { baseUrl: origin }, 'owner'),
+      /not found/
+    )
+    await assert.rejects(service.connect('team', 'custom', { baseUrl: `${origin}/moved` }, 'owner'))
     assert.equal(seen.at(-1)!.url, '/moved/models', 'redirects are not followed')
 
-    await service.connect('team', 'custom', { baseUrl: `${origin}/v1/` })
+    await service.connect('team', 'custom', { baseUrl: `${origin}/v1/` }, 'owner')
     assert.deepEqual(rows('team'), [{ provider: 'custom', baseUrl: `${origin}/v1`, apiKey: null }])
-    await service.select('team', 'default', 'custom', 'llama')
+    await service.select('team', 'agent', 'custom', 'llama', 'owner')
     assert.ok(seen.some(({ url }) => url === '/v1/chat/completions'))
     assert.ok(seen.every(({ authorization }) => !authorization))
     assert.equal(choices('team')[0].modelId, 'llama')
 
+    const baseUrl = `${origin}/v1`
+    await service.connect('team', 'custom', { baseUrl, apiKey: KEY }, 'owner')
+    const encrypted = rows('team')[0].apiKey
+    await service.connect('team', 'custom', { baseUrl }, 'owner')
+    assert.equal(seen.at(-1)!.authorization, `Bearer ${KEY}`)
+    assert.equal(rows('team')[0].apiKey, encrypted)
+    // The saved key never goes to another address.
+    const sent = seen.length
+    await assert.rejects(
+      service.connect('team', 'custom', { baseUrl: `${origin}/other` }, 'owner'),
+      /Enter the API key again/
+    )
+    assert.equal(seen.length, sent)
+    await service.connect('team', 'custom', { baseUrl, clearApiKey: true }, 'owner')
+    assert.equal(seen.at(-1)!.authorization, undefined)
+    assert.equal(rows('team')[0].apiKey, null)
+
     // The address is checked again on every use.
     delete process.env.ALLOW_PRIVATE_OUTBOUND
     const count = seen.length
-    await assert.rejects(service.select('team', 'default', 'custom', 'llama'), /Private/)
+    await assert.rejects(service.select('team', 'agent', 'custom', 'llama', 'owner'), /Private/)
     assert.equal(seen.length, count)
   } finally {
     delete process.env.ALLOW_PRIVATE_OUTBOUND
@@ -577,17 +724,47 @@ async function testCustomServers() {
   }
 }
 
+async function testMembershipAndConnectionAreRechecked() {
+  const { service, rows, choices, team } = setup()
+  const connect = () => service.connect('team', 'openai', { apiKey: KEY }, 'owner')
+  const select = () => service.select('team', 'translations', 'openai', 'gpt-4o', 'owner')
+  mockFetch(() => {
+    team.ownerId = 'other'
+    return [200, { data: [{ id: 'gpt-4o' }] }]
+  })
+  await assert.rejects(connect(), /permission/)
+  assert.deepEqual(rows('team'), [])
+  team.ownerId = 'owner'
+  mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
+  await connect()
+  mockFetch(() => {
+    team.ownerId = 'other'
+    return [200, answer]
+  })
+  await assert.rejects(select(), /permission/)
+  await assert.rejects(service.disconnect('team', 'openai', 'owner'), /permission/)
+  assert.equal(rows('team').length, 1)
+  team.ownerId = 'owner'
+  mockFetch(() => {
+    rows('team').pop()
+    return [200, answer]
+  })
+  await assert.rejects(select(), /Connect this AI provider first/)
+  assert.deepEqual(choices('team'), [])
+}
+
 async function testOnlyOwnersManageModels() {
   const { service, rows } = setup()
   const throttled: string[] = []
   const resolver = new AISettingsResolver(service, {
     throttler: async (key: string) => void throttled.push(key)
   } as any)
+  const user = { id: 'owner' }
   const owner: any = { id: 'team', isOwner: true }
   const member: any = { id: 'team', isOwner: false }
   const input = {
     teamId: 'team',
-    feature: 'forms',
+    feature: 'translations',
     provider: 'openai',
     modelId: 'gpt-6-luna',
     apiKey: KEY
@@ -601,16 +778,20 @@ async function testOnlyOwnersManageModels() {
     'aiModels',
     'connectAIProvider',
     'selectAIModel',
-    'resetAIModel',
     'disconnectAIProvider'
   ] as const) {
     await assert.rejects((resolver[name] as any)(member, input), /permission/)
   }
   assert.deepEqual([requests.length, throttled.length, rows('team').length], [0, 0, 0])
 
-  assert.equal(await resolver.connectAIProvider(owner, input), true)
-  assert.equal(await resolver.selectAIModel(owner, input), true)
+  assert.equal(await resolver.connectAIProvider(owner, input, user), true)
+  assert.equal(await resolver.selectAIModel(owner, input, user), true)
   const settings = await resolver.aiSettings(owner, input)
+  assert.equal(settings.legacyModel, undefined)
+  assert.deepEqual(
+    settings.providers.filter((row: any) => row.hasApiKey).map((row: any) => row.id),
+    ['openai']
+  )
   assert.deepEqual(
     settings.providers.map(({ id, connected }: any) => [id, connected]),
     [
@@ -623,15 +804,12 @@ async function testOnlyOwnersManageModels() {
     ]
   )
   assert.deepEqual(settings.models, [
-    { feature: 'default' },
     { feature: 'agent' },
-    { feature: 'forms', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' },
-    { feature: 'translations' }
+    { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
   ])
   assert.ok(!JSON.stringify(settings).includes(rows('team')[0].apiKey!))
   assert.equal(throttled.length, 2)
-  assert.equal(await resolver.resetAIModel(owner, input), true)
-  assert.equal(await resolver.disconnectAIProvider(owner, input), true)
+  assert.equal(await resolver.disconnectAIProvider(owner, input, user), true)
   assert.deepEqual(rows('team'), [])
 }
 
@@ -646,8 +824,10 @@ async function run() {
     await testTheModelIsTriedBeforeItIsUsed()
     await testAFeatureCanHaveItsOwnModel()
     await testOneFailingProviderDoesNotHideTheOthers()
-    await testTheServerModelIsTheFallback()
+    await testThereIsNoModelUntilOneIsChosen()
+    await testLegacyTranslations()
     await testCustomServers()
+    await testMembershipAndConnectionAreRechecked()
     await testOnlyOwnersManageModels()
   } finally {
     globalThis.fetch = realFetch

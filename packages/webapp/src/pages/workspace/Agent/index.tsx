@@ -7,9 +7,10 @@ import { useNavigate } from 'react-router-dom'
 import { AgentModelsContext, useAgentModel } from './models'
 import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
+import { translateAIError } from '@/utils/ai-errors'
 
 import { Button, EmptyState, Loader, useToast } from '@/components'
-import { useWorkspaceStore } from '@/store'
+import { useCachedAIModels, useWorkspaceStore } from '@/store'
 import { AgentChatSummaryType } from '@/types'
 
 import { ChatList, ChatMenu } from './ChatList'
@@ -23,7 +24,7 @@ const SUGGESTIONS = [
   'agent.suggestions.completion'
 ]
 
-const NoModel: FC = () => {
+const NoModel: FC<{ hasProvider: boolean }> = ({ hasProvider }) => {
   const { t } = useTranslation()
 
   const navigate = useNavigate()
@@ -36,8 +37,18 @@ const NoModel: FC = () => {
       icon={<IconSparkles className="h-8 w-8" />}
       headline={t('agent.noModel.headline')}
       subHeadline={t(workspace?.isOwner ? 'agent.noModel.owner' : 'agent.noModel.member')}
-      buttonTitle={workspace?.isOwner ? t('settings.aiModels.choose') : undefined}
-      onClick={() => navigate(`/workspace/${workspaceId}/settings#ai-models`)}
+      buttonTitle={
+        workspace?.isOwner
+          ? t(hasProvider ? 'settings.aiModels.choose' : 'settings.aiModels.addProvider')
+          : undefined
+      }
+      onClick={() =>
+        hasProvider
+          ? navigate(`/workspace/${workspaceId}/settings/ai-agent`)
+          : navigate(`/workspace/${workspaceId}/settings/ai-agent/providers`, {
+              state: { addProvider: true }
+            })
+      }
     />
   )
 }
@@ -66,7 +77,7 @@ const NewChat: FC<NewChatProps> = ({ onCreated }) => {
       onError: err => {
         toast({
           title: t('components.error.title'),
-          message: err.message
+          message: translateAIError(err.message)
         })
       }
     }
@@ -111,7 +122,7 @@ const SavedChat: FC<SavedChatProps> = ({ onReplied }) => {
   const { workspaceId, chatId } = useParam()
 
   const { data: chat, error } = useRequest(async () => {
-    const running = getRunningChat(chatId)
+    const running = getRunningChat(workspaceId, chatId)
 
     if (running) {
       return running
@@ -125,7 +136,7 @@ const SavedChat: FC<SavedChatProps> = ({ onReplied }) => {
     return (
       <EmptyState
         className="m-auto border-none bg-transparent"
-        headline={error.message}
+        headline={translateAIError(error.message)}
         buttonTitle={t('agent.newChat')}
         onClick={() => router.replace(`/workspace/${workspaceId}/agent`)}
       />
@@ -146,27 +157,45 @@ const AgentPage: FC = () => {
   const [isListOpen, setListOpen] = useState(false)
 
   const { data: chats, refresh } = useRequest(() => AgentService.chats(workspaceId))
-  const { data: model, loading: isModelLoading } = useRequest(() => AgentService.model(workspaceId))
-  const { data: groups = [], loading: isListLoading } = useRequest(() =>
-    AgentService.models(workspaceId)
-  )
+  const {
+    data: model,
+    loading: isModelLoading,
+    error: modelError,
+    refresh: refreshModel
+  } = useRequest(() => AgentService.model(workspaceId))
+  const {
+    data: groups = [],
+    loading: isListLoading,
+    error: listError,
+    refresh: refreshList
+  } = useCachedAIModels(workspaceId, 'agent', () => AgentService.models(workspaceId))
+  const error = modelError ?? listError
+  // Until the list has loaded, it's taken that there is one
+  const hasProvider = isListLoading || groups.length > 0
   const chat: AgentChatSummaryType | undefined = chats?.find(({ id }) => id === chatId)
 
   return (
     <div className="relative flex min-h-0 flex-1">
       <aside
         className={cn(
-          'border-accent-light bg-foreground flex w-full flex-col lg:w-72 lg:shrink-0 lg:border-e',
+          'border-accent-light bg-foreground flex w-full flex-col lg:w-72 lg:shrink-0',
+          hasProvider ? 'lg:border-e' : 'lg:absolute lg:start-0 lg:top-0',
           isListOpen ? 'max-lg:absolute max-lg:inset-0 max-lg:z-[1]' : 'max-lg:hidden'
         )}
       >
-        <ChatList chats={chats} onChanged={refresh} onSelect={() => setListOpen(false)} />
+        <ChatList
+          chats={chats}
+          hasProvider={hasProvider}
+          onChanged={refresh}
+          onSelect={() => setListOpen(false)}
+        />
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
         <header
           className={cn('border-accent-light flex h-12 shrink-0 items-center gap-2 border-b px-4', {
-            'lg:hidden': !chat
+            'lg:hidden': !chat,
+            hidden: !hasProvider
           })}
         >
           <Button.Link
@@ -187,12 +216,23 @@ const AgentPage: FC = () => {
         <AgentModelsContext.Provider
           value={{ defaultModel: model, groups, loading: isListLoading }}
         >
-          {chatId ? (
+          {error ? (
+            <EmptyState
+              className="m-auto break-words border-none bg-transparent"
+              headline={t('components.error.title')}
+              subHeadline={translateAIError(error.message)}
+              buttonTitle={t('components.error.retry')}
+              onClick={() => {
+                if (modelError) refreshModel()
+                if (listError) refreshList()
+              }}
+            />
+          ) : chatId ? (
             <SavedChat key={chatId} onReplied={refresh} />
-          ) : isModelLoading ? (
+          ) : isModelLoading || isListLoading ? (
             <Loader className="m-auto h-6 w-6" />
           ) : model === null ? (
-            <NoModel />
+            <NoModel hasProvider={hasProvider} />
           ) : (
             <NewChat onCreated={refresh} />
           )}

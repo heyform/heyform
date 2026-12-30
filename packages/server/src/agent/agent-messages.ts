@@ -26,7 +26,16 @@ function answerApprovals(message: UIMessage, approved: Set<string>, isAnswer: bo
   return {
     ...message,
     parts: message.parts.map(part => {
-      if (!isToolUIPart(part) || part.state !== 'approval-requested') return part
+      if (!isToolUIPart(part)) return part
+      if (part.state === 'approval-responded' && part.approval.approved) {
+        // Close interrupted calls before a new question so the model gets a matching result.
+        return {
+          ...part,
+          state: 'output-error',
+          errorText: 'Outcome unknown. Do not repeat this change.'
+        } as Part
+      }
+      if (part.state !== 'approval-requested') return part
       const isApproved = approved.has(part.approval.id)
       return {
         ...part,
@@ -73,10 +82,8 @@ export function nextMessages(history: UIMessage[], input: unknown): UIMessage[] 
       throw new BadRequestException('Invalid approvals')
     const has = (state: string) =>
       last?.parts.some(part => isToolUIPart(part) && part.state === state)
-    // The reply stopped after the answer was saved, but before the change ran. Carry on with the
-    // saved answer.
-    if (!has('approval-requested') && has('approval-responded')) return history
-    if (!has('approval-requested'))
+    // A saved answer may have already taken effect, even when its result never arrived.
+    if (has('approval-responded') || !has('approval-requested'))
       throw new ConflictException('There is no change waiting for approval')
     const approved = new Set<string>(approvals.filter(a => a.approved).map(a => a.id))
     return [...earlier, answerApprovals(last, approved, true)]

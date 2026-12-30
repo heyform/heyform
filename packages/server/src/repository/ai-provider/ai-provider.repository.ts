@@ -6,7 +6,7 @@ export interface AIProviderRecord {
 }
 
 export interface AIModelChoice {
-  // One of AI_MODEL_SLOTS
+  // One of AI_FEATURES
   feature: string
   provider: string
   modelId: string

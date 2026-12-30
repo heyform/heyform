@@ -632,6 +632,37 @@
       "emptyState": "No results found."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Unknown AI provider",
+    "unreadableKey": "The saved AI provider key can't be read. Enter it again.",
+    "invalidBaseUrl": "Enter a valid base URL",
+    "chooseModel": "Choose an AI model in the workspace settings first",
+    "modelUnavailable": "This model isn't available anymore. Choose another one.",
+    "noUsableModels": "This key has no models that HeyForm can use",
+    "connectProvider": "Connect this AI provider first",
+    "noModelList": "This address has no list of models",
+    "providerUnavailable": "This provider can't be reached right now",
+    "chatNotFound": "Chat not found",
+    "noReply": "There is no reply to write again",
+    "replyChanged": "This reply changed something, so it can't be written again",
+    "invalidApprovals": "Invalid approvals",
+    "noPendingChange": "There is no change waiting for approval",
+    "chatFull": "This chat is full. Please start a new one.",
+    "projectNotFound": "Project not found",
+    "providerStatus": "The provider answered with status {{status}}",
+    "messageLength": "Messages must be 1-{{max}} characters",
+    "modelFailed": "This model didn't work: {{reason}}",
+    "modelError": "{{model}} returned an error: {{reason}}",
+    "retryModel": "{{model}} returned an error. Try again or choose another model.",
+    "settingsForbidden": "You don't have permission to change the workspace settings",
+    "toolsUnsupported": "This model doesn't support tool calls",
+    "outcomeUnknown": "Outcome unknown. Do not repeat this change.",
+    "replyLimit": "This reply reached its limit. Send a new message to continue.",
+    "alreadyAttempted": "This change was already attempted",
+    "additionLimit": "Limit of 10 additions per reply reached. Stop adding items.",
+    "questionNotFound": "Question not found",
+    "reenterKey": "Enter the API key again for the new address"
+  },
   "agent": {
     "title": "Agent",
     "newChat": "New chat",
@@ -673,6 +704,11 @@
     "approveAll": "Approve all",
     "decline": "Decline",
     "declined": "Declined",
+    "changes": {
+      "added": "Added",
+      "edited": "Edited",
+      "removed": "Removed"
+    },
     "suggestions": {
       "submissions": "Which forms got the most submissions this month?",
       "feedback": "Summarize what people wrote in the latest submissions",
@@ -704,6 +740,8 @@
       "rename_form": "Rename a form",
       "duplicate_form": "Duplicate a form",
       "move_form": "Move a form",
+      "update_form_drafts": "Edit questions",
+      "publish_form": "Publish a form",
       "unpublish_form": "Unpublish a form",
       "set_form_availability": "Open or close a form",
       "update_form_settings": "Change form settings",
@@ -799,42 +837,53 @@
       }
     },
     "aiModels": {
-      "title": "AI models",
+      "legacyNotice": "This server's OpenAI key (OPENAI_API_KEY) powers Translations until you choose a model for it here. Connect a provider and choose a model to move to the workspace settings.",
+      "server": "Server",
+      "keepKey": "Leave empty to keep the current key",
+      "removeKey": "Remove the key",
+      "title": "AI Agent",
       "description": "Connect an AI provider with your own key, then choose the models for the AI features in this workspace. The provider receives the content those features work with.",
+      "defaultModels": "Default models",
+      "defaultModelsDescription": "Choose the model each AI feature uses. A feature without a model stays off.",
+      "chooseModels": "Choose models",
+      "done": "Done",
       "default": "Default",
-      "sameAsDefault": "Same as the default",
       "features": {
-        "default": {
-          "title": "Default model",
-          "description": "Used by every feature without its own model"
-        },
         "agent": {
           "title": "Agent",
           "description": "Answers questions about your forms and results, and makes changes for you"
-        },
-        "forms": {
-          "title": "Creating forms",
-          "description": "Writes questions, logic and themes from your description"
         },
         "translations": {
           "title": "Translations",
           "description": "Translates forms into other languages"
         }
       },
-      "serverModel": "Using {{model}}, set up on this server, until you choose a model.",
-      "noProvider": "Connect a provider below to turn on the AI features.",
+      "noProvider": "Connect a provider first to turn on the AI features.",
       "providers": "Providers",
+      "addProvider": "Add provider",
+      "provider": "Provider",
+      "noProviders": "No providers yet",
+      "noModels": "This provider reported no models.",
+      "favorites": "Favorites",
+      "noFavorites": "No favorites yet. Star a model to add it here.",
+      "favorite": "Add {{model}} to favorites",
+      "unfavorite": "Remove {{model}} from favorites",
+      "show": "Show models",
+      "edit": "Edit",
+      "disableAll": "Disable all",
+      "enableAll": "Enable all",
+      "refresh": "Refresh",
+      "moveUp": "Move {{model}} up",
+      "moveDown": "Move {{model}} down",
       "choose": "Choose model",
       "search": "Search models",
       "noResults": "No models found",
       "trying": "Trying the model…",
-      "connected": "Connected",
       "connect": "Connect",
-      "update": "Change key",
       "remove": "Remove",
       "options": "{{provider}} options",
       "removeHeadline": "Remove {{provider}}?",
-      "removeDescription": "HeyForm will delete its key. Features that use one of its models go back to the default. If the default is one of them, choose a new one.",
+      "removeDescription": "HeyForm will delete its key. Features that use one of its models stay off until you choose another one.",
       "custom": "Other (OpenAI-compatible)",
       "connectHeadline": "Connect {{provider}}",
       "keyNotice": "The key is stored encrypted and never shown again.",
@@ -996,10 +1045,6 @@
         "headline": "Select a template",
         "subHeadline": "Choose from hand-crafted templates to get started right away"
       },
-      "ai": {
-        "headline": "Create with AI",
-        "subHeadline": "Generate custom questions with AI in seconds"
-      },
       "project": {
         "label": "Project",
         "required": "The project is not allow to be empty"
@@ -1042,32 +1087,6 @@
         "Other"
       ],
       "use": "Use this template"
-    },
-    "ai": {
-      "topic": {
-        "label": "What do you want to create?",
-        "description": "Please provide as much detail as possible about the form you would like to create.",
-        "ideasForYou": "Ideas for you",
-        "examples": [
-          "Create a job application form to collect candidate details and resumes.",
-          "Customer satisfaction survey to evaluate product quality and customer service.",
-          "Give me an event registration form to collect attendee information."
-        ],
-        "required": "This field is not allowed to be empty"
-      },
-      "reference": {
-        "label": "Reference (optional)",
-        "description": "After providing the Reference, the AI will generate questions and options strictly within the scope specified by the Reference."
-      },
-      "submit": "Generate questions"
-    },
-    "chat": {
-      "title": "HeyForm AI Assistant",
-      "welcome": "Welcome to HeyForm's AI Assistant! This is an innovative feature powered by cutting-edge AI technology, designed to help you create form questions and logics.",
-      "compose": "Ask me anything...",
-      "fieldsUpdated": "Your form's questions have been updated.",
-      "logicUpdated": "Your form's logic has been updated.",
-      "themeUpdated": "your form's theme has been updated."
     },
     "rename": {
       "headline": "Rename this form",
@@ -1564,7 +1583,7 @@
         },
         "translations": {
           "headline": "Translations",
-          "subHeadline": "Automatically translate the form's questions into your chosen languages using <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Automatically translate form questions into your chosen languages using the AI model selected for this workspace.",
           "placeholder": "Select languages"
         },
         "languageSwitcher": {

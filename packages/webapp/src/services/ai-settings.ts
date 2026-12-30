@@ -5,7 +5,6 @@ import {
   AI_SETTINGS_GQL,
   CONNECT_AI_PROVIDER_GQL,
   DISCONNECT_AI_PROVIDER_GQL,
-  RESET_AI_MODEL_GQL,
   SELECT_AI_MODEL_GQL
 } from '@/consts'
 import { AIProviderModelsType, AISettingsType } from '@/types'
@@ -30,11 +29,12 @@ export class AISettingsService {
   static async connect(
     teamId: string,
     provider: string,
-    values: { apiKey?: string; baseUrl?: string }
+    values: { apiKey?: string; baseUrl?: string; clearApiKey?: boolean }
   ) {
     return apollo.mutate({
       mutation: CONNECT_AI_PROVIDER_GQL,
-      variables: { input: { teamId, provider, ...values } }
+      variables: { input: { teamId, provider, ...values } },
+      context: { timeout: 60_000 }
     })
   }
 
@@ -51,13 +51,6 @@ export class AISettingsService {
       variables: { input: { teamId, feature, provider, modelId } },
       // The server tries the model first and gives it a minute
       context: { timeout: 70_000 }
-    })
-  }
-
-  static async reset(teamId: string, feature: string) {
-    return apollo.mutate({
-      mutation: RESET_AI_MODEL_GQL,
-      variables: { input: { teamId, feature } }
     })
   }
 }

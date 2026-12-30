@@ -1,4 +1,4 @@
-import { IconDots, IconEdit, IconSearch, IconTag, IconTrash } from '@tabler/icons-react'
+import { IconDots, IconEdit, IconSearch, IconTag, IconTrash, IconX } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { FC, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,8 +6,9 @@ import { Link, NavLink } from 'react-router-dom'
 
 import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
+import { rethrowAIError } from '@/utils/ai-errors'
 
-import { Button, Dropdown, Input, useAlert, usePrompt } from '@/components'
+import { Button, Dropdown, Input, Tooltip, useAlert, usePrompt } from '@/components'
 import { AgentChatSummaryType } from '@/types'
 
 import { getRunningChat } from './chat'
@@ -54,7 +55,7 @@ export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
         label: t('components.save')
       },
       fetch: async ({ title }) => {
-        await AgentService.rename(workspaceId, chat.id, title)
+        await AgentService.rename(workspaceId, chat.id, title).catch(rethrowAIError)
         onChanged()
       }
     })
@@ -70,8 +71,8 @@ export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
         className: 'bg-error text-primary-light dark:text-primary hover:bg-error'
       },
       fetch: async () => {
-        await getRunningChat(chat.id)?.stop()
-        await AgentService.delete(workspaceId, chat.id)
+        await getRunningChat(workspaceId, chat.id)?.stop()
+        await AgentService.delete(workspaceId, chat.id).catch(rethrowAIError)
         onChanged()
 
         if (chat.id === chatId) {
@@ -122,11 +123,13 @@ function groupChats(chats: AgentChatSummaryType[]) {
 
 interface ChatListProps {
   chats?: AgentChatSummaryType[]
+  // Only the title until the workspace has an AI provider
+  hasProvider: boolean
   onChanged: () => void
   onSelect: () => void
 }
 
-export const ChatList: FC<ChatListProps> = ({ chats, onChanged, onSelect }) => {
+export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onSelect }) => {
   const { t } = useTranslation()
   const { workspaceId } = useParam()
   const [query, setQuery] = useState('')
@@ -139,61 +142,78 @@ export const ChatList: FC<ChatListProps> = ({ chats, onChanged, onSelect }) => {
   return (
     <>
       <div className="space-y-3 p-4">
-        <div className="flex items-center justify-between">
-          <h1 className="text-base/6 font-semibold">{t('agent.title')}</h1>
-          <Link
-            className="text-secondary hover:text-primary hover:bg-accent-light flex items-center gap-1.5 rounded-md px-2 py-1 text-sm/6 font-medium"
-            to={`/workspace/${workspaceId}/agent`}
+        <div className="flex items-center justify-between gap-1">
+          <h1 className="me-auto text-base/6 font-semibold">{t('agent.title')}</h1>
+          {hasProvider && (
+            <Tooltip label={t('agent.newChat')}>
+              <Link
+                className="text-primary hover:bg-accent-light flex h-8 w-8 items-center justify-center rounded-md transition-colors lg:-me-1.5"
+                to={`/workspace/${workspaceId}/agent`}
+                aria-label={t('agent.newChat')}
+                onClick={onSelect}
+              >
+                <IconEdit className="h-5 w-5" />
+              </Link>
+            </Tooltip>
+          )}
+          <Button.Link
+            className="-me-2 lg:hidden"
+            size="sm"
+            iconOnly
+            aria-label={t('components.close')}
             onClick={onSelect}
           >
-            <IconEdit className="h-4 w-4" />
-            {t('agent.newChat')}
-          </Link>
+            <IconX className="h-5 w-5" />
+          </Button.Link>
         </div>
 
-        <Input
-          className="[&_input]:ps-10 sm:[&_input]:ps-9"
-          type="search"
-          value={query}
-          leading={<IconSearch className="text-secondary h-4 w-4" />}
-          placeholder={t('agent.search')}
-          aria-label={t('agent.search')}
-          onChange={setQuery}
-        />
+        {hasProvider && (
+          <Input
+            className="[&_input]:py-1.5 [&_input]:ps-10 sm:[&_input]:py-1 sm:[&_input]:ps-9"
+            type="search"
+            value={query}
+            leading={<IconSearch className="text-secondary h-4 w-4" />}
+            placeholder={t('agent.search')}
+            aria-label={t('agent.search')}
+            onChange={setQuery}
+          />
+        )}
       </div>
 
-      <nav className="scrollbar min-h-0 flex-1 space-y-4 px-2 pb-4" aria-label={t('agent.chats')}>
-        {groups.map(group => (
-          <section key={group.label}>
-            <h2 className="text-secondary px-2 pb-1 text-xs/6 font-medium">{t(group.label)}</h2>
-            {group.chats.map(chat => (
-              <div
-                key={chat.id}
-                className="hover:bg-accent-light has-[.active]:bg-accent-light has-[[data-state=open]]:bg-accent-light group flex items-center rounded-lg pe-1.5"
-              >
-                <NavLink
-                  className="min-w-0 flex-1 truncate py-2 ps-2 text-sm/6"
-                  to={`/workspace/${workspaceId}/agent/${chat.id}`}
-                  onClick={onSelect}
+      {hasProvider && (
+        <nav className="scrollbar min-h-0 flex-1 space-y-4 px-2 pb-4" aria-label={t('agent.chats')}>
+          {groups.map(group => (
+            <section key={group.label}>
+              <h2 className="text-secondary px-2 pb-1 text-xs/6 font-medium">{t(group.label)}</h2>
+              {group.chats.map(chat => (
+                <div
+                  key={chat.id}
+                  className="hover:bg-accent-light has-[.active]:bg-accent-light has-[[data-state=open]]:bg-accent-light group flex items-center rounded-lg pe-1.5"
                 >
-                  <bdi>{chat.title}</bdi>
-                </NavLink>
-                <ChatMenu
-                  className="focus-visible:opacity-100 data-[state=open]:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
-                  chat={chat}
-                  onChanged={onChanged}
-                />
-              </div>
-            ))}
-          </section>
-        ))}
+                  <NavLink
+                    className="min-w-0 flex-1 truncate py-2 ps-2 text-sm/6"
+                    to={`/workspace/${workspaceId}/agent/${chat.id}`}
+                    onClick={onSelect}
+                  >
+                    <bdi>{chat.title}</bdi>
+                  </NavLink>
+                  <ChatMenu
+                    className="focus-visible:opacity-100 data-[state=open]:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
+                    chat={chat}
+                    onChanged={onChanged}
+                  />
+                </div>
+              ))}
+            </section>
+          ))}
 
-        {chats && groups.length === 0 && (
-          <p className="text-secondary px-2 text-sm">
-            {query.trim() ? t('dashboard.search.emptyState') : t('agent.noChats')}
-          </p>
-        )}
-      </nav>
+          {chats && groups.length === 0 && (
+            <p className="text-secondary px-2 text-sm">
+              {query.trim() ? t('dashboard.search.emptyState') : t('agent.noChats')}
+            </p>
+          )}
+        </nav>
+      )}
     </>
   )
 }

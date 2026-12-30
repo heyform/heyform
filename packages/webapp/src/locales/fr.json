@@ -633,6 +633,37 @@
       "emptyState": "Aucun résultat trouvé."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Fournisseur d’IA inconnu",
+    "unreadableKey": "Impossible de lire la clé enregistrée du fournisseur d’IA. Saisissez-la à nouveau.",
+    "invalidBaseUrl": "Saisissez une URL de base valide",
+    "chooseModel": "Choisissez d’abord un modèle d’IA dans les paramètres de l’espace de travail",
+    "modelUnavailable": "Ce modèle n’est plus disponible. Choisissez-en un autre.",
+    "noUsableModels": "Cette clé ne donne accès à aucun modèle compatible avec HeyForm",
+    "connectProvider": "Connectez d’abord ce fournisseur d’IA",
+    "noModelList": "Aucune liste de modèles n’est disponible à cette adresse",
+    "providerUnavailable": "Ce fournisseur est actuellement inaccessible",
+    "chatNotFound": "Discussion introuvable",
+    "noReply": "Aucune réponse à générer à nouveau",
+    "replyChanged": "Cette réponse a entraîné des modifications et ne peut pas être générée à nouveau",
+    "invalidApprovals": "Approbations non valides",
+    "noPendingChange": "Aucune modification en attente d’approbation",
+    "chatFull": "Cette discussion est pleine. Démarrez-en une nouvelle.",
+    "projectNotFound": "Projet introuvable",
+    "providerStatus": "Le fournisseur a renvoyé le code d’état {{status}}",
+    "messageLength": "Les messages doivent contenir entre 1 et {{max}} caractères",
+    "modelFailed": "Le modèle n’a pas fonctionné : {{reason}}",
+    "modelError": "{{model}} a renvoyé une erreur : {{reason}}",
+    "retryModel": "{{model}} a renvoyé une erreur. Réessayez ou choisissez un autre modèle.",
+    "settingsForbidden": "Vous n’avez pas l’autorisation de modifier les paramètres de l’espace de travail",
+    "toolsUnsupported": "Ce modèle ne prend pas en charge les appels d’outils",
+    "outcomeUnknown": "Résultat inconnu. Ne répétez pas cette modification.",
+    "replyLimit": "Cette réponse a atteint sa limite. Envoyez un nouveau message pour continuer.",
+    "alreadyAttempted": "Cette modification a déjà été tentée",
+    "additionLimit": "La limite de 10 ajouts par réponse est atteinte. N’ajoutez plus d’éléments.",
+    "questionNotFound": "Question introuvable",
+    "reenterKey": "Saisissez à nouveau la clé API pour la nouvelle adresse"
+  },
   "agent": {
     "title": "Agent",
     "newChat": "Nouvelle discussion",
@@ -674,6 +705,11 @@
     "approveAll": "Tout approuver",
     "decline": "Refuser",
     "declined": "Refusé",
+    "changes": {
+      "added": "Ajouté",
+      "edited": "Modifié",
+      "removed": "Supprimé"
+    },
     "suggestions": {
       "submissions": "Quels formulaires ont reçu le plus de soumissions ce mois-ci ?",
       "feedback": "Résume ce que les gens ont écrit dans les dernières soumissions",
@@ -705,6 +741,8 @@
       "rename_form": "Renommer un formulaire",
       "duplicate_form": "Dupliquer un formulaire",
       "move_form": "Déplacer un formulaire",
+      "update_form_drafts": "Modifier les questions",
+      "publish_form": "Publier un formulaire",
       "unpublish_form": "Dépublier un formulaire",
       "set_form_availability": "Ouvrir ou fermer un formulaire",
       "update_form_settings": "Modifier les paramètres du formulaire",
@@ -795,42 +833,53 @@
       }
     },
     "aiModels": {
-      "title": "Modèles d'IA",
+      "legacyNotice": "La fonction Traductions utilise la clé OpenAI du serveur (OPENAI_API_KEY) jusqu’à ce que vous choisissiez un modèle ici. Connectez un fournisseur et choisissez un modèle pour utiliser les paramètres de l’espace de travail.",
+      "server": "Serveur",
+      "keepKey": "Laissez vide pour conserver la clé actuelle",
+      "removeKey": "Supprimer la clé",
+      "title": "Agent IA",
       "description": "Connectez un fournisseur d'IA avec votre propre clé, puis choisissez le modèle des fonctionnalités d'IA de cet espace de travail. Le fournisseur reçoit le contenu traité par ces fonctionnalités.",
+      "defaultModels": "Modèles par défaut",
+      "defaultModelsDescription": "Choisissez le modèle utilisé par chaque fonctionnalité IA. Une fonctionnalité sans modèle reste désactivée.",
+      "chooseModels": "Choisir les modèles",
+      "done": "Terminé",
       "default": "Par défaut",
-      "sameAsDefault": "Identique au modèle par défaut",
       "features": {
-        "default": {
-          "title": "Modèle par défaut",
-          "description": "Utilisé par toutes les fonctionnalités sans modèle propre"
-        },
         "agent": {
           "title": "Agent",
           "description": "Répond aux questions sur vos formulaires et résultats, et effectue des modifications"
-        },
-        "forms": {
-          "title": "Création de formulaires",
-          "description": "Rédige les questions, la logique et les thèmes d'après votre description"
         },
         "translations": {
           "title": "Traductions",
           "description": "Traduit les formulaires dans d'autres langues"
         }
       },
-      "serverModel": "{{model}}, configuré sur ce serveur, est utilisé tant que vous n'avez pas choisi de modèle.",
-      "noProvider": "Connectez un fournisseur ci-dessous pour activer les fonctionnalités d'IA.",
+      "noProvider": "Connectez d'abord un fournisseur pour activer les fonctionnalités d'IA.",
       "providers": "Fournisseurs",
+      "addProvider": "Ajouter un fournisseur",
+      "provider": "Fournisseur",
+      "noProviders": "Aucun fournisseur pour l’instant",
+      "noModels": "Ce fournisseur n’a signalé aucun modèle.",
+      "favorites": "Favoris",
+      "noFavorites": "Aucun favori pour l’instant. Cliquez sur l’étoile d’un modèle pour l’ajouter ici.",
+      "favorite": "Ajouter {{model}} aux favoris",
+      "unfavorite": "Retirer {{model}} des favoris",
+      "show": "Afficher les modèles",
+      "edit": "Modifier",
+      "disableAll": "Tout désactiver",
+      "enableAll": "Tout activer",
+      "refresh": "Actualiser",
+      "moveUp": "Monter {{model}}",
+      "moveDown": "Descendre {{model}}",
       "choose": "Choisir un modèle",
       "search": "Rechercher un modèle",
       "noResults": "Aucun modèle trouvé",
       "trying": "Essai du modèle…",
-      "connected": "Connecté",
       "connect": "Connecter",
-      "update": "Changer la clé",
       "remove": "Retirer",
       "options": "Options de {{provider}}",
       "removeHeadline": "Retirer {{provider}} ?",
-      "removeDescription": "HeyForm supprimera la clé. Les fonctionnalités qui utilisent l'un de ses modèles reviendront au modèle par défaut. Si celui-ci en fait partie, choisissez-en un autre.",
+      "removeDescription": "HeyForm supprimera sa clé. Les fonctionnalités qui utilisent l’un de ses modèles restent désactivées jusqu’à ce que vous en choisissiez un autre.",
       "custom": "Autre (compatible avec OpenAI)",
       "connectHeadline": "Connecter {{provider}}",
       "keyNotice": "La clé est chiffrée et ne sera plus jamais affichée.",
@@ -1005,19 +1054,7 @@
         "headline": "Sélectionner un modèle",
         "subHeadline": "Choisissez parmi des modèles faits à la main pour commencer immédiatement"
       },
-      "ai": {
-        "headline": "Créer avec l'IA",
-        "subHeadline": "Générez des questions personnalisées avec l'IA en quelques secondes"
-      },
       "defaultName": "Sans titre"
-    },
-    "chat": {
-      "title": "Assistant IA HeyForm",
-      "welcome": "Bienvenue dans l'Assistant IA de HeyForm ! Il s'agit d'une fonctionnalité innovante alimentée par une technologie IA de pointe, conçue pour vous aider à créer des questions et des logiques de formulaire.",
-      "compose": "Demandez-moi n'importe quoi...",
-      "fieldsUpdated": "Les questions de votre formulaire ont été mises à jour.",
-      "logicUpdated": "La logique de votre formulaire a été mise à jour.",
-      "themeUpdated": "Le thème de votre formulaire a été mis à jour."
     },
     "rename": {
       "headline": "Renommer ce formulaire",
@@ -1502,7 +1539,7 @@
         },
         "translations": {
           "headline": "Traductions",
-          "subHeadline": "Traduisez automatiquement les questions du formulaire dans les langues de votre choix en utilisant <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Traduisez automatiquement les questions du formulaire dans les langues de votre choix avec le modèle d’IA sélectionné pour cet espace de travail.",
           "placeholder": "Sélectionnez des langues"
         },
         "languageSwitcher": {
@@ -1923,24 +1960,6 @@
         "Autres"
       ],
       "use": "Utilisez ce modèle"
-    },
-    "ai": {
-      "topic": {
-        "label": "Que voulez-vous créer ?",
-        "description": "Veuillez fournir autant de détails que possible sur le formulaire que vous souhaitez créer.",
-        "ideasForYou": "Idées pour vous",
-        "examples": [
-          "Créer un formulaire de candidature pour collecter les informations des candidats et leurs CVs.",
-          "Enquête de satisfaction client pour évaluer la qualité du produit et le service client.",
-          "Donnez-moi un formulaire d'inscription à un événement pour recueillir les informations des participants."
-        ],
-        "required": "Ce champ ne doit pas être vide"
-      },
-      "reference": {
-        "label": "Référence (facultatif)",
-        "description": "Après avoir fourni la Référence, l'IA générera des questions et des options strictement dans le cadre spécifié par la Référence."
-      },
-      "submit": "Générer des questions"
     },
     "customReport": {
       "title": "Rapport personnalisé",

@@ -16,12 +16,8 @@ import { apollo, getDeviceId } from '@/utils'
 
 import {
   COMPLETE_SUBMISSION_GQL,
-  CREATE_FIELDS_WITH_AI_GQL,
   CREATE_FORM_FIELD_GQL,
   CREATE_FORM_GQL,
-  CREATE_FORM_LOGICS_WITH_AI_GQL,
-  CREATE_FORM_THEME_WITH_AI_GQL,
-  CREATE_FORM_WITH_AI_GQL,
   DELETE_FORM_FIELD_GQL,
   DELETE_FORM_GQL,
   DUPLICATE_FORM_GQL,
@@ -115,52 +111,6 @@ export class FormService {
       mutation: CREATE_FORM_GQL,
       variables: {
         input
-      }
-    })
-  }
-
-  static createWithAI(input: { projectId: string; topic: string; reference?: string }) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_WITH_AI_GQL,
-      variables: {
-        input
-      }
-    })
-  }
-
-  static createFieldsWithAI(formId: string, prompt: string) {
-    return apollo.mutate({
-      mutation: CREATE_FIELDS_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt
-        }
-      }
-    })
-  }
-
-  static createLogicsWithAI(formId: string, prompt: string) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_LOGICS_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt
-        }
-      }
-    })
-  }
-
-  static createThemesWithAI(formId: string, prompt: string, theme: string) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_THEME_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt,
-          theme
-        }
       }
     })
   }

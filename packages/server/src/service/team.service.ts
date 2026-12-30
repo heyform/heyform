@@ -9,6 +9,7 @@ import { getTeamOwnerIds, isTeamOwner } from '@model'
 import { PERSONAL_INVITATION_SEPARATOR } from '@utils'
 
 import { rethrowDeletionError } from '../database/deletion-error'
+import { AgentChatRepository } from '../repository/agent-chat/agent-chat.repository'
 import {
   NewTeam,
   NewTeamMember,
@@ -44,7 +45,8 @@ export class TeamService {
   constructor(
     private readonly repo: TeamRepository,
     private readonly projectService: ProjectService,
-    private readonly redisService: RedisService
+    private readonly redisService: RedisService,
+    private readonly chats: AgentChatRepository
   ) {}
 
   async findById(id: string) {
@@ -227,8 +229,10 @@ export class TeamService {
     })
   }
 
-  private deleteMemberRecord(teamId: string, memberId: string): Promise<boolean> {
-    return this.repo.deleteMembers(teamId, memberId)
+  private async deleteMemberRecord(teamId: string, memberId: string): Promise<boolean> {
+    const removed = await this.repo.deleteMembers(teamId, memberId)
+    await this.chats.deleteAll({ teamId, userId: memberId })
+    return removed
   }
 
   public deleteAllMemberInTeam(teamId: string): Promise<boolean> {
