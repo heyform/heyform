@@ -66,32 +66,32 @@ export const THEME_OPTIONS: ThemeOption[] = [
     value: 'mist',
     label: 'workspace.appearance.themes.mist',
     preview: {
-      light: { bg: '#ebf1f7', surface: '#ffffff', accent: '#316798' },
-      dark: { bg: '#0c121c', surface: '#141d2b', accent: '#3b82c4' }
+      light: { bg: '#f3f6fa', surface: '#ffffff', accent: '#106bf3' },
+      dark: { bg: '#0b0e14', surface: '#12161f', accent: '#2a7df6' }
     }
   },
   {
     value: 'meadow',
     label: 'workspace.appearance.themes.meadow',
     preview: {
-      light: { bg: '#ebf4ee', surface: '#ffffff', accent: '#0d7a5c' },
-      dark: { bg: '#0b1511', surface: '#13211b', accent: '#109470' }
+      light: { bg: '#f3f7f4', surface: '#ffffff', accent: '#0d7a5c' },
+      dark: { bg: '#0b100e', surface: '#121916', accent: '#109470' }
     }
   },
   {
     value: 'peach',
     label: 'workspace.appearance.themes.peach',
     preview: {
-      light: { bg: '#f8efe9', surface: '#ffffff', accent: '#be4826' },
-      dark: { bg: '#170f0d', surface: '#241915', accent: '#cf532e' }
+      light: { bg: '#f9f5f2', surface: '#ffffff', accent: '#be4826' },
+      dark: { bg: '#120d0c', surface: '#1c1513', accent: '#cf532e' }
     }
   },
   {
     value: 'lavender',
     label: 'workspace.appearance.themes.lavender',
     preview: {
-      light: { bg: '#f1edf8', surface: '#ffffff', accent: '#7c3ad6' },
-      dark: { bg: '#100d19', surface: '#1b1629', accent: '#8b52e4' }
+      light: { bg: '#f6f4fa', surface: '#ffffff', accent: '#7c3ad6' },
+      dark: { bg: '#0e0c14', surface: '#171421', accent: '#8b52e4' }
     }
   }
 ]

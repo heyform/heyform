@@ -254,7 +254,7 @@ const AppearanceSettings = () => {
                 role="radio"
                 aria-checked={active}
                 className={cn(
-                  'rounded-md px-3 py-1 text-sm/5 font-medium transition-colors',
+                  'focus-visible:ring-brand/40 rounded-md px-3 py-1 text-sm/5 font-medium transition-colors focus:outline-none focus-visible:ring-2',
                   active
                     ? 'bg-foreground text-primary shadow-sm'
                     : 'text-secondary hover:text-primary'
@@ -285,7 +285,7 @@ const AppearanceSettings = () => {
                 role="radio"
                 aria-checked={selected}
                 className={cn(
-                  'bg-foreground flex flex-col rounded-xl border p-2.5 text-start transition-colors',
+                  'bg-foreground focus-visible:ring-brand/40 flex flex-col rounded-xl border p-2.5 text-start transition-colors focus:outline-none focus-visible:ring-2',
                   selected
                     ? 'border-brand ring-brand ring-1'
                     : 'border-input hover:border-secondary/50'

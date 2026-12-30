@@ -45,119 +45,119 @@
   }
 
   :root[data-theme='mist'] {
-    --hf-background: 235, 241, 247;
+    --hf-background: 243, 246, 250;
     --hf-foreground: 255, 255, 255;
-    --hf-input: 38, 72, 108, 16%;
-    --hf-primary: 15, 23, 42;
-    --hf-secondary: 82, 101, 122;
-    --hf-secondary-light: 38, 72, 108, 3%;
-    --hf-accent-light: 38, 72, 108, 6%;
-    --hf-brand: 49, 103, 152;
-    --hf-dashboard-zone: 38, 72, 108, 6%;
-    --hf-dashboard-border: 213, 224, 236;
-    --hf-dashboard-muted: 82, 101, 122;
+    --hf-input: 16, 48, 96, 13%;
+    --hf-primary: 12, 20, 36;
+    --hf-secondary: 98, 110, 128;
+    --hf-secondary-light: 16, 107, 243, 2.5%;
+    --hf-accent-light: 16, 48, 96, 4.5%;
+    --hf-brand: 16, 107, 243;
+    --hf-dashboard-zone: 16, 48, 96, 4.5%;
+    --hf-dashboard-border: 226, 232, 240;
+    --hf-dashboard-muted: 98, 110, 128;
   }
 
   .dark[data-theme='mist'] {
-    --hf-background: 12, 18, 28;
-    --hf-foreground: 20, 29, 43;
-    --hf-input: 196, 218, 245, 13%;
-    --hf-primary: 241, 245, 249;
-    --hf-primary-light: 20, 29, 43;
-    --hf-secondary: 148, 163, 184;
-    --hf-secondary-light: 196, 218, 245, 3%;
-    --hf-accent-light: 196, 218, 245, 7%;
-    --hf-brand: 59, 130, 196;
-    --hf-dashboard-zone: 30, 43, 62;
-    --hf-dashboard-border: 44, 60, 82;
-    --hf-dashboard-muted: 148, 163, 184;
+    --hf-background: 11, 14, 20;
+    --hf-foreground: 18, 22, 31;
+    --hf-input: 210, 225, 250, 11%;
+    --hf-primary: 244, 247, 252;
+    --hf-primary-light: 18, 22, 31;
+    --hf-secondary: 148, 160, 178;
+    --hf-secondary-light: 210, 225, 250, 2.5%;
+    --hf-accent-light: 210, 225, 250, 5.5%;
+    --hf-brand: 42, 125, 246;
+    --hf-dashboard-zone: 25, 32, 46;
+    --hf-dashboard-border: 38, 46, 62;
+    --hf-dashboard-muted: 148, 160, 178;
   }
 
   :root[data-theme='meadow'] {
-    --hf-background: 235, 244, 238;
+    --hf-background: 243, 247, 244;
     --hf-foreground: 255, 255, 255;
-    --hf-input: 20, 83, 62, 16%;
-    --hf-primary: 13, 27, 22;
-    --hf-secondary: 82, 110, 98;
-    --hf-secondary-light: 20, 83, 62, 3%;
-    --hf-accent-light: 20, 83, 62, 6%;
+    --hf-input: 16, 56, 42, 13%;
+    --hf-primary: 13, 24, 20;
+    --hf-secondary: 96, 114, 106;
+    --hf-secondary-light: 13, 122, 92, 2.5%;
+    --hf-accent-light: 16, 56, 42, 4.5%;
     --hf-brand: 13, 122, 92;
-    --hf-dashboard-zone: 20, 83, 62, 6%;
-    --hf-dashboard-border: 211, 228, 218;
-    --hf-dashboard-muted: 82, 110, 98;
+    --hf-dashboard-zone: 16, 56, 42, 4.5%;
+    --hf-dashboard-border: 224, 234, 228;
+    --hf-dashboard-muted: 96, 114, 106;
   }
 
   .dark[data-theme='meadow'] {
-    --hf-background: 11, 21, 17;
-    --hf-foreground: 19, 33, 27;
-    --hf-input: 192, 235, 215, 13%;
-    --hf-primary: 240, 249, 244;
-    --hf-primary-light: 19, 33, 27;
-    --hf-secondary: 145, 173, 159;
-    --hf-secondary-light: 192, 235, 215, 3%;
-    --hf-accent-light: 192, 235, 215, 7%;
+    --hf-background: 11, 16, 14;
+    --hf-foreground: 18, 25, 22;
+    --hf-input: 205, 235, 220, 11%;
+    --hf-primary: 242, 248, 245;
+    --hf-primary-light: 18, 25, 22;
+    --hf-secondary: 148, 168, 158;
+    --hf-secondary-light: 205, 235, 220, 2.5%;
+    --hf-accent-light: 205, 235, 220, 5.5%;
     --hf-brand: 16, 148, 112;
-    --hf-dashboard-zone: 28, 48, 39;
-    --hf-dashboard-border: 42, 66, 55;
-    --hf-dashboard-muted: 145, 173, 159;
+    --hf-dashboard-zone: 24, 36, 31;
+    --hf-dashboard-border: 36, 51, 45;
+    --hf-dashboard-muted: 148, 168, 158;
   }
 
   :root[data-theme='peach'] {
-    --hf-background: 248, 239, 233;
+    --hf-background: 249, 245, 242;
     --hf-foreground: 255, 255, 255;
-    --hf-input: 124, 58, 34, 16%;
-    --hf-primary: 28, 20, 17;
-    --hf-secondary: 122, 98, 88;
-    --hf-secondary-light: 124, 58, 34, 3%;
-    --hf-accent-light: 124, 58, 34, 6%;
+    --hf-input: 84, 42, 26, 13%;
+    --hf-primary: 26, 20, 18;
+    --hf-secondary: 122, 106, 98;
+    --hf-secondary-light: 190, 72, 38, 2.5%;
+    --hf-accent-light: 84, 42, 26, 4.5%;
     --hf-brand: 190, 72, 38;
-    --hf-dashboard-zone: 124, 58, 34, 6%;
-    --hf-dashboard-border: 236, 218, 206;
-    --hf-dashboard-muted: 122, 98, 88;
+    --hf-dashboard-zone: 84, 42, 26, 4.5%;
+    --hf-dashboard-border: 238, 229, 223;
+    --hf-dashboard-muted: 122, 106, 98;
   }
 
   .dark[data-theme='peach'] {
-    --hf-background: 23, 15, 13;
-    --hf-foreground: 36, 25, 21;
-    --hf-input: 245, 208, 192, 13%;
-    --hf-primary: 252, 245, 242;
-    --hf-primary-light: 36, 25, 21;
-    --hf-secondary: 184, 158, 146;
-    --hf-secondary-light: 245, 208, 192, 3%;
-    --hf-accent-light: 245, 208, 192, 7%;
+    --hf-background: 18, 13, 12;
+    --hf-foreground: 28, 21, 19;
+    --hf-input: 242, 216, 205, 11%;
+    --hf-primary: 250, 245, 243;
+    --hf-primary-light: 28, 21, 19;
+    --hf-secondary: 176, 156, 148;
+    --hf-secondary-light: 242, 216, 205, 2.5%;
+    --hf-accent-light: 242, 216, 205, 5.5%;
     --hf-brand: 207, 83, 46;
-    --hf-dashboard-zone: 51, 36, 31;
-    --hf-dashboard-border: 70, 50, 43;
-    --hf-dashboard-muted: 184, 158, 146;
+    --hf-dashboard-zone: 40, 30, 27;
+    --hf-dashboard-border: 56, 42, 38;
+    --hf-dashboard-muted: 176, 156, 148;
   }
 
   :root[data-theme='lavender'] {
-    --hf-background: 241, 237, 248;
+    --hf-background: 246, 244, 250;
     --hf-foreground: 255, 255, 255;
-    --hf-input: 88, 52, 148, 16%;
-    --hf-primary: 22, 18, 34;
-    --hf-secondary: 106, 96, 128;
-    --hf-secondary-light: 88, 52, 148, 3%;
-    --hf-accent-light: 88, 52, 148, 6%;
+    --hf-input: 64, 40, 112, 13%;
+    --hf-primary: 21, 18, 32;
+    --hf-secondary: 110, 102, 128;
+    --hf-secondary-light: 124, 58, 214, 2.5%;
+    --hf-accent-light: 64, 40, 112, 4.5%;
     --hf-brand: 124, 58, 214;
-    --hf-dashboard-zone: 88, 52, 148, 6%;
-    --hf-dashboard-border: 222, 214, 240;
-    --hf-dashboard-muted: 106, 96, 128;
+    --hf-dashboard-zone: 64, 40, 112, 4.5%;
+    --hf-dashboard-border: 231, 226, 242;
+    --hf-dashboard-muted: 110, 102, 128;
   }
 
   .dark[data-theme='lavender'] {
-    --hf-background: 16, 13, 25;
-    --hf-foreground: 27, 22, 41;
-    --hf-input: 216, 204, 248, 13%;
-    --hf-primary: 246, 243, 252;
-    --hf-primary-light: 27, 22, 41;
-    --hf-secondary: 166, 156, 191;
-    --hf-secondary-light: 216, 204, 248, 3%;
-    --hf-accent-light: 216, 204, 248, 7%;
+    --hf-background: 14, 12, 20;
+    --hf-foreground: 23, 20, 33;
+    --hf-input: 220, 210, 245, 11%;
+    --hf-primary: 246, 244, 251;
+    --hf-primary-light: 23, 20, 33;
+    --hf-secondary: 162, 154, 182;
+    --hf-secondary-light: 220, 210, 245, 2.5%;
+    --hf-accent-light: 220, 210, 245, 5.5%;
     --hf-brand: 139, 82, 228;
-    --hf-dashboard-zone: 40, 33, 60;
-    --hf-dashboard-border: 58, 49, 84;
-    --hf-dashboard-muted: 166, 156, 191;
+    --hf-dashboard-zone: 33, 28, 48;
+    --hf-dashboard-border: 48, 42, 68;
+    --hf-dashboard-muted: 162, 154, 182;
   }
 }
 
