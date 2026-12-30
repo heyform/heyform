@@ -251,6 +251,7 @@ async function testSavesTheAutoAdvanceSetting() {
     } as any,
     { findById: async () => ({}) } as any,
     null,
+    null,
     null
   )
   const publicForm = await formService.findPublicForm('form_1')
@@ -357,6 +358,7 @@ async function testSavesTheSubmitButtonText() {
       })
     } as any,
     { findById: async () => ({}) } as any,
+    null,
     null,
     null
   )

@@ -22,6 +22,7 @@ import { GraphQLModule } from '@nestjs/graphql'
 import { ScheduleModule } from '@nestjs/schedule'
 import { LowerCaseScalar } from '@utils'
 
+import { AgentModule } from './agent/agent.module'
 import { DatabaseModule } from './database/database.module'
 import { QueueModules, QueueProviders } from './queue'
 import { RepositoryModule } from './repository/repository.module'
@@ -64,6 +65,9 @@ class ServiceModule {}
 })
 class ResolverModule {}
 
+// One reference, so Nest registers it once for both modules that use it
+const restApiModule = RestApiModule.register(ServiceModule)
+
 @Module({
   imports: [
     RedisModule.forRootAsync({
@@ -76,7 +80,8 @@ class ResolverModule {}
     }),
     ServiceModule,
     ResolverModule,
-    RestApiModule.register(ServiceModule)
+    restApiModule,
+    AgentModule.register(ServiceModule, restApiModule)
   ],
   providers: []
 })

@@ -48,7 +48,13 @@ async function run() {
           }
         }
       }
-      const formService = new FormService({ findById: async () => form } as any, null, null, null)
+      const formService = new FormService(
+        { findById: async () => form } as any,
+        null,
+        null,
+        null,
+        null
+      )
       const resolver = new PublicFormResolver(formService, {
         findPageConfigs: async () => assert.fail('Closed forms must not load page integrations')
       } as any)

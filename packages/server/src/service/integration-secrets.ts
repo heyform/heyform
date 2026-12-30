@@ -1,6 +1,11 @@
-import { INTEGRATION_ENCRYPTION_KEY, INTEGRATION_ENCRYPTION_KEY_PREVIOUS } from '@environments'
+import {
+  FORM_ENCRYPTION_KEY,
+  INTEGRATION_ENCRYPTION_KEY,
+  INTEGRATION_ENCRYPTION_KEY_PREVIOUS
+} from '@environments'
 import { decryptSecret, encryptSecret, secretKeyId } from '@utils'
 
+import type { AIProviderRepository } from '../repository/ai-provider/ai-provider.repository'
 import type {
   ConnectionRepository,
   IntegrationRepository
@@ -26,9 +31,9 @@ export class IntegrationSecrets {
 
   constructor(
     private readonly current?: string,
-    previous?: string
+    ...previous: Array<string | undefined>
   ) {
-    this.keys = [current, previous]
+    this.keys = [current, ...previous]
       .filter((secret): secret is string => !!secret)
       .map(secret => ({ id: secretKeyId(secret), secret }))
   }
@@ -74,6 +79,14 @@ export const integrationSecrets = new IntegrationSecrets(
   INTEGRATION_ENCRYPTION_KEY_PREVIOUS
 )
 
+// The keys of a workspace's AI providers. They don't need INTEGRATION_ENCRYPTION_KEY: without it
+// they're encrypted with FORM_ENCRYPTION_KEY, and stay readable if it's set later.
+export const aiProviderSecrets = new IntegrationSecrets(
+  INTEGRATION_ENCRYPTION_KEY || FORM_ENCRYPTION_KEY,
+  INTEGRATION_ENCRYPTION_KEY_PREVIOUS,
+  FORM_ENCRYPTION_KEY
+)
+
 export interface ReencryptionResult {
   // Values moved to the current key
   reencrypted: number
@@ -86,17 +99,19 @@ export interface ReencryptionResult {
 interface ReencryptionRepositories {
   connections: Pick<ConnectionRepository, 'listTokens' | 'updateTokens'>
   integrations: Pick<IntegrationRepository, 'listApiKeys' | 'replaceApiKey'>
+  aiProviders: Pick<AIProviderRepository, 'listApiKeys' | 'replaceApiKey'>
 }
 
 /**
- * Re-encrypts with the current key every stored credential still on
- * INTEGRATION_ENCRYPTION_KEY_PREVIOUS: connection tokens and API keys. Each
- * update only applies if the value hasn't changed since it was read. Safe to
- * run while the server runs, and to run again.
+ * Re-encrypts with the current key every stored credential still on another
+ * one: connection tokens, API keys and the keys of AI providers. Each update
+ * only applies if the value hasn't changed since it was read. Safe to run
+ * while the server runs, and to run again.
  */
 export async function reencryptIntegrationSecrets(
-  { connections, integrations }: ReencryptionRepositories,
-  secrets: IntegrationSecrets = integrationSecrets
+  { connections, integrations, aiProviders }: ReencryptionRepositories,
+  secrets: IntegrationSecrets = integrationSecrets,
+  aiSecrets: IntegrationSecrets = aiProviderSecrets
 ): Promise<ReencryptionResult> {
   if (!secrets.isConfigured) {
     throw new IntegrationSecretError('INTEGRATION_ENCRYPTION_KEY is not set')
@@ -135,22 +150,27 @@ export async function reencryptIntegrationSecrets(
     result[update ? 'reencrypted' : 'skipped']++
   }
 
-  for (const integration of await integrations.listApiKeys()) {
-    if (String(integration.apiKey).startsWith(`${secrets.currentKeyId}:`)) {
-      continue
+  for (const [repository, keys] of [
+    [integrations, secrets],
+    [aiProviders, aiSecrets]
+  ] as const) {
+    for (const { id, apiKey: previous } of await repository.listApiKeys()) {
+      if (String(previous).startsWith(`${keys.currentKeyId}:`)) {
+        continue
+      }
+
+      let apiKey: string
+
+      try {
+        apiKey = keys.encrypt(keys.decrypt(previous))
+      } catch (_) {
+        result.unreadable++
+        continue
+      }
+
+      const update = await repository.replaceApiKey(id, previous, apiKey)
+      result[update ? 'reencrypted' : 'skipped']++
     }
-
-    let apiKey: string
-
-    try {
-      apiKey = secrets.encrypt(secrets.decrypt(integration.apiKey))
-    } catch (_) {
-      result.unreadable++
-      continue
-    }
-
-    const update = await integrations.replaceApiKey(integration.id, integration.apiKey, apiKey)
-    result[update ? 'reencrypted' : 'skipped']++
   }
 
   return result

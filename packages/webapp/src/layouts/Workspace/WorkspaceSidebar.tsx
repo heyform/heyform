@@ -7,6 +7,7 @@ import {
   IconPlus,
   IconSearch,
   IconSettings,
+  IconSparkles,
   IconUsers
 } from '@tabler/icons-react'
 import { FC, ForwardRefExoticComponent, PointerEvent as ReactPointerEvent } from 'react'
@@ -29,6 +30,7 @@ interface LinkProps {
   to: string
   icon: ForwardRefExoticComponent<any>
   label: string
+  end?: boolean
 }
 
 const RESOURCE_LINKS = [
@@ -39,12 +41,12 @@ const RESOURCE_LINKS = [
   }
 ]
 
-const Link: FC<LinkProps> = ({ to, icon: Icon, label }) => {
+const Link: FC<LinkProps> = ({ to, icon: Icon, label, end = true }) => {
   return (
     <NavLink
       className={({ isActive }) => cn('hf-sidebar-link', isActive && 'hf-sidebar-link-active')}
       to={to}
-      end
+      end={end}
     >
       <Icon className="hf-sidebar-link-icon" data-slot="icon" />
       <span className="truncate">{label}</span>
@@ -70,6 +72,14 @@ const WorkspaceSidebarComponent = () => {
           {/* Home */}
           <Link to={`/workspace/${workspaceId}/`} icon={IconHome} label={t('dashboard.title')} />
 
+          {/* Agent */}
+          <Link
+            to={`/workspace/${workspaceId}/agent`}
+            icon={IconSparkles}
+            label={t('agent.title')}
+            end={false}
+          />
+
           {/* Search */}
           <button
             className="hf-sidebar-link"
@@ -94,6 +104,7 @@ const WorkspaceSidebarComponent = () => {
                 to={`/workspace/${workspaceId}/settings`}
                 icon={IconSettings}
                 label={t('settings.title')}
+                end={false}
               />
             </>
           )}

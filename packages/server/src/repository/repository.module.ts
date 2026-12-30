@@ -1,5 +1,7 @@
 import { Module } from '@nestjs/common'
 
+import { AgentChatModule } from './agent-chat/agent-chat.module'
+import { AIProviderModule } from './ai-provider/ai-provider.module'
 import { ApiKeyModule } from './api-key/api-key.module'
 import { BrandKitModule } from './brand-kit/brand-kit.module'
 import { FormRepositoryModule } from './form/form.module'
@@ -19,7 +21,9 @@ const modules = [
   SubmissionModule,
   SubmissionIpLimitModule,
   IntegrationModule,
-  ApiKeyModule
+  ApiKeyModule,
+  AIProviderModule,
+  AgentChatModule
 ]
 
 @Module({

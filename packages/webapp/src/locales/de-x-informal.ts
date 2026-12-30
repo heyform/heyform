@@ -61,10 +61,18 @@ export default {
   workspace: {
     ...de.workspace,
     noAccess: 'Du hast keinen Zugriff auf diesen Arbeitsbereich.',
+    appearance: {
+      ...de.workspace.appearance,
+      description: 'Passe das Erscheinungsbild von HeyForm auf diesem Gerät an.'
+    },
     sidebar: {
       ...de.workspace.sidebar,
       noProjects:
-        'Du kannst den Arbeitsbereichsbesitzer bitten, dich zu einem Projekt hinzuzufügen, oder ein neues Projekt erstellen.'
+        'Du kannst den Arbeitsbereichsbesitzer bitten, dich zu einem Projekt hinzuzufügen, oder ein neues Projekt erstellen.',
+      logoutConfirm: {
+        ...de.workspace.sidebar.logoutConfirm,
+        description: 'Du musst dich erneut anmelden, um auf deine Arbeitsbereiche zuzugreifen.'
+      }
     },
     creation: {
       ...de.workspace.creation,
@@ -84,6 +92,34 @@ export default {
     search: {
       ...de.dashboard.search,
       selectProject: 'Erstelle ein Formular im Projekt'
+    }
+  },
+  aiErrors: {
+    ...de.aiErrors,
+    unreadableKey:
+      'Der gespeicherte Schlüssel des KI-Anbieters ist nicht lesbar. Gib ihn erneut ein.',
+    invalidBaseUrl: 'Gib eine gültige Basis-URL ein',
+    chooseModel: 'Wähle zuerst ein KI-Modell in den Einstellungen des Arbeitsbereichs aus',
+    modelUnavailable: 'Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes aus.',
+    connectProvider: 'Verbinde zuerst diesen KI-Anbieter',
+    chatFull: 'Dieser Chat ist voll. Starte einen neuen Chat.',
+    retryModel:
+      '{{model}} hat einen Fehler zurückgegeben. Versuche es erneut oder wähle ein anderes Modell.',
+    settingsForbidden:
+      'Du hast keine Berechtigung, die Einstellungen des Arbeitsbereichs zu ändern',
+    replyLimit: 'Diese Antwort hat ihr Limit erreicht. Sende eine neue Nachricht, um fortzufahren.'
+  },
+  agent: {
+    ...de.agent,
+    noChats: 'Hier erscheinen deine Chats. Nur du kannst sie sehen.',
+    headline: 'Was möchtest du wissen?',
+    notice:
+      'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
+    noModel: {
+      ...de.agent.noModel,
+      owner:
+        'Verbinde einen KI-Anbieter mit deinem eigenen Schlüssel und wähle in den Einstellungen des Arbeitsbereichs ein Modell.',
+      member: 'Bitte den Eigentümer dieses Arbeitsbereichs, in den Einstellungen eines auszuwählen.'
     }
   },
   members: {
@@ -127,6 +163,19 @@ export default {
         description: 'Gib hier deinen Namen ein',
         input: 'Deine Antwort kommt hier hin'
       }
+    },
+    aiModels: {
+      ...de.settings.aiModels,
+      legacyNotice:
+        'Bis du hier ein Modell für Übersetzungen auswählst, verwenden diese den OpenAI-Schlüssel des Servers (OPENAI_API_KEY). Verbinde einen Anbieter und wähle ein Modell aus, um die Einstellungen des Arbeitsbereichs zu verwenden.',
+      description:
+        'Verbinde einen KI-Anbieter mit deinem eigenen Schlüssel und wähle dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.',
+      defaultModelsDescription:
+        'Wähle das Modell für jede KI-Funktion. Eine Funktion ohne Modell bleibt deaktiviert.',
+      noProvider: 'Verbinde zuerst einen Anbieter, um die KI-Funktionen zu aktivieren.',
+      apiKeyRequired: 'Gib einen API-Schlüssel ein',
+      apiKeyOptional: 'Lass das Feld leer, wenn der Server keinen Schlüssel benötigt.',
+      baseUrlRequired: 'Gib die Basis-URL ein'
     },
     connectedAccounts: {
       ...de.settings.connectedAccounts,
@@ -215,20 +264,7 @@ export default {
         ...de.form.creation.template,
         headline: 'Wähle eine Vorlage aus',
         subHeadline: 'Wähle aus handgefertigten Vorlagen, um sofort loszulegen'
-      },
-      ai: {
-        ...de.form.creation.ai,
-        subHeadline: 'Generiere benutzerdefinierte Fragen mit KI in Sekunden'
       }
-    },
-    chat: {
-      ...de.form.chat,
-      welcome:
-        'Willkommen beim HeyForm KI-Assistenten! Dies ist eine innovative Funktion, die von modernster KI-Technologie unterstützt wird und dir hilft, Formularfragen und -logiken zu erstellen.',
-      compose: 'Frage mich alles...',
-      fieldsUpdated: 'Die Fragen deines Formulars wurden aktualisiert.',
-      logicUpdated: 'Die Logik deines Formulars wurde aktualisiert.',
-      themeUpdated: 'Das Thema deines Formulars wurde aktualisiert.'
     },
     submissions: {
       ...de.form.submissions,
@@ -475,11 +511,6 @@ export default {
           ...de.form.settings.translations.primaryLanguage,
           subHeadline:
             'Wähle die primäre Sprache aus, in der die Befragten dein Formular sehen. Gilt für nicht angepassten Text wie Standardtasten, Validierungsfehler usw.'
-        },
-        translations: {
-          ...de.form.settings.translations.translations,
-          subHeadline:
-            'Übersetze automatisch die Fragen des Formulars in deine gewählten Sprachen mit <a>OpenAI ChatGPT</a>.'
         }
       },
       emailNotification: {
@@ -618,21 +649,6 @@ export default {
       importError: 'Das Formular konnte nicht importiert werden. Prüfe das JSON-Format.',
       invalidJson: 'Ungültiges JSON-Format. Prüfe deine Datei.',
       fileReadError: 'Die Datei konnte nicht gelesen werden. Versuche es erneut.'
-    },
-    ai: {
-      ...de.form.ai,
-      topic: {
-        ...de.form.ai.topic,
-        label: 'Was möchtest du erstellen?',
-        description:
-          'Bitte gib so viele Details wie möglich zu dem Formular an, das du erstellen möchtest.',
-        ideasForYou: 'Ideen für dich',
-        examples: [
-          'Erstelle ein Bewerbungsformular, um Kandidatendetails und Lebensläufe zu sammeln.',
-          de.form.ai.topic.examples[1],
-          'Gib mir ein Anmeldeformular für Veranstaltungen, um Teilnehmerinformationen zu sammeln.'
-        ]
-      }
     }
   },
   apiAccess: {

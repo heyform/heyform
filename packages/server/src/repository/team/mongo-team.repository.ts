@@ -4,6 +4,12 @@ import { Model } from 'mongoose'
 
 import { ApiKey, ApiKeySchema } from '../../model/api-key.model'
 import {
+  AIModelModel,
+  AIModelSchema,
+  AIProviderModel,
+  AIProviderSchema,
+  AgentChatModel,
+  AgentChatSchema,
   BrandKitModel,
   BrandKitSchema,
   IntegrationConnectionModel,
@@ -89,7 +95,10 @@ export class MongoTeamRepository extends TeamRepository {
   }
   async delete(id: string) {
     const db = this.teams.db
+    await db.model(AgentChatModel.name, AgentChatSchema).deleteMany({ teamId: id })
     await db.model(BrandKitModel.name, BrandKitSchema).deleteMany({ teamId: id })
+    await db.model(AIModelModel.name, AIModelSchema).deleteMany({ teamId: id })
+    await db.model(AIProviderModel.name, AIProviderSchema).deleteMany({ teamId: id })
     await db
       .model(IntegrationConnectionModel.name, IntegrationConnectionSchema)
       .deleteMany({ teamId: id })

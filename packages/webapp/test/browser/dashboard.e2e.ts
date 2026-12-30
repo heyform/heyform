@@ -80,14 +80,52 @@ test(
 )
 
 test(
-  'workspace settings link to the empty connected accounts section',
-  { tag: ['@route:WorkspaceSettings'] },
+  'workspace settings open on General and tab to the empty connected accounts',
+  {
+    tag: [
+      '@route:SettingsRoute',
+      '@route:WorkspaceGeneralSettings',
+      '@route:WorkspaceConnectedAccountsSettings'
+    ]
+  },
   async ({ ownerPage: page, survey }) => {
     await page.goto(`${survey.workspacePath}/settings`)
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/general`)
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Studio')
     await page.getByRole('link', { name: 'Connected accounts' }).click()
-    await expect(page).toHaveURL(`${survey.workspacePath}/settings#connected-accounts`)
-    await expect(page.getByText('No accounts are connected yet.')).toBeInViewport()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/connected-accounts`)
+    await expect(page.getByText('No accounts are connected yet.')).toBeVisible()
+  }
+)
+
+test(
+  'AI Agent settings open on Providers and link to Default models',
+  {
+    tag: ['@route:AIAgentRoute', '@route:AIAgentProvidersRoute', '@route:AIAgentDefaultModelsRoute']
+  },
+  async ({ ownerPage: page, survey }) => {
+    await page.goto(`${survey.workspacePath}/settings/ai-agent`)
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
+    await expect(page.getByRole('heading', { name: 'Providers', exact: true })).toBeVisible()
+    await page.getByRole('link', { name: 'Default models' }).click()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/default-models`)
+    await expect(page.getByRole('heading', { name: 'Default models', exact: true })).toBeVisible()
+  }
+)
+
+test(
+  'the agent opens Add provider for an owner without a provider',
+  { tag: ['@route:AgentRoute'] },
+  async ({ ownerPage: page, survey }) => {
+    await page.goto(survey.workspacePath)
+    await page.getByRole('link', { name: 'Agent', exact: true }).click()
+    await expect(page).toHaveURL(/\/agent\/?$/)
+    await expect(page.getByRole('heading', { name: 'The agent needs an AI model' })).toBeVisible()
+    await page.getByRole('button', { name: 'Add provider' }).click()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Add provider' })
+    ).toBeVisible()
   }
 )
 

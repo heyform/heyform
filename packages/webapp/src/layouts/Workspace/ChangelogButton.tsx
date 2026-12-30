@@ -35,8 +35,8 @@ export default function ChangelogButton() {
 
       {isHasNew && (
         <div className="pointer-events-none relative flex items-center justify-center">
-          <span className="absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 origin-center animate-ping rounded-full border border-blue-600 bg-blue-600/50"></span>
-          <span className="relative h-2 w-2 rounded-full bg-blue-600"></span>
+          <span className="border-brand bg-brand/50 absolute left-1/2 top-1/2 -ml-1.5 -mt-1.5 h-3 w-3 origin-center animate-ping rounded-full border"></span>
+          <span className="bg-brand relative h-2 w-2 rounded-full"></span>
         </div>
       )}
     </a>

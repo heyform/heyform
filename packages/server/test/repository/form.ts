@@ -154,7 +154,7 @@ async function contract(
   )
   assert.deepEqual((await repo.findById(id)).translations.fr.q.title, { a: 'a', b: 'b' })
 
-  const service = new FormService(repo, null, null, null)
+  const service = new FormService(repo, null, null, null, null)
   const drafts = fields.map(field => JSON.stringify([field]))
   const saves = await Promise.all(drafts.map(_drafts => service.updateDraft(id, 0, { _drafts })))
   assert.equal(saves.filter(Boolean).length, 1)

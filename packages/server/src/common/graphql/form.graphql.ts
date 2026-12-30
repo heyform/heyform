@@ -386,19 +386,6 @@ export class CreateFormInput {
 }
 
 @InputType()
-export class CreateFormWithAIInput {
-  @Field()
-  projectId: string
-
-  @Field()
-  topic: string
-
-  @Field({ nullable: true })
-  @IsOptional()
-  reference?: string
-}
-
-@InputType()
 export class FormDetailInput {
   @Field()
   formId: string
@@ -763,18 +750,6 @@ class LogicInput {
 export class UpdateFormLogicsInput extends FormDetailInput {
   @Field(type => [LogicInput])
   logics: Logic[]
-}
-
-@InputType()
-export class CreateFieldsWithAIInput extends FormDetailInput {
-  @Field()
-  prompt: string
-}
-
-@InputType()
-export class CreateFormThemeWithAIInput extends CreateFieldsWithAIInput {
-  @Field()
-  theme: string
 }
 
 @InputType()

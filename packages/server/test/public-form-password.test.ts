@@ -39,6 +39,7 @@ async function setup() {
     { findById: async (id: string) => ({ ...structuredClone(form), id }) } as any,
     { findById: async () => ({ removeBranding: false }) } as any,
     null,
+    null,
     null
   )
   let pageConfigLoads = 0
