@@ -108,6 +108,10 @@ export class AIModelType {
   // Who made it, where a provider has models of several companies
   @Field({ nullable: true })
   maker?: string
+
+  // How much it can be asked to think
+  @Field(type => [String], { nullable: true })
+  efforts?: string[]
 }
 
 @ObjectType()

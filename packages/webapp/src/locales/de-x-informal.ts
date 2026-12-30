@@ -86,6 +86,19 @@ export default {
       selectProject: 'Erstelle ein Formular im Projekt'
     }
   },
+  agent: {
+    ...de.agent,
+    noChats: 'Hier erscheinen deine Chats. Nur du kannst sie sehen.',
+    headline: 'Was möchtest du wissen?',
+    notice:
+      'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
+    noModel: {
+      ...de.agent.noModel,
+      owner:
+        'Verbinde einen KI-Anbieter mit deinem eigenen Schlüssel und wähle in den Einstellungen des Arbeitsbereichs ein Modell.',
+      member: 'Bitte den Eigentümer dieses Arbeitsbereichs, in den Einstellungen eines auszuwählen.'
+    }
+  },
   members: {
     ...de.members,
     you: 'Du',

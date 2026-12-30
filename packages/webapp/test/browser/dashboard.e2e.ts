@@ -113,6 +113,20 @@ test(
 )
 
 test(
+  'the agent sends the owner to the AI models until one is chosen',
+  { tag: ['@route:AgentRoute'] },
+  async ({ ownerPage: page, survey }) => {
+    await page.goto(survey.workspacePath)
+    await page.getByRole('link', { name: 'Agent', exact: true }).click()
+    await expect(page).toHaveURL(/\/agent\/?$/)
+    await expect(page.getByRole('heading', { name: 'The agent needs an AI model' })).toBeVisible()
+    await page.getByRole('button', { name: 'Choose model' }).click()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings#ai-models`)
+    await expect(page.getByRole('heading', { name: 'AI models' })).toBeInViewport()
+  }
+)
+
+test(
   'the project lists the active form and offers creation options',
   { tag: ['@route:ProjectForms', '@p0'] },
   async ({ ownerPage: page, survey }) => {

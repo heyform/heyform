@@ -1,12 +1,11 @@
-import { Controller, ForbiddenException, Param, Post, Req, Res } from '@nestjs/common'
+import { Controller, Param, Post, Req, Res } from '@nestjs/common'
 import { once } from 'events'
 import type { Request, Response } from 'express'
 
 import { Auth, FormGuard } from '@decorator'
-import { APP_HOMEPAGE_URL } from '@environments'
 import { UserModel } from '@model'
 import { FormService } from '@service'
-import { Logger } from '@utils'
+import { Logger, assertSameOrigin } from '@utils'
 
 import { toClientException } from '../common/filter'
 
@@ -24,14 +23,7 @@ export class FormTranslationsController {
     @Req() req: Request & { user: UserModel },
     @Res() res: Response
   ): Promise<void> {
-    // AuthGuard already checks a supplied device header against the authenticated session.
-    if (
-      !req.get('x-device-id') &&
-      req.get('sec-fetch-site') !== 'same-origin' &&
-      req.get('origin') !== new URL(APP_HOMEPAGE_URL).origin
-    ) {
-      throw new ForbiddenException('Cross-origin translation request')
-    }
+    assertSameOrigin(req)
 
     if (res.destroyed) return
     const controller = new AbortController()

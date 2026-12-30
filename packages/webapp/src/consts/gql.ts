@@ -1687,3 +1687,68 @@ export const RESET_AI_MODEL_GQL = gql`
     resetAIModel(input: $input)
   }
 `
+
+export const AGENT_MODEL_GQL = gql`
+  query agentModel($input: TeamDetailInput!) {
+    agentModel(input: $input) {
+      provider
+      modelId
+      modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = gql`
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
+    }
+  }
+`
+
+export const AGENT_CHATS_GQL = gql`
+  query agentChats($input: TeamDetailInput!) {
+    agentChats(input: $input) {
+      id
+      title
+      updatedAt
+    }
+  }
+`
+
+export const AGENT_CHAT_GQL = gql`
+  query agentChat($input: AgentChatInput!) {
+    agentChat(input: $input) {
+      id
+      title
+      updatedAt
+      messages
+    }
+  }
+`
+
+export const CREATE_AGENT_CHAT_GQL = gql`
+  mutation createAgentChat($input: CreateAgentChatInput!) {
+    createAgentChat(input: $input)
+  }
+`
+
+export const RENAME_AGENT_CHAT_GQL = gql`
+  mutation renameAgentChat($input: RenameAgentChatInput!) {
+    renameAgentChat(input: $input)
+  }
+`
+
+export const DELETE_AGENT_CHAT_GQL = gql`
+  mutation deleteAgentChat($input: AgentChatInput!) {
+    deleteAgentChat(input: $input)
+  }
+`

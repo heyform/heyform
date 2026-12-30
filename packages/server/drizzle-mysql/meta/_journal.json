@@ -15,6 +15,13 @@
       "when": 1798580570575,
       "tag": "0001_ai_providers",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1798581169883,
+      "tag": "0002_agent_chats",
+      "breakpoints": true
     }
   ]
 }

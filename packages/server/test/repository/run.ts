@@ -22,6 +22,7 @@ import { BrandKitRepository } from '../../src/repository/brand-kit/brand-kit.rep
 import { MongoBrandKitRepository } from '../../src/repository/brand-kit/mongo-brand-kit.repository'
 import { MysqlBrandKitRepository } from '../../src/repository/brand-kit/mysql-brand-kit.repository'
 import { PgBrandKitRepository } from '../../src/repository/brand-kit/pg-brand-kit.repository'
+import { runAgentChatContracts } from './agent-chat'
 import { runAIProviderContracts } from './ai-provider'
 import { runFormContracts } from './form'
 import { runIntegrationApiKeyContracts } from './integration-api-key'
@@ -139,6 +140,7 @@ async function postgres(name: string) {
         await db.delete(projects).where(eq(projects.id, legacyProject.id))
         assert.equal((await pool.query('SELECT scope FROM third_party_oauths')).rows[0].scope, '')
         await pool.query(migration('0003_ai_providers'))
+        await pool.query(migration('0004_agent_chats'))
         await pgUserContract(db)
         const uids = new UidResolver(db)
         assert.equal(await uids.resolve('teams', 'invalid!'), null)
@@ -314,6 +316,7 @@ async function main() {
   await runSubmissionContracts()
   await runIntegrationApiKeyContracts()
   await runAIProviderContracts()
+  await runAgentChatContracts()
   console.log('MongoDB, PostgreSQL, MySQL and MariaDB repository contracts passed')
 }
 

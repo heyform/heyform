@@ -632,6 +632,94 @@
       "emptyState": "لا توجد نتائج."
     }
   },
+  "agent": {
+    "title": "الوكيل",
+    "newChat": "محادثة جديدة",
+    "chats": "المحادثات",
+    "search": "البحث في المحادثات",
+    "noChats": "تظهر محادثاتك هنا. أنت وحدك من يمكنه رؤيتها.",
+    "menuTip": "خيارات المحادثة",
+    "today": "اليوم",
+    "yesterday": "أمس",
+    "previous7Days": "آخر 7 أيام",
+    "older": "أقدم",
+    "headline": "ماذا تريد أن تعرف؟",
+    "placeholder": "راسل الوكيل…",
+    "stop": "إيقاف",
+    "notice": "تُرسَل رسائلك والبيانات التي يطّلع عليها الوكيل إلى مزوّد النموذج الذي تختاره. قد يخطئ الوكيل.",
+    "model": "النموذج",
+    "manageModels": "إدارة النماذج",
+    "thinkingLevel": "التفكير",
+    "efforts": {
+      "auto": "تلقائي",
+      "low": "منخفض",
+      "medium": "متوسط",
+      "high": "مرتفع",
+      "xhigh": "مرتفع جدًا",
+      "max": "الأقصى"
+    },
+    "noModel": {
+      "headline": "يحتاج الوكيل إلى نموذج ذكاء اصطناعي",
+      "owner": "اربط مزوّد ذكاء اصطناعي بمفتاحك الخاص واختر نموذجًا في إعدادات مساحة العمل.",
+      "member": "اطلب من مالك مساحة العمل هذه اختيار نموذج في إعدادات مساحة العمل."
+    },
+    "working": "جارٍ العمل…",
+    "workedFor": "مدة العمل: {{duration}}",
+    "thinking": "جارٍ التفكير…",
+    "thoughtFor": "مدة التفكير: {{duration}}",
+    "steps": "الخطوات",
+    "approval": "تغييرات بحاجة إلى موافقة",
+    "approve": "موافقة",
+    "approveAll": "الموافقة على الكل",
+    "decline": "رفض",
+    "declined": "مرفوض",
+    "suggestions": {
+      "submissions": "ما النماذج التي تلقّت أكبر عدد من الردود هذا الشهر؟",
+      "feedback": "لخّص ما كتبه الأشخاص في أحدث الردود",
+      "completion": "ما النماذج التي يغادرها الأشخاص دون إكمالها؟"
+    },
+    "rename": {
+      "headline": "إعادة تسمية المحادثة",
+      "label": "اسم المحادثة",
+      "required": "اسم المحادثة مطلوب"
+    },
+    "delete": {
+      "headline": "حذف المحادثة",
+      "description": "سيتم حذف «{{title}}» نهائيًا."
+    },
+    "tools": {
+      "get_current_user": "الاطلاع على حسابك",
+      "get_user": "الاطلاع على عضو",
+      "get_workspace": "الاطلاع على مساحة العمل",
+      "rename_workspace": "إعادة تسمية مساحة العمل",
+      "list_projects": "عرض المشاريع",
+      "create_project": "إنشاء مشروع",
+      "rename_project": "إعادة تسمية مشروع",
+      "list_members": "عرض الأعضاء",
+      "invite_members": "دعوة أشخاص",
+      "remove_member": "إزالة عضو",
+      "list_forms": "عرض النماذج",
+      "get_form": "قراءة نموذج",
+      "create_form": "إنشاء نموذج",
+      "rename_form": "إعادة تسمية نموذج",
+      "duplicate_form": "تكرار نموذج",
+      "move_form": "نقل نموذج",
+      "unpublish_form": "إلغاء نشر نموذج",
+      "set_form_availability": "فتح نموذج أو إغلاقه",
+      "update_form_settings": "تغيير إعدادات النموذج",
+      "update_form_theme": "تغيير سمة نموذج",
+      "update_form_hidden_fields": "تغيير الحقول المخفية",
+      "update_form_variables": "تغيير المتغيرات",
+      "trash_form": "نقل نموذج إلى سلة المهملات",
+      "restore_form": "استعادة نموذج",
+      "get_form_analytics": "قراءة تحليلات النموذج",
+      "get_form_report": "قراءة تقرير نموذج",
+      "list_submissions": "الاطلاع على الردود",
+      "get_submission": "قراءة رد",
+      "update_submission_category": "نقل رد",
+      "update_submission_answer": "تعديل إجابة"
+    }
+  },
   "members": {
     "title": "الأعضاء",
     "name": "الاسم",
@@ -723,6 +811,10 @@
         "default": {
           "title": "النموذج الافتراضي",
           "description": "تستخدمه كل ميزة ليس لها نموذج خاص"
+        },
+        "agent": {
+          "title": "الوكيل",
+          "description": "يجيب عن الأسئلة حول نماذجك ونتائجها، ويُجري التغييرات نيابةً عنك"
         },
         "forms": {
           "title": "إنشاء النماذج",

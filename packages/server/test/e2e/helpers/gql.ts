@@ -578,3 +578,69 @@ export const DISCONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
     disconnectAIProvider(input: $input)
   }
 `
+
+// ── Agent ───────────────────────────────────────────────────────────────────
+export const AGENT_MODEL_GQL = /* GraphQL */ `
+  query agentModel($input: TeamDetailInput!) {
+    agentModel(input: $input) {
+      provider
+      modelId
+      modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = /* GraphQL */ `
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
+    }
+  }
+`
+
+export const AGENT_CHATS_GQL = /* GraphQL */ `
+  query agentChats($input: TeamDetailInput!) {
+    agentChats(input: $input) {
+      id
+      title
+      updatedAt
+    }
+  }
+`
+
+export const AGENT_CHAT_GQL = /* GraphQL */ `
+  query agentChat($input: AgentChatInput!) {
+    agentChat(input: $input) {
+      id
+      title
+      updatedAt
+      messages
+    }
+  }
+`
+
+export const CREATE_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation createAgentChat($input: CreateAgentChatInput!) {
+    createAgentChat(input: $input)
+  }
+`
+
+export const RENAME_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation renameAgentChat($input: RenameAgentChatInput!) {
+    renameAgentChat(input: $input)
+  }
+`
+
+export const DELETE_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation deleteAgentChat($input: AgentChatInput!) {
+    deleteAgentChat(input: $input)
+  }
+`

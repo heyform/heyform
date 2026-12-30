@@ -633,6 +633,94 @@
       "emptyState": "Nie znaleziono wyników."
     }
   },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Nowy czat",
+    "chats": "Czaty",
+    "search": "Szukaj czatów",
+    "noChats": "Tutaj pojawią się Twoje czaty. Tylko Ty je widzisz.",
+    "menuTip": "Opcje czatu",
+    "today": "Dzisiaj",
+    "yesterday": "Wczoraj",
+    "previous7Days": "Ostatnie 7 dni",
+    "older": "Starsze",
+    "headline": "Czego chcesz się dowiedzieć?",
+    "placeholder": "Napisz do agenta…",
+    "stop": "Zatrzymaj",
+    "notice": "Twoje wiadomości i dane sprawdzane przez agenta są wysyłane do dostawcy wybranego modelu. Agent może się mylić.",
+    "model": "Model",
+    "manageModels": "Zarządzaj modelami",
+    "thinkingLevel": "Myślenie",
+    "efforts": {
+      "auto": "Automatyczne",
+      "low": "Niskie",
+      "medium": "Średnie",
+      "high": "Wysokie",
+      "xhigh": "Bardzo wysokie",
+      "max": "Maksymalne"
+    },
+    "noModel": {
+      "headline": "Agent potrzebuje modelu AI",
+      "owner": "Połącz dostawcę AI własnym kluczem i wybierz model w ustawieniach miejsca pracy.",
+      "member": "Poproś właściciela tego miejsca pracy o wybranie modelu w ustawieniach."
+    },
+    "working": "Pracuje…",
+    "workedFor": "Czas pracy: {{duration}}",
+    "thinking": "Myśli…",
+    "thoughtFor": "Czas myślenia: {{duration}}",
+    "steps": "Kroki",
+    "approval": "Zmiany do zatwierdzenia",
+    "approve": "Zatwierdź",
+    "approveAll": "Zatwierdź wszystko",
+    "decline": "Odrzuć",
+    "declined": "Odrzucono",
+    "suggestions": {
+      "submissions": "Które formularze otrzymały w tym miesiącu najwięcej zgłoszeń?",
+      "feedback": "Podsumuj, co ludzie napisali w ostatnich zgłoszeniach",
+      "completion": "Których formularzy ludzie często nie kończą?"
+    },
+    "rename": {
+      "headline": "Zmień nazwę czatu",
+      "label": "Nazwa czatu",
+      "required": "Nazwa czatu jest wymagana"
+    },
+    "delete": {
+      "headline": "Usuń czat",
+      "description": "„{{title}}” zostanie trwale usunięty."
+    },
+    "tools": {
+      "get_current_user": "Sprawdź swoje konto",
+      "get_user": "Sprawdź członka",
+      "get_workspace": "Sprawdź przestrzeń roboczą",
+      "rename_workspace": "Zmień nazwę przestrzeni roboczej",
+      "list_projects": "Wyświetl projekty",
+      "create_project": "Utwórz projekt",
+      "rename_project": "Zmień nazwę projektu",
+      "list_members": "Wyświetl członków",
+      "invite_members": "Zaproś osoby",
+      "remove_member": "Usuń członka",
+      "list_forms": "Wyświetl formularze",
+      "get_form": "Odczytaj formularz",
+      "create_form": "Utwórz formularz",
+      "rename_form": "Zmień nazwę formularza",
+      "duplicate_form": "Zduplikuj formularz",
+      "move_form": "Przenieś formularz",
+      "unpublish_form": "Cofnij publikację formularza",
+      "set_form_availability": "Otwórz lub zamknij formularz",
+      "update_form_settings": "Zmień ustawienia formularza",
+      "update_form_theme": "Zmień motyw formularza",
+      "update_form_hidden_fields": "Zmień ukryte pola",
+      "update_form_variables": "Zmień zmienne",
+      "trash_form": "Przenieś formularz do kosza",
+      "restore_form": "Przywróć formularz",
+      "get_form_analytics": "Odczytaj analizę formularza",
+      "get_form_report": "Odczytaj raport formularza",
+      "list_submissions": "Przejrzyj zgłoszenia",
+      "get_submission": "Odczytaj zgłoszenie",
+      "update_submission_category": "Przenieś zgłoszenie",
+      "update_submission_answer": "Edytuj odpowiedź"
+    }
+  },
   "members": {
     "title": "Członkowie",
     "name": "Nazwa",
@@ -716,6 +804,10 @@
         "default": {
           "title": "Model domyślny",
           "description": "Dla wszystkich funkcji bez własnego modelu"
+        },
+        "agent": {
+          "title": "Agent",
+          "description": "Odpowiada na pytania o formularze i wyniki oraz wprowadza zmiany"
         },
         "forms": {
           "title": "Tworzenie formularzy",

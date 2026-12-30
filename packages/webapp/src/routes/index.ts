@@ -1,4 +1,4 @@
-import { createElement } from 'react'
+import { Suspense, createElement, lazy } from 'react'
 import { Navigate } from 'react-router-dom'
 
 import { hasInvitationCookie } from '@/utils'
@@ -31,6 +31,10 @@ const SignUpRoute = () =>
   isRegistrationDisabled() && !hasInvitationCookie()
     ? createElement(Navigate, { to: '/login', replace: true })
     : createElement(SignUp)
+
+// Loaded on its own, because the chat and Markdown libraries are only used here
+const Agent = lazy(() => import('@/pages/workspace/Agent'))
+const AgentRoute = () => createElement(Suspense, null, createElement(Agent))
 
 const routes = [
   {
@@ -115,6 +119,18 @@ const routes = [
     options: {
       loginRequired: false,
       title: 'workspace.invitation.title'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/agent/:chatId?',
+    layout: WorkspaceLayout,
+    component: AgentRoute,
+    options: {
+      loginRequired: true,
+      title: 'agent.title',
+      // The page fills the window and scrolls inside, instead of growing with the chat
+      className:
+        'h-svh [&_[data-slot=layout-main]]:min-h-0 [&_[data-slot=layout-container]]:flex [&_[data-slot=layout-container]]:min-h-0 [&_[data-slot=layout-container]]:!p-0 [&_[data-slot=layout-container]]:overflow-hidden [&_[data-slot=layout-inner]]:min-h-0 [&_[data-slot=layout-inner]]:min-w-0 [&_[data-slot=layout-inner]]:max-w-none [&_[data-slot=layout-inner]]:flex-1 max-lg:[&_[data-slot=layout-inner]]:pt-4 [&_[data-slot=layout-header]]:mb-2 [&_[data-slot=layout-header]]:px-6'
     }
   },
   {

@@ -3,7 +3,14 @@ import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createMistral } from '@ai-sdk/mistral'
 import { createOpenAI } from '@ai-sdk/openai'
 import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
-import { type LanguageModel, defaultSettingsMiddleware, wrapLanguageModel } from 'ai'
+import {
+  type LanguageModel,
+  type LanguageModelMiddleware,
+  defaultSettingsMiddleware,
+  type generateText,
+  wrapLanguageModel
+} from 'ai'
+import { createHash } from 'crypto'
 
 import { modelNameFromId } from './ai-model-name'
 import { safeFetch } from '@utils'
@@ -14,11 +21,22 @@ export interface AIProviderAccess {
   baseUrl?: string
 }
 
+// How much a model can be asked to think, from little to much
+export const AI_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const
+
+export type AIEffort = (typeof AI_EFFORTS)[number]
+
+export type AIProviderOptions = NonNullable<Parameters<typeof generateText>[0]['providerOptions']>
+
 export interface AIModel {
   id: string
   name: string
   // Who made it, where a provider has models of several companies
   maker?: string
+  // The levels it accepts, if any
+  efforts?: AIEffort[]
+  // Can send along what it was thinking when asked to
+  thoughts?: boolean
 }
 
 interface AIProvider {
@@ -27,6 +45,8 @@ interface AIProvider {
   keyUrl?: string
   needsBaseUrl?: boolean
   model: (access: AIProviderAccess, id: string) => LanguageModel
+  // Asks for a summary of the thinking. The providers without this send it anyway or never do.
+  thoughts?: AIProviderOptions
   // The models that can chat and call tools, as far as the provider says. Fails if it doesn't
   // accept the key.
   listModels: (access: AIProviderAccess) => Promise<AIModel[]>
@@ -73,6 +93,20 @@ const OPENAI_CHAT = /^(gpt-|chatgpt-|o\d|ft:)/
 const OPENAI_OTHER = /gpt-3\.5|audio|image|instruct|realtime|search|transcribe|tts/
 const DATED = /-\d{4}-\d{2}-\d{2}$/
 
+const efforts = (values?: readonly string[] | null) =>
+  AI_EFFORTS.filter(effort => values?.includes(effort))
+
+// It doesn't say how much a model can think either.
+export function openAIEfforts(id: string): AIEffort[] {
+  const name = id.replace(/^ft:/, '')
+  if (/^o\d/.test(name)) return efforts(['low', 'medium', 'high'])
+  const [, version] = /^gpt-(\d+(?:\.\d+)?)(?!\S*-chat)/.exec(name) ?? []
+  if (!version || Number(version) < 5) return []
+  if (name.startsWith('gpt-5-pro')) return ['high']
+  const highest = Number(version) >= 5.6 ? 'max' : Number(version) >= 5.2 ? 'xhigh' : 'high'
+  return AI_EFFORTS.slice(/-pro/.test(name) ? 1 : 0, AI_EFFORTS.indexOf(highest) + 1)
+}
+
 function openAIModels(rows: any[]): AIModel[] {
   const ids = newestFirst(rows)
     .map(({ id }) => String(id))
@@ -80,7 +114,48 @@ function openAIModels(rows: any[]): AIModel[] {
   // A dated version of a model that is listed anyway only makes the list longer.
   return ids
     .filter(id => !DATED.test(id) || !ids.includes(id.replace(DATED, '')))
-    .map(id => ({ id, name: modelNameFromId(id) }))
+    .map(id => ({ id, name: modelNameFromId(id), efforts: openAIEfforts(id) }))
+}
+
+// OpenAI only summarizes the thinking of some models for organizations it has verified, and
+// refuses the whole request otherwise. An answer without the summary is better than none.
+const skipRefusedSummary: LanguageModelMiddleware = {
+  specificationVersion: 'v4',
+  wrapStream: async ({ doStream, params, model }) => {
+    try {
+      return await doStream()
+    } catch (error: any) {
+      if (error?.statusCode !== 400 || !/reasoning.summar/i.test(error.message)) throw error
+      const openai = { ...params.providerOptions?.openai, reasoningSummary: null }
+      return model.doStream({
+        ...params,
+        providerOptions: { ...params.providerOptions, openai }
+      })
+    }
+  }
+}
+
+// A chat can go on with another provider's model, and these two are strict about the IDs of the
+// tool calls before that.
+function toolCallIds(accepted: RegExp): LanguageModelMiddleware {
+  const accept = (id: string) =>
+    accepted.test(id) ? id : createHash('sha256').update(id).digest('hex').slice(0, 9)
+  return {
+    specificationVersion: 'v4',
+    transformParams: async ({ params }) => ({
+      ...params,
+      prompt: params.prompt.map(message =>
+        message.role === 'assistant' || message.role === 'tool'
+          ? ({
+              ...message,
+              content: message.content.map(part =>
+                'toolCallId' in part ? { ...part, toolCallId: accept(part.toolCallId) } : part
+              )
+            } as typeof message)
+          : message
+      )
+    })
+  }
 }
 
 // The base URLs are always given. Without one, the AI SDK would read OPENAI_BASE_URL and the like
@@ -93,17 +168,26 @@ const providers: Record<string, AIProvider> = {
     model: ({ apiKey }, id) =>
       wrapLanguageModel({
         model: createOpenAI({ apiKey, baseURL: OPENAI_URL })(id),
-        middleware: defaultSettingsMiddleware({
-          settings: { providerOptions: { openai: { store: false } } }
-        })
+        middleware: [
+          defaultSettingsMiddleware({
+            settings: { providerOptions: { openai: { store: false } } }
+          }),
+          skipRefusedSummary
+        ]
       }),
+    thoughts: { openai: { reasoningSummary: 'auto' } },
     listModels: async ({ apiKey }) =>
       openAIModels((await getJson(`${OPENAI_URL}/models`, bearer(apiKey))).data)
   },
   anthropic: {
     name: 'Anthropic',
     keyUrl: 'https://platform.claude.com/settings/keys',
-    model: ({ apiKey }, id) => createAnthropic({ apiKey, baseURL: ANTHROPIC_URL })(id),
+    model: ({ apiKey }, id) =>
+      wrapLanguageModel({
+        model: createAnthropic({ apiKey, baseURL: ANTHROPIC_URL })(id),
+        middleware: toolCallIds(/^[\w-]+$/)
+      }),
+    thoughts: { anthropic: { thinking: { type: 'adaptive', display: 'summarized' } } },
     listModels: async ({ apiKey }) => {
       const { data } = await getJson(`${ANTHROPIC_URL}/models?limit=1000`, {
         'x-api-key': apiKey!,
@@ -111,7 +195,9 @@ const providers: Record<string, AIProvider> = {
       })
       return data.map((row: any) => ({
         id: row.id,
-        name: row.display_name || modelNameFromId(row.id)
+        name: row.display_name || modelNameFromId(row.id),
+        efforts: AI_EFFORTS.filter(effort => row.capabilities?.effort?.[effort]?.supported),
+        thoughts: !!row.capabilities?.thinking?.types?.adaptive?.supported
       }))
     }
   },
@@ -119,6 +205,7 @@ const providers: Record<string, AIProvider> = {
     name: 'Google Gemini',
     keyUrl: 'https://aistudio.google.com/apikey',
     model: ({ apiKey }, id) => createGoogleGenerativeAI({ apiKey, baseURL: GOOGLE_URL })(id),
+    thoughts: { google: { thinkingConfig: { includeThoughts: true } } },
     listModels: async ({ apiKey }) => {
       const { models } = await getJson(`${GOOGLE_URL}/models?pageSize=1000`, {
         'x-goog-api-key': apiKey!
@@ -131,14 +218,21 @@ const providers: Record<string, AIProvider> = {
         )
         .map((row: any) => ({
           id: row.name.replace(/^models\//, ''),
-          name: row.displayName || modelNameFromId(row.name)
+          name: row.displayName || modelNameFromId(row.name),
+          // It only says whether a model thinks. All of those take these three.
+          efforts: row.thinking ? efforts(['low', 'medium', 'high']) : [],
+          thoughts: !!row.thinking
         }))
     }
   },
   mistral: {
     name: 'Mistral',
     keyUrl: 'https://console.mistral.ai/api-keys',
-    model: ({ apiKey }, id) => createMistral({ apiKey, baseURL: MISTRAL_URL })(id),
+    model: ({ apiKey }, id) =>
+      wrapLanguageModel({
+        model: createMistral({ apiKey, baseURL: MISTRAL_URL })(id),
+        middleware: toolCallIds(/^[a-zA-Z0-9]{9}$/)
+      }),
     listModels: async ({ apiKey }) => {
       const { data } = await getJson(`${MISTRAL_URL}/models`, bearer(apiKey))
       const rows = newestFirst(data).filter(
@@ -148,7 +242,11 @@ const providers: Record<string, AIProvider> = {
       const latest = rows.map(row => row.id).filter(id => /-latest$/.test(id))
       return rows
         .filter(row => latest.includes(row.id) || !latest.some(id => row.aliases?.includes(id)))
-        .map(row => ({ id: row.id, name: modelNameFromId(row.id) }))
+        .map(row => ({
+          id: row.id,
+          name: modelNameFromId(row.id),
+          efforts: efforts(row.reasoning_efforts)
+        }))
     }
   },
   openrouter: {
@@ -167,7 +265,14 @@ const providers: Record<string, AIProvider> = {
           .map(row => {
             // `Anthropic: Claude Opus 5.6`
             const [, maker, name] = /^([^:]+): (.+)$/.exec(row.name) ?? []
-            return { id: row.id, name: name || row.name || modelNameFromId(row.id), maker }
+            return {
+              id: row.id,
+              name: name || row.name || modelNameFromId(row.id),
+              maker,
+              efforts: row.supported_parameters.includes('reasoning_effort')
+                ? efforts(row.reasoning?.supported_efforts)
+                : []
+            }
           })
       )
     }

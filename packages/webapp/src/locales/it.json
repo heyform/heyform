@@ -632,6 +632,94 @@
       "emptyState": "Nessun risultato trovato."
     }
   },
+  "agent": {
+    "title": "Agente",
+    "newChat": "Nuova chat",
+    "chats": "Chat",
+    "search": "Cerca nelle chat",
+    "noChats": "Le tue chat appaiono qui. Solo tu puoi vederle.",
+    "menuTip": "Opzioni della chat",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "previous7Days": "Ultimi 7 giorni",
+    "older": "Meno recenti",
+    "headline": "Cosa vorresti sapere?",
+    "placeholder": "Scrivi all'agente…",
+    "stop": "Interrompi",
+    "notice": "I tuoi messaggi e i dati consultati dall'agente vengono inviati al fornitore del modello che scegli. L'agente può commettere errori.",
+    "model": "Modello",
+    "manageModels": "Gestisci modelli",
+    "thinkingLevel": "Ragionamento",
+    "efforts": {
+      "auto": "Automatico",
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Molto alto",
+      "max": "Massimo"
+    },
+    "noModel": {
+      "headline": "L'agente ha bisogno di un modello di IA",
+      "owner": "Collega un fornitore di IA con la tua chiave e scegli un modello nelle impostazioni del workspace.",
+      "member": "Chiedi al proprietario di questo workspace di sceglierne uno nelle impostazioni."
+    },
+    "working": "In corso…",
+    "workedFor": "Ha lavorato per {{duration}}",
+    "thinking": "Sto pensando…",
+    "thoughtFor": "Ha pensato per {{duration}}",
+    "steps": "Passaggi",
+    "approval": "Modifiche da approvare",
+    "approve": "Approva",
+    "approveAll": "Approva tutto",
+    "decline": "Rifiuta",
+    "declined": "Rifiutato",
+    "suggestions": {
+      "submissions": "Quali moduli hanno ricevuto più invii questo mese?",
+      "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",
+      "completion": "Quali moduli vengono abbandonati prima della fine?"
+    },
+    "rename": {
+      "headline": "Rinomina chat",
+      "label": "Nome della chat",
+      "required": "Il nome della chat è obbligatorio"
+    },
+    "delete": {
+      "headline": "Elimina chat",
+      "description": "“{{title}}” verrà eliminata definitivamente."
+    },
+    "tools": {
+      "get_current_user": "Consulta il tuo account",
+      "get_user": "Consulta un membro",
+      "get_workspace": "Consulta il workspace",
+      "rename_workspace": "Rinomina il workspace",
+      "list_projects": "Elenca i progetti",
+      "create_project": "Crea un progetto",
+      "rename_project": "Rinomina un progetto",
+      "list_members": "Elenca i membri",
+      "invite_members": "Invita persone",
+      "remove_member": "Rimuovi un membro",
+      "list_forms": "Elenca i moduli",
+      "get_form": "Leggi un modulo",
+      "create_form": "Crea un modulo",
+      "rename_form": "Rinomina un modulo",
+      "duplicate_form": "Duplica un modulo",
+      "move_form": "Sposta un modulo",
+      "unpublish_form": "Annulla la pubblicazione di un modulo",
+      "set_form_availability": "Apri o chiudi un modulo",
+      "update_form_settings": "Modifica le impostazioni del modulo",
+      "update_form_theme": "Modifica il tema di un modulo",
+      "update_form_hidden_fields": "Modifica i campi nascosti",
+      "update_form_variables": "Modifica le variabili",
+      "trash_form": "Sposta un modulo nel cestino",
+      "restore_form": "Ripristina un modulo",
+      "get_form_analytics": "Leggi le analisi del modulo",
+      "get_form_report": "Leggi il report di un modulo",
+      "list_submissions": "Esamina gli invii",
+      "get_submission": "Leggi un invio",
+      "update_submission_category": "Sposta un invio",
+      "update_submission_answer": "Modifica una risposta"
+    }
+  },
   "members": {
     "title": "Membri",
     "name": "Nome",
@@ -720,6 +808,10 @@
         "default": {
           "title": "Modello predefinito",
           "description": "Usato da tutte le funzioni senza un modello proprio"
+        },
+        "agent": {
+          "title": "Agente",
+          "description": "Risponde alle domande su moduli e risultati e apporta modifiche"
         },
         "forms": {
           "title": "Creazione di moduli",

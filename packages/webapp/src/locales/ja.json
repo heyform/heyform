@@ -633,6 +633,94 @@
       "emptyState": "結果が見つかりませんでした。"
     }
   },
+  "agent": {
+    "title": "エージェント",
+    "newChat": "新しいチャット",
+    "chats": "チャット",
+    "search": "チャットを検索",
+    "noChats": "チャットはここに表示されます。あなただけが見られます。",
+    "menuTip": "チャットのオプション",
+    "today": "今日",
+    "yesterday": "昨日",
+    "previous7Days": "過去7日間",
+    "older": "それ以前",
+    "headline": "何を知りたいですか？",
+    "placeholder": "エージェントにメッセージ…",
+    "stop": "停止",
+    "notice": "メッセージとエージェントが参照したデータは、選択したモデルのプロバイダーに送信されます。エージェントは間違えることがあります。",
+    "model": "モデル",
+    "manageModels": "モデルを管理",
+    "thinkingLevel": "思考",
+    "efforts": {
+      "auto": "自動",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "非常に高い",
+      "max": "最大"
+    },
+    "noModel": {
+      "headline": "エージェントには AI モデルが必要です",
+      "owner": "ご自身のキーで AI プロバイダーを接続し、ワークスペースの設定でモデルを選択してください。",
+      "member": "このワークスペースのオーナーに、設定でモデルを選択するよう依頼してください。"
+    },
+    "working": "作業中…",
+    "workedFor": "作業時間：{{duration}}",
+    "thinking": "考え中…",
+    "thoughtFor": "思考時間：{{duration}}",
+    "steps": "ステップ",
+    "approval": "承認が必要な変更",
+    "approve": "承認",
+    "approveAll": "すべて承認",
+    "decline": "拒否",
+    "declined": "拒否済み",
+    "suggestions": {
+      "submissions": "今月、提出数が最も多かったフォームはどれですか？",
+      "feedback": "最近の提出に書かれた内容を要約して",
+      "completion": "途中で離脱されることが多いフォームはどれですか？"
+    },
+    "rename": {
+      "headline": "チャット名を変更",
+      "label": "チャット名",
+      "required": "チャット名は必須です"
+    },
+    "delete": {
+      "headline": "チャットを削除",
+      "description": "「{{title}}」は完全に削除されます。"
+    },
+    "tools": {
+      "get_current_user": "アカウントを確認",
+      "get_user": "メンバーを確認",
+      "get_workspace": "ワークスペースを確認",
+      "rename_workspace": "ワークスペース名を変更",
+      "list_projects": "プロジェクトを一覧表示",
+      "create_project": "プロジェクトを作成",
+      "rename_project": "プロジェクト名を変更",
+      "list_members": "メンバーを一覧表示",
+      "invite_members": "メンバーを招待",
+      "remove_member": "メンバーを削除",
+      "list_forms": "フォームを一覧表示",
+      "get_form": "フォームを読み込む",
+      "create_form": "フォームを作成",
+      "rename_form": "フォーム名を変更",
+      "duplicate_form": "フォームを複製",
+      "move_form": "フォームを移動",
+      "unpublish_form": "フォームを非公開にする",
+      "set_form_availability": "フォームの受付を開始または停止",
+      "update_form_settings": "フォームの設定を変更",
+      "update_form_theme": "フォームのテーマを変更",
+      "update_form_hidden_fields": "非表示フィールドを変更",
+      "update_form_variables": "変数を変更",
+      "trash_form": "フォームをゴミ箱に移動",
+      "restore_form": "フォームを復元",
+      "get_form_analytics": "フォームの分析を読み込む",
+      "get_form_report": "フォームのレポートを読み込む",
+      "list_submissions": "提出内容を調べる",
+      "get_submission": "提出内容を読み込む",
+      "update_submission_category": "提出内容を移動",
+      "update_submission_answer": "回答を編集"
+    }
+  },
   "members": {
     "title": "メンバー管理",
     "name": "名前",
@@ -714,6 +802,10 @@
         "default": {
           "title": "デフォルトのモデル",
           "description": "個別のモデルがない機能すべてで使用します"
+        },
+        "agent": {
+          "title": "エージェント",
+          "description": "フォームや結果に関する質問に答え、変更も行います"
         },
         "forms": {
           "title": "フォームの作成",

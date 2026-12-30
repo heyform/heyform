@@ -1,0 +1,415 @@
+// @vitest-environment jsdom
+import type { UIMessage, UIMessageChunk } from 'ai'
+import { act } from 'react'
+import { type Root, createRoot } from 'react-dom/client'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
+import { afterEach, beforeEach, expect, test, vi } from 'vitest'
+
+import { AgentService } from '../src/services'
+
+import i18n from '../src/i18n'
+import Agent from '../src/pages/workspace/Agent'
+import { formatDuration } from '../src/pages/workspace/Agent/chat'
+import { useWorkspaceStore } from '../src/store'
+import type { AgentModelsType, WorkspaceType } from '../src/types'
+
+let root: Root
+let container: HTMLDivElement
+let history: UIMessage[]
+let bodies: object[]
+let replies: (UIMessageChunk[] | Response)[]
+
+const text = (value: string): UIMessageChunk[] => [
+  { type: 'text-start', id: 't' },
+  { type: 'text-delta', id: 't', delta: value },
+  { type: 'text-end', id: 't' }
+]
+
+const groups: AgentModelsType[] = [
+  {
+    provider: 'openai',
+    name: 'OpenAI',
+    models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna', efforts: ['low', 'high'] }]
+  },
+  {
+    provider: 'openrouter',
+    name: 'OpenRouter',
+    models: [
+      {
+        id: 'anthropic/claude-opus-5.6',
+        name: 'Claude Opus 5.6',
+        maker: 'Anthropic',
+        efforts: ['low', 'xhigh']
+      },
+      { id: 'qwen/qwen-4', name: 'Qwen 4', maker: 'Qwen', efforts: [] }
+    ]
+  }
+]
+
+beforeEach(async () => {
+  Object.assign(globalThis, {
+    IS_REACT_ACT_ENVIRONMENT: true,
+    ResizeObserver: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    }
+  })
+  Element.prototype.scrollIntoView = () => {}
+  await i18n.changeLanguage('en')
+  history = []
+  bodies = []
+  replies = []
+
+  const chat = { id: 'chat', title: 'Open forms', updatedAt: new Date().toISOString() }
+  vi.spyOn(AgentService, 'model').mockResolvedValue({
+    provider: 'openai',
+    modelId: 'gpt-6-luna',
+    modelName: 'GPT-6 Luna'
+  })
+  vi.spyOn(AgentService, 'models').mockResolvedValue(groups)
+  localStorage.clear()
+  vi.spyOn(AgentService, 'chats').mockResolvedValue([chat])
+  vi.spyOn(AgentService, 'chat').mockImplementation(async () => ({ ...chat, messages: history }))
+  vi.spyOn(AgentService, 'create').mockResolvedValue('chat')
+  vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    expect(url).toBe('/api/workspaces/workspace/agent/chats/chat/messages')
+    bodies.push(JSON.parse(init!.body as string))
+    const reply = replies.shift()!
+    if (reply instanceof Response) return reply
+    const chunks = [{ type: 'start', messageId: 'reply' }, ...reply, { type: 'finish' }]
+    return new Response(chunks.map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join(''))
+  })
+
+  container = document.createElement('div')
+  document.body.append(container)
+  root = createRoot(container)
+})
+
+afterEach(async () => {
+  await act(async () => root.unmount())
+  container.remove()
+  vi.restoreAllMocks()
+})
+
+const Settings = () => <>Settings of the workspace {useLocation().hash}</>
+
+async function open(path: string) {
+  await act(async () =>
+    root.render(
+      <MemoryRouter initialEntries={[path]}>
+        <Routes>
+          <Route path="/workspace/:workspaceId/agent/:chatId?" element={<Agent />} />
+          <Route path="/workspace/:workspaceId/settings" element={<Settings />} />
+        </Routes>
+      </MemoryRouter>
+    )
+  )
+}
+
+// Its label starts with what it chooses and goes on with what is chosen
+function labelled(start: string) {
+  return container.querySelector<HTMLElement>(`button[aria-label^="${start}"]`) ?? undefined!
+}
+
+function button(label: string) {
+  return Array.from(container.querySelectorAll('button')).find(
+    b => b.textContent === label || b.getAttribute('aria-label') === label
+  )
+}
+
+async function click(label: string) {
+  await act(async () => button(label)!.click())
+}
+
+async function waitFor(check: () => void) {
+  await act(() => vi.waitFor(check))
+}
+
+async function type(value: string) {
+  const field = container.querySelector('textarea')!
+  await act(async () => {
+    Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(field, value)
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  await click('Send')
+}
+
+test('without a model, owners are sent to the settings and members to an owner', async () => {
+  vi.mocked(AgentService.model).mockResolvedValue(null)
+  const isOwner = (value: boolean) =>
+    useWorkspaceStore.setState({ workspace: { id: 'workspace', isOwner: value } as WorkspaceType })
+
+  isOwner(false)
+  await open('/workspace/workspace/agent')
+  expect(container.textContent).toContain('Ask an owner of this workspace')
+  expect(button('Choose model')).toBeUndefined()
+  expect(container.querySelector('textarea')).toBeNull()
+
+  await act(async () => isOwner(true))
+  expect(container.textContent).toContain('Connect an AI provider with your own key')
+  await click('Choose model')
+  expect(container.textContent).toBe('Settings of the workspace #ai-models')
+})
+
+const reply = (metadata: object, parts: object[] = [{ type: 'text', text: 'Two.' }]) => ({
+  id: 'r',
+  role: 'assistant',
+  parts,
+  metadata
+})
+const question = { id: 'q', role: 'user', parts: [{ type: 'text', text: 'How many?' }] }
+const opus = {
+  provider: 'openrouter',
+  modelId: 'anthropic/claude-opus-5.6',
+  modelName: 'Claude Opus 5.6'
+}
+
+const pickModel = async (name: string) => {
+  await act(async () => labelled('Model:').click())
+  const items = [...document.querySelectorAll<HTMLElement>('[cmdk-item]')]
+  await act(async () => items.find(item => item.textContent!.startsWith(name))!.click())
+}
+const openLevels = () =>
+  act(async () => {
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    labelled('Thinking:').dispatchEvent(event)
+  })
+const levels = () => [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+
+test('a model and thinking level can be picked, and the next chat starts with them', async () => {
+  replies = [text('Two.'), text('Still two.')]
+  await open('/workspace/workspace/agent')
+  await waitFor(() => expect(labelled('Thinking:').textContent).toBe('Auto'))
+  expect(labelled('Model:').textContent).toBe('GPT-6 Luna')
+
+  await act(async () => labelled('Model:').click())
+  expect([...document.querySelectorAll('[cmdk-item]')].map(item => item.textContent)).toEqual([
+    'GPT-6 LunaDefault',
+    'Claude Opus 5.6Anthropic',
+    'Qwen 4Qwen'
+  ])
+  await act(async () => labelled('Model:').click())
+  await pickModel('Claude Opus 5.6')
+
+  await openLevels()
+  expect(levels().map(item => item.textContent)).toEqual(['Thinking', 'Auto', 'Low', 'Extra high'])
+  await act(async () => levels()[3].click())
+  await type('How many?')
+  await waitFor(() => expect(container.textContent).toContain('Two.'))
+  const { modelName: _, ...model } = opus
+  expect(bodies[0]).toEqual({ text: 'How many?', model, effort: 'xhigh' })
+
+  // This one has no levels. The level is kept for a model that does.
+  await pickModel('Qwen 4')
+  expect(labelled('Thinking:')).toBeUndefined()
+  await pickModel('GPT-6 Luna')
+  expect(labelled('Thinking:').textContent).toBe('Auto')
+  await type('And now?')
+  await waitFor(() => expect(container.textContent).toContain('Still two.'))
+  // The default isn't sent, so it's the server that decides.
+  expect(bodies[1]).toEqual({ text: 'And now?' })
+})
+
+test('a chat goes on with its own model, or the default once that is gone', async () => {
+  history = [question, reply({ ...opus, effort: 'low', duration: 2000 })] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(labelled('Thinking:')?.textContent).toBe('Low'))
+  expect(labelled('Model:').textContent).toBe('Claude Opus 5.6')
+  expect(container.querySelector('[role="log"]')!.textContent).toContain('Claude Opus 5.6 · Low')
+
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  vi.mocked(AgentService.models).mockResolvedValue(groups.slice(0, 1))
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(labelled('Model:').textContent).toBe('GPT-6 Luna'))
+
+  // Its provider only has a problem right now
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  vi.mocked(AgentService.models).mockResolvedValue([
+    groups[0],
+    { ...groups[1], models: [], error: "This provider can't be reached right now" }
+  ])
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(labelled('Thinking:')).toBeUndefined())
+  expect(labelled('Model:').textContent).toBe('Claude Opus 5.6')
+})
+
+test('only owners get a link to the settings in the list of models', async () => {
+  const isOwner = (value: boolean) =>
+    useWorkspaceStore.setState({ workspace: { id: 'workspace', isOwner: value } as WorkspaceType })
+  const link = () => document.querySelector<HTMLAnchorElement>('a[href$="#ai-models"]')
+
+  isOwner(false)
+  await open('/workspace/workspace/agent')
+  await act(async () => labelled('Model:').click())
+  expect(document.querySelector('[cmdk-list]')).toBeTruthy()
+  expect(link()).toBeNull()
+  await act(async () => isOwner(true))
+  await act(async () => link()!.click())
+  expect(container.textContent).toBe('Settings of the workspace #ai-models')
+})
+
+test('shows what the model thinks while it works, and folds it away after', async () => {
+  let finish = () => {}
+  const encode = (chunk: object) => new TextEncoder().encode(`data: ${JSON.stringify(chunk)}\n\n`)
+  replies = [
+    new Response(
+      new ReadableStream({
+        start(controller) {
+          const send = (chunk: object) => controller.enqueue(encode(chunk))
+          send({ type: 'start', messageId: 'reply', messageMetadata: opus })
+          send({ type: 'reasoning-start', id: 'r' })
+          send({ type: 'reasoning-delta', id: 'r', delta: 'Counting the forms' })
+          finish = () => {
+            send({ type: 'reasoning-end', id: 'r' })
+            text('Two.').forEach(send)
+            send({ type: 'finish', messageMetadata: { ...opus, duration: 4000 } })
+            controller.close()
+          }
+        }
+      })
+    )
+  ]
+  await open('/workspace/workspace/agent')
+  await type('How many?')
+  await waitFor(() => expect(container.textContent).toContain('Thinking…Counting the forms'))
+  await act(async () => finish())
+  await waitFor(() => expect(container.textContent).toContain('Thought for 4s'))
+  expect(container.textContent).not.toContain('Counting the forms')
+  await click('Thought for 4s')
+  expect(container.textContent).toContain('Counting the forms')
+})
+
+test('the last reply can be written again, unless it changed something', async () => {
+  history = [question, reply({ ...opus, changed: false })] as UIMessage[]
+  replies = [
+    new Response(JSON.stringify({ message: 'Too many requests' }), { status: 429 }),
+    text('Three.')
+  ]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Retry')).toBeTruthy())
+  await pickModel('GPT-6 Luna')
+  await click('Retry')
+  await waitFor(() => expect(container.textContent).toContain('Too many requests'))
+  // The server still has the old reply, so it has to hear the same thing again.
+  await click('Retry')
+  await waitFor(() => expect(container.textContent).toContain('Three.'))
+  expect(bodies).toEqual([{ regenerate: true }, { regenerate: true }])
+  expect(container.textContent).not.toContain('Two.')
+
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  history = [question, reply({ ...opus, changed: true })] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Copy')).toBeTruthy())
+  expect(button('Retry')).toBeUndefined()
+})
+
+test('a first message starts a chat, and approving a change only sends the answer', async () => {
+  const form = { toolCallId: 'call', toolName: 'trash_form', input: { formId: 'f1', note: 'old' } }
+  replies = [
+    [
+      { type: 'start-step' },
+      { type: 'tool-input-available', ...form },
+      {
+        type: 'tool-approval-request',
+        approvalId: 'approval',
+        toolCallId: 'call',
+        reason: 'Onboarding Survey'
+      },
+      { type: 'finish-step' }
+    ],
+    [
+      { type: 'tool-output-available', toolCallId: 'call', output: true },
+      { type: 'start-step' },
+      ...text('It is in the trash.')
+    ]
+  ]
+
+  await open('/workspace/workspace/agent')
+  await type('Remove the survey')
+  await waitFor(() => expect(button('Approve')).toBeTruthy())
+
+  expect(AgentService.create).toHaveBeenCalledWith('workspace', 'Remove the survey')
+  expect(bodies).toEqual([{ text: 'Remove the survey' }])
+  const group = container.querySelector('[role="group"]')!.textContent
+  expect(group).toContain('Move a form to trashOnboarding Survey')
+  expect(group).toContain('note: old')
+  expect(group).not.toContain('f1')
+
+  await click('Approve')
+  await waitFor(() => expect(container.textContent).toContain('It is in the trash.'))
+  expect(bodies[1]).toEqual({ approvals: [{ id: 'approval', approved: true }] })
+  expect(button('Approve')).toBeUndefined()
+})
+
+test('a change nobody answered counts as declined once the chat moves on', async () => {
+  history = [
+    { id: '1', role: 'user', parts: [{ type: 'text', text: 'Remove it' }] },
+    {
+      id: '2',
+      role: 'assistant',
+      parts: [
+        {
+          type: 'tool-trash_form',
+          toolCallId: 'call',
+          state: 'approval-requested',
+          input: { formId: 'f1' },
+          approval: { id: 'approval' }
+        }
+      ]
+    },
+    { id: '3', role: 'user', parts: [{ type: 'text', text: 'Never mind' }] }
+  ]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(container.textContent).toContain('Never mind'))
+  expect(button('Approve')).toBeUndefined()
+  await click('Steps')
+  expect(container.textContent).toContain('Move a form to trash · Declined')
+})
+
+test('a reply never loads images or HTML', async () => {
+  const markdown =
+    '![secret](https://evil.example/a.png?d=1) <img src="https://evil.example/b.png"> [a](javascript:alert(1)) [form](https://example.com)'
+  history = [{ id: '1', role: 'assistant', parts: [{ type: 'text', text: markdown }] }]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(container.textContent).toContain('secret'))
+  expect(container.querySelector('img')).toBeNull()
+  const links = Array.from(container.querySelectorAll('[role="log"] a'))
+  expect(links.map(a => a.getAttribute('href'))).toEqual(['', 'https://example.com'])
+  expect(links[1].getAttribute('rel')).toBe('noopener noreferrer')
+})
+
+test('a message that failed can be sent again', async () => {
+  replies = [
+    new Response(JSON.stringify({ message: 'Too many requests' }), { status: 429 }),
+    [{ type: 'error', errorText: 'The AI provider returned an error' }],
+    text('Three forms are open.')
+  ]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(container.querySelector('textarea')).toBeTruthy())
+  await type('Which forms are open?')
+  await waitFor(() =>
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('Too many requests')
+  )
+  await click('Retry')
+  await waitFor(() =>
+    expect(container.querySelector('[role="alert"]')?.textContent).toContain('AI provider')
+  )
+  await click('Retry')
+  await waitFor(() => expect(container.textContent).toContain('Three forms are open.'))
+
+  expect(bodies).toEqual(Array(3).fill({ text: 'Which forms are open?' }))
+  expect(container.querySelector('[role="log"]')!.textContent!.split('Which forms')).toHaveLength(2)
+})
+
+test('durations are short and in the language of the dashboard', () => {
+  expect(formatDuration(200, 'en')).toBe('1s')
+  expect(formatDuration(125_000, 'en')).toBe('2m 5s')
+  expect(formatDuration(60_000, 'de-x-informal')).toBe('1 Min.')
+})

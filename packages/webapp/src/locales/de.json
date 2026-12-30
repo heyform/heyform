@@ -633,6 +633,94 @@
       "emptyState": "Keine Ergebnisse gefunden."
     }
   },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Neuer Chat",
+    "chats": "Chats",
+    "search": "Chats suchen",
+    "noChats": "Hier erscheinen Ihre Chats. Nur Sie können sie sehen.",
+    "menuTip": "Chat-Optionen",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "previous7Days": "Letzte 7 Tage",
+    "older": "Älter",
+    "headline": "Was möchten Sie wissen?",
+    "placeholder": "Nachricht an den Agenten…",
+    "stop": "Stoppen",
+    "notice": "Ihre Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das Sie auswählen. Der Agent kann Fehler machen.",
+    "model": "Modell",
+    "manageModels": "Modelle verwalten",
+    "thinkingLevel": "Nachdenken",
+    "efforts": {
+      "auto": "Automatisch",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Maximal"
+    },
+    "noModel": {
+      "headline": "Der Agent benötigt ein KI-Modell",
+      "owner": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie in den Einstellungen des Arbeitsbereichs ein Modell.",
+      "member": "Bitten Sie den Eigentümer dieses Arbeitsbereichs, in den Einstellungen eines auszuwählen."
+    },
+    "working": "Arbeitet…",
+    "workedFor": "Hat {{duration}} gearbeitet",
+    "thinking": "Denkt nach…",
+    "thoughtFor": "Hat {{duration}} nachgedacht",
+    "steps": "Schritte",
+    "approval": "Zu genehmigende Änderungen",
+    "approve": "Genehmigen",
+    "approveAll": "Alle genehmigen",
+    "decline": "Ablehnen",
+    "declined": "Abgelehnt",
+    "suggestions": {
+      "submissions": "Welche Formulare haben diesen Monat die meisten Einsendungen erhalten?",
+      "feedback": "Fasse zusammen, was in den neuesten Einsendungen geschrieben wurde",
+      "completion": "Welche Formulare werden oft nicht abgeschlossen?"
+    },
+    "rename": {
+      "headline": "Chat umbenennen",
+      "label": "Name des Chats",
+      "required": "Der Name des Chats ist erforderlich"
+    },
+    "delete": {
+      "headline": "Chat löschen",
+      "description": "„{{title}}“ wird endgültig gelöscht."
+    },
+    "tools": {
+      "get_current_user": "Konto abrufen",
+      "get_user": "Mitglied abrufen",
+      "get_workspace": "Arbeitsbereich abrufen",
+      "rename_workspace": "Arbeitsbereich umbenennen",
+      "list_projects": "Projekte auflisten",
+      "create_project": "Projekt erstellen",
+      "rename_project": "Projekt umbenennen",
+      "list_members": "Mitglieder auflisten",
+      "invite_members": "Personen einladen",
+      "remove_member": "Mitglied entfernen",
+      "list_forms": "Formulare auflisten",
+      "get_form": "Formular lesen",
+      "create_form": "Formular erstellen",
+      "rename_form": "Formular umbenennen",
+      "duplicate_form": "Formular duplizieren",
+      "move_form": "Formular verschieben",
+      "unpublish_form": "Veröffentlichung eines Formulars aufheben",
+      "set_form_availability": "Formular öffnen oder schließen",
+      "update_form_settings": "Formulareinstellungen ändern",
+      "update_form_theme": "Formulardesign ändern",
+      "update_form_hidden_fields": "Versteckte Felder ändern",
+      "update_form_variables": "Variablen ändern",
+      "trash_form": "Formular in den Papierkorb verschieben",
+      "restore_form": "Formular wiederherstellen",
+      "get_form_analytics": "Formularanalyse lesen",
+      "get_form_report": "Formularbericht lesen",
+      "list_submissions": "Einsendungen durchsuchen",
+      "get_submission": "Einsendung lesen",
+      "update_submission_category": "Einsendung verschieben",
+      "update_submission_answer": "Antwort bearbeiten"
+    }
+  },
   "members": {
     "title": "Mitglieder",
     "name": "Name",
@@ -714,6 +802,10 @@
         "default": {
           "title": "Standardmodell",
           "description": "Für alle Funktionen ohne eigenes Modell"
+        },
+        "agent": {
+          "title": "Agent",
+          "description": "Beantwortet Fragen zu Formularen und Ergebnissen und nimmt Änderungen vor"
         },
         "forms": {
           "title": "Formulare erstellen",

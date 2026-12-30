@@ -302,7 +302,10 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
             data-slot="layout-container"
           >
             <div className="mx-auto flex min-h-full max-w-6xl flex-col" data-slot="layout-inner">
-              <div className="mb-6 flex items-center justify-between lg:hidden">
+              <div
+                className="mb-6 flex items-center justify-between lg:hidden"
+                data-slot="layout-header"
+              >
                 <Button.Link
                   size="md"
                   className="-ms-2"

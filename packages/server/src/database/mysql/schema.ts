@@ -559,3 +559,27 @@ export const aiModels = mysqlTable(
     index('ai_models_provider_id_idx').on(t.providerId)
   ]
 )
+
+export const agentChats = mysqlTable(
+  'agent_chats',
+  {
+    id: id(),
+    userId: ref('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: varchar('title', { length: 255 }).notNull(),
+    // JSON as text: MySQL's json reorders keys, which breaks the prompt cache of AI providers.
+    messages: longtext('messages')
+      .notNull()
+      .$defaultFn(() => '[]'),
+    createdAt: timestamp('created_at').notNull().default(now),
+    updatedAt: timestamp('updated_at').notNull().default(now)
+  },
+  t => [
+    index('agent_chats_user_id_team_id_updated_at_idx').on(t.userId, t.teamId, t.updatedAt),
+    index('agent_chats_team_id_idx').on(t.teamId)
+  ]
+)

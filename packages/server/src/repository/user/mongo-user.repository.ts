@@ -4,6 +4,8 @@ import { Model } from 'mongoose'
 
 import { ApiKey, ApiKeySchema } from '../../model/api-key.model'
 import {
+  AgentChatModel,
+  AgentChatSchema,
   IntegrationModel,
   IntegrationSchema,
   ThirdPartyOauthModel,
@@ -102,6 +104,7 @@ export class MongoUserRepository extends UserRepository {
   async delete(id: string) {
     if (!valid(id)) return false
     await this.users.db.model(ApiKey.name, ApiKeySchema).deleteMany({ ownerId: id })
+    await this.users.db.model(AgentChatModel.name, AgentChatSchema).deleteMany({ userId: id })
     await this.activities.deleteMany({ userId: id })
     await this.accounts.deleteMany({ userId: id })
     return (await this.users.deleteOne({ _id: id })).deletedCount > 0

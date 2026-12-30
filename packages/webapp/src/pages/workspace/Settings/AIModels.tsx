@@ -1,16 +1,15 @@
 import {
   IconArrowBackUp,
-  IconCheck,
   IconCpu,
   IconDots,
   IconForms,
   IconLanguage,
-  IconSearch,
-  IconSelector
+  IconSelector,
+  IconSparkles
 } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import { Command } from 'cmdk'
-import { FC, ReactNode, useRef, useState } from 'react'
+import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { AISettingsService } from '@/services'
@@ -18,12 +17,13 @@ import { cn, useParam } from '@/utils'
 
 import {
   AIModelIcon,
+  AIModelItem,
+  AIModelPicker,
   AIProviderIcon,
   Button,
   Dropdown,
   Form,
   Input,
-  Loader,
   Modal,
   Repeat,
   useAlert
@@ -33,6 +33,7 @@ import { AIModelChoiceType, AIProviderType } from '@/types'
 const DEFAULT_MODEL = 'default'
 
 const FEATURE_ICONS: Record<string, typeof IconCpu> = {
+  agent: IconSparkles,
   forms: IconForms,
   translations: IconLanguage
 }
@@ -96,40 +97,6 @@ const ProviderForm: FC<{
   )
 }
 
-const ModelItem: FC<{
-  value: string
-  label: string
-  note?: string
-  icon: ReactNode
-  keywords?: string[]
-  isSelected: boolean
-  isTrying: boolean
-  disabled: boolean
-  onSelect: () => void
-}> = ({ label, note, icon, isSelected, isTrying, ...props }) => (
-  <Command.Item
-    className="aria-selected:bg-accent-light mx-2 cursor-pointer rounded-lg aria-disabled:cursor-default aria-disabled:opacity-50"
-    {...props}
-  >
-    <div className="flex min-h-11 items-center gap-3 px-3 py-1.5 text-base/6 sm:min-h-10 sm:text-sm/6">
-      {icon}
-      <span className="text-primary min-w-0 flex-1 truncate" dir="auto">
-        {label}
-      </span>
-      {note && (
-        <span className="text-secondary max-w-[45%] shrink-0 truncate" dir="auto">
-          {note}
-        </span>
-      )}
-      {isTrying ? (
-        <Loader className="h-4 w-4 shrink-0" />
-      ) : (
-        isSelected && <IconCheck className="text-primary h-4 w-4 shrink-0" />
-      )}
-    </div>
-  </Command.Item>
-)
-
 const ModelPicker: FC<{
   providers: AIProviderType[]
   choice: AIModelChoiceType
@@ -140,7 +107,6 @@ const ModelPicker: FC<{
   const { t } = useTranslation()
   const { workspaceId } = useParam()
   const providerName = useProviderName()
-  const listRef = useRef<HTMLDivElement>(null)
   const [trying, setTrying] = useState<string>()
   const [failure, setFailure] = useState<string>()
 
@@ -167,102 +133,48 @@ const ModelPicker: FC<{
   }
 
   return (
-    <Command loop>
-      <h2 className="px-5 pt-4 text-base/6 font-semibold sm:text-sm/6">
-        {t(`settings.aiModels.features.${choice.feature}.title`)}
-      </h2>
-      <div className="border-accent-light flex items-center gap-3 border-b px-5 py-3">
-        <IconSearch className="text-secondary h-5 w-5" />
-        <Command.Input
-          autoFocus
-          className="text-primary flex-1 border-none bg-transparent p-0 text-base/6 outline-none focus:outline-none focus:ring-0 sm:text-sm/6"
-          placeholder={t('settings.aiModels.search')}
-          onValueChange={() =>
-            // Shows the results from the top, once they are there
-            requestAnimationFrame(() => {
-              if (listRef.current) listRef.current.scrollTop = 0
-            })
-          }
-        />
-        {loading && <Loader />}
-      </div>
-
-      {(trying || failure || error) && (
-        <p
-          role="status"
-          className={`px-5 pt-3 text-sm/6 ${trying ? 'text-secondary' : 'text-error break-words'}`}
-        >
-          {trying ? t('settings.aiModels.trying') : failure || error?.message}
-        </p>
+    <AIModelPicker
+      title={t(`settings.aiModels.features.${choice.feature}.title`)}
+      groups={groups.flatMap(group => {
+        const provider = providers.find(row => row.id === group.provider)
+        return provider ? { ...group, name: providerName(provider) } : []
+      })}
+      loading={loading}
+      status={
+        (trying || failure || error) && (
+          <p
+            role="status"
+            className={`px-5 pt-3 text-sm/6 ${trying ? 'text-secondary' : 'text-error break-words'}`}
+          >
+            {trying ? t('settings.aiModels.trying') : failure || error?.message}
+          </p>
+        )
+      }
+      selected={choice}
+      trying={trying}
+      onSelect={(provider, modelId) =>
+        handleSelect(`${provider}:${modelId}`, () =>
+          AISettingsService.select(workspaceId, choice.feature, provider, modelId)
+        )
+      }
+    >
+      {choice.feature !== DEFAULT_MODEL && (
+        <Command.Group>
+          <AIModelItem
+            value="default"
+            label={t('settings.aiModels.sameAsDefault')}
+            note={defaultModel?.modelName}
+            icon={<IconArrowBackUp className="text-secondary h-5 w-5 shrink-0" />}
+            isSelected={!choice.modelId}
+            isTrying={trying === 'default'}
+            disabled={!!trying && trying !== 'default'}
+            onSelect={() =>
+              handleSelect('default', () => AISettingsService.reset(workspaceId, choice.feature))
+            }
+          />
+        </Command.Group>
       )}
-
-      <Command.List
-        ref={listRef}
-        className="scrollbar max-h-[min(28rem,60vh)] overflow-y-auto py-3 [&_[cmdk-list-sizer]]:space-y-3"
-      >
-        {!loading && (
-          <Command.Empty className="px-4 text-sm/6">
-            {t('settings.aiModels.noResults')}
-          </Command.Empty>
-        )}
-        {choice.feature !== DEFAULT_MODEL && (
-          <Command.Group>
-            <ModelItem
-              value="default"
-              label={t('settings.aiModels.sameAsDefault')}
-              note={defaultModel?.modelName}
-              icon={<IconArrowBackUp className="text-secondary h-5 w-5 shrink-0" />}
-              isSelected={!choice.modelId}
-              isTrying={trying === 'default'}
-              disabled={!!trying && trying !== 'default'}
-              onSelect={() =>
-                handleSelect('default', () => AISettingsService.reset(workspaceId, choice.feature))
-              }
-            />
-          </Command.Group>
-        )}
-        {groups.map(group => {
-          const provider = providers.find(row => row.id === group.provider)
-          if (!provider) return null
-          // Two models with one name need their ids to tell them apart.
-          const names = group.models.map(model => model.name)
-          const isAmbiguous = (name: string) => names.indexOf(name) !== names.lastIndexOf(name)
-          return (
-            <Command.Group
-              key={group.provider}
-              className="[&_[cmdk-group-heading]]:text-secondary [&_[cmdk-group-heading]]:px-5 [&_[cmdk-group-heading]]:pb-1 [&_[cmdk-group-heading]]:text-xs/6 [&_[cmdk-group-heading]]:font-medium"
-              heading={providerName(provider)}
-              forceMount={!!group.error}
-            >
-              {group.error && (
-                <p className="text-error break-words px-5 text-sm/6">{group.error}</p>
-              )}
-              {group.models.map(model => {
-                const value = `${group.provider}:${model.id}`
-                return (
-                  <ModelItem
-                    key={value}
-                    value={value}
-                    label={model.name}
-                    note={isAmbiguous(model.name) ? model.id : model.maker}
-                    icon={<AIModelIcon modelId={model.id} name={model.maker ?? model.name} />}
-                    keywords={[model.name, model.maker ?? '', provider.name]}
-                    isSelected={choice.provider === provider.id && choice.modelId === model.id}
-                    isTrying={trying === value}
-                    disabled={!!trying && trying !== value}
-                    onSelect={() =>
-                      handleSelect(value, () =>
-                        AISettingsService.select(workspaceId, choice.feature, provider.id, model.id)
-                      )
-                    }
-                  />
-                )
-              })}
-            </Command.Group>
-          )
-        })}
-      </Command.List>
-    </Command>
+    </AIModelPicker>
   )
 }
 
@@ -280,7 +192,8 @@ const ModelRow: FC<{
   const title = t(`settings.aiModels.features.${feature}.title`)
 
   const { modelId, modelName } = choice.modelId ? choice : defaultModel
-  const name = modelName ?? serverModelName
+  // The agent never uses the server's model
+  const name = modelName ?? (feature === 'agent' ? undefined : serverModelName)
   const isInherited = !choice.modelId && !isDefault
 
   return (

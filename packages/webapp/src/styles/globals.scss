@@ -209,6 +209,62 @@ body {
     background: rgba(var(--hf-dashboard-zone));
   }
 
+  .hf-markdown {
+    @apply space-y-3 break-words text-sm/6;
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      @apply font-semibold;
+    }
+
+    ul {
+      @apply list-disc space-y-1 ps-5;
+    }
+
+    ol {
+      @apply list-decimal space-y-1 ps-6;
+    }
+
+    a {
+      @apply underline underline-offset-2;
+    }
+
+    code {
+      @apply rounded bg-accent-light px-1 py-0.5 text-xs;
+    }
+
+    pre {
+      @apply overflow-x-auto rounded-lg bg-accent-light p-3;
+
+      code {
+        @apply bg-transparent p-0;
+      }
+    }
+
+    blockquote {
+      @apply border-s-2 border-input ps-3 text-secondary;
+    }
+
+    hr {
+      @apply border-accent-light;
+    }
+  }
+
+  .hf-markdown-table {
+    @apply overflow-x-auto;
+
+    th,
+    td {
+      @apply border-b border-accent-light py-2 pe-4 text-start;
+    }
+
+    th {
+      @apply font-medium text-secondary;
+    }
+  }
+
   .hf-anchor-nav {
     @apply scrollbar sticky top-10 flex space-x-2 lg:flex-col lg:space-x-0 lg:space-y-1;
   }

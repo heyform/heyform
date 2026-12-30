@@ -632,6 +632,94 @@
       "emptyState": "No results found."
     }
   },
+  "agent": {
+    "title": "Agent",
+    "newChat": "New chat",
+    "chats": "Chats",
+    "search": "Search chats",
+    "noChats": "Your chats show up here. Only you can see them.",
+    "menuTip": "Chat options",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "previous7Days": "Previous 7 days",
+    "older": "Older",
+    "headline": "What would you like to know?",
+    "placeholder": "Message Agent…",
+    "stop": "Stop",
+    "notice": "Your messages and the data the agent looks up are sent to the provider of the model you choose. The agent can make mistakes.",
+    "model": "Model",
+    "manageModels": "Manage models",
+    "thinkingLevel": "Thinking",
+    "efforts": {
+      "auto": "Auto",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
+    },
+    "noModel": {
+      "headline": "The agent needs an AI model",
+      "owner": "Connect an AI provider with your own key and choose a model in the workspace settings.",
+      "member": "Ask an owner of this workspace to choose one in the settings."
+    },
+    "working": "Working…",
+    "workedFor": "Worked for {{duration}}",
+    "thinking": "Thinking…",
+    "thoughtFor": "Thought for {{duration}}",
+    "steps": "Steps",
+    "approval": "Changes to approve",
+    "approve": "Approve",
+    "approveAll": "Approve all",
+    "decline": "Decline",
+    "declined": "Declined",
+    "suggestions": {
+      "submissions": "Which forms got the most submissions this month?",
+      "feedback": "Summarize what people wrote in the latest submissions",
+      "completion": "Which forms do people leave without finishing?"
+    },
+    "rename": {
+      "headline": "Rename chat",
+      "label": "Chat name",
+      "required": "Chat name is required"
+    },
+    "delete": {
+      "headline": "Delete chat",
+      "description": "“{{title}}” will be permanently deleted."
+    },
+    "tools": {
+      "get_current_user": "Look up your account",
+      "get_user": "Look up a member",
+      "get_workspace": "Look up the workspace",
+      "rename_workspace": "Rename the workspace",
+      "list_projects": "List projects",
+      "create_project": "Create a project",
+      "rename_project": "Rename a project",
+      "list_members": "List members",
+      "invite_members": "Invite people",
+      "remove_member": "Remove a member",
+      "list_forms": "List forms",
+      "get_form": "Read a form",
+      "create_form": "Create a form",
+      "rename_form": "Rename a form",
+      "duplicate_form": "Duplicate a form",
+      "move_form": "Move a form",
+      "unpublish_form": "Unpublish a form",
+      "set_form_availability": "Open or close a form",
+      "update_form_settings": "Change form settings",
+      "update_form_theme": "Change a form's theme",
+      "update_form_hidden_fields": "Change hidden fields",
+      "update_form_variables": "Change variables",
+      "trash_form": "Move a form to trash",
+      "restore_form": "Restore a form",
+      "get_form_analytics": "Read form analytics",
+      "get_form_report": "Read a form report",
+      "list_submissions": "Look through submissions",
+      "get_submission": "Read a submission",
+      "update_submission_category": "Move a submission",
+      "update_submission_answer": "Edit an answer"
+    }
+  },
   "members": {
     "title": "Members",
     "name": "Name",
@@ -719,6 +807,10 @@
         "default": {
           "title": "Default model",
           "description": "Used by every feature without its own model"
+        },
+        "agent": {
+          "title": "Agent",
+          "description": "Answers questions about your forms and results, and makes changes for you"
         },
         "forms": {
           "title": "Creating forms",

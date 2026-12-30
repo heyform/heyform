@@ -632,6 +632,94 @@
       "emptyState": "Inga resultat hittades."
     }
   },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Ny chatt",
+    "chats": "Chattar",
+    "search": "Sök bland chattar",
+    "noChats": "Dina chattar visas här. Bara du kan se dem.",
+    "menuTip": "Chattalternativ",
+    "today": "Idag",
+    "yesterday": "Igår",
+    "previous7Days": "Senaste 7 dagarna",
+    "older": "Äldre",
+    "headline": "Vad vill du veta?",
+    "placeholder": "Skriv till agenten…",
+    "stop": "Stoppa",
+    "notice": "Dina meddelanden och de data som agenten slår upp skickas till leverantören av den modell du väljer. Agenten kan göra misstag.",
+    "model": "Modell",
+    "manageModels": "Hantera modeller",
+    "thinkingLevel": "Tänkande",
+    "efforts": {
+      "auto": "Automatiskt",
+      "low": "Låg",
+      "medium": "Medel",
+      "high": "Hög",
+      "xhigh": "Mycket hög",
+      "max": "Max"
+    },
+    "noModel": {
+      "headline": "Agenten behöver en AI-modell",
+      "owner": "Anslut en AI-leverantör med din egen nyckel och välj en modell i arbetsytans inställningar.",
+      "member": "Be ägaren av den här arbetsytan att välja en i inställningarna."
+    },
+    "working": "Arbetar…",
+    "workedFor": "Arbetade i {{duration}}",
+    "thinking": "Tänker…",
+    "thoughtFor": "Tänkte i {{duration}}",
+    "steps": "Steg",
+    "approval": "Ändringar att godkänna",
+    "approve": "Godkänn",
+    "approveAll": "Godkänn alla",
+    "decline": "Neka",
+    "declined": "Nekad",
+    "suggestions": {
+      "submissions": "Vilka formulär fick flest svar den här månaden?",
+      "feedback": "Sammanfatta vad folk skrev i de senaste svaren",
+      "completion": "Vilka formulär lämnar folk utan att slutföra?"
+    },
+    "rename": {
+      "headline": "Byt namn på chatten",
+      "label": "Chattens namn",
+      "required": "Chattens namn krävs"
+    },
+    "delete": {
+      "headline": "Ta bort chatten",
+      "description": "”{{title}}” tas bort permanent."
+    },
+    "tools": {
+      "get_current_user": "Slå upp ditt konto",
+      "get_user": "Slå upp en medlem",
+      "get_workspace": "Slå upp arbetsytan",
+      "rename_workspace": "Byt namn på arbetsytan",
+      "list_projects": "Lista projekt",
+      "create_project": "Skapa ett projekt",
+      "rename_project": "Byt namn på ett projekt",
+      "list_members": "Lista medlemmar",
+      "invite_members": "Bjud in personer",
+      "remove_member": "Ta bort en medlem",
+      "list_forms": "Lista formulär",
+      "get_form": "Läs ett formulär",
+      "create_form": "Skapa ett formulär",
+      "rename_form": "Byt namn på ett formulär",
+      "duplicate_form": "Duplicera ett formulär",
+      "move_form": "Flytta ett formulär",
+      "unpublish_form": "Avpublicera ett formulär",
+      "set_form_availability": "Öppna eller stäng ett formulär",
+      "update_form_settings": "Ändra formulärinställningar",
+      "update_form_theme": "Ändra ett formulärs tema",
+      "update_form_hidden_fields": "Ändra dolda fält",
+      "update_form_variables": "Ändra variabler",
+      "trash_form": "Flytta ett formulär till papperskorgen",
+      "restore_form": "Återställ ett formulär",
+      "get_form_analytics": "Läs formuläranalys",
+      "get_form_report": "Läs en formulärrapport",
+      "list_submissions": "Gå igenom svar",
+      "get_submission": "Läs en svarsinlämning",
+      "update_submission_category": "Flytta en svarsinlämning",
+      "update_submission_answer": "Redigera ett svar"
+    }
+  },
   "members": {
     "title": "Medlemmar",
     "name": "Namn",
@@ -719,6 +807,10 @@
         "default": {
           "title": "Standardmodell",
           "description": "Används av alla funktioner utan egen modell"
+        },
+        "agent": {
+          "title": "Agent",
+          "description": "Svarar på frågor om formulär och resultat och gör ändringar"
         },
         "forms": {
           "title": "Skapa formulär",

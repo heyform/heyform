@@ -1,4 +1,5 @@
 export * from './AIModelIcon'
+export * from './AIModelPicker'
 export * from './Alert'
 export * from './AnchorNavigation'
 export * from './Async'
