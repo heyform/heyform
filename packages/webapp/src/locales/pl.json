@@ -571,7 +571,20 @@
       "title": "Wygląd",
       "system": "Preferencje systemowe",
       "light": "Jasny",
-      "dark": "Ciemny"
+      "dark": "Ciemny",
+      "description": "Dostosuj wygląd HeyForm na tym urządzeniu.",
+      "systemShort": "System",
+      "colorMode": "Tryb kolorów",
+      "colorModeDescription": "Użyj ustawień systemu lub wybierz tryb jasny albo ciemny",
+      "theme": "Motyw",
+      "themes": {
+        "plain": "Prosty",
+        "mist": "Mgła",
+        "meadow": "Łąka",
+        "peach": "Brzoskwinia",
+        "lavender": "Lawenda"
+      },
+      "languageDescription": "Wybierz język używany w HeyForm"
     },
     "sidebar": {
       "workspaces": "Miejsca pracy",
@@ -588,7 +601,11 @@
       "help": "Centrum pomocy",
       "template": "Szablon",
       "whatsNew": "Co nowego?",
-      "sendFeedback": "Wyślij opinię"
+      "sendFeedback": "Wyślij opinię",
+      "logoutConfirm": {
+        "headline": "Wylogować się?",
+        "description": "Aby ponownie uzyskać dostęp do obszarów roboczych, musisz się zalogować."
+      }
     },
     "creation": {
       "title": "Utwórz przestrzeń roboczą",

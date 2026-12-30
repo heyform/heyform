@@ -563,7 +563,7 @@ export const Message: FC<MessageProps> = memo(props => {
   if (message.role === 'user') {
     return (
       <div
-        className="bg-accent-light ms-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm/6"
+        className="bg-brand/10 dark:bg-brand/20 ms-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm/6"
         dir="auto"
       >
         {message.parts.map(part => (part.type === 'text' ? part.text : '')).join('')}

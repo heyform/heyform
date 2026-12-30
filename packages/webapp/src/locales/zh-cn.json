@@ -570,7 +570,20 @@
       "title": "外观",
       "system": "系统偏好",
       "light": "浅色模式",
-      "dark": "深色模式"
+      "dark": "深色模式",
+      "description": "自定义 HeyForm 在当前设备上的外观。",
+      "systemShort": "系统",
+      "colorMode": "颜色模式",
+      "colorModeDescription": "跟随系统或手动选择浅色、深色模式",
+      "theme": "主题",
+      "themes": {
+        "plain": "简约",
+        "mist": "薄雾",
+        "meadow": "草甸",
+        "peach": "蜜桃",
+        "lavender": "薰衣草"
+      },
+      "languageDescription": "选择 HeyForm 界面使用的语言"
     },
     "sidebar": {
       "workspaces": "工作空间",
@@ -587,7 +600,11 @@
       "help": "帮助中心",
       "template": "模板",
       "whatsNew": "新功能",
-      "sendFeedback": "发送反馈"
+      "sendFeedback": "发送反馈",
+      "logoutConfirm": {
+        "headline": "确定要退出登录吗？",
+        "description": "退出后需要重新登录才能访问你的工作空间。"
+      }
     },
     "creation": {
       "title": "创建工作空间",

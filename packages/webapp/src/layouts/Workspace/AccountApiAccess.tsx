@@ -303,7 +303,6 @@ function ApiKeyForm({
                     >
                       {label}
                       <Checkbox
-                        className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 [&_[data-slot=icon]]:text-white"
                         aria-label={label}
                         value={selectedPermissions.includes(scope)}
                         disabled={disabled}
@@ -387,7 +386,7 @@ export default function AccountApiAccess() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h3 className="text-base font-semibold">{t('apiAccess.keys')}</h3>
+          <h3 className="text-xl font-semibold">{t('apiAccess.keys')}</h3>
           <p className="text-secondary text-sm">
             <Trans
               i18nKey="apiAccess.description"

@@ -571,7 +571,20 @@
       "title": "外観",
       "system": "システム設定",
       "light": "ライトモード",
-      "dark": "ダークモード"
+      "dark": "ダークモード",
+      "description": "このデバイスでの HeyForm の外観をカスタマイズします。",
+      "systemShort": "システム",
+      "colorMode": "カラーモード",
+      "colorModeDescription": "システム設定に従うか、ライト・ダークモードを選択します",
+      "theme": "テーマ",
+      "themes": {
+        "plain": "プレーン",
+        "mist": "ミスト",
+        "meadow": "メドウ",
+        "peach": "ピーチ",
+        "lavender": "ラベンダー"
+      },
+      "languageDescription": "HeyForm 全体で使用する言語を選択します"
     },
     "sidebar": {
       "workspaces": "ワークスペース",
@@ -588,7 +601,11 @@
       "help": "ヘルプセンター",
       "template": "テンプレート",
       "whatsNew": "新機能",
-      "sendFeedback": "フィードバックを送信"
+      "sendFeedback": "フィードバックを送信",
+      "logoutConfirm": {
+        "headline": "ログアウトしますか？",
+        "description": "ワークスペースにアクセスするには再度ログインする必要があります。"
+      }
     },
     "creation": {
       "title": "ワークスペースの作成",

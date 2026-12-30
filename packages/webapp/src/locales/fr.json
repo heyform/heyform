@@ -571,7 +571,20 @@
       "title": "Apparence",
       "system": "Préférence du système",
       "light": "Clair",
-      "dark": "Sombre"
+      "dark": "Sombre",
+      "description": "Personnalisez l’apparence de HeyForm sur cet appareil.",
+      "systemShort": "Système",
+      "colorMode": "Mode de couleur",
+      "colorModeDescription": "Suivre le système ou choisir le mode clair ou sombre",
+      "theme": "Thème",
+      "themes": {
+        "plain": "Sobre",
+        "mist": "Brume",
+        "meadow": "Prairie",
+        "peach": "Pêche",
+        "lavender": "Lavande"
+      },
+      "languageDescription": "Choisissez la langue utilisée dans HeyForm"
     },
     "sidebar": {
       "workspaces": "Espaces de travail",
@@ -588,7 +601,11 @@
       "help": "Centre d'aide",
       "template": "Modèle",
       "whatsNew": "Nouveautés",
-      "sendFeedback": "Envoyer des commentaires"
+      "sendFeedback": "Envoyer des commentaires",
+      "logoutConfirm": {
+        "headline": "Se déconnecter ?",
+        "description": "Vous devrez vous reconnecter pour accéder à vos espaces de travail."
+      }
     },
     "creation": {
       "title": "Créer un espace de travail",

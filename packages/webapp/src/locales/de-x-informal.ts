@@ -61,10 +61,18 @@ export default {
   workspace: {
     ...de.workspace,
     noAccess: 'Du hast keinen Zugriff auf diesen Arbeitsbereich.',
+    appearance: {
+      ...de.workspace.appearance,
+      description: 'Passe das Erscheinungsbild von HeyForm auf diesem Gerät an.'
+    },
     sidebar: {
       ...de.workspace.sidebar,
       noProjects:
-        'Du kannst den Arbeitsbereichsbesitzer bitten, dich zu einem Projekt hinzuzufügen, oder ein neues Projekt erstellen.'
+        'Du kannst den Arbeitsbereichsbesitzer bitten, dich zu einem Projekt hinzuzufügen, oder ein neues Projekt erstellen.',
+      logoutConfirm: {
+        ...de.workspace.sidebar.logoutConfirm,
+        description: 'Du musst dich erneut anmelden, um auf deine Arbeitsbereiche zuzugreifen.'
+      }
     },
     creation: {
       ...de.workspace.creation,
