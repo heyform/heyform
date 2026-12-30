@@ -6,7 +6,7 @@
   "private": true,
   "engines": {
     "pnpm": "12.x",
-    "node": ">=20.19"
+    "node": ">=22.12"
   },
   "scripts": {
     "dev": "pnpm build:shared && run-p dev:webapp dev:server",
