@@ -732,6 +732,19 @@
       "feedback": "Fasse zusammen, was in den neuesten Einsendungen geschrieben wurde",
       "completion": "Welche Formulare werden oft nicht abgeschlossen?"
     },
+    "builder": {
+      "notSaved": "Ihre letzten Änderungen sind noch nicht gespeichert. Versuchen Sie es gleich noch einmal.",
+      "headline": "Was möchten Sie ändern?",
+      "suggestions": {
+        "questions": "Fragen nach Name und E-Mail-Adresse hinzufügen",
+        "logic": "Fragen überspringen, die auf jemanden nicht zutreffen",
+        "theme": "Dem Formular ein ruhiges, dunkles Design geben"
+      },
+      "changed": "Formular geändert",
+      "undone": "Änderungen rückgängig gemacht",
+      "undo": "Rückgängig",
+      "redo": "Wiederholen"
+    },
     "rename": {
       "headline": "Chat umbenennen",
       "label": "Name des Chats",
@@ -773,7 +786,17 @@
       "list_submissions": "Einsendungen durchsuchen",
       "get_submission": "Einsendung lesen",
       "update_submission_category": "Einsendung verschieben",
-      "update_submission_answer": "Antwort bearbeiten"
+      "update_submission_answer": "Antwort bearbeiten",
+      "read_form": "Formular lesen",
+      "add_questions": "Fragen hinzufügen",
+      "update_questions": "Fragen ändern",
+      "move_questions": "Fragen verschieben",
+      "delete_questions": "Fragen löschen",
+      "set_logic": "Logik ändern",
+      "update_variables": "Variablen ändern",
+      "update_hidden_fields": "Versteckte Felder ändern",
+      "update_theme": "Design ändern",
+      "update_display_settings": "Anzeigeeinstellungen ändern"
     }
   },
   "members": {
@@ -1737,6 +1760,28 @@
             "title": "Antwortlimit pro Option",
             "description": "Lassen Sie das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.",
             "option": "Option {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "Validierung",
+          "pattern": "Regex-Muster",
+          "patternPlaceholder": "z. B. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2-Syntax (ohne Lookarounds oder Rückverweise), ohne umschließende Schrägstriche; ^ und $ für den gesamten Wert verwenden",
+          "invalidRegex": "Ungültiger regulärer Ausdruck",
+          "publishInvalidRegex": "Bitte geben Sie vor dem Veröffentlichen ein gültiges Regex-Muster für \"{{title}}\" ein",
+          "errorMessage": "Benutzerdefinierte Fehlermeldung",
+          "errorMessagePlaceholder": "Optionale Fehlermeldung",
+          "rules": {
+            "none": "Keine",
+            "numeric": "Nur Ziffern",
+            "alpha": "Nur Buchstaben (A–Z)",
+            "alphanumeric": "Buchstaben und Ziffern (A–Z, 0–9)",
+            "ip": "IP-Adresse",
+            "ipv4": "IPv4-Adresse",
+            "ipv6": "IPv6-Adresse",
+            "fqdn": "Domainname",
+            "uuid": "UUID",
+            "regex": "Benutzerdefiniertes Regex"
           }
         }
       },

@@ -731,6 +731,19 @@
       "feedback": "لخّص ما كتبه الأشخاص في أحدث الردود",
       "completion": "ما النماذج التي يغادرها الأشخاص دون إكمالها؟"
     },
+    "builder": {
+      "notSaved": "لم تُحفظ آخر تعديلاتك بعد. حاول مرة أخرى بعد قليل.",
+      "headline": "ماذا تريد أن تغيّر؟",
+      "suggestions": {
+        "questions": "أضف أسئلة عن الاسم وعنوان البريد الإلكتروني",
+        "logic": "تخطَّ الأسئلة التي لا تنطبق على الشخص",
+        "theme": "اجعل سمة النموذج داكنة وهادئة"
+      },
+      "changed": "تم تغيير النموذج",
+      "undone": "تم التراجع عن التغييرات",
+      "undo": "تراجع",
+      "redo": "إعادة"
+    },
     "rename": {
       "headline": "إعادة تسمية المحادثة",
       "label": "اسم المحادثة",
@@ -772,7 +785,17 @@
       "list_submissions": "الاطلاع على الردود",
       "get_submission": "قراءة رد",
       "update_submission_category": "نقل رد",
-      "update_submission_answer": "تعديل إجابة"
+      "update_submission_answer": "تعديل إجابة",
+      "read_form": "قراءة النموذج",
+      "add_questions": "إضافة أسئلة",
+      "update_questions": "تغيير الأسئلة",
+      "move_questions": "نقل الأسئلة",
+      "delete_questions": "حذف الأسئلة",
+      "set_logic": "تغيير المنطق",
+      "update_variables": "تغيير المتغيرات",
+      "update_hidden_fields": "تغيير الحقول المخفية",
+      "update_theme": "تغيير السمة",
+      "update_display_settings": "تغيير إعدادات العرض"
     }
   },
   "members": {
@@ -1831,6 +1854,28 @@
             "title": "حد الردود لكل خيار",
             "description": "اتركه فارغًا لعدم وضع حد. بعد أن يبلغ الخيار حده، لن يتمكن المستجيبون الجدد من اختياره.",
             "option": "الخيار {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "التحقق",
+          "pattern": "نمط التعبير النمطي (Regex)",
+          "patternPlaceholder": "مثال: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "صيغة RE2 (بدون lookarounds أو مراجع خلفية)، بدون شرطات محيطة؛ استخدم ^ و $ لمطابقة القيمة بالكامل",
+          "invalidRegex": "تعبير نمطي غير صالح",
+          "publishInvalidRegex": "يرجى إدخال نمط تعبير نمطي صالح للسؤال \"{{title}}\" قبل النشر",
+          "errorMessage": "رسالة خطأ مخصصة",
+          "errorMessagePlaceholder": "رسالة خطأ اختيارية",
+          "rules": {
+            "none": "بدون",
+            "numeric": "أرقام فقط",
+            "alpha": "حروف فقط (A–Z)",
+            "alphanumeric": "حروف وأرقام (A–Z, 0–9)",
+            "ip": "عنوان IP",
+            "ipv4": "عنوان IPv4",
+            "ipv6": "عنوان IPv6",
+            "fqdn": "اسم النطاق",
+            "uuid": "UUID",
+            "regex": "تعبير نمطي مخصص"
           }
         }
       },

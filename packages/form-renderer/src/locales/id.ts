@@ -326,5 +326,15 @@ export default {
   Yemen: 'Yaman',
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
-  Language: 'Bahasa'
+  Language: 'Bahasa',
+  'Please enter numbers only': 'Harap masukkan angka saja',
+  'Please enter letters only (A–Z)': 'Harap masukkan huruf saja (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Harap masukkan huruf dan angka saja (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Harap masukkan alamat IP yang valid',
+  'Please enter a valid IPv4 address': 'Harap masukkan alamat IPv4 yang valid',
+  'Please enter a valid IPv6 address': 'Harap masukkan alamat IPv6 yang valid',
+  'Please enter a valid domain name': 'Harap masukkan nama domain yang valid',
+  'Please enter a valid UUID': 'Harap masukkan UUID yang valid',
+  'The value does not match the required format': 'Nilai tidak sesuai dengan format yang diperlukan'
 }

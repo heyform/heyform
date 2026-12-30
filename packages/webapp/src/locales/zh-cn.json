@@ -731,6 +731,19 @@
       "feedback": "总结一下最近的提交记录中大家写了什么",
       "completion": "哪些表单经常没有填完就被放弃？"
     },
+    "builder": {
+      "notSaved": "最近的更改尚未保存，请稍后重试。",
+      "headline": "您想更改什么？",
+      "suggestions": {
+        "questions": "添加询问姓名和邮箱地址的问题",
+        "logic": "跳过不适用于填写者的问题",
+        "theme": "给表单换一个沉静的深色主题"
+      },
+      "changed": "已更改表单",
+      "undone": "已撤销更改",
+      "undo": "撤销",
+      "redo": "重做"
+    },
     "rename": {
       "headline": "重命名对话",
       "label": "对话名称",
@@ -772,7 +785,17 @@
       "list_submissions": "查阅提交记录",
       "get_submission": "读取提交记录",
       "update_submission_category": "移动提交记录",
-      "update_submission_answer": "编辑回答"
+      "update_submission_answer": "编辑回答",
+      "read_form": "读取表单",
+      "add_questions": "添加问题",
+      "update_questions": "更改问题",
+      "move_questions": "移动问题",
+      "delete_questions": "删除问题",
+      "set_logic": "更改逻辑",
+      "update_variables": "更改变量",
+      "update_hidden_fields": "更改隐藏字段",
+      "update_theme": "更改主题",
+      "update_display_settings": "更改显示设置"
     }
   },
   "members": {
@@ -1801,6 +1824,28 @@
             "title": "每个选项的回答次数上限",
             "description": "留空表示不限次数。某个选项达到上限后，后续填写者将无法再选择该项。",
             "option": "选项 {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "格式校验",
+          "pattern": "正则表达式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 语法（不支持环视和反向引用），无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
+          "invalidRegex": "正则表达式无效",
+          "publishInvalidRegex": "发布前请为「{{title}}」填写有效的正则表达式",
+          "errorMessage": "自定义错误提示",
+          "errorMessagePlaceholder": "可选错误提示",
+          "rules": {
+            "none": "无",
+            "numeric": "仅数字",
+            "alpha": "仅字母 (A–Z)",
+            "alphanumeric": "字母和数字 (A–Z, 0–9)",
+            "ip": "IP 地址",
+            "ipv4": "IPv4 地址",
+            "ipv6": "IPv6 地址",
+            "fqdn": "域名",
+            "uuid": "UUID",
+            "regex": "自定义正则"
           }
         }
       },

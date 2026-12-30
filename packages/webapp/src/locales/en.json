@@ -731,6 +731,19 @@
       "feedback": "Summarize what people wrote in the latest submissions",
       "completion": "Which forms do people leave without finishing?"
     },
+    "builder": {
+      "notSaved": "Your latest edits aren't saved yet. Try again in a moment.",
+      "headline": "What would you like to change?",
+      "suggestions": {
+        "questions": "Add questions for a name and an email address",
+        "logic": "Skip questions that don't apply to someone",
+        "theme": "Give the form a calm, dark theme"
+      },
+      "changed": "Changed the form",
+      "undone": "Changes undone",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
     "rename": {
       "headline": "Rename chat",
       "label": "Chat name",
@@ -772,7 +785,17 @@
       "list_submissions": "Look through submissions",
       "get_submission": "Read a submission",
       "update_submission_category": "Move a submission",
-      "update_submission_answer": "Edit an answer"
+      "update_submission_answer": "Edit an answer",
+      "read_form": "Read the form",
+      "add_questions": "Add questions",
+      "update_questions": "Change questions",
+      "move_questions": "Move questions",
+      "delete_questions": "Delete questions",
+      "set_logic": "Change logic",
+      "update_variables": "Change variables",
+      "update_hidden_fields": "Change hidden fields",
+      "update_theme": "Change the theme",
+      "update_display_settings": "Change display settings"
     }
   },
   "members": {
@@ -1801,6 +1824,28 @@
             "title": "Response limit per option",
             "description": "Leave empty for no limit. Once an option has reached its limit, new submissions can no longer choose it.",
             "option": "Option {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 syntax (no lookarounds or backreferences), without surrounding slashes; use ^ and $ to match the whole value",
+          "invalidRegex": "Invalid regular expression",
+          "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "numeric": "Numbers only",
+            "alpha": "Letters only (A–Z)",
+            "alphanumeric": "Letters and numbers (A–Z, 0–9)",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "regex": "Custom regex"
           }
         }
       },

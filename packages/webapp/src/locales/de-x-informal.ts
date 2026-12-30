@@ -113,6 +113,12 @@ export default {
     ...de.agent,
     noChats: 'Hier erscheinen deine Chats. Nur du kannst sie sehen.',
     headline: 'Was möchtest du wissen?',
+    builder: {
+      ...de.agent.builder,
+      headline: 'Was möchtest du ändern?',
+      notSaved:
+        'Deine letzten Änderungen sind noch nicht gespeichert. Versuche es gleich noch einmal.'
+    },
     notice:
       'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
     noModel: {
@@ -583,6 +589,11 @@ export default {
             description:
               'Lass das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.'
           }
+        },
+        shortText: {
+          ...de.form.builder.settings.shortText,
+          publishInvalidRegex:
+            'Bitte gib vor dem Veröffentlichen ein gültiges Regex-Muster für "{{title}}" ein'
         }
       },
       logic: {

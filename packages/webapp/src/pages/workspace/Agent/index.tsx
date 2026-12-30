@@ -1,21 +1,20 @@
-import { IconMessages, IconSparkles } from '@tabler/icons-react'
+import { IconEdit, IconMessages, IconX } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import { FC, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
-import { AgentModelsContext, useAgentModel } from './models'
+import { useAgentModels } from './models'
 import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
 import { translateAIError } from '@/utils/ai-errors'
 
-import { Button, EmptyState, Loader, useToast } from '@/components'
-import { useCachedAIModels, useWorkspaceStore } from '@/store'
+import { Button, EmptyState, Loader, Tooltip } from '@/components'
 import { AgentChatSummaryType } from '@/types'
 
 import { ChatList, ChatMenu } from './ChatList'
-import { Composer } from './Composer'
 import { Conversation } from './Conversation'
+import { AgentModelsProvider, NewChat } from './NewChat'
 import { type AgentMessage, getRunningChat, openChat } from './chat'
 
 const SUGGESTIONS = [
@@ -23,93 +22,6 @@ const SUGGESTIONS = [
   'agent.suggestions.feedback',
   'agent.suggestions.completion'
 ]
-
-const NoModel: FC<{ hasProvider: boolean }> = ({ hasProvider }) => {
-  const { t } = useTranslation()
-
-  const navigate = useNavigate()
-  const { workspaceId } = useParam()
-  const { workspace } = useWorkspaceStore()
-
-  return (
-    <EmptyState
-      className="m-auto border-none bg-transparent"
-      icon={<IconSparkles className="h-8 w-8" />}
-      headline={t('agent.noModel.headline')}
-      subHeadline={t(workspace?.isOwner ? 'agent.noModel.owner' : 'agent.noModel.member')}
-      buttonTitle={
-        workspace?.isOwner
-          ? t(hasProvider ? 'settings.aiModels.choose' : 'settings.aiModels.addProvider')
-          : undefined
-      }
-      onClick={() =>
-        hasProvider
-          ? navigate(`/workspace/${workspaceId}/settings/ai-agent`)
-          : navigate(`/workspace/${workspaceId}/settings/ai-agent/providers`, {
-              state: { addProvider: true }
-            })
-      }
-    />
-  )
-}
-
-interface NewChatProps {
-  onCreated: () => void
-}
-
-const NewChat: FC<NewChatProps> = ({ onCreated }) => {
-  const { t } = useTranslation()
-
-  const model = useAgentModel()
-  const router = useRouter()
-  const toast = useToast()
-  const { workspaceId } = useParam()
-
-  const { loading, run, runAsync } = useRequest(
-    async (text: string) => {
-      const chatId = await AgentService.create(workspaceId, text)
-      openChat(workspaceId, chatId).sendMessage({ text }, { body: model.body })
-      router.push(`/workspace/${workspaceId}/agent/${chatId}`)
-      onCreated()
-    },
-    {
-      manual: true,
-      onError: err => {
-        toast({
-          title: t('components.error.title'),
-          message: translateAIError(err.message)
-        })
-      }
-    }
-  )
-
-  return (
-    <>
-      <div className="scrollbar flex min-h-0 flex-1 flex-col items-center px-4">
-        <div className="my-auto w-full max-w-md py-6 text-center">
-          <h2 className="text-xl font-semibold" data-slot="headline">
-            {t('agent.headline')}
-          </h2>
-          <div className="mt-6 flex flex-col gap-2">
-            {SUGGESTIONS.map(suggestion => (
-              <button
-                key={suggestion}
-                type="button"
-                className="hf-card hover:bg-accent-light px-4 py-2.5 text-start text-sm/6 disabled:opacity-50"
-                disabled={loading}
-                onClick={() => run(t(suggestion))}
-              >
-                {t(suggestion)}
-              </button>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      <Composer model={model} isBusy={loading} onSend={runAsync} />
-    </>
-  )
-}
 
 interface SavedChatProps {
   onReplied: () => void
@@ -154,25 +66,27 @@ const AgentPage: FC = () => {
   const { t } = useTranslation()
 
   const { workspaceId, chatId } = useParam()
+  const router = useRouter()
   const [isListOpen, setListOpen] = useState(false)
 
   const { data: chats, refresh } = useRequest(() => AgentService.chats(workspaceId))
-  const {
-    data: model,
-    loading: isModelLoading,
-    error: modelError,
-    refresh: refreshModel
-  } = useRequest(() => AgentService.model(workspaceId))
-  const {
-    data: groups = [],
-    loading: isListLoading,
-    error: listError,
-    refresh: refreshList
-  } = useCachedAIModels(workspaceId, 'agent', () => AgentService.models(workspaceId))
-  const error = modelError ?? listError
-  // Until the list has loaded, it's taken that there is one
-  const hasProvider = isListLoading || groups.length > 0
+  const models = useAgentModels()
+  const { hasProvider } = models
   const chat: AgentChatSummaryType | undefined = chats?.find(({ id }) => id === chatId)
+  const pathOf = (id: string) => `/workspace/${workspaceId}/agent/${id}`
+
+  async function handleSend(text: string, body: object) {
+    const id = await AgentService.create(workspaceId, text)
+    openChat(workspaceId, id).sendMessage({ text }, { body })
+    router.push(pathOf(id))
+    refresh()
+  }
+
+  function handleDeleted(id: string) {
+    if (id === chatId) {
+      router.replace(`/workspace/${workspaceId}/agent`)
+    }
+  }
 
   return (
     <div className="relative flex min-h-0 flex-1">
@@ -185,10 +99,38 @@ const AgentPage: FC = () => {
       >
         <ChatList
           chats={chats}
+          chatId={chatId}
           hasProvider={hasProvider}
-          onChanged={refresh}
+          pathOf={pathOf}
           onSelect={() => setListOpen(false)}
-        />
+          onChanged={refresh}
+          onDeleted={handleDeleted}
+        >
+          <div className="flex items-center justify-between gap-1">
+            <h1 className="me-auto text-base/6 font-semibold">{t('agent.title')}</h1>
+            {hasProvider && (
+              <Tooltip label={t('agent.newChat')}>
+                <Link
+                  className="text-primary hover:bg-accent-light flex h-8 w-8 items-center justify-center rounded-md transition-colors lg:-me-1.5"
+                  to={`/workspace/${workspaceId}/agent`}
+                  aria-label={t('agent.newChat')}
+                  onClick={() => setListOpen(false)}
+                >
+                  <IconEdit className="h-5 w-5" />
+                </Link>
+              </Tooltip>
+            )}
+            <Button.Link
+              className="-me-2 lg:hidden"
+              size="sm"
+              iconOnly
+              aria-label={t('components.close')}
+              onClick={() => setListOpen(false)}
+            >
+              <IconX className="h-5 w-5" />
+            </Button.Link>
+          </div>
+        </ChatList>
       </aside>
 
       <section className="flex min-w-0 flex-1 flex-col">
@@ -210,33 +152,20 @@ const AgentPage: FC = () => {
           <h2 className="truncate text-sm/6 font-medium">
             <bdi>{chat?.title ?? t(chatId ? 'agent.title' : 'agent.newChat')}</bdi>
           </h2>
-          {chat && <ChatMenu chat={chat} onChanged={refresh} />}
+          {chat && <ChatMenu chat={chat} onChanged={refresh} onDeleted={handleDeleted} />}
         </header>
 
-        <AgentModelsContext.Provider
-          value={{ defaultModel: model, groups, loading: isListLoading }}
-        >
-          {error ? (
-            <EmptyState
-              className="m-auto break-words border-none bg-transparent"
-              headline={t('components.error.title')}
-              subHeadline={translateAIError(error.message)}
-              buttonTitle={t('components.error.retry')}
-              onClick={() => {
-                if (modelError) refreshModel()
-                if (listError) refreshList()
-              }}
-            />
-          ) : chatId ? (
+        <AgentModelsProvider models={models}>
+          {chatId ? (
             <SavedChat key={chatId} onReplied={refresh} />
-          ) : isModelLoading || isListLoading ? (
-            <Loader className="m-auto h-6 w-6" />
-          ) : model === null ? (
-            <NoModel hasProvider={hasProvider} />
           ) : (
-            <NewChat onCreated={refresh} />
+            <NewChat
+              headline={t('agent.headline')}
+              suggestions={SUGGESTIONS.map(suggestion => t(suggestion))}
+              onSend={handleSend}
+            />
           )}
-        </AgentModelsContext.Provider>
+        </AgentModelsProvider>
       </section>
     </div>
   )

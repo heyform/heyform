@@ -732,6 +732,19 @@
       "feedback": "Podsumuj, co ludzie napisali w ostatnich zgłoszeniach",
       "completion": "Których formularzy ludzie często nie kończą?"
     },
+    "builder": {
+      "notSaved": "Ostatnie zmiany nie zostały jeszcze zapisane. Spróbuj ponownie za chwilę.",
+      "headline": "Co chcesz zmienić?",
+      "suggestions": {
+        "questions": "Dodaj pytania o imię i nazwisko oraz adres e-mail",
+        "logic": "Pomijaj pytania, które kogoś nie dotyczą",
+        "theme": "Nadaj formularzowi spokojny, ciemny motyw"
+      },
+      "changed": "Zmieniono formularz",
+      "undone": "Cofnięto zmiany",
+      "undo": "Cofnij",
+      "redo": "Ponów"
+    },
     "rename": {
       "headline": "Zmień nazwę czatu",
       "label": "Nazwa czatu",
@@ -773,7 +786,17 @@
       "list_submissions": "Przejrzyj zgłoszenia",
       "get_submission": "Odczytaj zgłoszenie",
       "update_submission_category": "Przenieś zgłoszenie",
-      "update_submission_answer": "Edytuj odpowiedź"
+      "update_submission_answer": "Edytuj odpowiedź",
+      "read_form": "Odczytaj formularz",
+      "add_questions": "Dodaj pytania",
+      "update_questions": "Zmień pytania",
+      "move_questions": "Przenieś pytania",
+      "delete_questions": "Usuń pytania",
+      "set_logic": "Zmień logikę",
+      "update_variables": "Zmień zmienne",
+      "update_hidden_fields": "Zmień ukryte pola",
+      "update_theme": "Zmień motyw",
+      "update_display_settings": "Zmień ustawienia wyświetlania"
     }
   },
   "members": {
@@ -1749,6 +1772,28 @@
             "title": "Limit odpowiedzi dla każdej opcji",
             "description": "Pozostaw pole puste, aby nie ustawiać limitu. Gdy dana opcja osiągnie limit, nie będzie można jej wybrać w kolejnych zgłoszeniach.",
             "option": "Opcja {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "Walidacja",
+          "pattern": "Wzorzec regex",
+          "patternPlaceholder": "np. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Składnia RE2 (bez lookaround i odwołań wstecznych), bez ukośników; użyj ^ i $, aby dopasować całą wartość",
+          "invalidRegex": "Nieprawidłowe wyrażenie regularne",
+          "publishInvalidRegex": "Podaj prawidłowy wzorzec regex dla \"{{title}}\" przed publikacją",
+          "errorMessage": "Własny komunikat błędu",
+          "errorMessagePlaceholder": "Opcjonalny komunikat błędu",
+          "rules": {
+            "none": "Brak",
+            "numeric": "Tylko cyfry",
+            "alpha": "Tylko litery (A–Z)",
+            "alphanumeric": "Litery i cyfry (A–Z, 0–9)",
+            "ip": "Adres IP",
+            "ipv4": "Adres IPv4",
+            "ipv6": "Adres IPv6",
+            "fqdn": "Nazwa domeny",
+            "uuid": "UUID",
+            "regex": "Własny regex"
           }
         }
       },

@@ -1,3 +1,5 @@
+import { ApiKeyService } from '../rest-api/api-key.service'
+import { RestApiService } from '../rest-api/rest-api.service'
 import { AI_PROVIDERS } from '../service/ai-providers'
 import { AgentChatService } from './agent-chat.service'
 import { Auth, Team, TeamGuard, User } from '@decorator'
@@ -6,6 +8,7 @@ import {
   AgentChatInput,
   AgentChatSummaryType,
   AgentChatType,
+  AgentChatsInput,
   AgentModelsType,
   CreateAgentChatInput,
   RenameAgentChatInput,
@@ -24,8 +27,15 @@ function chatOwner(user: UserModel, team: TeamModel) {
 export class AgentChatResolver {
   constructor(
     private readonly chats: AgentChatService,
-    private readonly models: AIModelService
+    private readonly models: AIModelService,
+    private readonly api: RestApiService,
+    private readonly keys: ApiKeyService
   ) {}
+
+  // The team guard doesn't know the form, which can be in a project the person isn't in
+  private async assertFormAccess(user: UserModel, team: TeamModel, formId?: string) {
+    if (formId) await this.api.getForm(await this.keys.sessionPrincipal(user.id, team.id), formId)
+  }
 
   // The model that answers, or null when the owners haven't chosen one yet
   @Query(returns => AIModelChoiceType, { nullable: true })
@@ -52,12 +62,13 @@ export class AgentChatResolver {
 
   @Query(returns => [AgentChatSummaryType])
   @TeamGuard()
-  agentChats(
+  async agentChats(
     @Team() team: TeamModel,
     @User() user: UserModel,
-    @Args('input') input: TeamDetailInput
+    @Args('input') input: AgentChatsInput
   ) {
-    return this.chats.findAll(chatOwner(user, team))
+    await this.assertFormAccess(user, team, input.formId)
+    return this.chats.findAll(chatOwner(user, team), input.formId)
   }
 
   @Query(returns => AgentChatType)
@@ -72,12 +83,13 @@ export class AgentChatResolver {
 
   @Mutation(returns => String)
   @TeamGuard()
-  createAgentChat(
+  async createAgentChat(
     @Team() team: TeamModel,
     @User() user: UserModel,
     @Args('input') input: CreateAgentChatInput
   ): Promise<string> {
-    return this.chats.create(chatOwner(user, team), input.title)
+    await this.assertFormAccess(user, team, input.formId)
+    return this.chats.create(chatOwner(user, team), input.title, input.formId)
   }
 
   @Mutation(returns => Boolean)

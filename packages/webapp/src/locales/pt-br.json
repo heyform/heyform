@@ -731,6 +731,19 @@
       "feedback": "Resuma o que as pessoas escreveram nos últimos envios",
       "completion": "Quais formulários as pessoas abandonam sem concluir?"
     },
+    "builder": {
+      "notSaved": "Suas últimas alterações ainda não foram salvas. Tente novamente em instantes.",
+      "headline": "O que você gostaria de alterar?",
+      "suggestions": {
+        "questions": "Adicione perguntas para o nome e o e-mail",
+        "logic": "Pule as perguntas que não se aplicam à pessoa",
+        "theme": "Dê ao formulário um tema escuro e tranquilo"
+      },
+      "changed": "Formulário alterado",
+      "undone": "Alterações desfeitas",
+      "undo": "Desfazer",
+      "redo": "Refazer"
+    },
     "rename": {
       "headline": "Renomear chat",
       "label": "Nome do chat",
@@ -772,7 +785,17 @@
       "list_submissions": "Examinar os envios",
       "get_submission": "Ler um envio",
       "update_submission_category": "Mover um envio",
-      "update_submission_answer": "Editar uma resposta"
+      "update_submission_answer": "Editar uma resposta",
+      "read_form": "Ler o formulário",
+      "add_questions": "Adicionar perguntas",
+      "update_questions": "Alterar perguntas",
+      "move_questions": "Mover perguntas",
+      "delete_questions": "Excluir perguntas",
+      "set_logic": "Alterar a lógica",
+      "update_variables": "Alterar variáveis",
+      "update_hidden_fields": "Alterar campos ocultos",
+      "update_theme": "Alterar o tema",
+      "update_display_settings": "Alterar configurações de exibição"
     }
   },
   "members": {
@@ -1810,6 +1833,28 @@
             "title": "Limite de respostas por opção",
             "description": "Deixe em branco para permitir respostas ilimitadas. Quando uma opção atingir o limite, ela deixará de estar disponível para novas respostas.",
             "option": "Opção {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "Validação",
+          "pattern": "Padrão regex",
+          "patternPlaceholder": "ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintaxe RE2 (sem lookarounds ou retrovisores), sem barras ao redor; use ^ e $ para corresponder ao valor inteiro",
+          "invalidRegex": "Expressão regular inválida",
+          "publishInvalidRegex": "Insira um padrão regex válido para \"{{title}}\" antes de publicar",
+          "errorMessage": "Mensagem de erro personalizada",
+          "errorMessagePlaceholder": "Mensagem de erro opcional",
+          "rules": {
+            "none": "Nenhuma",
+            "numeric": "Apenas números",
+            "alpha": "Apenas letras (A–Z)",
+            "alphanumeric": "Letras e números (A–Z, 0–9)",
+            "ip": "Endereço IP",
+            "ipv4": "Endereço IPv4",
+            "ipv6": "Endereço IPv6",
+            "fqdn": "Nome de domínio",
+            "uuid": "UUID",
+            "regex": "Regex personalizado"
           }
         }
       },
