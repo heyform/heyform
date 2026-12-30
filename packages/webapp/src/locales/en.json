@@ -659,6 +659,7 @@
     "connectProvider": "Connect this AI provider first",
     "noModelList": "This address has no list of models",
     "providerUnavailable": "This provider can't be reached right now",
+    "photosUnavailable": "Unsplash can't be searched right now. Try again later.",
     "chatNotFound": "Chat not found",
     "noReply": "There is no reply to write again",
     "replyChanged": "This reply changed something, so it can't be written again",
@@ -820,7 +821,8 @@
       "update_variables": "Change variables",
       "update_hidden_fields": "Change hidden fields",
       "update_theme": "Change the theme",
-      "update_display_settings": "Change display settings"
+      "update_display_settings": "Change display settings",
+      "search_photos": "Search photos"
     }
   },
   "members": {

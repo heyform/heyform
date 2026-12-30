@@ -659,6 +659,7 @@
     "connectProvider": "Collega prima questo fornitore di IA",
     "noModelList": "A questo indirizzo non è disponibile un elenco di modelli",
     "providerUnavailable": "Al momento non è possibile raggiungere questo fornitore",
+    "photosUnavailable": "Al momento non è possibile cercare su Unsplash. Riprova più tardi.",
     "chatNotFound": "Chat non trovata",
     "noReply": "Non ci sono risposte da rigenerare",
     "replyChanged": "Questa risposta ha apportato modifiche e non può essere rigenerata",
@@ -820,7 +821,8 @@
       "update_variables": "Modifica le variabili",
       "update_hidden_fields": "Modifica i campi nascosti",
       "update_theme": "Modifica il tema",
-      "update_display_settings": "Modifica le impostazioni di visualizzazione"
+      "update_display_settings": "Modifica le impostazioni di visualizzazione",
+      "search_photos": "Cerca foto"
     }
   },
   "members": {

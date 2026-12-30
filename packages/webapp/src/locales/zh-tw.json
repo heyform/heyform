@@ -660,6 +660,7 @@
     "connectProvider": "請先連接此 AI 服務商",
     "noModelList": "此位址未提供模型清單",
     "providerUnavailable": "暫時無法連接此服務商",
+    "photosUnavailable": "暫時無法搜尋 Unsplash，請稍後再試。",
     "chatNotFound": "找不到對話",
     "noReply": "沒有可重新產生的回覆",
     "replyChanged": "此回覆已執行變更，無法重新產生",
@@ -821,7 +822,8 @@
       "update_variables": "變更變數",
       "update_hidden_fields": "變更隱藏欄位",
       "update_theme": "變更主題",
-      "update_display_settings": "變更顯示設定"
+      "update_display_settings": "變更顯示設定",
+      "search_photos": "搜尋照片"
     }
   },
   "members": {

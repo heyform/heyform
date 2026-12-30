@@ -659,6 +659,7 @@
     "connectProvider": "Anslut först den här AI-leverantören",
     "noModelList": "Det finns ingen modellista på den här adressen",
     "providerUnavailable": "Det går inte att nå leverantören just nu",
+    "photosUnavailable": "Det går inte att söka på Unsplash just nu. Försök igen senare.",
     "chatNotFound": "Chatten hittades inte",
     "noReply": "Det finns inget svar att generera på nytt",
     "replyChanged": "Svaret ledde till ändringar och kan därför inte genereras på nytt",
@@ -820,7 +821,8 @@
       "update_variables": "Ändra variabler",
       "update_hidden_fields": "Ändra dolda fält",
       "update_theme": "Ändra temat",
-      "update_display_settings": "Ändra visningsinställningar"
+      "update_display_settings": "Ändra visningsinställningar",
+      "search_photos": "Sök foton"
     }
   },
   "members": {

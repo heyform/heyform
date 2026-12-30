@@ -45,7 +45,7 @@ export function getRunningChat(workspaceId: string, chatId: string) {
 export interface BrowserTools {
   has: (name: string) => boolean
   // Throws an error for the model
-  run: (name: string, input: unknown, messageId: string) => unknown
+  run: (name: string, input: unknown, messages: AgentMessage[]) => unknown
   onFinish: (message: AgentMessage) => void
   // Resolves when every edit is saved, and throws when that failed
   whenSaved: () => Promise<void>
@@ -146,11 +146,10 @@ export function openChat(
     onToolCall: ({ toolCall: { toolName, toolCallId, input } }) => {
       if (!tools?.has(toolName) || phases.get(chat) === 'stopped') return
       const tool = toolName as never
-      const messageId = chat.lastMessage!.id
 
       // Not awaited: the chat adds a result when it has dealt with this call
       try {
-        const output = tools.run(toolName, input, messageId) as never
+        const output = tools.run(toolName, input, chat.messages) as never
         chat.addToolOutput({ tool, toolCallId, output })
       } catch (error) {
         const errorText = error instanceof Error ? error.message : String(error)

@@ -660,6 +660,7 @@
     "connectProvider": "先にこの AI プロバイダーに接続してください",
     "noModelList": "このアドレスにはモデル一覧がありません",
     "providerUnavailable": "現在このプロバイダーに接続できません",
+    "photosUnavailable": "現在、Unsplash を検索できません。しばらくしてからもう一度お試しください。",
     "chatNotFound": "チャットが見つかりません",
     "noReply": "再生成する返信がありません",
     "replyChanged": "この返信では変更が行われたため、再生成できません",
@@ -821,7 +822,8 @@
       "update_variables": "変数を変更",
       "update_hidden_fields": "非表示フィールドを変更",
       "update_theme": "テーマを変更",
-      "update_display_settings": "表示設定を変更"
+      "update_display_settings": "表示設定を変更",
+      "search_photos": "写真を検索"
     }
   },
   "members": {

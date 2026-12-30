@@ -660,6 +660,7 @@
     "connectProvider": "Verbinden Sie zuerst diesen KI-Anbieter",
     "noModelList": "Unter dieser Adresse ist keine Modellliste verfügbar",
     "providerUnavailable": "Dieser Anbieter ist derzeit nicht erreichbar",
+    "photosUnavailable": "Unsplash kann gerade nicht durchsucht werden. Versuchen Sie es später erneut.",
     "chatNotFound": "Chat nicht gefunden",
     "noReply": "Es gibt keine Antwort zum erneuten Generieren",
     "replyChanged": "Diese Antwort hat Änderungen vorgenommen und kann daher nicht erneut generiert werden",
@@ -821,7 +822,8 @@
       "update_variables": "Variablen ändern",
       "update_hidden_fields": "Versteckte Felder ändern",
       "update_theme": "Design ändern",
-      "update_display_settings": "Anzeigeeinstellungen ändern"
+      "update_display_settings": "Anzeigeeinstellungen ändern",
+      "search_photos": "Fotos suchen"
     }
   },
   "members": {

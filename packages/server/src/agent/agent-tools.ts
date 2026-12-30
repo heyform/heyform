@@ -26,13 +26,14 @@ export function needsApproval({ readOnly, additive }: ApiTool): boolean {
   return !readOnly && !additive
 }
 
-interface AgentToolContext {
+export interface AgentToolContext {
   principal: () => Promise<ApiPrincipal>
   provider: string
   modelId: string
 }
 
-function clientError(error: unknown, { provider, modelId }: AgentToolContext): Error {
+// What a tool may say about an error, to the model and the person
+export function clientError(error: unknown, { provider, modelId }: AgentToolContext): Error {
   const exception = toClientException(error)
   const statusCode = exception.getStatus()
   if (statusCode >= 500) logger.error({ provider, modelId, statusCode, message: exception.message })

@@ -6,7 +6,7 @@ import { type Root, createRoot } from 'react-dom/client'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
-import { AgentService, FormService } from '../src/services'
+import { AgentService, FormService, UnsplashService } from '../src/services'
 
 import i18n from '../src/i18n'
 import { Builder } from '../src/pages/form/Builder'
@@ -236,6 +236,58 @@ test('the theme and display settings are saved at once, without other unsaved ch
     expect(FormService.update).toHaveBeenLastCalledWith('form', { enableProgress: false })
   )
   expect(useFormStore.getState().form!.settings!.active).toBe(true)
+})
+
+test('a photo the agent searched for is placed, reported to Unsplash and can be undone', async () => {
+  const photo = {
+    id: 'cafe',
+    url: 'https://images.unsplash.com/cafe',
+    downloadUrl: 'https://api.unsplash.com/photos/cafe/download?ixid=1',
+    description: 'A cafe',
+    author: 'Ana',
+    authorUrl: 'https://unsplash.com/@ana'
+  }
+  const trackDownload = vi.spyOn(UnsplashService, 'trackDownload').mockResolvedValue(true as Any)
+  const input = { queries: ['cafe'] }
+  const place = (id: string): [string, object] => [
+    'update_questions',
+    { questions: [{ id: 'a', image: { id } }] }
+  ]
+  replies = [
+    [
+      { type: 'start-step' },
+      { type: 'tool-input-available', toolCallId: 's', toolName: 'search_photos', input },
+      {
+        type: 'tool-output-available',
+        toolCallId: 's',
+        output: { searches: [{ query: 'cafe', photos: [photo] }] }
+      },
+      { type: 'finish-step' },
+      ...call(place('cafe'), place('https://evil.test/x.png'))
+    ],
+    text('Added a photo.'),
+    // It still knows the photo later on
+    call(['update_display_settings', { linkPreviewPhoto: 'cafe' }]),
+    text('Also in the preview.')
+  ]
+  await open()
+  await send('Add a photo of a cafe')
+  await waitFor(() => expect(panel().textContent).toContain('Added a photo.'))
+
+  expect(bodies[1].results[1].error).toContain('There is no photo "https://evil.test/x.png"')
+  const layout = () => (drafts()[0] as Any).layout
+  await waitForSave(() => expect(layout()?.mediaUrl).toBe(photo.url))
+  expect(trackDownload.mock.calls).toEqual([[photo.downloadUrl]])
+  await click('Undo')
+  await waitForSave(() => expect(layout()?.mediaUrl).toBeUndefined())
+
+  await send('And in the link preview')
+  await waitFor(() => expect(panel().textContent).toContain('Also in the preview.'))
+  expect(FormService.update).toHaveBeenLastCalledWith('form', { metaOGImageUrl: photo.url })
+  await click('Undo')
+  await waitFor(() =>
+    expect(FormService.update).toHaveBeenLastCalledWith('form', { metaOGImageUrl: '' })
+  )
 })
 
 test('a theme that could not be saved goes back', async () => {

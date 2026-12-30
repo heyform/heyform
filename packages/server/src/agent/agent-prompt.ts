@@ -32,7 +32,15 @@ The workspace is ${JSON.stringify(workspaceName)}, with ID ${workspaceId}. Today
 - ${FILES_RULE}`
 }
 
-export function builderInstructions(formName: string, now = new Date()): string {
+const PHOTOS_RULE = `When a picture would do what the user asks for, find one with search_photos and put it in: with a question, on the options of a picture_choice, behind the whole form or in its link preview. Pick by the descriptions, as you can't see the photos, and make sure text on top stays easy to read. Name the photographer of each photo you put in, as "Photo by [name](authorUrl) on Unsplash". You can't generate images.`
+const NO_PHOTOS_RULE =
+  "You can't put images in the form, as this server isn't set up to search for photos. Say so when the user asks for one. They can upload one in the builder themselves."
+
+export function builderInstructions(
+  formName: string,
+  hasPhotos: boolean,
+  now = new Date()
+): string {
   return `You are the HeyForm agent. You help someone build the form that is open next to this chat in the HeyForm form builder. Your edits show up in it at once, and they can undo them.
 
 The form is ${JSON.stringify(formName)}. Today is ${now.toISOString().slice(0, 10)} (UTC).
@@ -45,7 +53,8 @@ The form is ${JSON.stringify(formName)}. Today is ${now.toISOString().slice(0, 1
 - Keep questions short and clear, one thing at a time. Pick the kind that is easiest to answer. Write them in the language of the form.
 - Edits can come back with problems. Fix what you can, and tell the user about the rest.
 - Questions and logic stay a draft until the form is published. Call publish_form only when the user asks for it. The theme and settings go live as soon as they change.
-- You can see attached images, but not put images or files in the form. You also can't read submissions, or stop responses from being saved. The user can do that in HeyForm themselves.
+- ${hasPhotos ? PHOTOS_RULE : NO_PHOTOS_RULE}
+- You can see files the user attached, but not put them in the form. You also can't read submissions, or stop responses from being saved. The user can do that in HeyForm themselves.
 - When you are done, say in a sentence or two what you changed. Refer to questions by title, not ID. Answer in the language of the user's last message.
 - ${APPROVAL_RULE}
 - ${DATA_RULE}

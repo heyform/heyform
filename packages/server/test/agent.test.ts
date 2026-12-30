@@ -6,6 +6,8 @@ import { isDeepStrictEqual } from 'node:util'
 import 'reflect-metadata'
 
 import { AgentService } from '../src/agent/agent.service'
+import * as environments from '../src/environments'
+import { Unsplash } from '../src/utils/unsplash'
 
 import { isTooLong } from '../src/agent/agent-context'
 import { deleteAgentFiles, saveAgentFile } from '../src/agent/agent-file-store'
@@ -729,6 +731,83 @@ async function runsTheRestOnTheServer() {
   assert.equal(closed.saves.length, 0)
 }
 
+const photo = (id: string) => ({
+  id,
+  description: null,
+  alt_description: `A ${id} on a table`,
+  urls: { regular: `https://images.unsplash.com/${id}?w=1080` },
+  links: { download_location: `https://api.unsplash.com/photos/${id}/download?ixid=1` },
+  user: { name: 'Ana', links: { html: 'https://unsplash.com/@ana' } }
+})
+
+async function searchesPhotos() {
+  const searches: any[] = []
+  let answer: (query: string) => object = query => ({ results: [photo(query)] })
+  Unsplash.prototype.request = async (url: string, options: any) => {
+    searches.push([url, options.searchParams])
+    return answer(options.searchParams.query)
+  }
+  const search = {
+    name: 'search_photos',
+    input: { queries: ['cup', 'plate'], orientation: 'squarish' }
+  }
+
+  // Without a key for Unsplash there is nothing to search, and the model says so.
+  const without = builder([{ text: "I can't." }])
+  await without.send({ text: 'Add a photo' })
+  assert.ok(!without.settings[0].tools.some((tool: any) => tool.name === 'search_photos'))
+  assert.match(JSON.stringify(without.prompts[0]), /isn't set up to search for photos/)
+
+  Object.assign(environments, { UNSPLASH_CLIENT_ID: 'unsplash-key' })
+  try {
+    // Only in the builder, where a photo can be placed
+    const page = setup([{ text: 'Hi.' }])
+    await page.send({ text: 'Hi' })
+    assert.ok(!page.settings[0].tools.some((tool: any) => tool.name === 'search_photos'))
+
+    const agent = builder([{ tools: [search] }, { text: 'Which one?' }, { text: 'Fine.' }])
+    await agent.send({ text: 'Add a photo' })
+    assert.deepEqual(searches[1], [
+      'https://api.unsplash.com/search/photos',
+      { query: 'plate', page: 1, per_page: 6, content_filter: 'high', orientation: 'squarish' }
+    ])
+    assert.ok(agent.throttled.includes('agent:photos:user:user'))
+    assert.equal(agent.metadata().changed, false)
+
+    // The builder gets the addresses. The model doesn't, also not when the chat goes on.
+    const { output } = agent.lastParts().find(part => part.type === 'tool-search_photos')
+    assert.deepEqual(output.searches[0], {
+      query: 'cup',
+      photos: [
+        {
+          id: 'cup',
+          description: 'A cup on a table',
+          url: 'https://images.unsplash.com/cup?w=1080',
+          downloadUrl: 'https://api.unsplash.com/photos/cup/download?ixid=1',
+          author: 'Ana',
+          authorUrl: 'https://unsplash.com/@ana'
+        }
+      ]
+    })
+    await agent.send({ text: 'The cup' })
+    for (const prompt of agent.prompts.slice(1)) {
+      assert.match(JSON.stringify(prompt), /A cup on a table/)
+      assert.doesNotMatch(JSON.stringify(prompt), /images\.unsplash|api\.unsplash/)
+    }
+
+    // What went wrong can have the key in it, so it only goes to the log.
+    answer = () => {
+      throw new Error('403 for unsplash-key')
+    }
+    const failing = builder([{ tools: [search] }, { text: 'No luck.' }])
+    await failing.send({ text: 'Add a photo' })
+    const failed = failing.lastParts().find(part => part.type === 'tool-search_photos')
+    assert.equal(failed.errorText, "Unsplash can't be searched right now. Try again later.")
+  } finally {
+    Object.assign(environments, { UNSPLASH_CLIENT_ID: undefined })
+  }
+}
+
 const edited = (parts: object[]) =>
   [
     { id: '1', role: 'user', parts: [{ type: 'text', text: 'Change it' }] },
@@ -1384,6 +1463,7 @@ async function run() {
   await editsTheFormInTheBrowser()
   await publishesTheSavedDraft()
   await runsTheRestOnTheServer()
+  await searchesPhotos()
   await stopsAfterTooManySteps()
 }
 

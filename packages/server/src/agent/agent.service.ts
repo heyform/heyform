@@ -5,6 +5,7 @@ import {
   type ModelMessage,
   RetryError,
   type TextPart,
+  type ToolSet,
   type UIMessage,
   type UIMessageChunk,
   convertToModelMessages,
@@ -32,6 +33,7 @@ import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions, builderInstructions } from './agent-prompt'
 import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
 import { BROWSER_TOOLS, READ_ONLY_TOOLS, builderTools, formTools } from './builder-tools'
+import { photoTools } from './photo-tools'
 
 const USER_HOURLY_LIMIT = 60
 const TEAM_HOURLY_LIMIT = 300
@@ -176,6 +178,13 @@ export class AgentService {
         }
         const finished = () => ({ ...metadata, duration: duration + Date.now() - startedAt })
 
+        const photos = form ? photoTools(this.redis, userId, context) : {}
+        const toolSet: ToolSet = {
+          ...agentTools(this.api, context, last.parts, tools),
+          ...(form && builderTools),
+          ...photos
+        }
+
         const result = streamText({
           model: wrapLanguageModel({
             model: chosen.model,
@@ -183,19 +192,17 @@ export class AgentService {
           }),
           reasoning: effort,
           instructions: form
-            ? builderInstructions(form.name)
+            ? builderInstructions(form.name, 'search_photos' in photos)
             : agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
           messages: pruned(
             await convertToModelMessages(loaded, {
+              tools: toolSet,
               ignoreIncompleteToolCalls: true,
               // The attached files, which are loaded by now
               convertDataPart: ({ data }) => data as TextPart | FilePart
             })
           ),
-          tools: {
-            ...agentTools(this.api, context, last.parts, tools),
-            ...(form && builderTools)
-          },
+          tools: toolSet,
           toolApproval: agentApprovals(this.api, context, tools, formId),
           // Nothing carries on after the last step in the builder, so the model has to wrap up
           prepareStep: ({ stepNumber }) =>

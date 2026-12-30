@@ -11,7 +11,7 @@ import { OTHER_CHOICE_ID, getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormFieldType } from '@/types'
 
-import { Draft, allFields, plainTitle } from './draft'
+import { type DisplaySettings, Draft, allFields, plainTitle } from './draft'
 import { toModelText } from './richText'
 
 // The server cuts longer results off in the middle
@@ -20,7 +20,7 @@ const MAX_OUTLINE_TITLE = 100
 
 // A question the way add_questions and update_questions take it
 export function describeQuestion(field: FormFieldType): object {
-  const { id, kind, title, description, nextFieldId } = field
+  const { id, kind, title, description, layout, nextFieldId } = field
   // Whatever a saved question doesn't have is null
   const validations = field.validations ?? {}
   const properties = field.properties ?? {}
@@ -36,13 +36,17 @@ export function describeQuestion(field: FormFieldType): object {
     description: toModelText(description) || undefined,
     required: validations.required || undefined,
     placeholder: getFieldPlaceholder(field),
+    image: layout?.mediaUrl
+      ? { layout: layout.align || undefined, brightness: layout.brightness || undefined }
+      : undefined,
     choices:
       isChoice || kind === FieldKindEnum.YES_NO
         ? [
-            ...(properties.choices ?? []).map(({ id, label, limit }) => ({
+            ...(properties.choices ?? []).map(({ id, label, limit, image }) => ({
               id,
               label,
-              limit: limit ?? undefined
+              limit: limit ?? undefined,
+              hasImage: (kind === FieldKindEnum.PICTURE_CHOICE && !!image) || undefined
             })),
             ...(properties.allowOther ? [{ id: OTHER_CHOICE_ID, label: 'Other' }] : [])
           ]
@@ -127,6 +131,11 @@ export const describeVariables = (draft: Pick<Draft, 'variables'>) =>
 export const describeHiddenFields = (draft: Pick<Draft, 'hiddenFields'>) =>
   draft.hiddenFields.map(({ id, name }) => ({ id, name }))
 
+export const describeSettings = ({ metaOGImageUrl, ...settings }: DisplaySettings) => ({
+  ...settings,
+  hasLinkPreviewImage: !!metaOGImageUrl
+})
+
 function outline(field: FormFieldType): object {
   return {
     id: field.id,
@@ -178,7 +187,7 @@ export function describeForm(draft: Draft, info: FormInfo, questionIds?: string[
       hasCustomCSS: !!customCSS || undefined
     },
     fonts: GOOGLE_FONTS,
-    displaySettings: draft.settings
+    displaySettings: describeSettings(draft.settings)
   }
 
   return JSON.stringify(form).length <= MAX_LENGTH

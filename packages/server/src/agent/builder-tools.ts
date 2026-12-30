@@ -2,11 +2,13 @@ import {
   ActionEnum,
   AgentBuilderTools,
   AgentPlace,
+  AgentQuestionImage,
   AgentQuestionInput,
   CalculateEnum,
   ComparisonEnum,
   FORM_FIELD_KINDS,
-  FieldKindEnum
+  FieldKindEnum,
+  FieldLayoutAlignEnum
 } from '@heyform-inc/shared-types-enums'
 import { type ToolSet, tool } from 'ai'
 import { z } from 'zod'
@@ -31,6 +33,22 @@ const item = z.object({
   label: z.string()
 })
 
+const brightness = z.number().int().min(-100).max(100)
+const photoId = z.string().describe('Photo ID from search_photos')
+
+const image: Shape<AgentQuestionImage> = {
+  id: photoId.optional().describe('Photo ID from search_photos. Left out: keeps the image.'),
+  layout: z
+    .enum(FieldLayoutAlignEnum)
+    .optional()
+    .describe(
+      'inline (default): with the text. float_left, float_right: next to it. split_left, split_right: fills half of the page. cover: fills the page, behind the text.'
+    ),
+  brightness: brightness
+    .optional()
+    .describe('Not for inline. Below 0 is darker, so light text on a cover stays easy to read.')
+}
+
 const questionShape: Shape<AgentQuestionInput> = {
   title: text.optional(),
   description: text.optional(),
@@ -42,9 +60,20 @@ const questionShape: Shape<AgentQuestionInput> = {
     .describe(
       'short_text, long_text, number, email, url: an example answer shown in the empty input. An empty one brings back the default.'
     ),
+  image: z
+    .object(image)
+    .nullable()
+    .optional()
+    .describe('An image with the question. null removes it.'),
   choices: z
     .array(
       item.extend({
+        image: photoId
+          .nullable()
+          .optional()
+          .describe(
+            'picture_choice: photo ID from search_photos. null removes the image. Left out: unchanged.'
+          ),
         limit: z
           .number()
           .int()
@@ -260,12 +289,15 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
         .nullable()
         .optional()
         .describe('Shown over the background color, in place of an image. null removes either.'),
-      backgroundBrightness: z.number().int().min(-100).max(100).optional()
+      backgroundPhoto: photoId
+        .optional()
+        .describe('Photo ID from search_photos. Shown in place of a gradient.'),
+      backgroundBrightness: brightness.optional()
     }
   },
   update_display_settings: {
     description:
-      'Change how people move through the form. Send only what changes. People who open the published form see it straight away. Use update_form_settings for all other settings.',
+      'Change how people move through the form, and the image in its link preview. Send only what changes. People who open the published form see it straight away. Use update_form_settings for all other settings.',
     input: {
       enableProgress: z.boolean().optional().describe('Progress bar'),
       enableQuestionList: z.boolean().optional().describe('List of all questions'),
@@ -273,7 +305,13 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
       enableAutoAdvance: z.boolean().optional().describe('Move on after a single choice'),
       enableLanguageSwitcher: z.boolean().optional().describe('Let people pick a language'),
       enableSubmitButtonText: z.boolean().optional().describe('Use the custom submit button text'),
-      submitButtonText: z.string().max(40).optional()
+      submitButtonText: z.string().max(40).optional(),
+      linkPreviewPhoto: photoId
+        .nullable()
+        .optional()
+        .describe(
+          'Photo ID from search_photos, for the preview that apps show with a link to the form. null removes the image.'
+        )
     }
   }
 }
@@ -322,6 +360,7 @@ export function formTools(formId: string) {
 }
 
 export const READ_ONLY_TOOLS = new Set([
+  'search_photos',
   ...AGENT_TOOLS.filter(tool => tool.readOnly).map(tool => tool.name),
   ...Object.entries(BUILDER_TOOLS)
     .filter(([, tool]) => tool.readOnly)

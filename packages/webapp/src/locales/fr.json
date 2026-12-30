@@ -660,6 +660,7 @@
     "connectProvider": "Connectez d’abord ce fournisseur d’IA",
     "noModelList": "Aucune liste de modèles n’est disponible à cette adresse",
     "providerUnavailable": "Ce fournisseur est actuellement inaccessible",
+    "photosUnavailable": "Impossible d'effectuer une recherche sur Unsplash pour le moment. Réessayez plus tard.",
     "chatNotFound": "Discussion introuvable",
     "noReply": "Aucune réponse à générer à nouveau",
     "replyChanged": "Cette réponse a entraîné des modifications et ne peut pas être générée à nouveau",
@@ -821,7 +822,8 @@
       "update_variables": "Modifier les variables",
       "update_hidden_fields": "Modifier les champs cachés",
       "update_theme": "Modifier le thème",
-      "update_display_settings": "Modifier les paramètres d'affichage"
+      "update_display_settings": "Modifier les paramètres d'affichage",
+      "search_photos": "Rechercher des photos"
     }
   },
   "members": {
