@@ -378,9 +378,6 @@ export default function UserAccountModal() {
         className="flex min-h-0 flex-1 flex-col sm:flex-row"
       >
         <aside className="bg-background border-accent-light flex shrink-0 flex-col border-b p-3 pe-12 sm:w-52 sm:border-b-0 sm:border-e sm:p-4 sm:pe-4">
-          <h2 className="text-secondary mb-2 px-2.5 text-xs font-medium">
-            {String(t('user.headline'))}
-          </h2>
           <Tabs.List
             aria-label={String(t('user.headline'))}
             className="flex gap-1 overflow-x-auto sm:flex-col"
