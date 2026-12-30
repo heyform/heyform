@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common'
-import { APICallError, type UIMessage, type UIMessageChunk } from 'ai'
+import { APICallError, NoImageGeneratedError, type UIMessage, type UIMessageChunk } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import assert from 'node:assert/strict'
 import { readFile, rm } from 'node:fs/promises'
@@ -17,6 +17,7 @@ import { deleteAgentFiles, saveAgentFile } from '../src/agent/agent-file-store'
 import { nextMessages } from '../src/agent/agent-messages'
 import { AGENT_TOOLS, agentTools, needsApproval } from '../src/agent/agent-tools'
 import { BROWSER_TOOLS } from '../src/agent/builder-tools'
+import { isRefusedPrompt } from '../src/agent/image-tools'
 
 const owner = { userId: 'user', teamId: 'workspace' }
 const usage = {
@@ -819,6 +820,33 @@ async function searchesPhotos() {
   }
 }
 
+function knowsARefusedImage() {
+  const answer = (statusCode: number, responseBody: string) =>
+    new APICallError({
+      message: 'Bad Request',
+      url: '',
+      requestBodyValues: {},
+      statusCode,
+      responseBody
+    })
+  for (const body of [
+    '{"error":{"code":"moderation_blocked"}}',
+    '{"error":{"message":"Your request was rejected by the safety system."}}',
+    '{"error":{"code":"content_policy_violation"}}'
+  ])
+    assert.ok(isRefusedPrompt(answer(400, body)), body)
+  assert.ok(isRefusedPrompt(new NoImageGeneratedError({ responses: [] })))
+  // These need another key or setting, not another description.
+  for (const [status, body] of [
+    [400, '{"error":{"message":"Unknown parameter: \'moderation\'."}}'],
+    [400, '{"error":{"message":"safety_identifier is too long"}}'],
+    [400, '{"error":{"code":"billing_hard_limit_reached"}}'],
+    [403, '{"error":{"message":"Your organization must be verified, see our content policy"}}']
+  ] as const)
+    assert.ok(!isRefusedPrompt(answer(status, body)), body)
+  assert.ok(!isRefusedPrompt(new Error('content_policy_violation')))
+}
+
 async function generatesImages() {
   const generate = (prompts: string[], input: object = {}) => ({
     tools: [{ name: 'generate_images', input: { prompts, ...input } }]
@@ -1599,6 +1627,7 @@ async function run() {
   await publishesTheSavedDraft()
   await runsTheRestOnTheServer()
   await searchesPhotos()
+  knowsARefusedImage()
   await generatesImages()
   await stopsAfterTooManySteps()
 }

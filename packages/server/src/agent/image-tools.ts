@@ -58,13 +58,15 @@ const inputSchema = z.object({
 type Outcome = { image: AgentImage } | { prompt: string; error: string }
 
 // Providers have their own words for a prompt they don't want to draw
-function isRefusedPrompt(error: unknown): boolean {
+export function isRefusedPrompt(error: unknown): boolean {
   const cause = RetryError.isInstance(error) ? error.lastError : error
   return (
     NoImageGeneratedError.isInstance(cause) ||
     (APICallError.isInstance(cause) &&
       cause.statusCode === 400 &&
-      /moderation|safety|content.?policy|prohibited/i.test(cause.responseBody ?? cause.message))
+      /moderation_blocked|safety system|content[ _]policy|prohibited_content/i.test(
+        cause.responseBody ?? cause.message
+      ))
   )
 }
 
