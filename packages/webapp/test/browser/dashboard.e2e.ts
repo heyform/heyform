@@ -106,10 +106,10 @@ test(
   async ({ ownerPage: page, survey }) => {
     await page.goto(`${survey.workspacePath}/settings/ai-agent`)
     await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
-    await expect(page.getByRole('heading', { name: 'Providers' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Providers', exact: true })).toBeVisible()
     await page.getByRole('link', { name: 'Default models' }).click()
     await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/default-models`)
-    await expect(page.getByRole('heading', { name: 'Default models' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Default models', exact: true })).toBeVisible()
   }
 )
 
