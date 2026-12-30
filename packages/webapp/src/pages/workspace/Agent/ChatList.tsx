@@ -1,4 +1,4 @@
-import { IconDots, IconEdit, IconSearch, IconTag, IconTrash } from '@tabler/icons-react'
+import { IconDots, IconEdit, IconSearch, IconTag, IconTrash, IconX } from '@tabler/icons-react'
 import dayjs from 'dayjs'
 import { FC, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -6,6 +6,7 @@ import { Link, NavLink } from 'react-router-dom'
 
 import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
+import { rethrowAIError } from '@/utils/ai-errors'
 
 import { Button, Dropdown, Input, useAlert, usePrompt } from '@/components'
 import { AgentChatSummaryType } from '@/types'
@@ -54,7 +55,7 @@ export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
         label: t('components.save')
       },
       fetch: async ({ title }) => {
-        await AgentService.rename(workspaceId, chat.id, title)
+        await AgentService.rename(workspaceId, chat.id, title).catch(rethrowAIError)
         onChanged()
       }
     })
@@ -70,8 +71,8 @@ export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
         className: 'bg-error text-primary-light dark:text-primary hover:bg-error'
       },
       fetch: async () => {
-        await getRunningChat(chat.id)?.stop()
-        await AgentService.delete(workspaceId, chat.id)
+        await getRunningChat(workspaceId, chat.id)?.stop()
+        await AgentService.delete(workspaceId, chat.id).catch(rethrowAIError)
         onChanged()
 
         if (chat.id === chatId) {
@@ -142,7 +143,7 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
     <>
       <div className="space-y-3 p-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-base/6 font-semibold">{t('agent.title')}</h1>
+          <h1 className="me-auto text-base/6 font-semibold">{t('agent.title')}</h1>
           {hasProvider && (
             <Link
               className="text-secondary hover:text-primary hover:bg-accent-light flex items-center gap-1.5 rounded-md px-2 py-1 text-sm/6 font-medium"
@@ -153,6 +154,15 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
               {t('agent.newChat')}
             </Link>
           )}
+          <Button.Link
+            className="-me-2 lg:hidden"
+            size="sm"
+            iconOnly
+            aria-label={t('components.close')}
+            onClick={onSelect}
+          >
+            <IconX className="h-5 w-5" />
+          </Button.Link>
         </div>
 
         {hasProvider && (

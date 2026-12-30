@@ -9,7 +9,7 @@ import { AgentService } from '../src/services'
 
 import i18n from '../src/i18n'
 import Agent from '../src/pages/workspace/Agent'
-import { formatDuration } from '../src/pages/workspace/Agent/chat'
+import { formatDuration, getRunningChat } from '../src/pages/workspace/Agent/chat'
 import { useAIModelsStore, useWorkspaceStore } from '../src/store'
 import type { AgentModelsType, WorkspaceType } from '../src/types'
 
@@ -69,6 +69,7 @@ beforeEach(async () => {
   })
   vi.spyOn(AgentService, 'models').mockResolvedValue(groups)
   localStorage.clear()
+  useWorkspaceStore.getState().selectWorkspace('workspace')
   useAIModelsStore.setState({ lists: {}, preferences: {} })
   vi.spyOn(AgentService, 'chats').mockResolvedValue([chat])
   vi.spyOn(AgentService, 'chat').mockImplementation(async () => ({ ...chat, messages: history }))
@@ -135,6 +136,29 @@ async function type(value: string) {
   })
   await click('Send')
 }
+
+test.each(['model', 'models'] as const)(
+  'retries a failed %s request before showing the composer',
+  async method => {
+    vi.mocked(AgentService[method]).mockRejectedValueOnce(new Error('Network offline'))
+    await open('/workspace/workspace/agent')
+    expect(container.textContent).toContain('Network offline')
+    expect(container.querySelector('textarea')).toBeNull()
+    await click('Retry')
+    expect(AgentService[method]).toHaveBeenCalledTimes(2)
+    expect(container.querySelector('textarea')).not.toBeNull()
+  }
+)
+
+test('the mobile chat list can be closed without navigating', async () => {
+  await open('/workspace/workspace/agent')
+  await click('Chats')
+  const list = container.querySelector('aside')!
+  expect(list.className).not.toContain('max-lg:hidden')
+  expect(button('Close')!.className).toContain('lg:hidden')
+  await click('Close')
+  expect(list.className).toContain('max-lg:hidden')
+})
 
 test('without a model, owners are sent to the settings and members to an owner', async () => {
   vi.mocked(AgentService.model).mockResolvedValue(null)
@@ -320,6 +344,8 @@ test('shows what the model thinks while it works, and folds it away after', asyn
   await open('/workspace/workspace/agent')
   await type('How many?')
   await waitFor(() => expect(container.textContent).toContain('Thinking…Counting the forms'))
+  expect(getRunningChat('workspace', 'chat')).toBeTruthy()
+  expect(getRunningChat('another-workspace', 'chat')).toBeUndefined()
   await act(async () => finish())
   await waitFor(() => expect(container.textContent).toContain('Thought for 4s'))
   expect(container.textContent).not.toContain('Counting the forms')
@@ -390,6 +416,79 @@ test('a first message starts a chat, and approving a change only sends the answe
   expect(button('Approve')).toBeUndefined()
 })
 
+test('bulk approval leaves invitations and removals for individual decisions', async () => {
+  const tools = [
+    'rename_form',
+    'rename_project',
+    'invite_members',
+    'trash_form',
+    'remove_member',
+    'delete_form'
+  ]
+  history = [
+    question,
+    reply(
+      opus,
+      tools.map(name => ({
+        type: `tool-${name}`,
+        toolCallId: name,
+        input: {},
+        state: 'approval-requested',
+        approval: { id: name, requestReason: name }
+      }))
+    )
+  ] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Approve all')).toBeTruthy())
+  // The chat throttles updates to the approval list.
+  vi.useFakeTimers()
+  try {
+    await click('Approve all')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50)
+    })
+    const group = container.querySelector('[role="group"]')!
+    expect(group.querySelectorAll('li')).toHaveLength(4)
+    expect(button('Approve all')).toBeUndefined()
+    expect(bodies).toEqual([])
+    for (const name of tools.slice(2)) expect(group.textContent).toContain(name)
+    expect(container.querySelector('[role="alert"]')).toBeNull()
+    await click('Approve')
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(50)
+    })
+    expect(group.querySelectorAll('li')).toHaveLength(3)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('an interrupted approval shows an uncertain outcome without execution controls', async () => {
+  history = [
+    question,
+    reply(opus, [
+      {
+        type: 'tool-invite_members',
+        toolCallId: 'invite',
+        input: {},
+        state: 'approval-responded',
+        approval: { id: 'a', approved: true }
+      },
+      { type: 'text', text: 'Checking.' }
+    ])
+  ] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() =>
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(
+      i18n.t('aiErrors.outcomeUnknown')
+    )
+  )
+  expect(button('Retry')).toBeUndefined()
+  expect(button('Approve')).toBeUndefined()
+  expect(button('Decline')).toBeUndefined()
+  expect(bodies).toEqual([])
+})
+
 test('a change nobody answered counts as declined once the chat moves on', async () => {
   history = [
     { id: '1', role: 'user', parts: [{ type: 'text', text: 'Remove it' }] },
@@ -427,6 +526,7 @@ test('a reply never loads images or HTML', async () => {
   const links = Array.from(container.querySelectorAll('[role="log"] a'))
   expect(links.map(a => a.getAttribute('href'))).toEqual(['', 'https://example.com'])
   expect(links[1].getAttribute('rel')).toBe('noopener noreferrer')
+  expect(links[1].textContent).toBe('form (example.com)')
 })
 
 test('a message that failed can be sent again', async () => {

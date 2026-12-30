@@ -74,19 +74,26 @@ export const Composer: FC<ComposerProps> = ({ model, isBusy, onSend, onStop }) =
         <div className="mt-1 flex items-center gap-2">
           <ModelControls {...model} />
           {isBusy && onStop ? (
-            <Button size="md" iconOnly aria-label={t('agent.stop')} onClick={onStop}>
+            <Button
+              className="rounded-full"
+              size="sm"
+              iconOnly
+              aria-label={t('agent.stop')}
+              onClick={onStop}
+            >
               <IconPlayerStopFilled className="h-4 w-4" />
             </Button>
           ) : (
             <Button
-              size="md"
+              className="rounded-full"
+              size="sm"
               type="submit"
               iconOnly
               loading={isBusy}
               disabled={!canSend}
               aria-label={t('components.send')}
             >
-              <IconArrowUp className="h-5 w-5" />
+              <IconArrowUp className="h-4 w-4" />
             </Button>
           )}
         </div>

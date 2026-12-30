@@ -12,6 +12,7 @@ import { FC, memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
+import { translateAIError } from '@/utils/ai-errors'
 
 import { Button, CopyButton, Loader, Tooltip } from '@/components'
 
@@ -40,6 +41,7 @@ const ToolStep: FC<ToolStepProps> = ({ part, isRunning }) => {
   const { t } = useTranslation()
   const label = useToolLabel(part)
   const target = part.approval?.requestReason
+  const uncertain = !isRunning && part.state === 'approval-responded' && part.approval.approved
   // A change nobody answered before the chat moved on counts as declined
   const isDeclined =
     part.state === 'output-denied' ||
@@ -51,7 +53,7 @@ const ToolStep: FC<ToolStepProps> = ({ part, isRunning }) => {
       <span className="flex h-6 w-4 shrink-0 items-center" aria-hidden="true">
         {part.state === 'output-available' ? (
           <IconCheck className="h-4 w-4" />
-        ) : part.state === 'output-error' ? (
+        ) : part.state === 'output-error' || uncertain ? (
           <IconExclamationCircle className="text-error h-4 w-4" />
         ) : isDeclined ? (
           <IconBan className="h-4 w-4" />
@@ -65,8 +67,13 @@ const ToolStep: FC<ToolStepProps> = ({ part, isRunning }) => {
         {label}
         {target && <bdi className="text-primary"> · {target}</bdi>}
         {isDeclined && ` · ${t('agent.declined')}`}
+        {uncertain && (
+          <span role="alert" className="text-error block">
+            {t('aiErrors.outcomeUnknown')}
+          </span>
+        )}
         {part.state === 'output-error' && (
-          <span className="text-error block">{part.errorText}</span>
+          <span className="text-error block">{translateAIError(part.errorText)}</span>
         )}
       </span>
     </li>
@@ -146,6 +153,12 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
     .filter(Boolean)
     .join('\n\n')
 
+  const uncertain =
+    !isRunning &&
+    !isWaiting &&
+    steps.some(
+      part => isToolUIPart(part) && part.state === 'approval-responded' && part.approval.approved
+    )
   const isWorking = isRunning && !answer
   const areStepsShown = isWorking || isOpen
   const isThinking = isWorking && message.parts[message.parts.length - 1]?.type === 'reasoning'
@@ -197,6 +210,12 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
         </div>
       )}
 
+      {uncertain && !areStepsShown && (
+        <p role="alert" className="text-error text-sm/6">
+          {t('aiErrors.outcomeUnknown')}
+        </p>
+      )}
+
       {answer && (
         <div>
           <Markdown>{answer}</Markdown>
@@ -210,7 +229,7 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
                 icon={<IconCopy className="h-4 w-4" />}
               />
               {/* Not after a change, which could then happen twice */}
-              {isLast && onRegenerate && message.metadata && !changed && (
+              {isLast && onRegenerate && message.metadata && !changed && !uncertain && (
                 <Tooltip label={t('components.error.retry')}>
                   <Button.Link
                     size="sm"

@@ -1,10 +1,11 @@
 import { useChat } from '@ai-sdk/react'
 import { useUpdateEffect } from 'ahooks'
-import { isToolUIPart } from 'ai'
+import { getToolName, isToolUIPart } from 'ai'
 import { FC, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentModel } from './models'
+import { translateAIError } from '@/utils/ai-errors'
 
 import { Button } from '@/components'
 
@@ -31,6 +32,10 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
   const approvals = busy
     ? []
     : (last?.parts ?? []).filter(isToolUIPart).filter(part => part.state === 'approval-requested')
+
+  const bulkApprovals = approvals.filter(
+    part => !/^(invite_members$|(?:delete|remove|trash|purge)_)/.test(getToolName(part))
+  )
 
   const scrollRef = useRef<HTMLDivElement>(null)
   const isAtBottomRef = useRef(true)
@@ -61,7 +66,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
   }
 
   function approveAll() {
-    approvals.forEach(({ approval }) =>
+    bulkApprovals.forEach(({ approval }) =>
       addToolApprovalResponse({ id: approval.id, approved: true })
     )
   }
@@ -105,7 +110,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
                   />
                 ))}
               </ul>
-              {approvals.length > 1 && (
+              {approvals.length > 1 && bulkApprovals.length > 0 && (
                 <div className="border-accent-light border-t p-4">
                   <Button.Ghost size="sm" onClick={approveAll}>
                     {t('agent.approveAll')}
@@ -117,7 +122,9 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
 
           {error && !busy && (
             <div className="text-error flex items-center gap-3 text-sm/6" role="alert">
-              <span className="min-w-0 break-words">{getErrorMessage(error)}</span>
+              <span className="min-w-0 break-words">
+                {translateAIError(getErrorMessage(error))}
+              </span>
               {canRetry({ messages }) && (
                 <Button.Ghost size="sm" onClick={() => retry(chat, model.body)}>
                   {t('components.error.retry')}
