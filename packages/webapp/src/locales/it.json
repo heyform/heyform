@@ -2018,6 +2018,7 @@
           "matrixRows": "Riga",
           "matrixColumns": "Colonna",
           "tableColumns": "Colonna",
+          "errorMessage": "Messaggio di errore personalizzato",
           "closedFormTitle": "Titolo",
           "closedFormDescription": "Descrizione",
           "submitButtonText": "Pulsante di invio"

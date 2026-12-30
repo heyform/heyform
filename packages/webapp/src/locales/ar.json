@@ -2047,6 +2047,7 @@
           "matrixRows": "الصف",
           "matrixColumns": "العمود",
           "tableColumns": "العمود",
+          "errorMessage": "رسالة خطأ مخصصة",
           "closedFormTitle": "العنوان",
           "closedFormDescription": "الوصف",
           "submitButtonText": "زر الإرسال"

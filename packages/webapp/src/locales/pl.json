@@ -1969,6 +1969,7 @@
           "matrixRows": "Wiersz",
           "matrixColumns": "Kolumna",
           "tableColumns": "Kolumna",
+          "errorMessage": "Własny komunikat błędu",
           "closedFormTitle": "Tytuł",
           "closedFormDescription": "Opis",
           "submitButtonText": "Przycisk przesyłania"

@@ -2019,6 +2019,7 @@
           "matrixRows": "Linha",
           "matrixColumns": "Coluna",
           "tableColumns": "Coluna",
+          "errorMessage": "Mensagem de erro personalizada",
           "closedFormTitle": "Título",
           "closedFormDescription": "Descrição",
           "submitButtonText": "Botão de envio"

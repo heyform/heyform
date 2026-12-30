@@ -2023,6 +2023,7 @@
           "matrixRows": "Строка",
           "matrixColumns": "Столбец",
           "tableColumns": "Столбец",
+          "errorMessage": "Пользовательское сообщение об ошибке",
           "closedFormTitle": "Заголовок",
           "closedFormDescription": "Описание",
           "submitButtonText": "Кнопка отправки"
