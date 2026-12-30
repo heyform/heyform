@@ -1,4 +1,4 @@
-import { IconChevronDown, IconDots, IconKey, IconPlus, IconX } from '@tabler/icons-react'
+import { IconChevronDown, IconDots, IconPlus, IconX } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import type { TOptions } from 'i18next'
 import { FormEvent, useId, useState } from 'react'
@@ -383,7 +383,7 @@ export default function AccountApiAccess() {
   const accessibleWorkspaceIds = new Set(data.workspaces.map(workspace => workspace.id))
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
           <h3 className="text-xl font-semibold">{t('apiAccess.keys')}</h3>
@@ -429,7 +429,7 @@ export default function AccountApiAccess() {
           {t('apiAccess.empty')}
         </p>
       ) : (
-        <ul className="border-accent-light divide-accent-light divide-y rounded-lg border">
+        <ul className="divide-accent-light divide-y">
           {data.keys.map(key => {
             const expiresAt = key.expiresAt == null ? null : new Date(key.expiresAt * 1000)
             const expired = expiresAt !== null && expiresAt.getTime() <= now
@@ -437,8 +437,7 @@ export default function AccountApiAccess() {
               accessibleWorkspaceIds.has(id)
             ).length
             return (
-              <li className="flex items-start gap-3 p-3" key={key.id}>
-                <IconKey aria-hidden className="text-secondary mt-0.5 size-4 shrink-0" />
+              <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0" key={key.id}>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="break-words text-sm font-medium">{key.name}</p>
                   <p className="text-secondary break-all font-mono text-xs">
@@ -472,6 +471,9 @@ export default function AccountApiAccess() {
                 </div>
                 <Dropdown
                   disabled={!!secret}
+                  contentProps={{
+                    className: 'min-w-36 [&_[data-value=delete]]:text-error'
+                  }}
                   options={[
                     ...(!key.revokedAt && !expired
                       ? [
