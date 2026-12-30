@@ -707,6 +707,30 @@
       "xhigh": "Molto alto",
       "max": "Massimo"
     },
+    "files": {
+      "title": "File allegati",
+      "attach": "Allega file",
+      "remove": "Rimuovi {{name}}",
+      "drop": "Rilascia i file qui",
+      "type": "Questo file non può essere allegato. Usa immagini, PDF, documenti Word (.docx) o file di testo.",
+      "tooLarge": "Ogni file può avere una dimensione massima di {{max}} MB",
+      "tooMany": "Allega fino a {{max}} file",
+      "tooLargeTogether": "I file di questo messaggio sono troppo grandi nel complesso",
+      "damaged": "Questo file è danneggiato o non corrisponde al suo nome",
+      "noText": "Questo file non contiene testo",
+      "tooMuchText": "Questo file contiene troppo testo",
+      "gone": "Un file allegato non è più disponibile. Allegalo di nuovo.",
+      "notReadable": "Al momento non è possibile leggere i file allegati. Riprova più tardi.",
+      "notSaved": "Impossibile salvare il file. Riprova più tardi.",
+      "cannotRead": {
+        "images": "{{model}} non può leggere le immagini. Scegli un altro modello o rimuovile.",
+        "pdfs": "{{model}} non può leggere i PDF. Scegli un altro modello o rimuovili."
+      },
+      "mayNotRead": {
+        "images": "{{model}} potrebbe non essere in grado di leggere le immagini.",
+        "pdfs": "{{model}} potrebbe non essere in grado di leggere i PDF."
+      }
+    },
     "noModel": {
       "headline": "L'agente ha bisogno di un modello di IA",
       "owner": "Collega un fornitore di IA con la tua chiave e scegli un modello nelle impostazioni del workspace.",

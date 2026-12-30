@@ -1,3 +1,4 @@
+import { AGENT_FILES } from '@heyform-inc/shared-types-enums'
 import { t } from 'i18next'
 
 const messages = new Map([
@@ -30,7 +31,18 @@ const messages = new Map([
   ['This reply reached its limit. Send a new message to continue.', 'aiErrors.replyLimit'],
   ['This change was already attempted', 'aiErrors.alreadyAttempted'],
   ['Limit of 10 additions per reply reached. Stop adding items.', 'aiErrors.additionLimit'],
-  ['Question not found', 'aiErrors.questionNotFound']
+  ['Question not found', 'aiErrors.questionNotFound'],
+  [
+    "This file can't be attached. Use images, PDFs, Word documents (.docx) or text files.",
+    'agent.files.type'
+  ],
+  ["This file is damaged, or isn't what its name says", 'agent.files.damaged'],
+  ['There is no text in this file', 'agent.files.noText'],
+  ['There is too much text in this file', 'agent.files.tooMuchText'],
+  ['The files in this message are too large together', 'agent.files.tooLargeTogether'],
+  ["An attached file isn't available anymore. Attach it again.", 'agent.files.gone'],
+  ["The attached files can't be read right now. Try again later.", 'agent.files.notReadable'],
+  ["The file couldn't be saved. Try again later.", 'agent.files.notSaved']
 ])
 
 function translateReason(message: string) {
@@ -54,6 +66,15 @@ export function translateAIError(message: string): string {
 
   const retry = /^(.+) returned an error\. Try again or choose another model\.$/.exec(message)
   if (retry) return t('aiErrors.retryModel', { model: retry[1] })
+
+  if (message === 'File too large')
+    return t('agent.files.tooLarge', { max: AGENT_FILES.maxSize / 1024 / 1024 })
+
+  const unreadable = /^(.+) can't read (images|PDFs)\. Choose another model or remove them\.$/.exec(
+    message
+  )
+  if (unreadable)
+    return t(`agent.files.cannotRead.${unreadable[2].toLowerCase()}`, { model: unreadable[1] })
 
   return translateReason(message)
 }

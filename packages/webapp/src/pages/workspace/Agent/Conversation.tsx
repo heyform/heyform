@@ -5,9 +5,10 @@ import { ComponentProps, FC, useLayoutEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { useAgentModel } from './models'
+import { useParam } from '@/utils'
 import { translateAIError } from '@/utils/ai-errors'
 
-import { Button } from '@/components'
+import { Button, useToast } from '@/components'
 
 import { Composer } from './Composer'
 import { Approval, Message } from './Message'
@@ -18,9 +19,11 @@ import {
   canRetry,
   getErrorMessage,
   isBusy,
+  isClosed,
   retry,
   stopChat
 } from './chat'
+import { uploadFiles } from './files'
 
 // Finds the last known snapshot of this form's questions in the chat so approval cards only show changes.
 function findPreviousDrafts(messages: AgentMessage[], target: AgentToolPart): AnyMap[] | undefined {
@@ -75,6 +78,8 @@ interface ConversationProps {
 
 export const Conversation: FC<ConversationProps> = ({ chat, onReplied, ChangeActions }) => {
   const { t } = useTranslation()
+  const { workspaceId } = useParam()
+  const toast = useToast()
   const { messages, status, error, sendMessage, regenerate, addToolApprovalResponse } = useChat({
     chat,
     throttle: 50
@@ -111,9 +116,29 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied, ChangeAct
     onReplied()
   }, [busy])
 
-  function handleSend(text: string) {
+  async function handleSend(text: string, files: File[]) {
+    const { body } = model
+    if (files.length === 0) {
+      isAtBottomRef.current = true
+      sendMessage({ text }, { body })
+      return
+    }
+
+    let parts
+    try {
+      parts = await uploadFiles(workspaceId, chat.id, files)
+    } catch (err) {
+      toast({
+        title: t('components.error.title'),
+        message: translateAIError((err as Error).message)
+      })
+      throw err
+    }
+    // The last reply was written again in the meantime, or a change was answered
+    if (isBusy(chat)) throw new Error('Busy')
+    if (isClosed(chat)) return
     isAtBottomRef.current = true
-    sendMessage({ text }, { body: model.body })
+    sendMessage({ text, files: parts }, { body })
   }
 
   function handleRegenerate() {

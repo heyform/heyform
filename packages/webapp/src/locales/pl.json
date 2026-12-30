@@ -708,6 +708,30 @@
       "xhigh": "Bardzo wysokie",
       "max": "Maksymalne"
     },
+    "files": {
+      "title": "Załączone pliki",
+      "attach": "Załącz pliki",
+      "remove": "Usuń {{name}}",
+      "drop": "Upuść pliki tutaj",
+      "type": "Nie można załączyć tego pliku. Użyj obrazów, plików PDF, dokumentów Word (.docx) lub plików tekstowych.",
+      "tooLarge": "Każdy plik może mieć do {{max}} MB",
+      "tooMany": "Maksymalna liczba załączonych plików: {{max}}",
+      "tooLargeTogether": "Pliki w tej wiadomości są łącznie za duże",
+      "damaged": "Ten plik jest uszkodzony lub nie jest tym, na co wskazuje jego nazwa",
+      "noText": "W tym pliku nie ma tekstu",
+      "tooMuchText": "W tym pliku jest za dużo tekstu",
+      "gone": "Załączony plik nie jest już dostępny. Załącz go ponownie.",
+      "notReadable": "Nie można teraz odczytać załączonych plików. Spróbuj ponownie później.",
+      "notSaved": "Nie udało się zapisać pliku. Spróbuj ponownie później.",
+      "cannotRead": {
+        "images": "{{model}} nie może czytać obrazów. Wybierz inny model lub je usuń.",
+        "pdfs": "{{model}} nie może czytać plików PDF. Wybierz inny model lub je usuń."
+      },
+      "mayNotRead": {
+        "images": "{{model}} może nie móc odczytać obrazów.",
+        "pdfs": "{{model}} może nie móc odczytać plików PDF."
+      }
+    },
     "noModel": {
       "headline": "Agent potrzebuje modelu AI",
       "owner": "Połącz dostawcę AI własnym kluczem i wybierz model w ustawieniach miejsca pracy.",

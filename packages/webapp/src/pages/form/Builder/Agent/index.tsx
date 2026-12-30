@@ -18,7 +18,7 @@ import { Button, Loader, Tooltip, useToast } from '@/components'
 import { ChatList } from '@/pages/workspace/Agent/ChatList'
 import { Conversation } from '@/pages/workspace/Agent/Conversation'
 import { AgentModelsProvider, NewChat } from '@/pages/workspace/Agent/NewChat'
-import { type AgentMessage, getRunningChat } from '@/pages/workspace/Agent/chat'
+import { type AgentMessage, getRunningChat, startChat } from '@/pages/workspace/Agent/chat'
 
 import { useStoreContext } from '../store'
 import { useBuilderAgent } from './AgentProvider'
@@ -116,10 +116,8 @@ export default function BuilderAgent() {
     showChat(null)
   }
 
-  async function handleSend(text: string, body: object) {
-    const next = openFormChat(await AgentService.create(workspaceId, text, formId))
-    next.sendMessage({ text }, { body })
-    showChat(next)
+  async function handleSend(text: string, files: File[], body: object) {
+    showChat(await startChat(workspaceId, { text, files, body, formId }, openFormChat))
   }
 
   return (

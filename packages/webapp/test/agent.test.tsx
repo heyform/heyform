@@ -7,6 +7,7 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { AgentService } from '../src/services'
 
+import { Toaster } from '../src/components'
 import i18n from '../src/i18n'
 import Agent from '../src/pages/workspace/Agent'
 import { formatDuration, getRunningChat } from '../src/pages/workspace/Agent/chat'
@@ -17,13 +18,23 @@ let root: Root
 let container: HTMLDivElement
 let history: UIMessage[]
 let bodies: object[]
-let replies: (UIMessageChunk[] | Response)[]
+let replies: (UIMessageChunk[] | Response | Promise<UIMessageChunk[]>)[]
+// The files the server got, and what it answers instead of taking one
+let uploads: File[]
+let refusals: Response[]
 
 const text = (value: string): UIMessageChunk[] => [
   { type: 'text-start', id: 't' },
   { type: 'text-delta', id: 't', delta: value },
   { type: 'text-end', id: 't' }
 ]
+
+const filePart = (id: string, filename: string, mediaType: string) => ({
+  type: 'file' as const,
+  mediaType,
+  filename,
+  url: `/api/workspaces/workspace/agent/chats/chat/files/${id}`
+})
 
 const groups: AgentModelsType[] = [
   {
@@ -60,6 +71,8 @@ beforeEach(async () => {
   history = []
   bodies = []
   replies = []
+  uploads = []
+  refusals = []
 
   const chat = { id: 'chat', title: 'Open forms', updatedAt: new Date().toISOString() }
   vi.spyOn(AgentService, 'model').mockResolvedValue({
@@ -75,9 +88,16 @@ beforeEach(async () => {
   vi.spyOn(AgentService, 'chat').mockImplementation(async () => ({ ...chat, messages: history }))
   vi.spyOn(AgentService, 'create').mockResolvedValue('chat')
   vi.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
+    if (url === '/api/workspaces/workspace/agent/chats/chat/files') {
+      const refusal = refusals.shift()
+      if (refusal) return refusal
+      const file = (init!.body as FormData).get('file') as File
+      uploads.push(file)
+      return Response.json(filePart(`file${uploads.length}`, file.name, file.type))
+    }
     expect(url).toBe('/api/workspaces/workspace/agent/chats/chat/messages')
     bodies.push(JSON.parse(init!.body as string))
-    const reply = replies.shift()!
+    const reply = await replies.shift()!
     if (reply instanceof Response) return reply
     const chunks = [{ type: 'start', messageId: 'reply' }, ...reply, { type: 'finish' }]
     return new Response(chunks.map(chunk => `data: ${JSON.stringify(chunk)}\n\n`).join(''))
@@ -104,6 +124,7 @@ async function open(path: string) {
           <Route path="/workspace/:workspaceId/agent/:chatId?" element={<Agent />} />
           <Route path="/workspace/:workspaceId/settings/ai-agent/:page?" element={<Settings />} />
         </Routes>
+        <Toaster />
       </MemoryRouter>
     )
   )
@@ -453,7 +474,7 @@ test('a first message starts a chat, and approving a change only sends the answe
   await type('Remove the survey')
   await waitFor(() => expect(button('Approve')).toBeTruthy())
 
-  expect(AgentService.create).toHaveBeenCalledWith('workspace', 'Remove the survey')
+  expect(AgentService.create).toHaveBeenCalledWith('workspace', 'Remove the survey', undefined)
   expect(bodies).toEqual([{ text: 'Remove the survey' }])
   const group = container.querySelector('[role="group"]')!.textContent
   expect(group).toContain('Move a form to trashOnboarding Survey')
@@ -765,6 +786,181 @@ test('a message that failed can be sent again', async () => {
 
   expect(bodies).toEqual(Array(3).fill({ text: 'Which forms are open?' }))
   expect(container.querySelector('[role="log"]')!.textContent!.split('Which forms')).toHaveLength(2)
+})
+
+async function attach(...files: File[]) {
+  const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
+  Object.defineProperty(input, 'files', { value: files, configurable: true })
+  await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })))
+}
+
+const file = (name: string, content: BlobPart = 'x') => new File([content], name)
+const composer = () => container.querySelector('form')!
+const log = () => container.querySelector('[role="log"]')!
+const alerts = () => [...composer().querySelectorAll('[role="alert"]')].map(a => a.textContent)
+const refusal = (status: number, message: string) => Response.json({ message }, { status })
+
+test('files are uploaded to a new chat and sent with the message', async () => {
+  // Not before the chat is open
+  const slow = new Promise<UIMessageChunk[]>(done => setTimeout(done, 50, text('Done.')))
+  replies = [slow, text('Done again.')]
+  await open('/workspace/workspace/agent')
+  await attach(file('form.pdf'), file('questions.txt'))
+  expect(composer().textContent).toContain('form.pdf')
+  await click('Remove questions.txt')
+  expect(composer().textContent).not.toContain('questions.txt')
+
+  // A message can be only a file, which then names the chat
+  await click('Send')
+  // What arrives inside "act" only shows after it
+  await act(() => slow.then(() => new Promise(done => setTimeout(done, 100))))
+  await waitFor(() => expect(log().textContent).toContain('Done.'))
+  expect(AgentService.create).toHaveBeenCalledWith('workspace', 'form.pdf', undefined)
+  expect(uploads.map(({ name }) => name)).toEqual(['form.pdf'])
+  expect(bodies).toEqual([{ text: '', files: ['file1'] }])
+  const link = log().querySelector('a')!
+  expect(link.getAttribute('href')).toBe('/api/workspaces/workspace/agent/chats/chat/files/file1')
+  expect(link.textContent).toBe('form.pdf')
+
+  // And later in the same chat, where the files stay in the field until they are sent
+  await attach(file('more.md'))
+  await type('And this')
+  await waitFor(() => expect(log().textContent).toContain('Done again.'))
+  expect(bodies[1]).toEqual({ text: 'And this', files: ['file2'] })
+  expect(composer().textContent).not.toContain('more.md')
+  expect(container.querySelector('textarea')!.value).toBe('')
+})
+
+test('nothing is lost when a file could not be uploaded', async () => {
+  const remove = vi.spyOn(AgentService, 'delete').mockResolvedValue(true)
+  await open('/workspace/workspace/agent')
+  await attach(file('a.txt'), file('b.txt'))
+  refusals = [refusal(400, 'There is too much text in this file')]
+  await type('Read these')
+  await waitFor(() => expect(document.body.textContent).toContain('too much text in this file'))
+  // The chat was only made for this message
+  expect(remove).toHaveBeenCalledWith('workspace', 'chat')
+  expect(bodies).toEqual([])
+  expect(composer().textContent).toContain('a.txt')
+  expect(container.querySelector('textarea')!.value).toBe('Read these')
+
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  await open('/workspace/workspace/agent/chat')
+  await attach(file('a.txt'), file('b.txt'))
+  uploads = []
+  refusals = [new Response('<html>Too large</html>', { status: 413 })]
+  await type('Read these')
+  await waitFor(() => expect(document.body.textContent).toContain('Each file can be up to 10 MB'))
+  expect(remove).toHaveBeenCalledTimes(1)
+  // Only what is missing goes up again
+  replies = [text('Read.')]
+  await click('Send')
+  await waitFor(() => expect(log().textContent).toContain('Read.'))
+  expect(uploads.map(({ name }) => name).sort()).toEqual(['a.txt', 'b.txt'])
+  expect(bodies).toEqual([{ text: 'Read these', files: ['file2', 'file1'] }])
+})
+
+test('a message that failed is sent again with its files', async () => {
+  replies = [refusal(400, "Another model can't read PDFs. Choose another model or remove them.")]
+  await open('/workspace/workspace/agent/chat')
+  await attach(file('form.pdf'))
+  await type('Rebuild this')
+  await waitFor(() => expect(log().textContent).toContain("Another model can't read PDFs."))
+  replies = [text('Rebuilt.')]
+  await click('Retry')
+  await waitFor(() => expect(log().textContent).toContain('Rebuilt.'))
+  expect(uploads).toHaveLength(1)
+  expect(bodies).toEqual(Array(2).fill({ text: 'Rebuild this', files: ['file1'] }))
+})
+
+test('a first message that fails at once is not lost', async () => {
+  replies = [refusal(400, 'Too many requests')]
+  await open('/workspace/workspace/agent')
+  await attach(file('form.pdf'))
+  await type('Rebuild this')
+  await waitFor(() => expect(log().textContent).toContain('Too many requests'))
+  expect(log().textContent).toContain('form.pdf')
+  replies = [text('Rebuilt.')]
+  await click('Retry')
+  await waitFor(() => expect(log().textContent).toContain('Rebuilt.'))
+  expect(bodies).toEqual(Array(2).fill({ text: 'Rebuild this', files: ['file1'] }))
+})
+
+test('says what a model cannot read before anything is sent', async () => {
+  const [openai, openrouter] = structuredClone(groups)
+  openai.models[0].pdfs = false
+  openrouter.models[0].pdfs = true
+  vi.mocked(AgentService.models).mockResolvedValue([openai, openrouter])
+  await open('/workspace/workspace/agent')
+  await attach(file('questions.txt'))
+  expect(alerts()).toEqual([])
+  await attach(file('form.pdf'))
+  expect(alerts()).toEqual(["GPT-6 Luna can't read PDFs. Choose another model or remove them."])
+  expect((button('Send') as HTMLButtonElement).disabled).toBe(true)
+
+  // Its provider doesn't say
+  await pickModel('Qwen 4', 'OpenRouter')
+  expect(alerts()).toEqual([])
+  expect(composer().textContent).toContain('Qwen 4 may not be able to read PDFs.')
+  expect((button('Send') as HTMLButtonElement).disabled).toBe(false)
+  await pickModel('Claude Opus 5.6', 'OpenRouter')
+  expect(composer().textContent).not.toContain('able to read')
+  await pickModel('GPT-6 Luna', 'OpenAI')
+  await click('Remove form.pdf')
+  expect(alerts()).toEqual([])
+})
+
+test('files that cannot be attached are refused with the reason', async () => {
+  await open('/workspace/workspace/agent')
+  await attach(file('run.exe'))
+  await waitFor(() => expect(document.body.textContent).toContain("This file can't be attached"))
+  await attach(file('large.pdf', new Uint8Array(10 * 1024 * 1024 + 1)))
+  await waitFor(() => expect(document.body.textContent).toContain('Each file can be up to 10 MB'))
+  const half = new Uint8Array(8 * 1024 * 1024)
+  await attach(file('one.pdf', half), file('two.pdf', half))
+  await waitFor(() => expect(document.body.textContent).toContain('too large together'))
+  expect(composer().querySelectorAll('li')).toHaveLength(1)
+
+  await attach(...Array.from({ length: 10 }, (_, at) => file(`${at}.txt`)))
+  await waitFor(() => expect(document.body.textContent).toContain('Attach up to 10 files'))
+  expect(composer().querySelectorAll('li')).toHaveLength(10)
+})
+
+test('files can be pasted and dropped, but not the picture Word adds to copied text', async () => {
+  await open('/workspace/workspace/agent')
+  const send = async (type: string, target: Element, transfer: object) => {
+    const event = new Event(type, { bubbles: true, cancelable: true })
+    Object.assign(event, { clipboardData: transfer, dataTransfer: transfer })
+    await act(async () => target.dispatchEvent(event))
+    return event.defaultPrevented
+  }
+  const field = container.querySelector('textarea')!
+  const picture = { files: [file('copied.txt')], types: ['text/plain', 'Files'] }
+  expect(await send('paste', field, picture)).toBe(false)
+  expect(composer().querySelectorAll('li')).toHaveLength(0)
+  expect(await send('paste', field, { ...picture, types: ['Files'] })).toBe(true)
+  expect(composer().textContent).toContain('copied.txt')
+
+  const headline = container.querySelector('[data-slot="headline"]')!
+  expect(await send('dragover', headline, { types: ['text/plain'], files: [] })).toBe(false)
+  const dropped = { types: ['Files'], files: [file('dropped.md')] }
+  expect(await send('dragover', headline, dropped)).toBe(true)
+  expect(composer().textContent).toContain('Drop files here')
+  expect(await send('drop', headline, dropped)).toBe(true)
+  expect(composer().textContent).not.toContain('Drop files here')
+  expect(composer().textContent).toContain('dropped.md')
+})
+
+test('a saved chat shows its files', async () => {
+  const image = filePart('one', 'Logo.png', 'image/png')
+  const parts = [image, filePart('two', 'form.pdf', 'application/pdf'), ...question.parts]
+  history = [{ ...question, parts }, reply({})] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(log().textContent).toContain('How many?'))
+  const shown = log().querySelector('img')!
+  expect([shown.alt, shown.getAttribute('src')]).toEqual(['Logo.png', image.url])
+  expect([...log().querySelectorAll('a')].map(a => a.textContent)).toEqual(['', 'form.pdf'])
 })
 
 test('durations are short and in the language of the dashboard', () => {

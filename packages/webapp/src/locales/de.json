@@ -708,6 +708,30 @@
       "xhigh": "Sehr hoch",
       "max": "Maximal"
     },
+    "files": {
+      "title": "Angehängte Dateien",
+      "attach": "Dateien anhängen",
+      "remove": "{{name}} entfernen",
+      "drop": "Dateien hier ablegen",
+      "type": "Diese Datei kann nicht angehängt werden. Verwenden Sie Bilder, PDFs, Word-Dokumente (.docx) oder Textdateien.",
+      "tooLarge": "Jede Datei darf bis zu {{max}} MB groß sein",
+      "tooMany": "Höchstens {{max}} Dateien anhängen",
+      "tooLargeTogether": "Die Dateien in dieser Nachricht sind zusammen zu groß",
+      "damaged": "Diese Datei ist beschädigt oder entspricht nicht ihrem Namen",
+      "noText": "Diese Datei enthält keinen Text",
+      "tooMuchText": "Diese Datei enthält zu viel Text",
+      "gone": "Eine angehängte Datei ist nicht mehr verfügbar. Hängen Sie sie erneut an.",
+      "notReadable": "Die angehängten Dateien können gerade nicht gelesen werden. Versuchen Sie es später erneut.",
+      "notSaved": "Die Datei konnte nicht gespeichert werden. Versuchen Sie es später erneut.",
+      "cannotRead": {
+        "images": "{{model}} kann keine Bilder lesen. Wählen Sie ein anderes Modell oder entfernen Sie die Bilder.",
+        "pdfs": "{{model}} kann keine PDFs lesen. Wählen Sie ein anderes Modell oder entfernen Sie die PDFs."
+      },
+      "mayNotRead": {
+        "images": "{{model}} kann Bilder möglicherweise nicht lesen.",
+        "pdfs": "{{model}} kann PDFs möglicherweise nicht lesen."
+      }
+    },
     "noModel": {
       "headline": "Der Agent benötigt ein KI-Modell",
       "owner": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie in den Einstellungen des Arbeitsbereichs ein Modell.",

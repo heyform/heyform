@@ -7,7 +7,7 @@ import {
   IconExclamationCircle,
   IconRefresh
 } from '@tabler/icons-react'
-import { getToolName, isToolUIPart } from 'ai'
+import { getToolName, isFileUIPart, isToolUIPart } from 'ai'
 import { FC, memo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +18,7 @@ import { htmlUtils } from '@heyform-inc/answer-utils'
 import { Button, CopyButton, Loader, Tooltip } from '@/components'
 import { ALL_FIELD_CONFIGS } from '@/consts'
 
+import { SentFiles } from './Attachments'
 import { Markdown } from './Markdown'
 import { type AgentMessage, type AgentToolPart, formatDuration } from './chat'
 
@@ -571,12 +572,20 @@ export const Message: FC<MessageProps> = memo(props => {
   const { message } = props
 
   if (message.role === 'user') {
+    const text = message.parts.map(part => (part.type === 'text' ? part.text : '')).join('')
+    const files = message.parts.filter(isFileUIPart)
+
     return (
-      <div
-        className="bg-brand/10 dark:bg-brand/20 ms-auto w-fit max-w-[85%] whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm/6"
-        dir="auto"
-      >
-        {message.parts.map(part => (part.type === 'text' ? part.text : '')).join('')}
+      <div className="ms-auto flex max-w-[85%] flex-col items-end gap-2">
+        {files.length > 0 && <SentFiles files={files} />}
+        {text && (
+          <div
+            className="bg-brand/10 dark:bg-brand/20 w-fit max-w-full whitespace-pre-wrap break-words rounded-2xl px-4 py-2 text-sm/6"
+            dir="auto"
+          >
+            {text}
+          </div>
+        )}
       </div>
     )
   }

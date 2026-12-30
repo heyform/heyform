@@ -708,6 +708,30 @@
       "xhigh": "Très élevée",
       "max": "Maximale"
     },
+    "files": {
+      "title": "Fichiers joints",
+      "attach": "Joindre des fichiers",
+      "remove": "Retirer {{name}}",
+      "drop": "Déposez les fichiers ici",
+      "type": "Ce fichier ne peut pas être joint. Utilisez des images, des PDF, des documents Word (.docx) ou des fichiers texte.",
+      "tooLarge": "Chaque fichier peut peser jusqu'à {{max}} Mo",
+      "tooMany": "Joignez jusqu'à {{max}} fichiers",
+      "tooLargeTogether": "Les fichiers de ce message sont trop volumineux au total",
+      "damaged": "Ce fichier est endommagé ou ne correspond pas à son nom",
+      "noText": "Ce fichier ne contient pas de texte",
+      "tooMuchText": "Ce fichier contient trop de texte",
+      "gone": "Un fichier joint n'est plus disponible. Joignez-le à nouveau.",
+      "notReadable": "Impossible de lire les fichiers joints pour le moment. Réessayez plus tard.",
+      "notSaved": "Le fichier n'a pas pu être enregistré. Réessayez plus tard.",
+      "cannotRead": {
+        "images": "{{model}} ne peut pas lire les images. Choisissez un autre modèle ou retirez-les.",
+        "pdfs": "{{model}} ne peut pas lire les PDF. Choisissez un autre modèle ou retirez-les."
+      },
+      "mayNotRead": {
+        "images": "{{model}} ne peut peut-être pas lire les images.",
+        "pdfs": "{{model}} ne peut peut-être pas lire les PDF."
+      }
+    },
     "noModel": {
       "headline": "L'agent a besoin d'un modèle d'IA",
       "owner": "Connectez un fournisseur d'IA avec votre propre clé et choisissez un modèle dans les paramètres de l'espace de travail.",

@@ -27,7 +27,15 @@ export interface AISettingsType {
 export interface AIProviderModelsType {
   provider: string
   // The maker is only given where a provider has models of several companies
-  models: { id: string; name: string; maker?: string; efforts?: string[] }[]
+  models: {
+    id: string
+    name: string
+    maker?: string
+    efforts?: string[]
+    // What it can read. Not set where the provider doesn't say.
+    images?: boolean | null
+    pdfs?: boolean | null
+  }[]
   // Why the provider gave no list
   error?: string
 }

@@ -707,6 +707,30 @@
       "xhigh": "Extra high",
       "max": "Max"
     },
+    "files": {
+      "title": "Attached files",
+      "attach": "Attach files",
+      "remove": "Remove {{name}}",
+      "drop": "Drop files here",
+      "type": "This file can't be attached. Use images, PDFs, Word documents (.docx) or text files.",
+      "tooLarge": "Each file can be up to {{max}} MB",
+      "tooMany": "Attach up to {{max}} files",
+      "tooLargeTogether": "The files in this message are too large together",
+      "damaged": "This file is damaged, or isn't what its name says",
+      "noText": "There is no text in this file",
+      "tooMuchText": "There is too much text in this file",
+      "gone": "An attached file isn't available anymore. Attach it again.",
+      "notReadable": "The attached files can't be read right now. Try again later.",
+      "notSaved": "The file couldn't be saved. Try again later.",
+      "cannotRead": {
+        "images": "{{model}} can't read images. Choose another model or remove them.",
+        "pdfs": "{{model}} can't read PDFs. Choose another model or remove them."
+      },
+      "mayNotRead": {
+        "images": "{{model}} may not be able to read images.",
+        "pdfs": "{{model}} may not be able to read PDFs."
+      }
+    },
     "noModel": {
       "headline": "The agent needs an AI model",
       "owner": "Connect an AI provider with your own key and choose a model in the workspace settings.",

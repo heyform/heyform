@@ -5,10 +5,14 @@ import {
   type ToolUIPart,
   type UIMessage,
   getToolName,
+  isFileUIPart,
   isToolUIPart
 } from 'ai'
 
+import { AgentService } from '@/services'
 import { getDeviceId } from '@/utils'
+
+import { uploadFiles } from './files'
 
 // See AgentReplyMetadata on the server
 export interface AgentMessageMetadata {
@@ -31,9 +35,10 @@ export function isBusy({ status }: Pick<AgentChat, 'status'>) {
   return status === 'submitted' || status === 'streaming'
 }
 
+// A message that failed may not be on the server, so that chat is kept as well
 export function getRunningChat(workspaceId: string, chatId: string) {
   const chat = chats.get(`${workspaceId}:${chatId}`)
-  return chat && isBusy(chat) ? chat : undefined
+  return chat && (isBusy(chat) || chat.status === 'error') ? chat : undefined
 }
 
 // Tools that run here instead of on the server, on the form that is open in the builder
@@ -74,7 +79,10 @@ function newInput(messages: AgentMessage[], tools?: BrowserTools) {
   const done = results.length > 0 ? { results } : {}
 
   if (role === 'user') {
-    return { ...done, text: parts.map(part => (part.type === 'text' ? part.text : '')).join('') }
+    const text = parts.map(part => (part.type === 'text' ? part.text : '')).join('')
+    // The server has them already
+    const files = parts.filter(isFileUIPart).map(({ url }) => url.slice(url.lastIndexOf('/') + 1))
+    return { ...done, text, ...(files.length > 0 && { files }) }
   }
 
   const approvals = parts
@@ -162,10 +170,50 @@ export function stopChat(chat: AgentChat) {
   return chat.stop()
 }
 
+const closed = new WeakSet<AgentChat>()
+
+export const isClosed = (chat: AgentChat) => closed.has(chat)
+
 // Stops a chat whose tools can't run anymore
 export function closeChat(chat: AgentChat) {
+  closed.add(chat)
   for (const [key, value] of chats) if (value === chat) chats.delete(key)
   return stopChat(chat)
+}
+
+interface FirstMessage {
+  text: string
+  files: File[]
+  body: object
+  // Only for a chat in the builder
+  formId?: string
+}
+
+// Creates a chat and sends the first message
+export async function startChat(
+  workspaceId: string,
+  { text, files, body, formId }: FirstMessage,
+  open: (chatId: string) => AgentChat = chatId => openChat(workspaceId, chatId)
+) {
+  const chatId = await AgentService.create(workspaceId, text || files[0].name, formId)
+
+  if (files.length === 0) {
+    const chat = open(chatId)
+    chat.sendMessage({ text }, { body })
+    return chat
+  }
+
+  try {
+    const parts = await uploadFiles(workspaceId, chatId, files)
+    const chat = open(chatId)
+    if (isClosed(chat)) throw new Error('Closed while uploading')
+    chat.sendMessage({ text, files: parts }, { body })
+    return chat
+  } catch (error) {
+    // An empty chat would stay in the list
+    AgentService.delete(workspaceId, chatId).catch(() => {})
+    throw error
+  }
 }
 
 function hasContent({ parts }: AgentMessage) {

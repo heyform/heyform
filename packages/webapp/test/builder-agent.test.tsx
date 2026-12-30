@@ -318,6 +318,41 @@ test('the agent works on while another view is open, and stops when the builder 
   expect(bodies).toHaveLength(1)
 })
 
+test('files go with the first message, unless the builder closes while they are uploaded', async () => {
+  const uploads: ((part: object) => void)[] = []
+  const attach = vi
+    .spyOn(AgentService, 'attach')
+    .mockImplementation(() => new Promise(done => uploads.push(done as Any)))
+  const remove = vi.spyOn(AgentService, 'delete').mockResolvedValue(true)
+  const part = { type: 'file', mediaType: 'application/pdf', filename: 'form.pdf', url: '/x/file1' }
+  const sendFile = async () => {
+    const input = container.querySelector<HTMLInputElement>('input[type="file"][multiple]')!
+    Object.defineProperty(input, 'files', { value: [new File(['x'], 'form.pdf')] })
+    await act(async () => input.dispatchEvent(new Event('change', { bubbles: true })))
+    await send('Rebuild this form')
+    await vi.waitFor(() => expect(uploads).toHaveLength(1))
+  }
+
+  replies = [text('Rebuilt.')]
+  await open()
+  await sendFile()
+  // Everything stays until it is sent
+  expect(container.querySelector('textarea')!.value).toBe('Rebuild this form')
+  await act(async () => uploads.shift()!(part))
+  await waitFor(() => expect(panel().textContent).toContain('Rebuilt.'))
+  expect(AgentService.create).toHaveBeenCalledWith('w', 'Rebuild this form', 'form')
+  expect(bodies).toEqual([{ text: 'Rebuild this form', files: ['file1'] }])
+
+  await click('New chat')
+  await sendFile()
+  const chatId = attach.mock.lastCall![1]
+  await act(async () => root.unmount())
+  root = createRoot(container)
+  uploads.shift()!(part)
+  await vi.waitFor(() => expect(remove).toHaveBeenCalledWith('w', chatId))
+  expect(bodies).toHaveLength(1)
+})
+
 test('the latest chat about the form opens, and none of its edits run again', async () => {
   const chats = ['Latest', 'Older'].map(title => ({
     id: title.toLowerCase(),
