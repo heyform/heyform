@@ -1743,7 +1743,7 @@
           "validation": "Validierung",
           "pattern": "Regex-Muster",
           "patternPlaceholder": "z. B. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "Regulärer Ausdruck ohne umschließende Schrägstriche; ^ und $ für den gesamten Wert verwenden",
+          "patternHint": "RE2-Syntax (ohne Lookarounds oder Rückverweise), ohne umschließende Schrägstriche; ^ und $ für den gesamten Wert verwenden",
           "invalidRegex": "Ungültiger regulärer Ausdruck",
           "publishInvalidRegex": "Bitte geben Sie vor dem Veröffentlichen ein gültiges Regex-Muster für \"{{title}}\" ein",
           "errorMessage": "Benutzerdefinierte Fehlermeldung",

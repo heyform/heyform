@@ -1753,7 +1753,7 @@
           "validation": "Validation",
           "pattern": "Motif regex",
           "patternPlaceholder": "ex. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "Expression régulière sans barres obliques ; utilisez ^ et $ pour correspondre à toute la valeur",
+          "patternHint": "Syntaxe RE2 (sans lookarounds ni références arrière), sans barres obliques ; utilisez ^ et $ pour correspondre à toute la valeur",
           "invalidRegex": "Expression régulière invalide",
           "publishInvalidRegex": "Veuillez saisir un motif regex valide pour « {{title}} » avant de publier",
           "errorMessage": "Message d'erreur personnalisé",

@@ -1743,7 +1743,7 @@
           "validation": "格式驗證",
           "pattern": "正規表示式",
           "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "無需前後斜線；使用 ^ 和 $ 匹配完整輸入值",
+          "patternHint": "RE2 語法（不支援環視與反向引用），無需前後斜線；使用 ^ 和 $ 匹配完整輸入值",
           "invalidRegex": "正規表示式無效",
           "publishInvalidRegex": "發布前請為「{{title}}」填寫有效的正規表示式",
           "errorMessage": "自訂錯誤提示",

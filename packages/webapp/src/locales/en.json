@@ -1807,7 +1807,7 @@
           "validation": "Validation",
           "pattern": "Regex pattern",
           "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "JavaScript regex without surrounding slashes; use ^ and $ to match the whole value",
+          "patternHint": "RE2 syntax (no lookarounds or backreferences), without surrounding slashes; use ^ and $ to match the whole value",
           "invalidRegex": "Invalid regular expression",
           "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
           "errorMessage": "Custom error message",

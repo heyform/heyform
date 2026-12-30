@@ -1816,7 +1816,7 @@
           "validation": "Validación",
           "pattern": "Patrón regex",
           "patternPlaceholder": "p. ej. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "Expresión regular sin barras laterales; usa ^ y $ para coincidir con todo el valor",
+          "patternHint": "Sintaxis RE2 (sin lookarounds ni retroreferencias), sin barras laterales; usa ^ y $ para coincidir con todo el valor",
           "invalidRegex": "Expresión regular no válida",
           "publishInvalidRegex": "Introduce un patrón regex válido para \"{{title}}\" antes de publicar",
           "errorMessage": "Mensaje de error personalizado",

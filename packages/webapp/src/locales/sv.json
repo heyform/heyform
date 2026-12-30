@@ -1807,7 +1807,7 @@
           "validation": "Validering",
           "pattern": "Regex-mönster",
           "patternPlaceholder": "t.ex. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "Reguljärt uttryck utan omgivande snedstreck; använd ^ och $ för hela värdet",
+          "patternHint": "RE2-syntax (utan lookarounds eller bakåtreferenser), utan omgivande snedstreck; använd ^ och $ för hela värdet",
           "invalidRegex": "Ogiltigt reguljärt uttryck",
           "publishInvalidRegex": "Ange ett giltigt regex-mönster för \"{{title}}\" innan du publicerar",
           "errorMessage": "Anpassat felmeddelande",

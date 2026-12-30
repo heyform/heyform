@@ -1743,7 +1743,7 @@
           "validation": "バリデーション",
           "pattern": "正規表現パターン",
           "patternPlaceholder": "例: ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "前後のスラッシュなしの正規表現。値全体に一致させるには ^ と $ を使用します",
+          "patternHint": "RE2 構文（先読み・後読み・後方参照は非対応）、前後のスラッシュ不要。値全体に一致させるには ^ と $ を使用します",
           "invalidRegex": "無効な正規表現です",
           "publishInvalidRegex": "公開する前に「{{title}}」の有効な正規表現パターンを入力してください",
           "errorMessage": "カスタムエラーメッセージ",

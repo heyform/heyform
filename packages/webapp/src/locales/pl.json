@@ -1755,7 +1755,7 @@
           "validation": "Walidacja",
           "pattern": "Wzorzec regex",
           "patternPlaceholder": "np. ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "Wyrażenie regularne bez ukośników; użyj ^ i $, aby dopasować całą wartość",
+          "patternHint": "Składnia RE2 (bez lookaround i odwołań wstecznych), bez ukośników; użyj ^ i $, aby dopasować całą wartość",
           "invalidRegex": "Nieprawidłowe wyrażenie regularne",
           "publishInvalidRegex": "Podaj prawidłowy wzorzec regex dla \"{{title}}\" przed publikacją",
           "errorMessage": "Własny komunikat błędu",

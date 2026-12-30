@@ -1807,7 +1807,7 @@
           "validation": "格式校验",
           "pattern": "正则表达式",
           "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
-          "patternHint": "无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
+          "patternHint": "RE2 语法（不支持环视和反向引用），无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
           "invalidRegex": "正则表达式无效",
           "publishInvalidRegex": "发布前请为「{{title}}」填写有效的正则表达式",
           "errorMessage": "自定义错误提示",
