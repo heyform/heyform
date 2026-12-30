@@ -36,6 +36,8 @@ export interface AIModel {
   name: string
   // Who made it, where a provider has models of several companies
   maker?: string
+  // How many tokens it can read, where the provider says so
+  contextLength?: number
   // The levels it accepts, if any
   efforts?: AIEffort[]
   // Can send along what it was thinking when asked to
@@ -47,7 +49,7 @@ interface AIProvider {
   // Where people create a key
   keyUrl?: string
   needsBaseUrl?: boolean
-  model: (access: AIProviderAccess, id: string) => LanguageModel
+  model: (access: AIProviderAccess, id: string) => Exclude<LanguageModel, string>
   // Asks for a summary of the thinking. The providers without this send it anyway or never do.
   thoughts?: AIProviderOptions
   // The models that can chat and call tools, as far as the provider says. Fails if it doesn't
@@ -98,6 +100,9 @@ async function getJson(
   return body
 }
 
+const firstLength = (...values: unknown[]) =>
+  values.find((value): value is number => typeof value === 'number' && value > 0)
+
 const newestFirst = (rows: any[]) => [...rows].sort((a, b) => (b.created || 0) - (a.created || 0))
 
 // OpenAI's list doesn't say what a model is for, so this goes by its name.
@@ -144,7 +149,14 @@ function openAIModels(rows: any[]): AIModel[] {
     .filter(id => !DATED.test(id) || !ids.includes(id.replace(DATED, '')))
     .map(id => {
       const efforts = openAIEfforts(id)
-      return { id, name: modelNameFromId(id), efforts, thoughts: efforts.length > 0 }
+      return {
+        id,
+        name: modelNameFromId(id),
+        // Not listed. All that can think read at least this much.
+        contextLength: efforts.length ? 200_000 : undefined,
+        efforts,
+        thoughts: efforts.length > 0
+      }
     })
 }
 
@@ -227,6 +239,7 @@ const providers: Record<string, AIProvider> = {
       return (body?.data ?? []).map((row: any) => ({
         id: row.id,
         name: row.display_name || modelNameFromId(row.id),
+        contextLength: firstLength(row.max_input_tokens),
         efforts: AI_EFFORTS.filter(effort => row.capabilities?.effort?.[effort]?.supported),
         thoughts: !!row.capabilities?.thinking?.types?.adaptive?.supported
       }))
@@ -250,6 +263,7 @@ const providers: Record<string, AIProvider> = {
         .map((row: any) => ({
           id: row.name.replace(/^models\//, ''),
           name: row.displayName || modelNameFromId(row.name),
+          contextLength: firstLength(row.inputTokenLimit),
           // It only says whether a model thinks. All of those take these three.
           efforts: row.thinking ? efforts(['low', 'medium', 'high']) : [],
           thoughts: !!row.thinking
@@ -276,6 +290,7 @@ const providers: Record<string, AIProvider> = {
         .map(row => ({
           id: row.id,
           name: modelNameFromId(row.id),
+          contextLength: firstLength(row.max_context_length),
           efforts: efforts(row.reasoning_efforts)
         }))
     }
@@ -302,6 +317,7 @@ const providers: Record<string, AIProvider> = {
               id: row.id,
               name: name || row.name || modelNameFromId(row.id),
               maker,
+              contextLength: firstLength(row.top_provider?.context_length, row.context_length),
               efforts: row.supported_parameters.includes('reasoning_effort')
                 ? efforts(row.reasoning?.supported_efforts)
                 : []
@@ -321,7 +337,19 @@ const providers: Record<string, AIProvider> = {
       if (!Array.isArray(rows)) throw new Error('This address has no list of models')
       return rows.map(row => {
         const id = String(row.id)
-        return { id, name: row.name && row.name !== id ? String(row.name) : modelNameFromId(id) }
+        return {
+          id,
+          name: row.name && row.name !== id ? String(row.name) : modelNameFromId(id),
+          // vLLM and SGLang, llama.cpp, LiteLLM, Groq, DeepInfra, and routers like OpenRouter
+          contextLength: firstLength(
+            row.max_model_len,
+            row.meta?.n_ctx,
+            row.max_input_tokens,
+            row.context_window,
+            row.metadata?.context_length,
+            row.context_length
+          )
+        }
       })
     }
   }

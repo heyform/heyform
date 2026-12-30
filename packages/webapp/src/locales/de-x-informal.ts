@@ -103,6 +103,8 @@ export default {
     modelUnavailable: 'Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes aus.',
     connectProvider: 'Verbinde zuerst diesen KI-Anbieter',
     chatFull: 'Dieser Chat ist voll. Starte einen neuen Chat.',
+    tooLong:
+      'Das ist mehr, als das Modell auf einmal lesen kann. Starte einen neuen Chat oder wähle ein Modell, das mehr lesen kann.',
     retryModel:
       '{{model}} hat einen Fehler zurückgegeben. Versuche es erneut oder wähle ein anderes Modell.',
     settingsForbidden:
