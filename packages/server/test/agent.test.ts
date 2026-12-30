@@ -1086,12 +1086,15 @@ function knowsWhenAMessageIsTooLong() {
     "This model's maximum context length is 128000 tokens. However, your messages resulted in 142310 tokens.",
     'prompt is too long: 215400 tokens > 200000 maximum',
     'input length and `max_tokens` exceed context limit: 193125 + 21333 > 200000',
+    'inputs tokens + max_new_tokens must be <= 4096',
+    '`inputs` tokens + `max_new_tokens` must be <= 8192',
     'The input token count (1337419) exceeds the maximum number of tokens allowed (1048576).',
     'Prompt contains 65673 tokens, too large for model with 32768 maximum context length',
     'Please reduce the length of the messages or completion.',
     'request (9000 tokens) exceeds the available context size (8192 tokens), try increasing it',
     'The number of tokens to keep from the initial prompt is greater than the context length.',
-    'the prompt is longer than the context length currently available to the model'
+    'the prompt is longer than the context length currently available to the model',
+    'Trying to keep the first 5000 tokens when context the overflows. However, the model is loaded with context length of only 4096 tokens, which is not enough.'
   ])
     assert.ok(isTooLong(new Error(message)), message)
   assert.ok(
@@ -1100,9 +1103,19 @@ function knowsWhenAMessageIsTooLong() {
   for (const message of [
     'Incorrect API key provided',
     'Rate limit reached: 30000 tokens per minute',
-    'max_tokens is too large'
+    'max_tokens is too large',
+    'max_new_tokens must be greater than 0',
+    'input token count must be positive',
+    'context_length must be an integer'
   ])
     assert.ok(!isTooLong(new Error(message)), message)
+  assert.ok(
+    !isTooLong({
+      statusCode: 400,
+      message: 'Bad Request',
+      responseBody: '{"error":"temperature must be between 0 and 2"}'
+    })
+  )
   assert.ok(!isTooLong(undefined))
 }
 
