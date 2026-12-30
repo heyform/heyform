@@ -11,6 +11,8 @@ import {
 import { type ToolSet, tool } from 'ai'
 import { z } from 'zod'
 
+import { MAX_PLACEHOLDER_LENGTH } from '@heyform-inc/answer-utils'
+
 import { ApiTool } from '../rest-api/tools'
 import { AGENT_TOOLS } from './agent-tools'
 
@@ -33,6 +35,13 @@ const questionShape: Shape<AgentQuestionInput> = {
   title: text.optional(),
   description: text.optional(),
   required: z.boolean().optional().describe('Not for welcome, statement, group or thank_you'),
+  placeholder: z
+    .string()
+    .max(MAX_PLACEHOLDER_LENGTH)
+    .optional()
+    .describe(
+      'short_text, long_text, number, email, url: an example answer shown in the empty input. An empty one brings back the default.'
+    ),
   choices: z
     .array(
       item.extend({
