@@ -665,6 +665,7 @@
     "invalidApprovals": "Aprovações inválidas",
     "noPendingChange": "Nenhuma alteração aguarda aprovação",
     "chatFull": "Esta conversa está cheia. Inicie uma nova.",
+    "tooLong": "Isso é mais do que o modelo consegue ler de uma vez. Inicie uma nova conversa ou escolha um modelo que consiga ler mais.",
     "projectNotFound": "Projeto não encontrado",
     "providerStatus": "O provedor respondeu com o código de status {{status}}",
     "messageLength": "As mensagens devem ter de 1 a {{max}} caracteres",
@@ -1488,7 +1489,7 @@
         "description": "Descrição",
         "preview": {
           "headline": "Visualização",
-          "subHeadline": "HeyForm gera automaticamente uma imagem <a>Open Graph</a> para você. Você também pode <button>fazer upload de sua própria imagem</button>.",
+          "subHeadline": "<button>Envie uma imagem</button> para a prévia do <a>Open Graph</a>. Sem imagem, o HeyForm compartilha apenas o título e a descrição. As prévias personalizadas só estão disponíveis para formulários publicados, abertos e sem senha.",
           "uploadTitle": "Carregue sua própria imagem Open Graph",
           "uploadDescription": "Tamanho recomendado: 1200x630 | JPG, PNG."
         }
@@ -2021,6 +2022,7 @@
           "matrixRows": "Linha",
           "matrixColumns": "Coluna",
           "tableColumns": "Coluna",
+          "errorMessage": "Mensagem de erro personalizada",
           "closedFormTitle": "Título",
           "closedFormDescription": "Descrição",
           "submitButtonText": "Botão de envio"

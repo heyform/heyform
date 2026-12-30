@@ -665,6 +665,7 @@
     "invalidApprovals": "批准信息无效",
     "noPendingChange": "没有待批准的更改",
     "chatFull": "此对话已满，请新建对话。",
+    "tooLong": "内容超出了模型一次可读取的长度。请新建对话，或选择可读取更多内容的模型。",
     "projectNotFound": "未找到项目",
     "providerStatus": "服务商返回了状态码 {{status}}",
     "messageLength": "消息长度须为 1 至 {{max}} 个字符",
@@ -1479,7 +1480,7 @@
         "description": "描述",
         "preview": {
           "headline": "预览",
-          "subHeadline": "HeyForm 自动为您生成一个<a>Open Graph</a> 图像，您也可以 <button>上传您自己的图像</button>。",
+          "subHeadline": "为 <a>Open Graph</a> 预览<button>上传图片</button>。如果不上传图片，HeyForm 仅分享标题和描述。只有已发布、正在接收回复且未设置密码保护的表单才能使用自定义预览。",
           "uploadTitle": "上传您自己的 Open Graph 图像",
           "uploadDescription": "推荐尺寸：1200x630 | JPG, PNG。"
         }
@@ -2009,6 +2010,7 @@
           "matrixRows": "行",
           "matrixColumns": "列",
           "tableColumns": "列",
+          "errorMessage": "自定义错误提示",
           "closedFormTitle": "标题",
           "closedFormDescription": "描述",
           "submitButtonText": "提交按钮"

@@ -666,6 +666,7 @@
     "invalidApprovals": "Nieprawidłowe zatwierdzenia",
     "noPendingChange": "Żadna zmiana nie czeka na zatwierdzenie",
     "chatFull": "Ten czat jest pełny. Rozpocznij nowy.",
+    "tooLong": "To więcej, niż model może przeczytać naraz. Rozpocznij nowy czat lub wybierz model, który może przeczytać więcej.",
     "projectNotFound": "Nie znaleziono projektu",
     "providerStatus": "Dostawca zwrócił kod stanu {{status}}",
     "messageLength": "Wiadomości muszą mieć od 1 do {{max}} znaków",
@@ -1437,7 +1438,7 @@
         "description": "Opis",
         "preview": {
           "headline": "Podgląd",
-          "subHeadline": "HeyForm automatycznie generuje obraz <a>Open Graph</a> dla ciebie. Możesz również <button>wgrać własny obraz</button>.",
+          "subHeadline": "<button>Prześlij obraz</button> do podglądu <a>Open Graph</a>. Bez obrazu HeyForm udostępnia tylko tytuł i opis. Własny podgląd jest dostępny tylko dla opublikowanych, otwartych formularzy bez hasła.",
           "uploadTitle": "Wgraj własny obraz Open Graph",
           "uploadDescription": "Zalecany rozmiar: 1200x630 | JPG, PNG."
         }
@@ -1971,6 +1972,7 @@
           "matrixRows": "Wiersz",
           "matrixColumns": "Kolumna",
           "tableColumns": "Kolumna",
+          "errorMessage": "Własny komunikat błędu",
           "closedFormTitle": "Tytuł",
           "closedFormDescription": "Opis",
           "submitButtonText": "Przycisk przesyłania"

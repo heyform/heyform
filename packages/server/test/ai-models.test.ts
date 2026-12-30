@@ -1,3 +1,4 @@
+import { wrapLanguageModel } from 'ai'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -24,6 +25,7 @@ assert.equal(env.OPENAI_GPT_MODEL, 'gpt-6-luna')
 // The AI SDK reads this one by itself. A workspace's key must never go there.
 process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 
+const { ContextLimitError, fitContext } = require('../src/agent/agent-context')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
 const { modelNameFromId } = require('../src/service/ai-model-name')
@@ -141,6 +143,11 @@ async function testListsOnlyModelsThatCanBeUsed() {
     ]
   })
   assert.deepEqual(ids(openai.models), ['gpt-6-luna', 'o3-2025-04-16', 'gpt-4o'])
+  // Its list doesn't say how much they can read.
+  assert.deepEqual(
+    openai.models.map((model: any) => model.contextLength),
+    [200_000, 200_000, undefined]
+  )
   assert.equal(openai.requests[0].url, 'https://api.openai.com/v1/models')
   assert.equal(openai.requests[0].headers.get('authorization'), `Bearer ${KEY}`)
 
@@ -150,6 +157,7 @@ async function testListsOnlyModelsThatCanBeUsed() {
       {
         id: 'claude-opus-5-6',
         display_name: 'Claude Opus 5.6',
+        max_input_tokens: 1_000_000,
         capabilities: {
           effort: { supported: true, high: yes, low: yes, max: yes, medium: yes, xhigh: null },
           thinking: { supported: true, types: { adaptive: yes, enabled: { supported: false } } }
@@ -162,10 +170,17 @@ async function testListsOnlyModelsThatCanBeUsed() {
     {
       id: 'claude-opus-5-6',
       name: 'Claude Opus 5.6',
+      contextLength: 1_000_000,
       efforts: ['low', 'medium', 'high', 'max'],
       thoughts: true
     },
-    { id: 'claude-haiku-4-5', name: 'Claude Haiku 4.5', efforts: [], thoughts: false }
+    {
+      id: 'claude-haiku-4-5',
+      name: 'Claude Haiku 4.5',
+      contextLength: undefined,
+      efforts: [],
+      thoughts: false
+    }
   ])
   assert.equal(anthropic.requests[0].headers.get('x-api-key'), KEY)
 
@@ -175,6 +190,7 @@ async function testListsOnlyModelsThatCanBeUsed() {
       {
         name: 'models/gemini-3-pro',
         displayName: 'Gemini 3 Pro',
+        inputTokenLimit: 1_048_576,
         thinking: true,
         ...generateContent
       },
@@ -187,10 +203,11 @@ async function testListsOnlyModelsThatCanBeUsed() {
     {
       id: 'gemini-3-pro',
       name: 'Gemini 3 Pro',
+      contextLength: 1_048_576,
       efforts: ['low', 'medium', 'high'],
       thoughts: true
     },
-    { id: 'gemma-4', name: 'Gemma 4', efforts: [], thoughts: false }
+    { id: 'gemma-4', name: 'Gemma 4', contextLength: undefined, efforts: [], thoughts: false }
   ])
   assert.equal(google.requests[0].headers.get('x-goog-api-key'), KEY)
   assert.ok(!google.requests[0].url.includes(KEY))
@@ -199,33 +216,58 @@ async function testListsOnlyModelsThatCanBeUsed() {
   const mistral = await list('mistral', {
     data: [
       { id: 'mistral-large-2512', aliases: ['mistral-large-latest'], capabilities },
-      { id: 'mistral-large-latest', aliases: ['mistral-large-2512'], capabilities },
+      {
+        id: 'mistral-large-latest',
+        aliases: ['mistral-large-2512'],
+        capabilities,
+        max_context_length: 262_144
+      },
       { id: 'codestral-2508', aliases: [], capabilities, reasoning_efforts: ['none', 'high'] },
       { id: 'mistral-ocr', capabilities: { ...capabilities, function_calling: false } }
     ]
   })
   assert.deepEqual(mistral.models, [
-    { id: 'mistral-large-latest', name: 'Mistral Large (latest)', efforts: [] },
-    { id: 'codestral-2508', name: 'Codestral 2508', efforts: ['high'] }
+    {
+      id: 'mistral-large-latest',
+      name: 'Mistral Large (latest)',
+      contextLength: 262_144,
+      efforts: []
+    },
+    { id: 'codestral-2508', name: 'Codestral 2508', contextLength: undefined, efforts: ['high'] }
   ])
 
   const openrouter = await list('openrouter', {
     data: [
-      { id: 'a/old', name: 'Old', created: 1, supported_parameters: ['tools'] },
+      {
+        id: 'a/old',
+        name: 'Old',
+        created: 1,
+        supported_parameters: ['tools'],
+        context_length: 32_768,
+        top_provider: { context_length: null }
+      },
       { id: 'a/new:batch', name: 'New (batch)', created: 2, supported_parameters: ['tools'] },
       { id: 'a/plain', name: 'Plain', created: 3, supported_parameters: ['seed'] },
       {
         id: 'a/new',
         name: 'Maker: New',
         created: 2,
+        context_length: 1_000_000,
+        top_provider: { context_length: 200_000 },
         supported_parameters: ['tools', 'reasoning_effort'],
         reasoning: { supported_efforts: ['max', 'xhigh', 'low', 'minimal'] }
       }
     ]
   })
   assert.deepEqual(openrouter.models, [
-    { id: 'a/new', name: 'New', maker: 'Maker', efforts: ['low', 'xhigh', 'max'] },
-    { id: 'a/old', name: 'Old', maker: undefined, efforts: [] }
+    {
+      id: 'a/new',
+      name: 'New',
+      maker: 'Maker',
+      contextLength: 200_000,
+      efforts: ['low', 'xhigh', 'max']
+    },
+    { id: 'a/old', name: 'Old', maker: undefined, contextLength: 32_768, efforts: [] }
   ])
   // Its list is public, so the key is checked separately.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
@@ -550,6 +592,7 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
         {
           id: 'gpt-6-luna',
           name: 'GPT-6 Luna',
+          contextLength: 200_000,
           efforts: openAIEfforts('gpt-6-luna'),
           thoughts: true
         }
@@ -628,11 +671,30 @@ async function testLegacyTranslations() {
 async function testCustomServers() {
   globalThis.fetch = realFetch
   const seen: { url?: string; authorization?: string }[] = []
-  const server = createServer((req, res) => {
+  const server = createServer(async (req, res) => {
     seen.push({ url: req.url, authorization: req.headers.authorization })
+    let body = ''
+    for await (const chunk of req) body += chunk
     if (req.url === '/moved/models') return res.writeHead(302, { Location: '/v1/models' }).end()
     res.setHeader('content-type', 'application/json')
-    if (req.url === '/v1/models') return res.end('{"data":[{"id":"llama"}]}')
+    if (req.url === '/v1/models') {
+      // As vLLM, llama.cpp, LiteLLM, Groq, DeepInfra, OpenRouter and Ollama list them
+      const rows = [
+        { id: 'llama', max_model_len: 8192 },
+        { id: 'b', meta: { n_ctx: 4096, n_ctx_train: 131_072 } },
+        { id: 'c', max_input_tokens: 16_384 },
+        { id: 'd', context_window: 32_768 },
+        { id: 'e', metadata: { context_length: 65_536 } },
+        { id: 'f', max_model_len: null, context_length: 131_072 },
+        { id: 'g' }
+      ]
+      return res.end(JSON.stringify({ data: rows }))
+    }
+    if (body && JSON.parse(body).stream) {
+      res.setHeader('content-type', 'text/event-stream')
+      const message = 'This needs more than the context length.'
+      return res.end(`data: ${JSON.stringify({ error: { message } })}\n\n`)
+    }
     if (req.url === '/v1/chat/completions') {
       return res.end(
         JSON.stringify({
@@ -694,6 +756,17 @@ async function testCustomServers() {
     assert.ok(seen.some(({ url }) => url === '/v1/chat/completions'))
     assert.ok(seen.every(({ authorization }) => !authorization))
     assert.equal(choices('team')[0].modelId, 'llama')
+    const [{ models }] = await service.listModels('team')
+    assert.deepEqual(
+      models.map((model: any) => model.contextLength),
+      [8192, 4096, 16_384, 32_768, 65_536, 131_072, undefined]
+    )
+    const { model, contextLength } = await service.chatModel('team', 'agent')
+    assert.equal(contextLength, 8192)
+    // LM Studio accepts a message that is too long and refuses it in the stream.
+    const prompt = [{ role: 'user', content: [{ type: 'text', text: 'Hi' }] }]
+    const limited = wrapLanguageModel({ model, middleware: fitContext(contextLength) })
+    await assert.rejects(async () => limited.doStream({ prompt } as any), ContextLimitError)
 
     const baseUrl = `${origin}/v1`
     await service.connect('team', 'custom', { baseUrl, apiKey: KEY }, 'owner')

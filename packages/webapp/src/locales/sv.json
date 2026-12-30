@@ -665,6 +665,7 @@
     "invalidApprovals": "Ogiltiga godkännanden",
     "noPendingChange": "Inga ändringar väntar på godkännande",
     "chatFull": "Chatten är full. Starta en ny.",
+    "tooLong": "Det här är mer än modellen kan läsa på en gång. Starta en ny chatt eller välj en modell som kan läsa mer.",
     "projectNotFound": "Projektet hittades inte",
     "providerStatus": "Leverantören svarade med statuskod {{status}}",
     "messageLength": "Meddelanden måste innehålla mellan 1 och {{max}} tecken",
@@ -1479,7 +1480,7 @@
         "description": "Beskrivning",
         "preview": {
           "headline": "Förhandsgranskning",
-          "subHeadline": "HeyForm skapar automatiskt en <a>Open Graph</a>-bild åt dig. Du kan också <button>ladda upp en egen bild</button>.",
+          "subHeadline": "<button>Ladda upp en bild</button> för förhandsvisningen i <a>Open Graph</a>. Annars delar HeyForm bara rubriken och beskrivningen. Anpassade förhandsvisningar är bara tillgängliga för publicerade, öppna formulär utan lösenordsskydd.",
           "uploadTitle": "Ladda upp en egen Open Graph-bild",
           "uploadDescription": "Rekommenderad storlek: 1200x630 | JPG, PNG."
         }
@@ -2009,6 +2010,7 @@
           "matrixRows": "Rad",
           "matrixColumns": "Kolumn",
           "tableColumns": "Kolumn",
+          "errorMessage": "Anpassat felmeddelande",
           "closedFormTitle": "Titel",
           "closedFormDescription": "Beskrivning",
           "submitButtonText": "Skicka-knapp"

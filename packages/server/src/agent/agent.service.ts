@@ -8,7 +8,8 @@ import {
   isStepCount,
   pruneMessages,
   streamText,
-  toUIMessageStream
+  toUIMessageStream,
+  wrapLanguageModel
 } from 'ai'
 
 import { ApiKeyService } from '../rest-api/api-key.service'
@@ -20,6 +21,7 @@ import { AIModelService, RedisService } from '@service'
 import { Logger } from '@utils'
 
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
+import { ContextLimitError, fitContext } from './agent-context'
 import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions, builderInstructions } from './agent-prompt'
 import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
@@ -36,11 +38,13 @@ const APPROVAL_REQUIRED = new Set(AGENT_TOOLS.filter(needsApproval).map(tool => 
 // waits for approval: some providers refuse a tool call without the thinking that led to it.
 function pruned(messages: ModelMessage[]): ModelMessage[] {
   const question = messages.map(({ role }) => role).lastIndexOf('user')
+  // 20 to 39 messages. The start of the chat stays cached until the next 20 are dropped.
+  const kept = 20 + (question % 20)
   return [
     ...pruneMessages({
       messages: messages.slice(0, question),
       reasoning: 'all',
-      toolCalls: 'before-last-20-messages'
+      toolCalls: `before-last-${kept}-messages`
     }),
     ...messages.slice(question)
   ]
@@ -147,7 +151,10 @@ export class AgentService {
         const finished = () => ({ ...metadata, duration: duration + Date.now() - startedAt })
 
         const result = streamText({
-          model: chosen.model,
+          model: wrapLanguageModel({
+            model: chosen.model,
+            middleware: fitContext(chosen.contextLength)
+          }),
           reasoning: effort,
           instructions: form
             ? builderInstructions(form.name)
@@ -197,9 +204,11 @@ export class AgentService {
             // Tools only throw messages that are safe to show. Provider errors are not.
             redactToolErrors: false,
             onError: error =>
-              isOwner
-                ? `${chosen.modelName} returned an error: ${chosen.explain(error)}`
-                : `${chosen.modelName} returned an error. Try again or choose another model.`,
+              error instanceof ContextLimitError
+                ? error.message
+                : isOwner
+                  ? `${chosen.modelName} returned an error: ${chosen.explain(error)}`
+                  : `${chosen.modelName} returned an error. Try again or choose another model.`,
             messageMetadata: ({ part }) => {
               if (part.type === 'start') return { ...metadata }
               if (part.type === 'finish') return finished()

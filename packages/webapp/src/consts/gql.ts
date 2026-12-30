@@ -1519,6 +1519,7 @@ export const PUBLIC_FORM_GQL = gql`
         publishableKey
       }
       settings {
+        metaTitle
         captchaKind
         googleRecaptchaKey
         active
