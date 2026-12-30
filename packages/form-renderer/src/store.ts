@@ -1,4 +1,5 @@
 /// <reference types="stripe-v3" />
+import { ActionEnum } from '@heyform-inc/shared-types-enums'
 import type {
   FormField,
   FormSettings,
@@ -145,6 +146,7 @@ export interface IState {
   onLocaleChange?: (locale: string) => void
   query: Record<string, any>
   jumpFieldIds: string[]
+  preview?: { fieldId?: string; logics?: Logic[] }
   logics?: Logic[]
   parameters?: Variable[]
   variables: AnyMap
@@ -188,32 +190,106 @@ export function startSubmission(state: IState) {
   return true
 }
 
+// Redirect only jumps that would skip the builder's requested question. Work on the
+// renderer's copies so answering it follows its own logic and leaves the authored route intact.
+function routeThroughPreviewField(
+  fields: IFormField[],
+  logics: Logic[] | undefined,
+  fieldId: string
+) {
+  const index = fields.findIndex(field => field.id === fieldId)
+  if (index <= 0) return logics
+
+  const before = fields.slice(0, index)
+  const afterIds = new Set(fields.slice(index + 1).map(field => field.id))
+  const beforeIds = new Set(before.map(field => field.id))
+  for (const field of before) {
+    if (field.nextFieldId && afterIds.has(field.nextFieldId)) field.nextFieldId = fieldId
+  }
+
+  return logics?.map(logic => {
+    if (!beforeIds.has(logic.fieldId)) return logic
+    const payloads = logic.payloads.map(payload => {
+      const { action } = payload
+      return action.kind === ActionEnum.NAVIGATE && afterIds.has(action.fieldId)
+        ? { ...payload, action: { ...action, fieldId } }
+        : payload
+    })
+    return { ...logic, payloads }
+  })
+}
+
+export function getFieldRoute(
+  state: Pick<
+    IState,
+    | 'formFields'
+    | 'translations'
+    | 'settings'
+    | 'locale'
+    | 'allowPayment'
+    | 'logics'
+    | 'parameters'
+    | 'values'
+    | 'preview'
+  >
+): Pick<
+  IState,
+  'welcomeField' | 'thankYouFields' | 'allFields' | 'fields' | 'variables' | 'logics'
+> {
+  const respondent = getRespondentFields(
+    state.formFields,
+    getLocaleTranslation(state, state.locale),
+    state.allowPayment
+  )
+  const { allFields, thankYouFields } = respondent
+  const fields = [...allFields, ...thankYouFields]
+  const { preview } = state
+  const logics =
+    preview?.fieldId && !thankYouFields.some(field => field.id === preview.fieldId)
+      ? routeThroughPreviewField(fields, preview.logics, preview.fieldId)
+      : (preview?.logics ?? state.logics)
+
+  return {
+    ...respondent,
+    ...applyLogicToFields(fields, logics, state.parameters, state.values),
+    logics
+  }
+}
+
 const actions: any = {
+  previewField(state: IState, { fieldId, answer }: { fieldId: string; answer?: AnyMap }) {
+    if (!state.preview) return state
+
+    const values = { ...state.values, ...answer }
+    const preview = { ...state.preview, fieldId }
+    const route = getFieldRoute({ ...state, values, preview })
+    const index = route.fields.findIndex(field => field.id === fieldId)
+    const ending = route.thankYouFields.find(field => field.id === fieldId)
+    if (index < 0 && !ending && route.welcomeField?.id !== fieldId) return state
+
+    return {
+      ...state,
+      ...route,
+      ...calculateProgress(route.fields, values, state.passedFieldIds),
+      preview,
+      values,
+      scrollIndex: Math.max(0, index),
+      scrollTo: index < state.scrollIndex! ? 'previous' : 'next',
+      isStarted: index >= 0 || !!ending,
+      isSubmitted: !!ending,
+      thankYouFieldId: ending?.id,
+      isSidebarOpen: false,
+      isScrollNextDisabled: false,
+      isSubmitTouched: false,
+      errorFieldId: undefined
+    }
+  },
+
   // Shows the form in another of its languages, keeping the answers and the question on screen
   setLocale: (state: IState, { locale }: { locale: string }) => {
     if (locale === state.locale) return state
 
-    const { welcomeField, thankYouFields, allFields } = getRespondentFields(
-      state.formFields,
-      getLocaleTranslation(state, locale),
-      state.allowPayment
-    )
-    const { fields, variables } = applyLogicToFields(
-      [...allFields, ...thankYouFields].filter(Boolean) as FormField[],
-      state.logics,
-      state.parameters,
-      state.values
-    )
-
-    return {
-      ...state,
-      locale,
-      welcomeField,
-      thankYouFields,
-      allFields,
-      fields,
-      variables
-    }
+    return { ...state, locale, ...getFieldRoute({ ...state, locale }) }
   },
 
   setValues: (state: IState, { values }: any) => {
@@ -335,6 +411,14 @@ const actions: any = {
   scrollTo(state: IState, { scrollIndex, scrollTo, errorFieldId }: any) {
     const { fields, values, variables } = state
     const field = fields[scrollIndex]
+
+    // Going back past a sidebar target restores the jumps authored for the earlier question.
+    if (
+      state.preview?.fieldId &&
+      scrollIndex < fields.findIndex(f => f.id === state.preview?.fieldId)
+    ) {
+      return { ...actions.previewField(state, { fieldId: field.id }), errorFieldId }
+    }
 
     field.title = replaceHTML(field.title as string, values, fields, state.query, variables)
     field.description = replaceHTML(

@@ -1,5 +1,5 @@
 import { FormRenderer } from '@heyform-inc/form-renderer'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { getInitialFormLanguage } from '../../Render/utils/brower-language'
@@ -25,28 +25,12 @@ export function BuilderPreview({
   const { workspace } = useWorkspaceStore()
   const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
-  const { isOpen, payload } = useModal<{ locale?: string }>('PreviewModal')
+  const { payload } = useModal<{ locale?: string }>('PreviewModal')
   const [platform, setPlatform] = useState('mobile')
   const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
-  const [selectedFieldId, setSelectedFieldId] = useState<string | undefined>(
-    inline ? initialFieldId : (initialFieldId ?? state.currentField?.id)
-  )
-  const [jumpCount, setJumpCount] = useState(0)
+  const [activeFieldId, setActiveFieldId] = useState<string>()
+  const previewNavigationRef = useRef<((fieldId: string) => void) | null>(null)
   const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
-
-  useEffect(() => {
-    if (!inline && isOpen) {
-      setSelectedFieldId(initialFieldId ?? state.currentField?.id)
-      setJumpCount(count => count + 1)
-    }
-  }, [inline, isOpen, initialFieldId, state.currentField?.id])
-
-  const activeFieldId = inline ? initialFieldId : selectedFieldId
-
-  const handleSelectField = useCallback((fieldId: string) => {
-    setSelectedFieldId(fieldId)
-    setJumpCount(count => count + 1)
-  }, [])
 
   useEffect(() => {
     if (!inline) return
@@ -88,7 +72,7 @@ export function BuilderPreview({
         settings?.enableSubmitButtonText,
         settings?.submitButtonText
       ])
-    : JSON.stringify([activeFieldId, jumpCount])
+    : undefined
 
   const tabs = useMemo(
     () => [
@@ -107,7 +91,10 @@ export function BuilderPreview({
   return (
     <div className="flex h-full w-full overflow-hidden">
       {!inline && (
-        <QuestionSidebar selectedFieldId={activeFieldId} onSelect={handleSelectField} />
+        <QuestionSidebar
+          selectedFieldId={activeFieldId}
+          onSelect={fieldId => previewNavigationRef.current?.(fieldId)}
+        />
       )}
 
       <div className="builder-preview-modal flex min-w-0 flex-1 flex-col overflow-hidden px-2 pb-2">
@@ -136,11 +123,14 @@ export function BuilderPreview({
               <div className="form-preview-renderer" data-slot="preview-renderer">
                 <FormRenderer
                   key={rendererKey}
-                  initialFieldId={activeFieldId}
+                  initialFieldId={
+                    inline ? initialFieldId : (initialFieldId ?? state.currentField?.id)
+                  }
+                  previewNavigationRef={inline ? undefined : previewNavigationRef}
+                  onActiveFieldChange={inline ? undefined : setActiveFieldId}
                   preventFocusSteal={inline}
                   form={form}
                   autoSave={false}
-                  query={{}}
                   locale={locale}
                   onLocaleChange={setRequestedLocale}
                   alwaysShowNextButton={!form?.settings?.enableAutoAdvance}

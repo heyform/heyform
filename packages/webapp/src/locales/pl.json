@@ -1919,6 +1919,7 @@
       },
       "preview": {
         "title": "Podgląd",
+        "unavailable": "Niedostępne w podglądzie",
         "desktop": "Komputer",
         "mobile": "Telefon komórkowy"
       },

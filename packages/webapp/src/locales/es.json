@@ -1978,6 +1978,7 @@
       },
       "preview": {
         "title": "Vista previa",
+        "unavailable": "No disponible en la vista previa",
         "desktop": "Escritorio",
         "mobile": "Móvil"
       },

@@ -68,7 +68,7 @@ export const Form: FC<FormProps> = ({
 
   useEffect(() => {
     const submission = state.submissionRef?.current
-    if (!submission || !state.settings?.enableTimeLimit || !isActive) return
+    if (!submission || (!state.settings?.enableTimeLimit && !state.preview) || !isActive) return
 
     submission.getActiveAnswer = () => {
       const values = form.getFieldsValue()
@@ -77,7 +77,15 @@ export const Form: FC<FormProps> = ({
     return () => {
       delete submission.getActiveAnswer
     }
-  }, [state.submissionRef, state.settings?.enableTimeLimit, isActive, field.id, form, getValues])
+  }, [
+    state.submissionRef,
+    state.settings?.enableTimeLimit,
+    state.preview,
+    isActive,
+    field.id,
+    form,
+    getValues
+  ])
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),

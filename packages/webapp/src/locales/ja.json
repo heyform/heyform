@@ -1903,6 +1903,7 @@
       },
       "preview": {
         "title": "プレビュー",
+        "unavailable": "プレビューでは表示できません",
         "desktop": "デスクトップ版",
         "mobile": "モバイル版"
       },

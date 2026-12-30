@@ -1,3 +1,4 @@
+import { getRespondentFields } from '@heyform-inc/form-renderer'
 import { FieldKindEnum, QUESTION_FIELD_KINDS } from '@heyform-inc/shared-types-enums'
 import { FC, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -12,22 +13,32 @@ import { useStoreContext } from '../store'
 
 interface SidebarItemProps {
   field: FormFieldType
+  disabled?: boolean
   parentIndex?: number
   selectedFieldId?: string
   onSelect: (fieldId: string) => void
 }
 
-const SidebarItem: FC<SidebarItemProps> = ({ field, parentIndex, selectedFieldId, onSelect }) => {
+const SidebarItem: FC<SidebarItemProps> = ({
+  field,
+  disabled,
+  parentIndex,
+  selectedFieldId,
+  onSelect
+}) => {
   const { t } = useTranslation()
   const isSelected = selectedFieldId === field.id
-  const title = htmlUtils.plain(field.title as string) || t('form.builder.logic.nextQuestion.untitled')
+  const title =
+    htmlUtils.plain(field.title as string) || t('form.builder.logic.nextQuestion.untitled')
 
   return (
     <button
       type="button"
+      disabled={disabled}
+      aria-disabled={disabled || undefined}
       aria-current={isSelected ? 'true' : undefined}
       className={cn(
-        'hover:bg-accent-light/60 flex h-11 w-full items-center rounded-lg px-2 text-start transition-colors',
+        'enabled:hover:bg-accent-light/60 flex min-h-11 w-full items-center rounded-lg px-2 text-start transition-colors disabled:cursor-not-allowed disabled:opacity-60',
         isSelected && 'bg-accent-light text-primary'
       )}
       onClick={() => onSelect(field.id)}
@@ -40,11 +51,14 @@ const SidebarItem: FC<SidebarItemProps> = ({ field, parentIndex, selectedFieldId
       />
       <span
         className={cn(
-          'ms-3 line-clamp-2 flex-1 break-words text-xs font-semibold',
+          'ms-3 min-w-0 flex-1 break-words text-xs font-semibold',
           isSelected ? 'text-primary' : 'text-secondary'
         )}
       >
-        {title}
+        <span className={disabled ? 'block truncate' : 'line-clamp-2'}>{title}</span>
+        {disabled && (
+          <span className="block text-xs font-normal">{t('form.builder.preview.unavailable')}</span>
+        )}
       </span>
     </button>
   )
@@ -59,7 +73,9 @@ export const QuestionSidebar: FC<QuestionSidebarProps> = ({ selectedFieldId, onS
   const { t } = useTranslation()
   const { state } = useStoreContext()
 
-  const { welcome, fields, thankYous } = useMemo(() => {
+  const { welcome, fields, thankYous, availableIds } = useMemo(() => {
+    // The builder has no Stripe credentials. Use the same group and payment filters as the renderer.
+    const { allFields } = getRespondentFields(state.fields, undefined, false)
     let welcomeField: FormFieldType | null = null
     let thankYouIndex = 1
     const endingFields: FormFieldType[] = []
@@ -79,6 +95,7 @@ export const QuestionSidebar: FC<QuestionSidebarProps> = ({ selectedFieldId, onS
     }
 
     return {
+      availableIds: new Set(allFields.map(field => field.id)),
       welcome: welcomeField,
       fields: questionFields,
       thankYous: endingFields
@@ -109,13 +126,19 @@ export const QuestionSidebar: FC<QuestionSidebarProps> = ({ selectedFieldId, onS
 
             return (
               <div key={field.id} className="space-y-1">
-                <SidebarItem field={field} selectedFieldId={selectedFieldId} onSelect={onSelect} />
+                <SidebarItem
+                  field={field}
+                  disabled={!availableIds.has(field.id)}
+                  selectedFieldId={selectedFieldId}
+                  onSelect={onSelect}
+                />
                 {children.length > 0 && (
                   <div className="border-accent-light ms-4 space-y-1 border-s ps-2">
                     {children.map(child => (
                       <SidebarItem
                         key={child.id}
                         field={child}
+                        disabled={!availableIds.has(child.id)}
                         parentIndex={field.index}
                         selectedFieldId={selectedFieldId}
                         onSelect={onSelect}
@@ -131,6 +154,7 @@ export const QuestionSidebar: FC<QuestionSidebarProps> = ({ selectedFieldId, onS
             <SidebarItem
               key={field.id}
               field={field}
+              disabled={!availableIds.has(field.id)}
               selectedFieldId={selectedFieldId}
               onSelect={onSelect}
             />
