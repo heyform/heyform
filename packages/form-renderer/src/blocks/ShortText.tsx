@@ -47,7 +47,8 @@ export const ShortText: FC<BlockProps> = ({ field, ...restProps }) => {
                 }
 
                 const defaultMessage = getTextRuleErrorMessage(rule)
-                return Promise.reject(errorMessage || t(defaultMessage))
+                const customMessage = typeof errorMessage === 'string' ? errorMessage.trim() : ''
+                return Promise.reject(customMessage || t(defaultMessage))
               }
             }
           ]}

@@ -1816,25 +1816,25 @@
           }
         },
         "shortText": {
-          "validation": "Validation",
-          "pattern": "Regex pattern",
-          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "invalidRegex": "Invalid regular expression",
-          "errorMessage": "Custom error message",
-          "errorMessagePlaceholder": "Optional error message",
+          "validation": "Проверка",
+          "pattern": "Шаблон regex",
+          "patternPlaceholder": "напр. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Регулярное выражение без слешей; используйте ^ и $ для проверки всего значения",
+          "invalidRegex": "Недопустимое регулярное выражение",
+          "publishInvalidRegex": "Укажите корректный шаблон regex для «{{title}}» перед публикацией",
+          "errorMessage": "Пользовательское сообщение об ошибке",
+          "errorMessagePlaceholder": "Необязательное сообщение об ошибке",
           "rules": {
-            "none": "None",
-            "ip": "IP address",
-            "ipv4": "IPv4 address",
-            "ipv6": "IPv6 address",
-            "fqdn": "Domain name",
+            "none": "Нет",
+            "numeric": "Только цифры",
+            "alpha": "Только буквы (A–Z)",
+            "alphanumeric": "Буквы и цифры (A–Z, 0–9)",
+            "ip": "IP-адрес",
+            "ipv4": "IPv4-адрес",
+            "ipv6": "IPv6-адрес",
+            "fqdn": "Доменное имя",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
-            "regex": "Custom regex"
+            "regex": "Свой regex"
           }
         }
       },

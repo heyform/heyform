@@ -77,17 +77,6 @@ export default {
   'Please enter a valid mobile phone number': 'Please enter a valid mobile phone number',
   'Please enter a valid email address': 'Please enter a valid email address',
   'Please enter a valid url': 'Please enter a valid url',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format',
   "This URL isn't valid, should start with the scheme (http, https)":
     'Enter a valid URL starting with http:// or https://',
   'Please choose you choice': 'Please choose you choice',
@@ -338,5 +327,15 @@ export default {
   Zimbabwe: 'Zimbabwe',
 
   // Language switcher
-  Language: 'Language'
+  Language: 'Language',
+  'Please enter numbers only': 'Please enter numbers only',
+  'Please enter letters only (A–Z)': 'Please enter letters only (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Please enter letters and numbers only (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Please enter a valid IP address',
+  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
+  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
+  'Please enter a valid domain name': 'Please enter a valid domain name',
+  'Please enter a valid UUID': 'Please enter a valid UUID',
+  'The value does not match the required format': 'The value does not match the required format'
 }

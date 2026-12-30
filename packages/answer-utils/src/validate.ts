@@ -4,12 +4,11 @@ import {
   FormField,
   TextValidationTypeEnum
 } from '@heyform-inc/shared-types-enums'
+import { RE2JS } from 're2js'
 import isAlpha from 'validator/lib/isAlpha'
 import isAlphanumeric from 'validator/lib/isAlphanumeric'
 import isFQDN from 'validator/lib/isFQDN'
-import isHexadecimal from 'validator/lib/isHexadecimal'
 import isIP from 'validator/lib/isIP'
-import isJSON from 'validator/lib/isJSON'
 import isNumeric from 'validator/lib/isNumeric'
 import isUUID from 'validator/lib/isUUID'
 
@@ -158,9 +157,25 @@ export function validateRequiredField(field: FormField, values: any): boolean {
   }
 }
 
+export const MAX_REGEX_PATTERN_LENGTH = 500
+export const MAX_REGEX_ANSWER_LENGTH = 1000
+export const MAX_ERROR_MESSAGE_LENGTH = 200
+
 const TEXT_VALIDATION_HANDLERS: Partial<
   Record<TextValidationTypeEnum, { check: (value: string) => boolean; message: string }>
 > = {
+  [TextValidationTypeEnum.NUMERIC]: {
+    check: value => isNumeric(value, { no_symbols: true }),
+    message: 'Please enter numbers only'
+  },
+  [TextValidationTypeEnum.ALPHA]: {
+    check: value => isAlpha(value),
+    message: 'Please enter letters only (A–Z)'
+  },
+  [TextValidationTypeEnum.ALPHANUMERIC]: {
+    check: value => isAlphanumeric(value),
+    message: 'Please enter letters and numbers only (A–Z, 0–9)'
+  },
   [TextValidationTypeEnum.IP]: {
     check: value => isIP(value),
     message: 'Please enter a valid IP address'
@@ -180,32 +195,16 @@ const TEXT_VALIDATION_HANDLERS: Partial<
   [TextValidationTypeEnum.UUID]: {
     check: value => isUUID(value),
     message: 'Please enter a valid UUID'
-  },
-  [TextValidationTypeEnum.ALPHA]: {
-    check: value => isAlpha(value),
-    message: 'Please enter letters only'
-  },
-  [TextValidationTypeEnum.ALPHANUMERIC]: {
-    check: value => isAlphanumeric(value),
-    message: 'Please enter letters and numbers only'
-  },
-  [TextValidationTypeEnum.NUMERIC]: {
-    check: value => isNumeric(value),
-    message: 'Please enter numbers only'
-  },
-  [TextValidationTypeEnum.HEXADECIMAL]: {
-    check: value => isHexadecimal(value),
-    message: 'Please enter a valid hexadecimal value'
-  },
-  [TextValidationTypeEnum.JSON]: {
-    check: value => isJSON(value),
-    message: 'Please enter valid JSON'
   }
 }
 
 export function isValidRegex(pattern: string): boolean {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_REGEX_PATTERN_LENGTH) {
+    return false
+  }
+
   try {
-    new RegExp(pattern)
+    RE2JS.compile(pattern)
     return true
   } catch {
     return false
@@ -222,27 +221,33 @@ export function validateTextRule(
   }
 
   if (rule === TextValidationTypeEnum.REGEX) {
-    if (!pattern) {
-      return true
+    if (
+      typeof pattern !== 'string' ||
+      !pattern ||
+      pattern.length > MAX_REGEX_PATTERN_LENGTH ||
+      value.length > MAX_REGEX_ANSWER_LENGTH
+    ) {
+      return false
     }
 
     try {
-      return new RegExp(pattern).test(value)
+      return RE2JS.compile(pattern).matcher(value).find()
     } catch {
       return false
     }
   }
 
   const handler = TEXT_VALIDATION_HANDLERS[rule]
-  return handler ? handler.check(value) : true
+  return handler ? handler.check(value) : false
 }
 
 export function getTextRuleErrorMessage(
   rule?: TextValidationTypeEnum,
   customMessage?: string
 ): string {
-  if (customMessage) {
-    return customMessage
+  const trimmed = typeof customMessage === 'string' ? customMessage.trim() : ''
+  if (trimmed) {
+    return trimmed
   }
 
   if (rule === TextValidationTypeEnum.REGEX) {
@@ -280,7 +285,7 @@ function validateText(rule: FieldsToValidateRules, value: AnswerValue) {
 
   if (
     rule.kind === FieldKindEnum.SHORT_TEXT &&
-    value.length > 0 &&
+    !helper.isEmpty(value) &&
     !validateTextRule(value, rule.rule, rule.pattern)
   ) {
     throw new ValidateError({

@@ -327,15 +327,14 @@ export default {
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
   Language: 'Bahasa',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format'
+  'Please enter numbers only': 'Harap masukkan angka saja',
+  'Please enter letters only (A–Z)': 'Harap masukkan huruf saja (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Harap masukkan huruf dan angka saja (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Harap masukkan alamat IP yang valid',
+  'Please enter a valid IPv4 address': 'Harap masukkan alamat IPv4 yang valid',
+  'Please enter a valid IPv6 address': 'Harap masukkan alamat IPv6 yang valid',
+  'Please enter a valid domain name': 'Harap masukkan nama domain yang valid',
+  'Please enter a valid UUID': 'Harap masukkan UUID yang valid',
+  'The value does not match the required format': 'Nilai tidak sesuai dengan format yang diperlukan'
 }

@@ -1813,25 +1813,25 @@
           }
         },
         "shortText": {
-          "validation": "Validation",
-          "pattern": "Regex pattern",
-          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "invalidRegex": "Invalid regular expression",
-          "errorMessage": "Custom error message",
-          "errorMessagePlaceholder": "Optional error message",
+          "validation": "Validazione",
+          "pattern": "Pattern regex",
+          "patternPlaceholder": "es. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Espressione regolare senza barre laterali; usa ^ e $ per verificare l'intero valore",
+          "invalidRegex": "Espressione regolare non valida",
+          "publishInvalidRegex": "Inserisci un pattern regex valido per \"{{title}}\" prima di pubblicare",
+          "errorMessage": "Messaggio di errore personalizzato",
+          "errorMessagePlaceholder": "Messaggio di errore facoltativo",
           "rules": {
-            "none": "None",
-            "ip": "IP address",
-            "ipv4": "IPv4 address",
-            "ipv6": "IPv6 address",
-            "fqdn": "Domain name",
+            "none": "Nessuna",
+            "numeric": "Solo numeri",
+            "alpha": "Solo lettere (A–Z)",
+            "alphanumeric": "Lettere e numeri (A–Z, 0–9)",
+            "ip": "Indirizzo IP",
+            "ipv4": "Indirizzo IPv4",
+            "ipv6": "Indirizzo IPv6",
+            "fqdn": "Nome di dominio",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
-            "regex": "Custom regex"
+            "regex": "Regex personalizzata"
           }
         }
       },

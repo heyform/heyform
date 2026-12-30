@@ -329,15 +329,14 @@ export default {
 
   // Language switcher
   Language: 'Dil',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format'
+  'Please enter numbers only': 'Lütfen yalnızca rakam girin',
+  'Please enter letters only (A–Z)': 'Lütfen yalnızca harf girin (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Lütfen yalnızca harf ve rakam girin (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Lütfen geçerli bir IP adresi girin',
+  'Please enter a valid IPv4 address': 'Lütfen geçerli bir IPv4 adresi girin',
+  'Please enter a valid IPv6 address': 'Lütfen geçerli bir IPv6 adresi girin',
+  'Please enter a valid domain name': 'Lütfen geçerli bir alan adı girin',
+  'Please enter a valid UUID': 'Lütfen geçerli bir UUID girin',
+  'The value does not match the required format': 'Değer gerekli biçimle eşleşmiyor'
 }

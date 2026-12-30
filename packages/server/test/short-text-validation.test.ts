@@ -4,6 +4,7 @@ import { plainToInstance } from 'class-transformer'
 import { validateSync } from 'class-validator'
 import { describe, test } from 'node:test'
 
+import { assertValidShortTextValidations, sanitizeFormDrafts } from '../src/utils/form-schema'
 import { fieldValuesToAnswers } from '@heyform-inc/answer-utils'
 
 const { ValidationInput } = require('@graphql')
@@ -26,6 +27,77 @@ describe('ShortText validation', () => {
     })
 
     assert.ok(validateSync(input as object).length > 0)
+  })
+
+  test('sanitizeFormDrafts validates short text rules and strips them from other fields', () => {
+    const [shortText, longText] = sanitizeFormDrafts([
+      {
+        id: 'f1',
+        kind: FieldKindEnum.SHORT_TEXT,
+        validations: {
+          rule: TextValidationTypeEnum.REGEX,
+          pattern: '^\\d+$',
+          errorMessage: '  Digits only  '
+        }
+      },
+      {
+        id: 'f2',
+        kind: FieldKindEnum.LONG_TEXT,
+        validations: {
+          required: true,
+          rule: TextValidationTypeEnum.NUMERIC,
+          pattern: 'abc',
+          errorMessage: 'bad'
+        }
+      }
+    ])
+
+    assert.strictEqual(shortText.validations.errorMessage, 'Digits only')
+    assert.strictEqual(longText.validations.rule, undefined)
+    assert.strictEqual(longText.validations.pattern, undefined)
+    assert.strictEqual(longText.validations.errorMessage, undefined)
+
+    assert.throws(() =>
+      sanitizeFormDrafts([
+        {
+          id: 'f3',
+          kind: FieldKindEnum.SHORT_TEXT,
+          validations: { rule: 'unknown_rule' }
+        }
+      ])
+    )
+  })
+
+  test('assertValidShortTextValidations blocks publishing empty or invalid regex', () => {
+    assert.throws(() =>
+      assertValidShortTextValidations([
+        {
+          id: 'f1',
+          kind: FieldKindEnum.SHORT_TEXT,
+          validations: { rule: TextValidationTypeEnum.REGEX, pattern: '' }
+        }
+      ])
+    )
+
+    assert.throws(() =>
+      assertValidShortTextValidations([
+        {
+          id: 'f1',
+          kind: FieldKindEnum.SHORT_TEXT,
+          validations: { rule: TextValidationTypeEnum.REGEX, pattern: '[unclosed' }
+        }
+      ])
+    )
+
+    assert.doesNotThrow(() =>
+      assertValidShortTextValidations([
+        {
+          id: 'f1',
+          kind: FieldKindEnum.SHORT_TEXT,
+          validations: { rule: TextValidationTypeEnum.REGEX, pattern: '^\\d+$' }
+        }
+      ])
+    )
   })
 
   test('server submission validation enforces short text regex and built-in rules', () => {

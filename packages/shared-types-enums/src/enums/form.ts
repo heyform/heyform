@@ -136,15 +136,13 @@ export enum ActionEnum {
 
 export enum TextValidationTypeEnum {
   NONE = 'none',
+  NUMERIC = 'numeric',
+  ALPHA = 'alpha',
+  ALPHANUMERIC = 'alphanumeric',
   IP = 'ip',
   IPV4 = 'ipv4',
   IPV6 = 'ipv6',
   FQDN = 'fqdn',
   UUID = 'uuid',
-  ALPHA = 'alpha',
-  ALPHANUMERIC = 'alphanumeric',
-  NUMERIC = 'numeric',
-  HEXADECIMAL = 'hexadecimal',
-  JSON = 'json',
   REGEX = 'regex'
 }

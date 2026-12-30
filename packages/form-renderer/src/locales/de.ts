@@ -335,15 +335,15 @@ export default {
 
   // Language switcher
   Language: 'Sprache',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format'
+  'Please enter numbers only': 'Bitte nur Ziffern eingeben',
+  'Please enter letters only (A–Z)': 'Bitte nur Buchstaben eingeben (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Bitte nur Buchstaben und Ziffern eingeben (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Bitte eine gültige IP-Adresse eingeben',
+  'Please enter a valid IPv4 address': 'Bitte eine gültige IPv4-Adresse eingeben',
+  'Please enter a valid IPv6 address': 'Bitte eine gültige IPv6-Adresse eingeben',
+  'Please enter a valid domain name': 'Bitte einen gültigen Domainnamen eingeben',
+  'Please enter a valid UUID': 'Bitte eine gültige UUID eingeben',
+  'The value does not match the required format':
+    'Der Wert entspricht nicht dem erforderlichen Format'
 }

@@ -583,6 +583,11 @@ export default {
             description:
               'Lass das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.'
           }
+        },
+        shortText: {
+          ...de.form.builder.settings.shortText,
+          publishInvalidRegex:
+            'Bitte gib vor dem Veröffentlichen ein gültiges Regex-Muster für "{{title}}" ein'
         }
       },
       logic: {

@@ -1834,25 +1834,25 @@
           }
         },
         "shortText": {
-          "validation": "Validation",
-          "pattern": "Regex pattern",
-          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "invalidRegex": "Invalid regular expression",
-          "errorMessage": "Custom error message",
-          "errorMessagePlaceholder": "Optional error message",
+          "validation": "التحقق",
+          "pattern": "نمط التعبير النمطي (Regex)",
+          "patternPlaceholder": "مثال: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "تعبير نمطي بدون شرطات محيطة؛ استخدم ^ و $ لمطابقة القيمة بالكامل",
+          "invalidRegex": "تعبير نمطي غير صالح",
+          "publishInvalidRegex": "يرجى إدخال نمط تعبير نمطي صالح للسؤال \"{{title}}\" قبل النشر",
+          "errorMessage": "رسالة خطأ مخصصة",
+          "errorMessagePlaceholder": "رسالة خطأ اختيارية",
           "rules": {
-            "none": "None",
-            "ip": "IP address",
-            "ipv4": "IPv4 address",
-            "ipv6": "IPv6 address",
-            "fqdn": "Domain name",
+            "none": "بدون",
+            "numeric": "أرقام فقط",
+            "alpha": "حروف فقط (A–Z)",
+            "alphanumeric": "حروف وأرقام (A–Z, 0–9)",
+            "ip": "عنوان IP",
+            "ipv4": "عنوان IPv4",
+            "ipv6": "عنوان IPv6",
+            "fqdn": "اسم النطاق",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
-            "regex": "Custom regex"
+            "regex": "تعبير نمطي مخصص"
           }
         }
       },

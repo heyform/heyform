@@ -1804,25 +1804,25 @@
           }
         },
         "shortText": {
-          "validation": "Validation",
-          "pattern": "Regex pattern",
-          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "invalidRegex": "Invalid regular expression",
-          "errorMessage": "Custom error message",
-          "errorMessagePlaceholder": "Optional error message",
+          "validation": "格式校验",
+          "pattern": "正则表达式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
+          "invalidRegex": "正则表达式无效",
+          "publishInvalidRegex": "发布前请为「{{title}}」填写有效的正则表达式",
+          "errorMessage": "自定义错误提示",
+          "errorMessagePlaceholder": "可选错误提示",
           "rules": {
-            "none": "None",
-            "ip": "IP address",
-            "ipv4": "IPv4 address",
-            "ipv6": "IPv6 address",
-            "fqdn": "Domain name",
+            "none": "无",
+            "numeric": "仅数字",
+            "alpha": "仅字母 (A–Z)",
+            "alphanumeric": "字母和数字 (A–Z, 0–9)",
+            "ip": "IP 地址",
+            "ipv4": "IPv4 地址",
+            "ipv6": "IPv6 地址",
+            "fqdn": "域名",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
-            "regex": "Custom regex"
+            "regex": "自定义正则"
           }
         }
       },

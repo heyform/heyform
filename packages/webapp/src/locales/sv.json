@@ -1804,25 +1804,25 @@
           }
         },
         "shortText": {
-          "validation": "Validation",
-          "pattern": "Regex pattern",
-          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
-          "invalidRegex": "Invalid regular expression",
-          "errorMessage": "Custom error message",
-          "errorMessagePlaceholder": "Optional error message",
+          "validation": "Validering",
+          "pattern": "Regex-mönster",
+          "patternPlaceholder": "t.ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Reguljärt uttryck utan omgivande snedstreck; använd ^ och $ för hela värdet",
+          "invalidRegex": "Ogiltigt reguljärt uttryck",
+          "publishInvalidRegex": "Ange ett giltigt regex-mönster för \"{{title}}\" innan du publicerar",
+          "errorMessage": "Anpassat felmeddelande",
+          "errorMessagePlaceholder": "Valfritt felmeddelande",
           "rules": {
-            "none": "None",
-            "ip": "IP address",
-            "ipv4": "IPv4 address",
-            "ipv6": "IPv6 address",
-            "fqdn": "Domain name",
+            "none": "Ingen",
+            "numeric": "Endast siffror",
+            "alpha": "Endast bokstäver (A–Z)",
+            "alphanumeric": "Bokstäver och siffror (A–Z, 0–9)",
+            "ip": "IP-adress",
+            "ipv4": "IPv4-adress",
+            "ipv6": "IPv6-adress",
+            "fqdn": "Domännamn",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
-            "regex": "Custom regex"
+            "regex": "Anpassat regex"
           }
         }
       },

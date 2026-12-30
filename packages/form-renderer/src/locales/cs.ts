@@ -335,15 +335,14 @@ export default {
 
   // Language switcher
   Language: 'Jazyk',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format'
+  'Please enter numbers only': 'Zadejte prosím pouze číslice',
+  'Please enter letters only (A–Z)': 'Zadejte prosím pouze písmena (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Zadejte prosím pouze písmena a číslice (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Zadejte prosím platnou IP adresu',
+  'Please enter a valid IPv4 address': 'Zadejte prosím platnou IPv4 adresu',
+  'Please enter a valid IPv6 address': 'Zadejte prosím platnou IPv6 adresu',
+  'Please enter a valid domain name': 'Zadejte prosím platný název domény',
+  'Please enter a valid UUID': 'Zadejte prosím platné UUID',
+  'The value does not match the required format': 'Hodnota neodpovídá požadovanému formátu'
 }

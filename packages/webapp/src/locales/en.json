@@ -1807,21 +1807,21 @@
           "validation": "Validation",
           "pattern": "Regex pattern",
           "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "JavaScript regex without surrounding slashes; use ^ and $ to match the whole value",
           "invalidRegex": "Invalid regular expression",
+          "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
           "errorMessage": "Custom error message",
           "errorMessagePlaceholder": "Optional error message",
           "rules": {
             "none": "None",
+            "numeric": "Numbers only",
+            "alpha": "Letters only (A–Z)",
+            "alphanumeric": "Letters and numbers (A–Z, 0–9)",
             "ip": "IP address",
             "ipv4": "IPv4 address",
             "ipv6": "IPv6 address",
             "fqdn": "Domain name",
             "uuid": "UUID",
-            "alpha": "Letters only",
-            "alphanumeric": "Letters and numbers",
-            "numeric": "Numbers only",
-            "hexadecimal": "Hexadecimal",
-            "json": "JSON",
             "regex": "Custom regex"
           }
         }

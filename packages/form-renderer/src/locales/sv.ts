@@ -326,15 +326,14 @@ export default {
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
   Language: 'Språk',
-  'Please enter a valid IP address': 'Please enter a valid IP address',
-  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
-  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
-  'Please enter a valid domain name': 'Please enter a valid domain name',
-  'Please enter a valid UUID': 'Please enter a valid UUID',
-  'Please enter letters only': 'Please enter letters only',
-  'Please enter letters and numbers only': 'Please enter letters and numbers only',
-  'Please enter numbers only': 'Please enter numbers only',
-  'Please enter a valid hexadecimal value': 'Please enter a valid hexadecimal value',
-  'Please enter valid JSON': 'Please enter valid JSON',
-  'The value does not match the required format': 'The value does not match the required format'
+  'Please enter numbers only': 'Ange endast siffror',
+  'Please enter letters only (A–Z)': 'Ange endast bokstäver (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Ange endast bokstäver och siffror (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Ange en giltig IP-adress',
+  'Please enter a valid IPv4 address': 'Ange en giltig IPv4-adress',
+  'Please enter a valid IPv6 address': 'Ange en giltig IPv6-adress',
+  'Please enter a valid domain name': 'Ange ett giltigt domännamn',
+  'Please enter a valid UUID': 'Ange ett giltigt UUID',
+  'The value does not match the required format': 'Värdet matchar inte det format som krävs'
 }
