@@ -2,7 +2,7 @@ import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Form, FormGuard, User } from '@decorator'
 import { TranslateFormInput, UpdateFormTranslationsInput } from '@graphql'
-import { getFormTranslationSource } from '@heyform-inc/answer-utils'
+import { MAX_PLACEHOLDER_LENGTH, getFormTranslationSource } from '@heyform-inc/answer-utils'
 import { FormModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AIModelService, FormService } from '@service'
@@ -19,6 +19,11 @@ import {
 
 const MAX_RICH_TEXT_LENGTH = 20_000
 const MAX_TEXT_LENGTH = 2_000
+
+function maxTranslationLength(key: string) {
+  if (key === 'placeholder') return MAX_PLACEHOLDER_LENGTH
+  return isRichTranslationKey(key) ? MAX_RICH_TEXT_LENGTH : MAX_TEXT_LENGTH
+}
 
 function assertFormLanguage(form: FormModel, language: string) {
   if (!getTranslationTargetLanguages(form.settings).includes(language)) {
@@ -49,13 +54,12 @@ export class FormTranslationsResolver {
     const strings: TranslatedString[] = input.translations.map(
       ({ fieldId, key, itemId, value }) => {
         const text = getTranslationSourceText(source, fieldId, key, itemId ?? undefined)
-        const maxLength = isRichTranslationKey(key) ? MAX_RICH_TEXT_LENGTH : MAX_TEXT_LENGTH
 
         if (text === undefined) {
           throw new BadRequestException(`The form has no text ${fieldId}.${key} to translate`)
         }
 
-        if (value && value.length > maxLength) {
+        if (value && value.length > maxTranslationLength(key)) {
           throw new BadRequestException(`The translation of ${fieldId}.${key} is too long`)
         }
 
