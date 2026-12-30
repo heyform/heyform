@@ -736,6 +736,8 @@
       "rename_form": "重新命名表單",
       "duplicate_form": "複製表單",
       "move_form": "移動表單",
+      "update_form_drafts": "編輯題目",
+      "publish_form": "發佈表單",
       "unpublish_form": "取消發佈表單",
       "set_form_availability": "開啟或關閉表單",
       "update_form_settings": "變更表單設定",

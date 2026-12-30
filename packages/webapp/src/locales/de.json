@@ -736,6 +736,8 @@
       "rename_form": "Formular umbenennen",
       "duplicate_form": "Formular duplizieren",
       "move_form": "Formular verschieben",
+      "update_form_drafts": "Fragen bearbeiten",
+      "publish_form": "Formular veröffentlichen",
       "unpublish_form": "Veröffentlichung eines Formulars aufheben",
       "set_form_availability": "Formular öffnen oder schließen",
       "update_form_settings": "Formulareinstellungen ändern",

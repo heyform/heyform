@@ -736,6 +736,8 @@
       "rename_form": "フォーム名を変更",
       "duplicate_form": "フォームを複製",
       "move_form": "フォームを移動",
+      "update_form_drafts": "質問を編集",
+      "publish_form": "フォームを公開",
       "unpublish_form": "フォームを非公開にする",
       "set_form_availability": "フォームの受付を開始または停止",
       "update_form_settings": "フォームの設定を変更",

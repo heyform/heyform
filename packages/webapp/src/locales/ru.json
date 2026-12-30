@@ -735,6 +735,8 @@
       "rename_form": "Переименовать форму",
       "duplicate_form": "Дублировать форму",
       "move_form": "Переместить форму",
+      "update_form_drafts": "Изменить вопросы",
+      "publish_form": "Опубликовать форму",
       "unpublish_form": "Снять форму с публикации",
       "set_form_availability": "Открыть или закрыть форму",
       "update_form_settings": "Изменить настройки формы",

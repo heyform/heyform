@@ -591,8 +591,9 @@ function asksBeforeChanges() {
     ['create_project', 'create_form', 'duplicate_form', 'restore_form']
   )
   const names = AGENT_TOOLS.map(tool => tool.name)
-  for (const name of ['list_workspaces', 'update_form_drafts', 'publish_form'])
-    assert.ok(!names.includes(name))
+  assert.ok(!names.includes('list_workspaces'))
+  for (const name of ['update_form_drafts', 'publish_form', 'trash_form'])
+    assert.ok(names.includes(name) && needsApproval(AGENT_TOOLS.find(tool => tool.name === name)!))
 }
 
 async function needsAChosenModel() {

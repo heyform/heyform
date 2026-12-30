@@ -12,9 +12,8 @@ import { API_TOOLS, ApiTool } from '../rest-api/tools'
 
 const logger = new Logger('AgentTools')
 
-// A chat stays in its workspace. Questions are edited in the builder, not as whole drafts
-// passed through the model.
-const EXCLUDED = new Set(['list_workspaces', 'update_form_drafts', 'publish_form'])
+// A chat stays in its workspace.
+const EXCLUDED = new Set(['list_workspaces'])
 
 const MAX_OUTPUT_LENGTH = 60_000
 const MAX_ADDITIONS = 10

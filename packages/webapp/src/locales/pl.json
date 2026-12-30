@@ -736,6 +736,8 @@
       "rename_form": "Zmień nazwę formularza",
       "duplicate_form": "Zduplikuj formularz",
       "move_form": "Przenieś formularz",
+      "update_form_drafts": "Edytuj pytania",
+      "publish_form": "Opublikuj formularz",
       "unpublish_form": "Cofnij publikację formularza",
       "set_form_availability": "Otwórz lub zamknij formularz",
       "update_form_settings": "Zmień ustawienia formularza",

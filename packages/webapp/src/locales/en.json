@@ -735,6 +735,8 @@
       "rename_form": "Rename a form",
       "duplicate_form": "Duplicate a form",
       "move_form": "Move a form",
+      "update_form_drafts": "Edit questions",
+      "publish_form": "Publish a form",
       "unpublish_form": "Unpublish a form",
       "set_form_availability": "Open or close a form",
       "update_form_settings": "Change form settings",
