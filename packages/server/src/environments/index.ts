@@ -25,7 +25,7 @@ for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) {
 
 export const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim()
 export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL?.trim()
-export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL?.trim() || 'gpt-3.5-turbo-0125'
+export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL?.trim() || 'gpt-6-luna'
 
 // App serve
 export const APP_LISTEN_PORT: number = +process.env.APP_LISTEN_PORT || 9157

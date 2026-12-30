@@ -20,7 +20,7 @@ const { AI_PROVIDERS, openAIEfforts, jsonTemperature } = require('../src/service
 const env = require('@environments')
 assert.equal(env.OPENAI_BASE_URL, undefined)
 assert.equal(process.env.ANTHROPIC_BASE_URL, undefined)
-assert.equal(env.OPENAI_GPT_MODEL, 'gpt-3.5-turbo-0125')
+assert.equal(env.OPENAI_GPT_MODEL, 'gpt-6-luna')
 // The AI SDK reads this one by itself. A workspace's key must never go there.
 process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 
@@ -608,7 +608,8 @@ async function testLegacyTranslations() {
       assert.equal(requests[0].url, `${baseURL || 'https://api.openai.com/v1'}/chat/completions`)
       assert.equal(requests[0].headers.get('authorization'), 'Bearer legacy-key')
       assert.equal(requests[0].body.model, modelId)
-      assert.equal(jsonTemperature(model), 0)
+      // The default is a reasoning model, which rejects a temperature
+      assert.equal(jsonTemperature(model), undefined)
     }
     mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
     await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
