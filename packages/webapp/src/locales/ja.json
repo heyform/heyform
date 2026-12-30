@@ -633,6 +633,37 @@
       "emptyState": "結果が見つかりませんでした。"
     }
   },
+  "aiErrors": {
+    "unknownProvider": "不明な AI プロバイダーです",
+    "unreadableKey": "保存した AI プロバイダーのキーを読み取れません。再入力してください。",
+    "invalidBaseUrl": "有効なベース URL を入力してください",
+    "chooseModel": "先にワークスペースの設定で AI モデルを選択してください",
+    "modelUnavailable": "このモデルは利用できなくなりました。別のモデルを選択してください。",
+    "noUsableModels": "このキーで HeyForm が利用できるモデルはありません",
+    "connectProvider": "先にこの AI プロバイダーに接続してください",
+    "noModelList": "このアドレスにはモデル一覧がありません",
+    "providerUnavailable": "現在このプロバイダーに接続できません",
+    "chatNotFound": "チャットが見つかりません",
+    "noReply": "再生成する返信がありません",
+    "replyChanged": "この返信では変更が行われたため、再生成できません",
+    "invalidApprovals": "承認内容が無効です",
+    "noPendingChange": "承認待ちの変更はありません",
+    "chatFull": "このチャットは上限に達しました。新しいチャットを開始してください。",
+    "projectNotFound": "プロジェクトが見つかりません",
+    "providerStatus": "プロバイダーがステータスコード {{status}} を返しました",
+    "messageLength": "メッセージは 1～{{max}} 文字で入力してください",
+    "modelFailed": "モデルのテストに失敗しました：{{reason}}",
+    "modelError": "{{model}} がエラーを返しました：{{reason}}",
+    "retryModel": "{{model}} がエラーを返しました。もう一度試すか、別のモデルを選択してください。",
+    "settingsForbidden": "ワークスペースの設定を変更する権限がありません",
+    "toolsUnsupported": "このモデルはツールの呼び出しに対応していません",
+    "outcomeUnknown": "結果が不明です。この変更を繰り返さないでください。",
+    "replyLimit": "この返信は上限に達しました。続けるには新しいメッセージを送信してください。",
+    "alreadyAttempted": "この変更はすでに実行を試みました",
+    "additionLimit": "返信ごとに追加できる上限の 10 件に達しました。これ以上追加できません。",
+    "questionNotFound": "質問が見つかりません",
+    "reenterKey": "アドレスが変わったため、API キーをもう一度入力してください"
+  },
   "agent": {
     "title": "エージェント",
     "newChat": "新しいチャット",
@@ -794,6 +825,10 @@
       }
     },
     "aiModels": {
+      "legacyNotice": "ここで翻訳用のモデルを選択するまでは、このサーバーの OpenAI キー（OPENAI_API_KEY）が翻訳に使われます。ワークスペースの設定に切り替えるには、プロバイダーに接続してモデルを選択してください。",
+      "server": "サーバー",
+      "keepKey": "空欄のままにすると現在のキーを保持します",
+      "removeKey": "キーを削除",
       "title": "AI エージェント",
       "description": "ご自身のキーで AI プロバイダーを接続し、このワークスペースの AI 機能で使うモデルを選択してください。AI 機能が扱う内容はプロバイダーに送信されます。",
       "defaultModels": "デフォルトモデル",
@@ -805,10 +840,6 @@
         "agent": {
           "title": "エージェント",
           "description": "フォームや結果に関する質問に答え、変更も行います"
-        },
-        "forms": {
-          "title": "フォームの作成",
-          "description": "説明をもとに質問、ロジック、テーマを作成します"
         },
         "translations": {
           "title": "翻訳",
@@ -1009,19 +1040,7 @@
         "headline": "テンプレートを選択する",
         "subHeadline": "手作りのテンプレートから選んで、すぐに開始できます"
       },
-      "ai": {
-        "headline": "AI で作成する",
-        "subHeadline": "数秒で AI によってカスタム質問を生成します"
-      },
       "defaultName": "無題"
-    },
-    "chat": {
-      "title": "HeyForm AI アシスタント",
-      "welcome": "HeyFormのAIアシスタントへようこそ！これは最先端のAI技術によって支えられた革新的な機能で、フォームの質問やロジックを作成するのに役立ちます。",
-      "compose": "何でも聞いてください...",
-      "fieldsUpdated": "フォームの質問が更新されました。",
-      "logicUpdated": "フォームのロジックが更新されました。",
-      "themeUpdated": "フォームのテーマが更新されました。"
     },
     "rename": {
       "headline": "このフォームの名前を変更する",
@@ -1503,7 +1522,7 @@
         },
         "translations": {
           "headline": "翻訳",
-          "subHeadline": "<a>OpenAI ChatGPT</a> を使用してフォームの質問を自動的に選択した言語に翻訳します。",
+          "subHeadline": "このワークスペースで選択した AI モデルを使って、フォームの質問を指定した言語に自動翻訳します。",
           "placeholder": "言語を選択"
         },
         "languageSwitcher": {
@@ -1919,24 +1938,6 @@
         "その他"
       ],
       "use": "このテンプレートを使用する"
-    },
-    "ai": {
-      "topic": {
-        "label": "何を作成したいですか？",
-        "description": "作成したいフォームについて、できるだけ詳しくご提供ください。",
-        "ideasForYou": "あなたへのアイデア",
-        "examples": [
-          "候補者の詳細と履歴書を収集するための求人応募フォームを作成します。",
-          "製品品質と顧客サービスを評価するための顧客満足度調査。",
-          "参加者情報を収集するためのイベント登録フォームが欲しいです。"
-        ],
-        "required": "このフィールドは空にすることはできません"
-      },
-      "reference": {
-        "label": "参考（任意）",
-        "description": "参考を提供した後、AIは指定された範囲内で質問と選択肢を生成します。"
-      },
-      "submit": "質問を生成"
     },
     "customReport": {
       "title": "カスタムレポート",

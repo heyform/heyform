@@ -114,16 +114,18 @@ test(
 )
 
 test(
-  'the agent sends the owner to the AI models until one is chosen',
+  'the agent opens Add provider for an owner without a provider',
   { tag: ['@route:AgentRoute'] },
   async ({ ownerPage: page, survey }) => {
     await page.goto(survey.workspacePath)
     await page.getByRole('link', { name: 'Agent', exact: true }).click()
     await expect(page).toHaveURL(/\/agent\/?$/)
     await expect(page.getByRole('heading', { name: 'The agent needs an AI model' })).toBeVisible()
-    await page.getByRole('button', { name: 'Choose model' }).click()
+    await page.getByRole('button', { name: 'Add provider' }).click()
     await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
-    await expect(page.getByRole('heading', { name: 'Providers' })).toBeVisible()
+    await expect(
+      page.getByRole('dialog').getByRole('heading', { name: 'Add provider' })
+    ).toBeVisible()
   }
 )
 

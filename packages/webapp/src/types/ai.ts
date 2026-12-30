@@ -5,6 +5,7 @@ export interface AIProviderType {
   keyUrl?: string
   needsBaseUrl: boolean
   connected: boolean
+  hasApiKey: boolean
   baseUrl?: string
 }
 
@@ -20,6 +21,7 @@ export interface AIModelChoiceType {
 export interface AISettingsType {
   providers: AIProviderType[]
   models: AIModelChoiceType[]
+  legacyModel?: { name: string; features: string[] } | null
 }
 
 export interface AIProviderModelsType {

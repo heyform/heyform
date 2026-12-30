@@ -5,6 +5,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 
 import { AISettingsService } from '../src/services'
+import { translateAIError } from '../src/utils/ai-errors'
 
 import i18n from '../src/i18n'
 import AIAgentSettings from '../src/pages/workspace/AIAgentSettings'
@@ -22,6 +23,7 @@ const provider = (id: string, name: string, values: Partial<AIProviderType> = {}
   keyUrl: `https://${id}.example/keys`,
   needsBaseUrl: false,
   connected: false,
+  hasApiKey: false,
   ...values
 })
 
@@ -42,7 +44,11 @@ beforeEach(async () => {
     provider('openai', 'OpenAI'),
     provider('custom', 'OpenAI-compatible', { needsBaseUrl: true, keyUrl: undefined })
   ]
-  models = [{ feature: 'agent' }, { feature: 'forms' }, { feature: 'translations' }]
+  models = [{ feature: 'agent' }, { feature: 'translations' }]
+  vi.spyOn(AISettingsService, 'get').mockImplementation(async () => ({
+    providers: structuredClone(providers),
+    models: structuredClone(models)
+  }))
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
@@ -55,10 +61,6 @@ afterEach(async () => {
 })
 
 async function render(page: 'providers' | 'default-models' = 'default-models', state?: object) {
-  vi.spyOn(AISettingsService, 'get').mockImplementation(async () => ({
-    providers: structuredClone(providers),
-    models: structuredClone(models)
-  }))
   const path = '/workspace/:workspaceId/settings/ai-agent'
   await act(async () =>
     root.render(
@@ -87,7 +89,9 @@ const row = (label: string) =>
 const labelled = (start: string) =>
   document.querySelector<HTMLElement>(`button[aria-label^="${start}"]`)!
 const click = (element: Element) =>
-  act(async () => element.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+  act(async () =>
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))
+  )
 
 async function fill(name: string, value: string) {
   const input = document.querySelector<HTMLInputElement>(`[role=dialog] input#${name}`)!
@@ -144,7 +148,7 @@ test('connects the first provider and goes on to choosing a model for each featu
   expect(select).toHaveBeenLastCalledWith('team', 'agent', 'openai', 'gpt-6-luna')
   expect(document.querySelector('[cmdk-item]')).toBeNull()
   expect(row('Agent').textContent).toContain('GPT-6 Luna')
-  expect(row('Creating forms').textContent).toContain('Choose model')
+  expect(row('Translations').textContent).toContain('Choose model')
   await click(button('Done'))
   expect(document.querySelector('[role=dialog]')).toBeNull()
 
@@ -179,6 +183,7 @@ test('shows a provider whose models fail to load next to the others', async () =
   await click(menu.find(item => item.textContent === 'Mistral')!)
   expect(document.querySelectorAll('[cmdk-item]')).toHaveLength(0)
   expect(text()).toContain('Invalid API Key')
+  expect(text()).not.toContain('No models found')
 })
 
 test('each feature has a model of its own', async () => {
@@ -199,7 +204,7 @@ test('each feature has a model of its own', async () => {
     }
   ])
   const select = vi.spyOn(AISettingsService, 'select').mockImplementation(async () => {
-    models[2] = {
+    models[1] = {
       feature: 'translations',
       provider: 'openai',
       modelId: 'gpt-6.2-sol',
@@ -246,10 +251,10 @@ test('says who made a model, and tells models with the same name apart', async (
 
 test('every feature waits for a model until one is chosen', async () => {
   providers[0].connected = true
-  models = [{ feature: 'agent' }, { feature: 'forms' }, { feature: 'translations' }]
+  models = [{ feature: 'agent' }, { feature: 'translations' }]
   await render()
   expect(row('Agent').textContent).toContain('Choose model')
-  expect(row('Creating forms').textContent).toContain('Choose model')
+  expect(row('Translations').textContent).toContain('Choose model')
 })
 
 test('a connected provider lists its models, or why it gave none', async () => {
@@ -367,4 +372,109 @@ test('coming from the agent, adding a provider starts right away', async () => {
   await render('providers', { addProvider: true })
   expect(document.querySelector('[role=dialog]')!.textContent).toContain('Add provider')
   expect(document.querySelector('[role=dialog] input#apiKey')).not.toBeNull()
+})
+
+test('the server model covers translations only and still prompts for a workspace model', async () => {
+  providers[0].connected = true
+  models[0] = { feature: 'agent', provider: 'openai', modelId: 'gpt', modelName: 'Workspace GPT' }
+  const legacyModel = { name: 'Server GPT', features: ['translations'] }
+  vi.mocked(AISettingsService.get).mockResolvedValue({ providers, models, legacyModel })
+  vi.spyOn(AISettingsService, 'models').mockResolvedValue([])
+  await render('providers')
+  expect(container.textContent).toContain('OPENAI_API_KEY')
+  expect(document.querySelector('[role=dialog]')!.textContent).toContain('Choose models')
+  expect(row('Translations').querySelector('button')!.getAttribute('aria-label')).toBe(
+    'Translations: Server GPT (Server)'
+  )
+  expect(row('Agent').textContent).not.toContain('Server')
+  await click(button('Done'))
+  await click(link('Default models'))
+  expect(container.textContent).toContain('OPENAI_API_KEY')
+  expect(row('Translations').textContent).toContain('Server GPT')
+  expect(row('Translations').textContent).not.toContain('Choose model')
+  models[1] = { ...models[0], feature: 'translations' }
+  await click(link('Providers'))
+  await click(link('Default models'))
+  expect(row('Translations').textContent).toContain('Workspace GPT')
+  expect(row('Translations').textContent).not.toContain('Server')
+})
+
+test('settings can be retried after a failed request', async () => {
+  vi.mocked(AISettingsService.get).mockRejectedValueOnce(new Error('Network offline'))
+  await render('providers')
+  expect(text()).toContain('Network offline')
+  expect(button('Add provider')).toBeUndefined()
+  await click(button('Retry'))
+  expect(button('Add provider')).toBeTruthy()
+})
+
+test('a failed model list offers a retry instead of empty results', async () => {
+  providers[0].connected = true
+  vi.spyOn(AISettingsService, 'models')
+    .mockRejectedValueOnce(new Error('Network offline'))
+    .mockResolvedValue([])
+  await render()
+  await click(row('Agent').querySelector('button')!)
+  expect(text()).toContain('Network offline')
+  expect(text()).not.toContain('No models found')
+  await click(button('Retry'))
+  expect(text()).not.toContain('Network offline')
+  expect(text()).toContain('No models found')
+})
+
+async function editProvider(index: number) {
+  const current = providers[index]
+  Object.assign(current, { connected: true, hasApiKey: true })
+  providers = [current]
+  vi.spyOn(AISettingsService, 'models').mockResolvedValue([])
+  await render('providers', { withinAIAgent: true })
+  await act(async () =>
+    document
+      .querySelector('button[aria-label$=" options"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  )
+  await click(
+    [...document.querySelectorAll('[role=menuitem]')].find(item => item.textContent === 'Edit')!
+  )
+  expect(document.querySelector('input#apiKey')?.getAttribute('placeholder')).toBe(
+    'Leave empty to keep the current key'
+  )
+}
+
+test('a provider with a saved key can be edited without entering it again', async () => {
+  const connect = vi.spyOn(AISettingsService, 'connect').mockResolvedValue(true as any)
+  await editProvider(0)
+  expect(document.querySelector('[role=checkbox]')).toBeNull()
+  await submit()
+  expect(connect).toHaveBeenCalledWith('team', 'openai', { apiKey: undefined })
+})
+
+test('removing a custom key is explicit and ignores any replacement key', async () => {
+  const connect = vi.spyOn(AISettingsService, 'connect').mockResolvedValue(true as any)
+  const baseUrl = 'https://example.org/v1'
+  providers[1].baseUrl = baseUrl
+  await editProvider(1)
+  await fill('apiKey', 'replacement')
+  await click(document.querySelector('[role=checkbox]')!)
+  expect(document.querySelector<HTMLInputElement>('input#apiKey')!.disabled).toBe(true)
+  await submit()
+  expect(connect).toHaveBeenCalledWith('team', 'custom', { baseUrl, clearApiKey: true })
+})
+
+test('known AI errors are localized without losing provider details', async () => {
+  await i18n.changeLanguage('zh-cn')
+  expect(translateAIError("This provider can't be reached right now")).toBe('暂时无法连接此服务商')
+  expect(translateAIError('This chat is full. Please start a new one.')).toBe(
+    '此对话已满，请新建对话。'
+  )
+  expect(translateAIError("This model didn't work: The provider answered with status 429")).toBe(
+    '模型测试失败：服务商返回了状态码 429'
+  )
+  expect(translateAIError('Messages must be 1-10000 characters')).toBe(
+    '消息长度须为 1 至 10000 个字符'
+  )
+  expect(translateAIError('GPT returned an error: quota exceeded')).toBe(
+    'GPT 返回错误：quota exceeded'
+  )
+  expect(translateAIError('unrecognized provider message')).toBe('unrecognized provider message')
 })

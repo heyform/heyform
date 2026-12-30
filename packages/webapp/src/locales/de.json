@@ -633,6 +633,37 @@
       "emptyState": "Keine Ergebnisse gefunden."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Unbekannter KI-Anbieter",
+    "unreadableKey": "Der gespeicherte Schlüssel des KI-Anbieters ist nicht lesbar. Geben Sie ihn erneut ein.",
+    "invalidBaseUrl": "Geben Sie eine gültige Basis-URL ein",
+    "chooseModel": "Wählen Sie zuerst ein KI-Modell in den Einstellungen des Arbeitsbereichs aus",
+    "modelUnavailable": "Dieses Modell ist nicht mehr verfügbar. Wählen Sie ein anderes aus.",
+    "noUsableModels": "Mit diesem Schlüssel sind keine für HeyForm geeigneten Modelle verfügbar",
+    "connectProvider": "Verbinden Sie zuerst diesen KI-Anbieter",
+    "noModelList": "Unter dieser Adresse ist keine Modellliste verfügbar",
+    "providerUnavailable": "Dieser Anbieter ist derzeit nicht erreichbar",
+    "chatNotFound": "Chat nicht gefunden",
+    "noReply": "Es gibt keine Antwort zum erneuten Generieren",
+    "replyChanged": "Diese Antwort hat Änderungen vorgenommen und kann daher nicht erneut generiert werden",
+    "invalidApprovals": "Ungültige Genehmigungen",
+    "noPendingChange": "Keine Änderung wartet auf Genehmigung",
+    "chatFull": "Dieser Chat ist voll. Starten Sie einen neuen Chat.",
+    "projectNotFound": "Projekt nicht gefunden",
+    "providerStatus": "Der Anbieter hat den Statuscode {{status}} zurückgegeben",
+    "messageLength": "Nachrichten müssen zwischen 1 und {{max}} Zeichen lang sein",
+    "modelFailed": "Modelltest fehlgeschlagen: {{reason}}",
+    "modelError": "{{model}} hat einen Fehler zurückgegeben: {{reason}}",
+    "retryModel": "{{model}} hat einen Fehler zurückgegeben. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
+    "settingsForbidden": "Sie haben keine Berechtigung, die Einstellungen des Arbeitsbereichs zu ändern",
+    "toolsUnsupported": "Dieses Modell unterstützt keine Werkzeugaufrufe",
+    "outcomeUnknown": "Ergebnis unbekannt. Diese Änderung nicht wiederholen.",
+    "replyLimit": "Diese Antwort hat ihr Limit erreicht. Senden Sie eine neue Nachricht, um fortzufahren.",
+    "alreadyAttempted": "Diese Änderung wurde bereits versucht",
+    "additionLimit": "Das Limit von 10 neuen Einträgen pro Antwort ist erreicht. Es können keine weiteren hinzugefügt werden.",
+    "questionNotFound": "Frage nicht gefunden",
+    "reenterKey": "Für die neue Adresse muss der API-Schlüssel erneut eingegeben werden"
+  },
   "agent": {
     "title": "Agent",
     "newChat": "Neuer Chat",
@@ -794,6 +825,10 @@
       }
     },
     "aiModels": {
+      "legacyNotice": "Bis Sie hier ein Modell für Übersetzungen auswählen, verwenden diese den OpenAI-Schlüssel des Servers (OPENAI_API_KEY). Verbinden Sie einen Anbieter und wählen Sie ein Modell aus, um die Einstellungen des Arbeitsbereichs zu verwenden.",
+      "server": "Server",
+      "keepKey": "Leer lassen, um den aktuellen Schlüssel zu behalten",
+      "removeKey": "Schlüssel entfernen",
       "title": "KI-Agent",
       "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
       "defaultModels": "Standardmodelle",
@@ -805,10 +840,6 @@
         "agent": {
           "title": "Agent",
           "description": "Beantwortet Fragen zu Formularen und Ergebnissen und nimmt Änderungen vor"
-        },
-        "forms": {
-          "title": "Formulare erstellen",
-          "description": "Erstellt Fragen, Logik und Designs anhand einer Beschreibung"
         },
         "translations": {
           "title": "Übersetzungen",
@@ -1009,19 +1040,7 @@
         "headline": "Wählen Sie eine Vorlage aus",
         "subHeadline": "Wählen Sie aus handgefertigten Vorlagen, um sofort loszulegen"
       },
-      "ai": {
-        "headline": "Mit KI erstellen",
-        "subHeadline": "Generieren Sie benutzerdefinierte Fragen mit KI in Sekunden"
-      },
       "defaultName": "Unbenannt"
-    },
-    "chat": {
-      "title": "HeyForm KI-Assistent",
-      "welcome": "Willkommen beim HeyForm KI-Assistenten! Dies ist eine innovative Funktion, die von modernster KI-Technologie unterstützt wird und Ihnen hilft, Formularfragen und -logiken zu erstellen.",
-      "compose": "Fragen Sie mich alles...",
-      "fieldsUpdated": "Die Fragen Ihres Formulars wurden aktualisiert.",
-      "logicUpdated": "Die Logik Ihres Formulars wurde aktualisiert.",
-      "themeUpdated": "Das Thema Ihres Formulars wurde aktualisiert."
     },
     "rename": {
       "headline": "Dieses Formular umbenennen",
@@ -1503,7 +1522,7 @@
         },
         "translations": {
           "headline": "Übersetzungen",
-          "subHeadline": "Übersetzen Sie automatisch die Fragen des Formulars in Ihre gewählten Sprachen mit <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Die Formularfragen werden mit dem für diesen Arbeitsbereich ausgewählten KI-Modell automatisch in die gewünschten Sprachen übersetzt.",
           "placeholder": "Sprachen auswählen"
         },
         "languageSwitcher": {
@@ -1919,24 +1938,6 @@
         "Sonstiges"
       ],
       "use": "Diese Vorlage verwenden"
-    },
-    "ai": {
-      "topic": {
-        "label": "Was möchten Sie erstellen?",
-        "description": "Bitte geben Sie so viele Details wie möglich zu dem Formular an, das Sie erstellen möchten.",
-        "ideasForYou": "Ideen für Sie",
-        "examples": [
-          "Erstellen Sie ein Bewerbungsformular, um Kandidatendetails und Lebensläufe zu sammeln.",
-          "Kundenzufriedenheitsumfrage zur Bewertung der Produktqualität und des Kundenservice.",
-          "Geben Sie mir ein Anmeldeformular für Veranstaltungen, um Teilnehmerinformationen zu sammeln."
-        ],
-        "required": "Dieses Feld darf nicht leer sein"
-      },
-      "reference": {
-        "label": "Referenz (optional)",
-        "description": "Nach Angabe der Referenz wird die KI Fragen und Optionen ausschließlich im durch die Referenz festgelegten Rahmen generieren."
-      },
-      "submit": "Fragen generieren"
     },
     "customReport": {
       "chart": "Diagramm",

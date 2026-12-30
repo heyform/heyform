@@ -557,9 +557,11 @@ test('counts the submissions that are waiting', async () => {
   await act(async () => root.render(<IntegrationWaitingCount count={0} />))
   expect(container.textContent).toBe('')
 
-  await i18n.changeLanguage('zh-cn')
-  await act(async () => root.render(<IntegrationWaitingCount count={3} />))
-  expect(container.textContent).toBe('3 条提交等待发送。')
+  await act(async () => {
+    await i18n.changeLanguage('zh-cn')
+    root.render(<IntegrationWaitingCount count={3} />)
+  })
+  expect(container.textContent).toBe('3 条提交记录等待发送。')
 })
 
 // --- loaded options and conditional settings ---------------------------------

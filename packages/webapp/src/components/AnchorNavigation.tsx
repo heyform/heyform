@@ -64,7 +64,7 @@ export const AnchorNavigation: FC<AnchorNavigationProps> = ({ className, menus }
 
     return () => {
       window.removeEventListener('hashchange', handleHashChange)
-      window.addEventListener('scroll', handleScroll)
+      window.removeEventListener('scroll', handleScroll)
     }
   }, [])
 

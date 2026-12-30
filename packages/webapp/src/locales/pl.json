@@ -633,6 +633,37 @@
       "emptyState": "Nie znaleziono wyników."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Nieznany dostawca AI",
+    "unreadableKey": "Nie można odczytać zapisanego klucza dostawcy AI. Wprowadź go ponownie.",
+    "invalidBaseUrl": "Podaj prawidłowy bazowy adres URL",
+    "chooseModel": "Najpierw wybierz model AI w ustawieniach obszaru roboczego",
+    "modelUnavailable": "Ten model nie jest już dostępny. Wybierz inny.",
+    "noUsableModels": "Ten klucz nie zapewnia dostępu do żadnego modelu obsługiwanego przez HeyForm",
+    "connectProvider": "Najpierw połącz tego dostawcę AI",
+    "noModelList": "Pod tym adresem nie ma listy modeli",
+    "providerUnavailable": "Nie można teraz połączyć się z tym dostawcą",
+    "chatNotFound": "Nie znaleziono czatu",
+    "noReply": "Brak odpowiedzi do ponownego wygenerowania",
+    "replyChanged": "Ta odpowiedź wprowadziła zmiany, więc nie można jej wygenerować ponownie",
+    "invalidApprovals": "Nieprawidłowe zatwierdzenia",
+    "noPendingChange": "Żadna zmiana nie czeka na zatwierdzenie",
+    "chatFull": "Ten czat jest pełny. Rozpocznij nowy.",
+    "projectNotFound": "Nie znaleziono projektu",
+    "providerStatus": "Dostawca zwrócił kod stanu {{status}}",
+    "messageLength": "Wiadomości muszą mieć od 1 do {{max}} znaków",
+    "modelFailed": "Model nie zadziałał: {{reason}}",
+    "modelError": "Model {{model}} zwrócił błąd: {{reason}}",
+    "retryModel": "Model {{model}} zwrócił błąd. Spróbuj ponownie lub wybierz inny model.",
+    "settingsForbidden": "Nie masz uprawnień do zmiany ustawień obszaru roboczego",
+    "toolsUnsupported": "Ten model nie obsługuje wywołań narzędzi",
+    "outcomeUnknown": "Wynik jest nieznany. Nie powtarzaj tej zmiany.",
+    "replyLimit": "Ta odpowiedź osiągnęła limit. Wyślij nową wiadomość, aby kontynuować.",
+    "alreadyAttempted": "Podjęto już próbę wprowadzenia tej zmiany",
+    "additionLimit": "Osiągnięto limit 10 nowych elementów na odpowiedź. Nie dodawaj kolejnych elementów.",
+    "questionNotFound": "Nie znaleziono pytania",
+    "reenterKey": "Wpisz ponownie klucz API dla nowego adresu"
+  },
   "agent": {
     "title": "Agent",
     "newChat": "Nowy czat",
@@ -796,6 +827,10 @@
       }
     },
     "aiModels": {
+      "legacyNotice": "Dopóki nie wybierzesz tutaj modelu do tłumaczeń, funkcja Tłumaczenia korzysta z klucza OpenAI serwera (OPENAI_API_KEY). Połącz dostawcę i wybierz model, aby korzystać z ustawień obszaru roboczego.",
+      "server": "Serwer",
+      "keepKey": "Pozostaw puste, aby zachować obecny klucz",
+      "removeKey": "Usuń klucz",
       "title": "Agent AI",
       "description": "Połącz dostawcę AI własnym kluczem, a następnie wybierz model dla funkcji AI w tym miejscu pracy. Dostawca otrzymuje treści, na których działają te funkcje.",
       "defaultModels": "Domyślne modele",
@@ -807,10 +842,6 @@
         "agent": {
           "title": "Agent",
           "description": "Odpowiada na pytania o formularze i wyniki oraz wprowadza zmiany"
-        },
-        "forms": {
-          "title": "Tworzenie formularzy",
-          "description": "Tworzy pytania, logikę i motywy na podstawie opisu"
         },
         "translations": {
           "title": "Tłumaczenia",
@@ -1015,19 +1046,7 @@
         "headline": "Wybierz szablon",
         "subHeadline": "Wybierz spośród ręcznie wykonanych szablonów, aby rozpocząć natychmiast"
       },
-      "ai": {
-        "headline": "Twórz za pomocą AI",
-        "subHeadline": "Generuj niestandardowe pytania za pomocą AI w kilka sekund"
-      },
       "defaultName": "Bez tytułu"
-    },
-    "chat": {
-      "title": "HeyForm Asystent AI",
-      "welcome": "Witamy w HeyForm Asystent AI! To innowacyjna funkcja zasilana najnowocześniejszą technologią AI, zaprojektowana, aby pomóc Ci tworzyć pytania i logikę formularzy.",
-      "compose": "Zapytaj mnie o cokolwiek...",
-      "fieldsUpdated": "Pytania w Twoim formularzu zostały zaktualizowane.",
-      "logicUpdated": "Logika Twojego formularza została zaktualizowana.",
-      "themeUpdated": "Motyw Twojego formularza został zaktualizowany."
     },
     "rename": {
       "headline": "Zmień nazwę tego formularza",
@@ -1515,7 +1534,7 @@
         },
         "translations": {
           "headline": "Tłumaczenia",
-          "subHeadline": "Automatycznie tłumacz pytania formularza na wybrane języki za pomocą <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Automatycznie tłumacz pytania formularza na wybrane języki za pomocą modelu AI wybranego dla tego obszaru roboczego.",
           "placeholder": "Wybierz języki"
         },
         "languageSwitcher": {
@@ -1939,24 +1958,6 @@
         "Inne"
       ],
       "use": "Użyj tego szablonu"
-    },
-    "ai": {
-      "topic": {
-        "label": "Co chcesz stworzyć?",
-        "description": "Podaj jak najwięcej szczegółów dotyczących formularza, który chcesz utworzyć.",
-        "ideasForYou": "Pomysły dla Ciebie",
-        "examples": [
-          "Stwórz formularz aplikacyjny do pracy, aby zbierać dane kandydatów i CV.",
-          "Ankieta satysfakcji klienta w celu oceny jakości produktu i obsługi klienta.",
-          "Daj mi formularz rejestracji na wydarzenie, aby zebrać informacje o uczestnikach."
-        ],
-        "required": "To pole nie może być puste"
-      },
-      "reference": {
-        "label": "Referencja (opcjonalnie)",
-        "description": "Po podaniu Referencji, AI wygeneruje pytania i opcje ściśle w zakresie określonym przez Referencję."
-      },
-      "submit": "Generuj pytania"
     },
     "customReport": {
       "title": "Raport niestandardowy",

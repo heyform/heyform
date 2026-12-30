@@ -4,7 +4,6 @@ import {
   IconArrowUp,
   IconCpu,
   IconDots,
-  IconForms,
   IconLanguage,
   IconPlugConnected,
   IconPlus,
@@ -21,12 +20,14 @@ import { Link, useLocation } from 'react-router-dom'
 
 import { AISettingsService } from '@/services'
 import { cn, useParam } from '@/utils'
+import { rethrowAIError, translateAIError } from '@/utils/ai-errors'
 
 import {
   AIModelIcon,
   AIModelPicker,
   AIProviderIcon,
   Button,
+  Checkbox,
   Dropdown,
   EmptyState,
   Form,
@@ -38,13 +39,12 @@ import {
   useAlert
 } from '@/components'
 import { arrangeModels, useAIModelPreferences, useAIModelsStore, useCachedAIModels } from '@/store'
-import { AIModelChoiceType, AIProviderModelsType, AIProviderType } from '@/types'
+import { AIModelChoiceType, AIProviderModelsType, AIProviderType, AISettingsType } from '@/types'
 
 import { WorkspaceSettingsShell } from '../Settings'
 
 const FEATURE_ICONS: Record<string, typeof IconCpu> = {
   agent: IconSparkles,
-  forms: IconForms,
   translations: IconLanguage
 }
 
@@ -58,10 +58,12 @@ const ProviderForm: FC<{
   provider: AIProviderType
   children?: ReactNode
   onLoadingChange: (loading: boolean) => void
-  onConnect: () => void
+  onConnect: () => Promise<void>
 }> = ({ provider, children, onLoadingChange, onConnect }) => {
   const { t } = useTranslation()
   const { workspaceId } = useParam()
+
+  const [clearApiKey, setClearApiKey] = useState(false)
 
   return (
     <Form.Simple
@@ -69,8 +71,11 @@ const ProviderForm: FC<{
       initialValues={{ baseUrl: provider.baseUrl }}
       submitProps={{ size: 'md', className: 'min-w-24', label: t('settings.aiModels.connect') }}
       fetch={async ({ apiKey, baseUrl }) => {
-        await AISettingsService.connect(workspaceId, provider.id, { apiKey, baseUrl })
-        onConnect()
+        await AISettingsService.connect(workspaceId, provider.id, {
+          baseUrl,
+          ...(clearApiKey ? { clearApiKey: true } : { apiKey })
+        }).catch(rethrowAIError)
+        await onConnect().catch(rethrowAIError)
       }}
       onLoadingChange={onLoadingChange}
     >
@@ -94,17 +99,31 @@ const ProviderForm: FC<{
               {t('settings.aiModels.getKey', { provider: provider.name })}
             </a>
           ) : (
-            t('settings.aiModels.apiKeyOptional')
+            !provider.hasApiKey && t('settings.aiModels.apiKeyOptional')
           )
         }
         rules={
-          provider.needsBaseUrl
+          provider.needsBaseUrl || provider.hasApiKey
             ? []
             : [{ required: true, message: t('settings.aiModels.apiKeyRequired') }]
         }
       >
-        <Input type="password" dir="ltr" autoComplete="new-password" />
+        <Input
+          type="password"
+          dir="ltr"
+          autoComplete="new-password"
+          disabled={clearApiKey}
+          placeholder={
+            provider.hasApiKey && !clearApiKey ? t('settings.aiModels.keepKey') : undefined
+          }
+        />
       </Form.Item>
+      {provider.id === 'custom' && provider.hasApiKey && (
+        <label className="flex items-center gap-2 text-base/6 sm:text-sm/6">
+          <Checkbox value={clearApiKey} onChange={setClearApiKey} />
+          {t('settings.aiModels.removeKey')}
+        </label>
+      )}
     </Form.Simple>
   )
 }
@@ -124,7 +143,8 @@ const ModelPicker: FC<{
   const {
     data: groups = [],
     loading,
-    error
+    error,
+    refresh
   } = useCachedAIModels(workspaceId, 'settings', () => AISettingsService.models(workspaceId))
 
   async function handleSelect(provider: string, modelId: string) {
@@ -157,7 +177,14 @@ const ModelPicker: FC<{
             role="status"
             className={`px-5 pt-3 text-sm/6 ${trying ? 'text-secondary' : 'text-error break-words'}`}
           >
-            {trying ? t('settings.aiModels.trying') : failure || error?.message}
+            {trying
+              ? t('settings.aiModels.trying')
+              : translateAIError(failure || error?.message || '')}
+            {error && !trying && (
+              <Button.Link size="sm" onClick={refresh}>
+                {t('components.error.retry')}
+              </Button.Link>
+            )}
           </p>
         )
       }
@@ -171,15 +198,20 @@ const ModelPicker: FC<{
 // What the feature uses. Pressing it opens the list of models.
 const ModelRow: FC<{
   choice: AIModelChoiceType
+  legacyModel: AISettingsType['legacyModel']
   providers: AIProviderType[]
   onChange: () => Promise<unknown>
   // Without any, the list says to add one first
   onAddProvider?: () => void
-}> = ({ choice, providers, onChange, onAddProvider }) => {
+}> = ({ choice, legacyModel, providers, onChange, onAddProvider }) => {
   const { t } = useTranslation()
   const [isOpen, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
-  const { feature, modelId, modelName: name } = choice
+  const { feature, modelId } = choice
+  const server =
+    !modelId && legacyModel?.features.includes(feature) ? t('settings.aiModels.server') : undefined
+  const name = server ? legacyModel?.name : choice.modelName
+  const label = name ?? t('settings.aiModels.choose')
   const FeatureIcon = FEATURE_ICONS[feature] ?? IconCpu
   const title = t(`settings.aiModels.features.${feature}.title`)
 
@@ -200,12 +232,13 @@ const ModelRow: FC<{
           <button
             type="button"
             className="border-input hover:bg-accent-light data-[state=open]:bg-accent-light flex h-11 w-full shrink-0 items-center gap-2.5 rounded-lg border px-3 text-start text-base/6 sm:h-10 sm:w-64 sm:text-sm/6"
-            aria-label={`${title}: ${name ?? t('settings.aiModels.choose')}`}
+            aria-label={`${title}: ${label}${server ? ` (${server})` : ''}`}
           >
             {name && <AIModelIcon modelId={modelId ?? name} name={name} />}
             <span className={cn('min-w-0 flex-1 truncate', !name && 'text-secondary')} dir="auto">
-              {name ?? t('settings.aiModels.choose')}
+              {label}
             </span>
+            {server && <span className="text-secondary shrink-0 text-xs">{server}</span>}
             <IconSelector className="text-secondary h-4 w-4 shrink-0" />
           </button>
         </Popover.Trigger>
@@ -333,7 +366,9 @@ const ProviderDetail: FC<{
         </Dropdown>
       </div>
 
-      {models?.error && <p className="text-error mt-3 break-words">{models.error}</p>}
+      {models?.error && (
+        <p className="text-error mt-3 break-words">{translateAIError(models.error)}</p>
+      )}
 
       {loading && !models ? (
         <div className="mt-4 space-y-3" aria-hidden>
@@ -433,22 +468,25 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
   // Once per visit, not when going between the pages of the AI Agent settings
   const isPrompted = useRef(!!location.state?.withinAIAgent)
 
-  const { data, loading, refreshAsync } = useRequest(() => AISettingsService.get(workspaceId), {
-    refreshDeps: [workspaceId],
-    onSuccess: ({ providers, models }) => {
-      if (isPrompted.current) return
-      isPrompted.current = true
-      if (!providers.some(provider => provider.connected)) {
-        // From the agent, which needs a provider first
-        if (location.state?.addProvider) {
-          setConnecting(providers[0])
-          setDialog('add')
+  const { data, loading, error, refresh, refreshAsync } = useRequest(
+    () => AISettingsService.get(workspaceId),
+    {
+      refreshDeps: [workspaceId],
+      onSuccess: ({ providers, models }) => {
+        if (isPrompted.current) return
+        isPrompted.current = true
+        if (!providers.some(provider => provider.connected)) {
+          // From the agent, which needs a provider first
+          if (location.state?.addProvider) {
+            setConnecting(providers[0])
+            setDialog('add')
+          }
+        } else if (isMissingModel(models)) {
+          setDialog('models')
         }
-      } else if (isMissingModel(models)) {
-        setDialog('models')
       }
     }
-  })
+  )
 
   const providers = data?.providers ?? []
   const connected = providers.filter(provider => provider.connected)
@@ -459,6 +497,7 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
   const {
     data: models,
     loading: modelsLoading,
+    error: modelsError,
     refresh: refreshModels
   } = useCachedAIModels(
     workspaceId,
@@ -489,9 +528,9 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
         className: 'bg-error hover:bg-error text-primary-light dark:text-primary'
       },
       fetch: async () => {
-        await AISettingsService.disconnect(workspaceId, provider.id)
+        await AISettingsService.disconnect(workspaceId, provider.id).catch(rethrowAIError)
         clearLists(workspaceId)
-        await refreshAsync()
+        await refreshAsync().catch(rethrowAIError)
       }
     })
   }
@@ -515,7 +554,21 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
         </nav>
       }
     >
-      {page === 'providers' && (
+      {data?.legacyModel && (
+        <p className="bg-accent-light mb-6 break-words rounded-lg p-4 text-base/5 sm:text-sm/5">
+          {t('settings.aiModels.legacyNotice')}
+        </p>
+      )}
+      {error && (
+        <EmptyState
+          className="hf-card mb-6 break-words py-12"
+          headline={t('components.error.title')}
+          subHeadline={translateAIError(error.message)}
+          buttonTitle={t('components.error.retry')}
+          onClick={refresh}
+        />
+      )}
+      {page === 'providers' && (!error || data) && (
         <section id="providers">
           <div className="flex items-start justify-between gap-4">
             <div>
@@ -534,6 +587,14 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
 
           {!data && loading ? (
             <div className="skeleton mt-6 h-64 rounded-lg" aria-hidden />
+          ) : selected && modelsError ? (
+            <EmptyState
+              className="hf-card mt-6 break-words py-12"
+              headline={t('components.error.title')}
+              subHeadline={translateAIError(modelsError.message)}
+              buttonTitle={t('components.error.retry')}
+              onClick={refreshModels}
+            />
           ) : selected ? (
             <div className="hf-card mt-6 flex flex-col overflow-hidden md:flex-row">
               <ul className="border-accent-light shrink-0 space-y-0.5 border-b p-2 md:w-56 md:border-b-0 md:border-e">
@@ -577,7 +638,7 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
               className="hf-card mt-6 py-12"
               icon={<IconPlugConnected className="h-8 w-8" />}
               headline={t('settings.aiModels.noProviders')}
-              subHeadline={t('settings.aiModels.noProvider')}
+              subHeadline={data?.legacyModel ? undefined : t('settings.aiModels.noProvider')}
               buttonTitle={t('settings.aiModels.addProvider')}
               onClick={addProvider}
             />
@@ -585,12 +646,14 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
         </section>
       )}
 
-      {page === 'default-models' && (
+      {page === 'default-models' && (!error || data) && (
         <section id="default-models">
           <h2 className="hf-section-title">{t('settings.aiModels.defaultModels')}</h2>
-          <p data-slot="text" className="text-secondary mt-1 text-base/5 sm:text-sm/5">
-            {t('settings.aiModels.defaultModelsDescription')}
-          </p>
+          {!data?.legacyModel && (
+            <p data-slot="text" className="text-secondary mt-1 text-base/5 sm:text-sm/5">
+              {t('settings.aiModels.defaultModelsDescription')}
+            </p>
+          )}
 
           {!data && loading && (
             <div className="mt-6 space-y-3" aria-hidden>
@@ -605,6 +668,7 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
               {data.models.map(choice => (
                 <ModelRow
                   key={choice.feature}
+                  legacyModel={data.legacyModel}
                   choice={choice}
                   providers={connected}
                   onChange={refreshAsync}
@@ -667,13 +731,18 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
       <Modal.Simple
         open={dialog === 'models'}
         title={t('settings.aiModels.chooseModels')}
-        description={t('settings.aiModels.defaultModelsDescription')}
+        description={t(
+          data?.legacyModel
+            ? 'settings.aiModels.legacyNotice'
+            : 'settings.aiModels.defaultModelsDescription'
+        )}
         onOpenChange={open => !open && setDialog(undefined)}
       >
         <ul className="hf-card divide-accent-light divide-y">
           {data?.models.map(choice => (
             <ModelRow
               key={choice.feature}
+              legacyModel={data.legacyModel}
               choice={choice}
               providers={connected}
               onChange={refreshAsync}

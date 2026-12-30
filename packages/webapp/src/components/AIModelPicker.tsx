@@ -10,6 +10,7 @@ import { FC, ReactNode, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { cn, useParam } from '@/utils'
+import { translateAIError } from '@/utils/ai-errors'
 
 import { pickableGroups, useAIModelPreferences } from '@/store'
 import { AIProviderModelsType } from '@/types'
@@ -223,7 +224,7 @@ export const AIModelPicker: FC<AIModelPickerProps> = ({
         ref={listRef}
         className="scrollbar max-h-[min(28rem,60vh,var(--picker-height,100vh))] overflow-y-auto py-2 [&_[cmdk-list-sizer]]:space-y-3"
       >
-        {!loading && (
+        {!loading && !current?.error && !status && (
           <Command.Empty className="text-secondary px-5 text-sm/6">
             {isFavorites && favorites.length === 0
               ? t('settings.aiModels.noFavorites')
@@ -249,7 +250,9 @@ export const AIModelPicker: FC<AIModelPickerProps> = ({
               }
               forceMount={!!error}
             >
-              {error && <p className="text-error break-words px-5 text-sm/6">{error}</p>}
+              {error && (
+                <p className="text-error break-words px-5 text-sm/6">{translateAIError(error)}</p>
+              )}
               {models.map(model => {
                 const value = `${provider}:${model.id}`
                 const isDefault =

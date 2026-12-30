@@ -29,11 +29,12 @@ export class AISettingsService {
   static async connect(
     teamId: string,
     provider: string,
-    values: { apiKey?: string; baseUrl?: string }
+    values: { apiKey?: string; baseUrl?: string; clearApiKey?: boolean }
   ) {
     return apollo.mutate({
       mutation: CONNECT_AI_PROVIDER_GQL,
-      variables: { input: { teamId, provider, ...values } }
+      variables: { input: { teamId, provider, ...values } },
+      context: { timeout: 60_000 }
     })
   }
 

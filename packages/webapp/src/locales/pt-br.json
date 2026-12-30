@@ -632,6 +632,37 @@
       "emptyState": "Nenhum resultado encontrado."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Provedor de IA desconhecido",
+    "unreadableKey": "Não foi possível ler a chave salva do provedor de IA. Insira a chave novamente.",
+    "invalidBaseUrl": "Insira uma URL base válida",
+    "chooseModel": "Primeiro, escolha um modelo de IA nas configurações do espaço de trabalho",
+    "modelUnavailable": "Este modelo não está mais disponível. Escolha outro.",
+    "noUsableModels": "Esta chave não dá acesso a nenhum modelo compatível com o HeyForm",
+    "connectProvider": "Primeiro, conecte este provedor de IA",
+    "noModelList": "Este endereço não fornece uma lista de modelos",
+    "providerUnavailable": "Não foi possível acessar este provedor no momento",
+    "chatNotFound": "Conversa não encontrada",
+    "noReply": "Não há resposta para gerar novamente",
+    "replyChanged": "Esta resposta fez alterações e não pode ser gerada novamente",
+    "invalidApprovals": "Aprovações inválidas",
+    "noPendingChange": "Nenhuma alteração aguarda aprovação",
+    "chatFull": "Esta conversa está cheia. Inicie uma nova.",
+    "projectNotFound": "Projeto não encontrado",
+    "providerStatus": "O provedor respondeu com o código de status {{status}}",
+    "messageLength": "As mensagens devem ter de 1 a {{max}} caracteres",
+    "modelFailed": "O modelo não funcionou: {{reason}}",
+    "modelError": "{{model}} retornou um erro: {{reason}}",
+    "retryModel": "{{model}} retornou um erro. Tente novamente ou escolha outro modelo.",
+    "settingsForbidden": "Você não tem permissão para alterar as configurações do espaço de trabalho",
+    "toolsUnsupported": "Este modelo não aceita chamadas de ferramentas",
+    "outcomeUnknown": "Resultado desconhecido. Não repita esta alteração.",
+    "replyLimit": "Esta resposta atingiu o limite. Envie uma nova mensagem para continuar.",
+    "alreadyAttempted": "Esta alteração já foi tentada",
+    "additionLimit": "O limite de 10 adições por resposta foi atingido. Não adicione mais itens.",
+    "questionNotFound": "Pergunta não encontrada",
+    "reenterKey": "Digite a chave de API novamente para o novo endereço"
+  },
   "agent": {
     "title": "Agente",
     "newChat": "Novo chat",
@@ -800,6 +831,10 @@
       }
     },
     "aiModels": {
+      "legacyNotice": "A função Traduções usa a chave da OpenAI do servidor (OPENAI_API_KEY) até você escolher um modelo aqui. Conecte um provedor e escolha um modelo para usar as configurações do espaço de trabalho.",
+      "server": "Servidor",
+      "keepKey": "Deixe em branco para manter a chave atual",
+      "removeKey": "Remover a chave",
       "title": "Agente de IA",
       "description": "Conecte um provedor de IA com sua própria chave e escolha o modelo para os recursos de IA deste espaço de trabalho. O provedor recebe o conteúdo com que esses recursos trabalham.",
       "defaultModels": "Modelos padrão",
@@ -811,10 +846,6 @@
         "agent": {
           "title": "Agente",
           "description": "Responde a perguntas sobre seus formulários e resultados e faz alterações"
-        },
-        "forms": {
-          "title": "Criação de formulários",
-          "description": "Escreve perguntas, lógica e temas a partir da sua descrição"
         },
         "translations": {
           "title": "Traduções",
@@ -1012,10 +1043,6 @@
         "headline": "Selecione um modelo",
         "subHeadline": "Escolha entre modelos feitos à mão para começar imediatamente"
       },
-      "ai": {
-        "headline": "Crie com IA",
-        "subHeadline": "Gere perguntas personalizadas com IA em segundos"
-      },
       "project": {
         "label": "Projeto",
         "required": "O projeto não pode ficar vazio"
@@ -1058,32 +1085,6 @@
         "Outros"
       ],
       "use": "Use este modelo"
-    },
-    "ai": {
-      "topic": {
-        "label": "O que você deseja criar?",
-        "description": "Forneça o máximo de detalhes possível sobre o formulário que você deseja criar.",
-        "ideasForYou": "Ideias para você",
-        "examples": [
-          "Crie um formulário de candidatura para coletar dados e currículos dos candidatos.",
-          "Pesquisa de satisfação do cliente para avaliar a qualidade do produto e do atendimento.",
-          "Crie um formulário de inscrição para evento para coletar informações dos participantes."
-        ],
-        "required": "Este campo não pode ficar vazio"
-      },
-      "reference": {
-        "label": "Referência (opcional)",
-        "description": "Após fornecer a Referência, a IA gerará perguntas e opções estritamente dentro do escopo especificado pela Referência."
-      },
-      "submit": "Gerar perguntas"
-    },
-    "chat": {
-      "title": "Assistente de IA do HeyForm",
-      "welcome": "Bem-vindo ao Assistente de IA do HeyForm! Este é um recurso inovador desenvolvido com tecnologia de IA de ponta, projetado para ajudá-lo a criar perguntas e lógicas de formulário.",
-      "compose": "Pergunte-me qualquer coisa...",
-      "fieldsUpdated": "As perguntas do seu formulário foram atualizadas.",
-      "logicUpdated": "A lógica do seu formulário foi atualizada.",
-      "themeUpdated": "O tema do seu formulário foi atualizado."
     },
     "rename": {
       "headline": "Renomeie este formulário",
@@ -1584,7 +1585,7 @@
         },
         "translations": {
           "headline": "Traduções",
-          "subHeadline": "Traduza automaticamente as perguntas do formulário para os idiomas escolhidos usando <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Traduza automaticamente as perguntas do formulário para os idiomas de sua escolha com o modelo de IA selecionado para este espaço de trabalho.",
           "placeholder": "Selecione idiomas"
         },
         "languageSwitcher": {

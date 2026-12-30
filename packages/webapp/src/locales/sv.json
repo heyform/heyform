@@ -632,6 +632,37 @@
       "emptyState": "Inga resultat hittades."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Okänd AI-leverantör",
+    "unreadableKey": "Det går inte att läsa AI-leverantörens sparade nyckel. Ange den igen.",
+    "invalidBaseUrl": "Ange en giltig bas-URL",
+    "chooseModel": "Välj först en AI-modell i arbetsytans inställningar",
+    "modelUnavailable": "Den här modellen är inte längre tillgänglig. Välj en annan.",
+    "noUsableModels": "Den här nyckeln ger inte åtkomst till några modeller som HeyForm kan använda",
+    "connectProvider": "Anslut först den här AI-leverantören",
+    "noModelList": "Det finns ingen modellista på den här adressen",
+    "providerUnavailable": "Det går inte att nå leverantören just nu",
+    "chatNotFound": "Chatten hittades inte",
+    "noReply": "Det finns inget svar att generera på nytt",
+    "replyChanged": "Svaret ledde till ändringar och kan därför inte genereras på nytt",
+    "invalidApprovals": "Ogiltiga godkännanden",
+    "noPendingChange": "Inga ändringar väntar på godkännande",
+    "chatFull": "Chatten är full. Starta en ny.",
+    "projectNotFound": "Projektet hittades inte",
+    "providerStatus": "Leverantören svarade med statuskod {{status}}",
+    "messageLength": "Meddelanden måste innehålla mellan 1 och {{max}} tecken",
+    "modelFailed": "Modellen fungerade inte: {{reason}}",
+    "modelError": "{{model}} returnerade ett fel: {{reason}}",
+    "retryModel": "{{model}} returnerade ett fel. Försök igen eller välj en annan modell.",
+    "settingsForbidden": "Du har inte behörighet att ändra arbetsytans inställningar",
+    "toolsUnsupported": "Den här modellen stöder inte verktygsanrop",
+    "outcomeUnknown": "Resultatet är okänt. Upprepa inte ändringen.",
+    "replyLimit": "Svaret har nått sin gräns. Skicka ett nytt meddelande för att fortsätta.",
+    "alreadyAttempted": "Ett försök att göra den här ändringen har redan gjorts",
+    "additionLimit": "Gränsen på 10 tillägg per svar har nåtts. Lägg inte till fler objekt.",
+    "questionNotFound": "Frågan hittades inte",
+    "reenterKey": "Ange API-nyckeln igen för den nya adressen"
+  },
   "agent": {
     "title": "Agent",
     "newChat": "Ny chatt",
@@ -799,6 +830,10 @@
       }
     },
     "aiModels": {
+      "legacyNotice": "Översättningar använder serverns OpenAI-nyckel (OPENAI_API_KEY) tills du väljer en modell här. Anslut en leverantör och välj en modell för att använda arbetsytans inställningar.",
+      "server": "Server",
+      "keepKey": "Lämna tomt för att behålla den nuvarande nyckeln",
+      "removeKey": "Ta bort nyckeln",
       "title": "AI-agent",
       "description": "Anslut en AI-leverantör med din egen nyckel och välj sedan modell för AI-funktionerna i den här arbetsytan. Leverantören får det innehåll som funktionerna arbetar med.",
       "defaultModels": "Standardmodeller",
@@ -810,10 +845,6 @@
         "agent": {
           "title": "Agent",
           "description": "Svarar på frågor om formulär och resultat och gör ändringar"
-        },
-        "forms": {
-          "title": "Skapa formulär",
-          "description": "Skriver frågor, logik och teman utifrån din beskrivning"
         },
         "translations": {
           "title": "Översättningar",
@@ -1007,10 +1038,6 @@
         "headline": "Välj en mall",
         "subHeadline": "Välj bland färdiga mallar för att komma igång direkt"
       },
-      "ai": {
-        "headline": "Skapa med AI",
-        "subHeadline": "Generera anpassade frågor med AI på några sekunder"
-      },
       "project": {
         "label": "Projekt",
         "required": "Projekt får inte vara tomt"
@@ -1053,32 +1080,6 @@
         "Övrigt"
       ],
       "use": "Använd den här mallen"
-    },
-    "ai": {
-      "topic": {
-        "label": "Vad vill du skapa?",
-        "description": "Beskriv så detaljerat som möjligt vilket formulär du vill skapa.",
-        "ideasForYou": "Förslag till dig",
-        "examples": [
-          "Skapa ett jobbansökningsformulär för att samla in kandidatuppgifter och CV:n.",
-          "Kundnöjdhetsenkät för att utvärdera produktkvalitet och kundservice.",
-          "Skapa ett anmälningsformulär för evenemang för att samla in deltagaruppgifter."
-        ],
-        "required": "Det här fältet får inte vara tomt"
-      },
-      "reference": {
-        "label": "Referens (valfritt)",
-        "description": "Om du anger en referens genererar AI:n enbart frågor och svarsalternativ utifrån det underlag som anges i referensen."
-      },
-      "submit": "Generera frågor"
-    },
-    "chat": {
-      "title": "AI-assistent i HeyForm",
-      "welcome": "Välkommen till AI-assistenten i HeyForm! Det här är en smart funktion som drivs av modern AI-teknik och hjälper dig att skapa frågor och logik för dina formulär.",
-      "compose": "Fråga mig vad som helst...",
-      "fieldsUpdated": "Frågorna i ditt formulär har uppdaterats.",
-      "logicUpdated": "Logiken i ditt formulär har uppdaterats.",
-      "themeUpdated": "Temat i ditt formulär har uppdaterats."
     },
     "rename": {
       "headline": "Byt namn på formuläret",
@@ -1575,7 +1576,7 @@
         },
         "translations": {
           "headline": "Översättningar",
-          "subHeadline": "Översätt formulärets frågor automatiskt till dina valda språk med <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Översätt formulärets frågor automatiskt till de språk du väljer med den AI-modell som valts för den här arbetsytan.",
           "placeholder": "Välj språk"
         },
         "languageSwitcher": {
