@@ -449,6 +449,19 @@ export function build(baseUrl: string) {
     )
   })
 
+  test('keeps the old answer when an API key edits one', async () => {
+    const path = `/forms/${formId}/submissions/${submissionId}`
+    await rest('PATCH', `${path}/answer`, workspaceKey, 200, { fieldId, value: 'Grace Hopper' })
+    const { answers, edits } = await rest('GET', path, workspaceKey, 200)
+    assert.strictEqual(answers.find(a => a.id === fieldId)?.value, 'Grace Hopper')
+    assert.strictEqual(edits.length, 1)
+    assert.strictEqual(edits[0].from.value, answer)
+    assert.strictEqual(edits[0].to.value, 'Grace Hopper')
+    assert.strictEqual(edits[0].editedBy, owner.id)
+    assert.strictEqual(edits[0].source, 'api')
+    assert.strictEqual((await rest('GET', `/forms/${formId}/report`, workspaceKey, 200)).edited, 1)
+  })
+
   test('archives and deletes a submission with matching GraphQL counts', async () => {
     assert.ok(submissionId, 'submission ID is required')
     const path = `/forms/${formId}/submissions/${submissionId}`

@@ -347,7 +347,8 @@ export const API_TOOLS: ApiTool[] = [
   },
   {
     name: 'update_submission_answer',
-    description: 'Edit one answer of a submission.',
+    description:
+      "Edit one answer of a submission. The old answer stays in the submission's edit history.",
     input: { formId, submissionId, fieldId: z.string(), value: z.any() },
     run: (api, principal, args) =>
       api.editSubmissionAnswer(principal, args.formId, args.submissionId, {

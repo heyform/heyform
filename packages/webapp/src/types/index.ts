@@ -2,6 +2,7 @@ import {
   FormField,
   FormModel,
   Logic,
+  SubmissionEdit,
   SubmissionModel,
   ThemeSettings
 } from '@heyform-inc/shared-types-enums'
@@ -9,8 +10,14 @@ import {
 export * from './agent'
 export * from './ai'
 
-export interface SubmissionType extends SubmissionModel {
+export interface SubmissionEditType extends Omit<SubmissionEdit, 'editedBy'> {
+  // Not set once the account is deleted
+  editorName?: string
+}
+
+export interface SubmissionType extends Omit<SubmissionModel, 'edits'> {
   pseudonymId?: string
+  edits?: SubmissionEditType[]
 }
 
 // Extend the published shared types until the next shared package release.

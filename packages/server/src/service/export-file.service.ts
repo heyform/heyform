@@ -19,6 +19,7 @@ const START_DATE_KEY = 'Start Date (UTC)'
 const SUBMIT_DATE_KEY = 'Submit Date (UTC)'
 const IP_ADDRESS_KEY = 'IP Address'
 const LANGUAGE_KEY = 'Language'
+const EDITED_ANSWERS_KEY = 'Edited Answers'
 const SPREADSHEET_FORMULA_PREFIXES = new Set(['=', '+', '-', '@'])
 const NEGATIVE_NUMBER_REGEX = /^-\d+(\.\d+)?(e[+-]?\d+)?$/
 
@@ -113,6 +114,9 @@ export class ExportFileService {
     // Only forms that generate pseudonym IDs get the column, so other exports keep their layout
     const withPseudonymId = submissions.some(submission => helper.isValid(submission.pseudonymId))
 
+    // Likewise, only forms where someone changed an answer get this column
+    const withEdits = submissions.some(submission => submission.edits?.length > 0)
+
     const fields: FieldInfo<SubmissionModel>[] = [
       {
         label: FIELD_ID_KEY,
@@ -183,6 +187,25 @@ export class ExportFileService {
             {
               label: LANGUAGE_KEY,
               value: (submission: SubmissionModel) => submission.language || ''
+            }
+          ]
+        : []),
+      ...(withEdits
+        ? [
+            {
+              label: EDITED_ANSWERS_KEY,
+              // The questions whose answers were changed. A question can be gone from the form.
+              value: (submission: SubmissionModel) =>
+                neutralizeSpreadsheetFormula(
+                  [
+                    ...new Map(
+                      (submission.edits ?? []).map(({ to }) => [
+                        to.id,
+                        selectedFormFields.find(field => field.id === to.id)?.title ?? to.title
+                      ])
+                    ).values()
+                  ].join('; ')
+                )
             }
           ]
         : [])

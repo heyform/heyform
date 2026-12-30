@@ -1,6 +1,7 @@
 import type {
   Answer,
   SubmissionCategoryEnum,
+  SubmissionEdit,
   SubmissionModel
 } from '@heyform-inc/shared-types-enums'
 
@@ -8,6 +9,7 @@ import type { ChoiceLimit, UserAgent } from '@utils'
 
 export interface Submission extends SubmissionModel {
   _id: string
+  edits: SubmissionEdit[]
   userAgent?: UserAgent
   createdAt: Date
   updatedAt: Date
@@ -16,7 +18,15 @@ export type NewSubmission = Pick<Submission, 'formId' | 'title'> &
   Partial<
     Omit<
       Submission,
-      'id' | '_id' | 'formId' | 'title' | 'createdAt' | 'updatedAt' | 'contact' | 'columns'
+      | 'id'
+      | '_id'
+      | 'formId'
+      | 'title'
+      | 'edits'
+      | 'createdAt'
+      | 'updatedAt'
+      | 'contact'
+      | 'columns'
     >
   >
 export type SubmissionAnswerPage = Pick<Submission, 'id' | 'answers' | 'endAt'>
@@ -44,6 +54,8 @@ export interface UpdateCategoryOptions {
   submissionIds: string[]
   category: SubmissionCategoryEnum
 }
+
+export type AnswerEditor = Pick<SubmissionEdit, 'editedBy' | 'editedAt' | 'source'>
 
 export abstract class SubmissionRepository {
   abstract findById(id: string): Promise<Submission | null>
@@ -80,7 +92,11 @@ export abstract class SubmissionRepository {
   abstract deletePrivateBefore(endAt: number): Promise<void>
   abstract updateCategory(options: UpdateCategoryOptions): Promise<boolean>
   abstract findByIds(formId: string, submissionIds: string[]): Promise<Submission[]>
-  abstract createAnswer(submissionId: string, answer: Answer): Promise<boolean>
+  // Changes an answer, or adds it if the question had none, and records the edit in the same write
+  abstract editAnswer(submissionId: string, answer: Answer, editor: AnswerEditor): Promise<boolean>
+  // Submissions with an edited answer
+  abstract countEdited(formId: string): Promise<number>
+  // For the respondent's own payment. A change made by anyone else goes through editAnswer.
   abstract updateAnswer(submissionId: string, answer: Answer): Promise<boolean>
   abstract analytic(
     formId: string,

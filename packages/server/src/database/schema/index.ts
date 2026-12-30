@@ -302,6 +302,8 @@ export const submissions = pgTable(
     category: text('category').notNull().default('inbox'),
     title: text('title').notNull(),
     answers: jsonb('answers').default([]),
+    // Null until an answer is edited
+    edits: jsonb('edits'),
     hiddenFields: jsonb('hidden_fields').default([]),
     variables: jsonb('variables').default([]),
     startAt: bigint('start_at', { mode: 'number' }),

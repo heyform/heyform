@@ -316,6 +316,8 @@ export const submissions = mysqlTable(
     category: varchar('category', { length: 32 }).notNull().default('inbox'),
     title: text('title').notNull(),
     answers: json('answers').default([]),
+    // Null until an answer is edited
+    edits: json('edits'),
     hiddenFields: json('hidden_fields').default([]),
     variables: json('variables').default([]),
     startAt: bigint('start_at', { mode: 'number' }),

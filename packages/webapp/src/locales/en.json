@@ -1160,7 +1160,8 @@
         "submission2_zero": "No submissions yet · {{average}} average",
         "submission2_one": "{{count}} submission · {{average}} average",
         "submission2_other": "{{count}} submissions · {{average}} average",
-        "noOtherText": "Everyone who chose “Other” left it blank."
+        "noOtherText": "Everyone who chose “Other” left it blank.",
+        "edited": "Edited submissions: {{edited}} of {{total}}"
       }
     },
     "customReport": {
@@ -1195,6 +1196,14 @@
       "detail": {
         "headline": "Submission detail",
         "menuTip": "Print and more..."
+      },
+      "edits": {
+        "edited": "Edited",
+        "history": "Edit history",
+        "before": "Before",
+        "noAnswer": "No answer",
+        "deletedAccount": "Deleted account",
+        "note": "The previous answer stays in the edit history."
       }
     },
     "integrations": {
