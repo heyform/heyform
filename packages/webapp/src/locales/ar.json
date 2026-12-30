@@ -1486,7 +1486,7 @@
         "description": "الوصف",
         "preview": {
           "headline": "المعاينة",
-          "subHeadline": "يُنشئ HeyForm تلقائيًا صورة <a>Open Graph</a> لك. يمكنك أيضًا <button>رفع صورة خاصة بك</button>.",
+          "subHeadline": "يمكنك <button>رفع صورة</button> لمعاينة <a>Open Graph</a>. بدون صورة، يشارك HeyForm العنوان والوصف فقط. تتوفر المعاينات المخصصة فقط للنماذج المنشورة والمفتوحة وغير المحمية بكلمة مرور.",
           "uploadTitle": "ارفع صورة Open Graph خاصة بك",
           "uploadDescription": "المقاس الموصى به: 1200x630 | بصيغة JPG أو PNG."
         }

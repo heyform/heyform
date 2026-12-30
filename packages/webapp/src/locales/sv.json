@@ -1456,7 +1456,7 @@
         "description": "Beskrivning",
         "preview": {
           "headline": "Förhandsgranskning",
-          "subHeadline": "HeyForm skapar automatiskt en <a>Open Graph</a>-bild åt dig. Du kan också <button>ladda upp en egen bild</button>.",
+          "subHeadline": "<button>Ladda upp en bild</button> för förhandsvisningen i <a>Open Graph</a>. Annars delar HeyForm bara rubriken och beskrivningen. Anpassade förhandsvisningar är bara tillgängliga för publicerade, öppna formulär utan lösenordsskydd.",
           "uploadTitle": "Ladda upp en egen Open Graph-bild",
           "uploadDescription": "Rekommenderad storlek: 1200x630 | JPG, PNG."
         }

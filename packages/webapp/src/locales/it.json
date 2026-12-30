@@ -1465,7 +1465,7 @@
         "description": "Descrizione",
         "preview": {
           "headline": "Anteprima",
-          "subHeadline": "HeyForm genera automaticamente un'immagine <a>Open Graph</a> per te. Puoi anche <button>caricare la tua immagine</button>.",
+          "subHeadline": "<button>Carica un’immagine</button> per l’anteprima <a>Open Graph</a>. Altrimenti HeyForm condivide solo il titolo e la descrizione. Le anteprime personalizzate sono disponibili solo per i moduli pubblicati, aperti e senza password.",
           "uploadTitle": "Carica la tua immagine Open Graph",
           "uploadDescription": "Dimensioni consigliate: 1200x630 | JPG, PNG."
         }

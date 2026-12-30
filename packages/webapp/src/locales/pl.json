@@ -1414,7 +1414,7 @@
         "description": "Opis",
         "preview": {
           "headline": "Podgląd",
-          "subHeadline": "HeyForm automatycznie generuje obraz <a>Open Graph</a> dla ciebie. Możesz również <button>wgrać własny obraz</button>.",
+          "subHeadline": "<button>Prześlij obraz</button> do podglądu <a>Open Graph</a>. Bez obrazu HeyForm udostępnia tylko tytuł i opis. Własny podgląd jest dostępny tylko dla opublikowanych, otwartych formularzy bez hasła.",
           "uploadTitle": "Wgraj własny obraz Open Graph",
           "uploadDescription": "Zalecany rozmiar: 1200x630 | JPG, PNG."
         }

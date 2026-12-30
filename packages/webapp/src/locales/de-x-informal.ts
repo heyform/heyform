@@ -422,7 +422,7 @@ export default {
         preview: {
           ...de.form.share.settings.preview,
           subHeadline:
-            'HeyForm generiert automatisch ein <a>Open Graph</a>-Bild für dich. Du kannst auch <button>dein eigenes Bild hochladen</button>.',
+            'Du kannst für die <a>Open Graph</a>-Vorschau <button>ein Bild hochladen</button>. Andernfalls übermittelt HeyForm nur Titel und Beschreibung. Die angepasste Vorschau ist nur für veröffentlichte, offene Formulare ohne Passwortschutz verfügbar.',
           uploadTitle: 'Lade dein eigenes Open Graph-Bild hoch'
         }
       },
