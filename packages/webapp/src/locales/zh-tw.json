@@ -732,6 +732,19 @@
       "feedback": "總結一下最近的提交紀錄中大家寫了什麼",
       "completion": "哪些表單經常沒有填完就被放棄？"
     },
+    "builder": {
+      "notSaved": "最近的變更尚未儲存，請稍後再試。",
+      "headline": "您想變更什麼？",
+      "suggestions": {
+        "questions": "新增詢問姓名和電子郵件地址的問題",
+        "logic": "跳過不適用於填寫者的問題",
+        "theme": "為表單換上沉靜的深色主題"
+      },
+      "changed": "已變更表單",
+      "undone": "已復原變更",
+      "undo": "復原",
+      "redo": "重做"
+    },
     "rename": {
       "headline": "重新命名對話",
       "label": "對話名稱",
@@ -773,7 +786,17 @@
       "list_submissions": "查閱提交紀錄",
       "get_submission": "讀取提交紀錄",
       "update_submission_category": "移動提交紀錄",
-      "update_submission_answer": "編輯回答"
+      "update_submission_answer": "編輯回答",
+      "read_form": "讀取表單",
+      "add_questions": "新增問題",
+      "update_questions": "變更問題",
+      "move_questions": "移動問題",
+      "delete_questions": "刪除問題",
+      "set_logic": "變更邏輯",
+      "update_variables": "變更變數",
+      "update_hidden_fields": "變更隱藏欄位",
+      "update_theme": "變更主題",
+      "update_display_settings": "變更顯示設定"
     }
   },
   "members": {

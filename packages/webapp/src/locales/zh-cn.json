@@ -731,6 +731,19 @@
       "feedback": "总结一下最近的提交记录中大家写了什么",
       "completion": "哪些表单经常没有填完就被放弃？"
     },
+    "builder": {
+      "notSaved": "最近的更改尚未保存，请稍后重试。",
+      "headline": "您想更改什么？",
+      "suggestions": {
+        "questions": "添加询问姓名和邮箱地址的问题",
+        "logic": "跳过不适用于填写者的问题",
+        "theme": "给表单换一个沉静的深色主题"
+      },
+      "changed": "已更改表单",
+      "undone": "已撤销更改",
+      "undo": "撤销",
+      "redo": "重做"
+    },
     "rename": {
       "headline": "重命名对话",
       "label": "对话名称",
@@ -772,7 +785,17 @@
       "list_submissions": "查阅提交记录",
       "get_submission": "读取提交记录",
       "update_submission_category": "移动提交记录",
-      "update_submission_answer": "编辑回答"
+      "update_submission_answer": "编辑回答",
+      "read_form": "读取表单",
+      "add_questions": "添加问题",
+      "update_questions": "更改问题",
+      "move_questions": "移动问题",
+      "delete_questions": "删除问题",
+      "set_logic": "更改逻辑",
+      "update_variables": "更改变量",
+      "update_hidden_fields": "更改隐藏字段",
+      "update_theme": "更改主题",
+      "update_display_settings": "更改显示设置"
     }
   },
   "members": {

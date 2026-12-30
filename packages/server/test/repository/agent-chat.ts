@@ -1,3 +1,4 @@
+import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import type { UIMessage } from 'ai'
 import mongoose from 'mongoose'
 import assert from 'node:assert/strict'
@@ -11,6 +12,8 @@ import { DATABASE_URL, MONGO_URI } from '@environments'
 import {
   AgentChatModel,
   AgentChatSchema,
+  FormModel,
+  FormSchema,
   TeamInvitationModel,
   TeamInvitationSchema,
   TeamMemberModel,
@@ -27,11 +30,15 @@ import {
 
 import * as my from '../../src/database/mysql/schema'
 import { openPostgres } from '../../src/database/postgres'
-import { teams, users } from '../../src/database/schema'
+import { forms, projects, teams, users } from '../../src/database/schema'
 import { AgentChatRepository } from '../../src/repository/agent-chat/agent-chat.repository'
 import { MongoAgentChatRepository } from '../../src/repository/agent-chat/mongo-agent-chat.repository'
 import { MysqlAgentChatRepository } from '../../src/repository/agent-chat/mysql-agent-chat.repository'
 import { PgAgentChatRepository } from '../../src/repository/agent-chat/pg-agent-chat.repository'
+import { FormRepository } from '../../src/repository/form/form.repository'
+import { MongoFormRepository } from '../../src/repository/form/mongo-form.repository'
+import { MysqlFormRepository } from '../../src/repository/form/mysql-form.repository'
+import { PgFormRepository } from '../../src/repository/form/pg-form.repository'
 import { MongoTeamRepository } from '../../src/repository/team/mongo-team.repository'
 import { MysqlTeamRepository } from '../../src/repository/team/mysql-team.repository'
 import { PgTeamRepository } from '../../src/repository/team/pg-team.repository'
@@ -48,11 +55,42 @@ interface Fixture {
   chats: AgentChatRepository
   userRepo: Pick<UserRepository, 'delete'>
   teamRepo: Pick<TeamRepository, 'delete'>
+  formRepo: Pick<FormRepository, 'deleteTrashed'>
+  // In the trash of the second workspace
+  formIds: string[]
   userIds: string[]
   teamIds: string[]
 }
 
-async function contract({ chats, userRepo, teamRepo, userIds, teamIds }: Fixture) {
+// Chats about a form are listed with it instead of on the Agent page, and go when it goes.
+async function formContract({ chats, formRepo, formIds, userIds, teamIds }: Fixture) {
+  const owner = { userId: userIds[0], teamId: teamIds[1] }
+  const titles = async (formId?: string, who = owner) =>
+    (await chats.findAll(who, 10, formId)).map(chat => chat.title)
+  const general = await chats.create(owner, 'General')
+  const first = await chats.create(owner, 'First form', formIds[0])
+  await chats.create(owner, 'Second form', formIds[1])
+  await chats.create({ ...owner, userId: userIds[1] }, 'Of someone else', formIds[0])
+
+  assert.deepEqual(await titles(), ['General'])
+  assert.deepEqual(await titles(formIds[0]), ['First form'])
+  assert.deepEqual(await titles(formIds[1]), ['Second form'])
+  assert.deepEqual(await titles('missing'), [])
+  assert.deepEqual(await titles(formIds[0], { ...owner, teamId: teamIds[0] }), [])
+  assert.equal((await chats.findById(owner, first)).formId, formIds[0])
+  assert.equal((await chats.findById(owner, general)).formId, undefined)
+
+  assert.equal(await formRepo.deleteTrashed([formIds[0]]), true)
+  assert.equal(await chats.findById(owner, first), null)
+  assert.deepEqual(await titles(formIds[1]), ['Second form'])
+  assert.equal(await formRepo.deleteTrashed([formIds[1]]), true)
+  assert.equal(await chats.delete(owner, general), true)
+}
+
+async function contract(fixture: Fixture) {
+  const { chats, userRepo, teamRepo, userIds, teamIds } = fixture
+  await formContract(fixture)
+
   const owner = { userId: userIds[0], teamId: teamIds[0] }
   const others = [
     { ...owner, userId: userIds[1] },
@@ -132,7 +170,21 @@ async function mongo(name: string) {
     const spaces = await teamModel.create(
       ['One', 'Two'].map(name => ({ name, ownerId: new mongoose.Types.ObjectId().toString() }))
     )
+    const formModel = conn.model(FormModel.name, FormSchema)
+    const formIds = ['one', 'two']
+    await formModel.create(
+      formIds.map(id => ({
+        _id: id,
+        teamId: spaces[1].id,
+        memberId: accounts[0].id,
+        projectId: 'project',
+        name: id,
+        status: FormStatusEnum.TRASH
+      }))
+    )
     await contract({
+      formRepo: new MongoFormRepository(formModel),
+      formIds,
       chats: new MongoAgentChatRepository(conn.model(AgentChatModel.name, AgentChatSchema)),
       userRepo: new MongoUserRepository(
         userModel,
@@ -174,7 +226,13 @@ async function postgres(name: string) {
         .insert(teams)
         .values(['One', 'Two'].map(name => ({ name, ownerId: rows[2].id })))
         .returning()
+      const teamId = spaces[1].id
+      const [project] = await db.insert(projects).values({ teamId, name: 'Project' }).returning()
+      const trashed = { teamId, projectId: project.id, status: FormStatusEnum.TRASH }
+      const formRows = await db.insert(forms).values([trashed, trashed]).returning()
       await contract({
+        formRepo: new PgFormRepository(db, uids),
+        formIds: formRows.map(form => form.uid),
         chats: new PgAgentChatRepository(db, uids),
         userRepo: new PgUserRepository(db),
         teamRepo: new PgTeamRepository(db, uids),
@@ -201,7 +259,17 @@ export async function runAgentChatContracts() {
       ids.push((await db.insert(my.users).values({ name }).$returningId())[0].id)
     for (const uid of ['one', 'two'])
       await db.insert(my.teams).values({ uid, name: uid, ownerId: ids[2] })
+    const teamId = await uids.resolve('teams', 'two')
+    const [{ id: projectId }] = await db
+      .insert(my.projects)
+      .values({ teamId, uid: 'project', name: 'Project' })
+      .$returningId()
+    const formIds = ['form1', 'form2']
+    for (const uid of formIds)
+      await db.insert(my.forms).values({ uid, teamId, projectId, status: FormStatusEnum.TRASH })
     await contract({
+      formRepo: new MysqlFormRepository(db, uids),
+      formIds,
       chats: new MysqlAgentChatRepository(db, uids),
       userRepo: new MysqlUserRepository(db),
       teamRepo: new MysqlTeamRepository(db, uids),

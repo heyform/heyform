@@ -731,6 +731,19 @@
       "feedback": "لخّص ما كتبه الأشخاص في أحدث الردود",
       "completion": "ما النماذج التي يغادرها الأشخاص دون إكمالها؟"
     },
+    "builder": {
+      "notSaved": "لم تُحفظ آخر تعديلاتك بعد. حاول مرة أخرى بعد قليل.",
+      "headline": "ماذا تريد أن تغيّر؟",
+      "suggestions": {
+        "questions": "أضف أسئلة عن الاسم وعنوان البريد الإلكتروني",
+        "logic": "تخطَّ الأسئلة التي لا تنطبق على الشخص",
+        "theme": "اجعل سمة النموذج داكنة وهادئة"
+      },
+      "changed": "تم تغيير النموذج",
+      "undone": "تم التراجع عن التغييرات",
+      "undo": "تراجع",
+      "redo": "إعادة"
+    },
     "rename": {
       "headline": "إعادة تسمية المحادثة",
       "label": "اسم المحادثة",
@@ -772,7 +785,17 @@
       "list_submissions": "الاطلاع على الردود",
       "get_submission": "قراءة رد",
       "update_submission_category": "نقل رد",
-      "update_submission_answer": "تعديل إجابة"
+      "update_submission_answer": "تعديل إجابة",
+      "read_form": "قراءة النموذج",
+      "add_questions": "إضافة أسئلة",
+      "update_questions": "تغيير الأسئلة",
+      "move_questions": "نقل الأسئلة",
+      "delete_questions": "حذف الأسئلة",
+      "set_logic": "تغيير المنطق",
+      "update_variables": "تغيير المتغيرات",
+      "update_hidden_fields": "تغيير الحقول المخفية",
+      "update_theme": "تغيير السمة",
+      "update_display_settings": "تغيير إعدادات العرض"
     }
   },
   "members": {

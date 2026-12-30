@@ -1,17 +1,17 @@
-import { IconDots, IconEdit, IconSearch, IconTag, IconTrash, IconX } from '@tabler/icons-react'
+import { IconDots, IconSearch, IconTag, IconTrash } from '@tabler/icons-react'
 import dayjs from 'dayjs'
-import { FC, useMemo, useState } from 'react'
+import { FC, ReactNode, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Link, NavLink } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { AgentService } from '@/services'
-import { cn, useParam, useRouter } from '@/utils'
+import { cn, useParam } from '@/utils'
 import { rethrowAIError } from '@/utils/ai-errors'
 
-import { Button, Dropdown, Input, Tooltip, useAlert, usePrompt } from '@/components'
+import { Button, Dropdown, Input, useAlert, usePrompt } from '@/components'
 import { AgentChatSummaryType } from '@/types'
 
-import { getRunningChat } from './chat'
+import { getRunningChat, stopChat } from './chat'
 
 const CHAT_ACTIONS = [
   {
@@ -29,15 +29,15 @@ const CHAT_ACTIONS = [
 interface ChatMenuProps extends ComponentProps {
   chat: AgentChatSummaryType
   onChanged: () => void
+  onDeleted: (chatId: string) => void
 }
 
-export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
+export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged, onDeleted }) => {
   const { t } = useTranslation()
 
   const alert = useAlert()
   const prompt = usePrompt()
-  const router = useRouter()
-  const { workspaceId, chatId } = useParam()
+  const { workspaceId } = useParam()
 
   function handleRename() {
     prompt({
@@ -71,13 +71,11 @@ export const ChatMenu: FC<ChatMenuProps> = ({ className, chat, onChanged }) => {
         className: 'bg-error text-primary-light dark:text-primary hover:bg-error'
       },
       fetch: async () => {
-        await getRunningChat(workspaceId, chat.id)?.stop()
+        const running = getRunningChat(workspaceId, chat.id)
+        if (running) await stopChat(running)
         await AgentService.delete(workspaceId, chat.id).catch(rethrowAIError)
         onChanged()
-
-        if (chat.id === chatId) {
-          router.replace(`/workspace/${workspaceId}/agent`)
-        }
+        onDeleted(chat.id)
       }
     })
   }
@@ -123,15 +121,28 @@ function groupChats(chats: AgentChatSummaryType[]) {
 
 interface ChatListProps {
   chats?: AgentChatSummaryType[]
-  // Only the title until the workspace has an AI provider
-  hasProvider: boolean
+  chatId?: string
+  // Only what's above the list until the workspace has an AI provider
+  hasProvider?: boolean
+  // What's above the list
+  children?: ReactNode
+  // Where a chat has its own page. Without one it only opens through onSelect.
+  pathOf?: (chatId: string) => string
+  onSelect: (chatId: string) => void
   onChanged: () => void
-  onSelect: () => void
+  onDeleted: (chatId: string) => void
 }
 
-export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onSelect }) => {
+export const ChatList: FC<ChatListProps> = ({
+  chats,
+  chatId,
+  hasProvider = true,
+  children,
+  pathOf,
+  onSelect,
+  ...menuProps
+}) => {
   const { t } = useTranslation()
-  const { workspaceId } = useParam()
   const [query, setQuery] = useState('')
 
   const groups = useMemo(() => {
@@ -139,34 +150,20 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
     return groupChats((chats ?? []).filter(chat => chat.title.toLowerCase().includes(text)))
   }, [chats, query])
 
+  function renderChat({ id, title }: AgentChatSummaryType) {
+    const props = {
+      className: 'min-w-0 flex-1 truncate py-2 ps-2 text-start text-sm/6',
+      'aria-current': id === chatId ? ('page' as const) : undefined,
+      onClick: () => onSelect(id),
+      children: <bdi>{title}</bdi>
+    }
+    return pathOf ? <Link to={pathOf(id)} {...props} /> : <button type="button" {...props} />
+  }
+
   return (
     <>
       <div className="space-y-3 p-4">
-        <div className="flex items-center justify-between gap-1">
-          <h1 className="me-auto text-base/6 font-semibold">{t('agent.title')}</h1>
-          {hasProvider && (
-            <Tooltip label={t('agent.newChat')}>
-              <Link
-                className="text-primary hover:bg-accent-light flex h-8 w-8 items-center justify-center rounded-md transition-colors lg:-me-1.5"
-                to={`/workspace/${workspaceId}/agent`}
-                aria-label={t('agent.newChat')}
-                onClick={onSelect}
-              >
-                <IconEdit className="h-5 w-5" />
-              </Link>
-            </Tooltip>
-          )}
-          <Button.Link
-            className="-me-2 lg:hidden"
-            size="sm"
-            iconOnly
-            aria-label={t('components.close')}
-            onClick={onSelect}
-          >
-            <IconX className="h-5 w-5" />
-          </Button.Link>
-        </div>
-
+        {children}
         {hasProvider && (
           <Input
             className="[&_input]:py-1.5 [&_input]:ps-10 sm:[&_input]:py-1 sm:[&_input]:ps-9"
@@ -188,19 +185,13 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
               {group.chats.map(chat => (
                 <div
                   key={chat.id}
-                  className="hover:bg-accent-light has-[.active]:bg-accent-light has-[[data-state=open]]:bg-accent-light group flex items-center rounded-lg pe-1.5"
+                  className="hover:bg-accent-light has-[[aria-current]]:bg-accent-light has-[[data-state=open]]:bg-accent-light group flex items-center rounded-lg pe-1.5"
                 >
-                  <NavLink
-                    className="min-w-0 flex-1 truncate py-2 ps-2 text-sm/6"
-                    to={`/workspace/${workspaceId}/agent/${chat.id}`}
-                    onClick={onSelect}
-                  >
-                    <bdi>{chat.title}</bdi>
-                  </NavLink>
+                  {renderChat(chat)}
                   <ChatMenu
                     className="focus-visible:opacity-100 data-[state=open]:opacity-100 lg:opacity-0 lg:group-hover:opacity-100"
                     chat={chat}
-                    onChanged={onChanged}
+                    {...menuProps}
                   />
                 </div>
               ))}
