@@ -1,8 +1,10 @@
 import { Auth, Team, TeamGuard, User } from '@decorator'
 import { ProjectType, TeamDetailInput } from '@graphql'
-import { ProjectModel, TeamModel, UserModel } from '@model'
+import { TeamModel, UserModel } from '@model'
 import { Args, Query, Resolver } from '@nestjs/graphql'
 import { ProjectService } from '@service'
+
+import type { Project } from '../../repository/project/project.repository'
 
 @Resolver()
 @Auth()
@@ -15,7 +17,7 @@ export class ProjectsResolver {
     @User() user: UserModel,
     @Team() team: TeamModel,
     @Args('input') input: TeamDetailInput
-  ): Promise<ProjectModel[]> {
+  ): Promise<Project[]> {
     return this.projectService.findAccessibleInTeams(user.id, [team])
   }
 }

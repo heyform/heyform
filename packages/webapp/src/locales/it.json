@@ -1,8 +1,20 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Russo"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "Svedese"
+    },
     "de": {
-      "original": "Deutsch",
-      "translated": "Tedesco"
+      "original": "Deutsch (Sie)",
+      "translated": "Tedesco (formale)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "Tedesco (informale)"
     },
     "en": {
       "original": "English",
@@ -59,6 +71,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "Inglese (Regno Unito)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabo"
     }
   },
   "timezones": {
@@ -404,6 +420,7 @@
     "lineIsLands": "Sporadi Equatoriali"
   },
   "components": {
+    "breadcrumb": "Percorso di navigazione",
     "add": "Aggiungi",
     "apply": "Applica",
     "cancel": "Annulla",
@@ -449,7 +466,8 @@
       "uploading": "Caricamento in corso..."
     },
     "password": {
-      "invalid": "La password deve contenere almeno 8 caratteri, una lettera maiuscola, una minuscola e un numero."
+      "invalid": "La password deve contenere almeno 8 caratteri, una lettera maiuscola, una minuscola e un numero.",
+      "show": "Mostra password"
     },
     "imagePicker": {
       "image": "Immagine",
@@ -486,7 +504,9 @@
       "required": "La password non può essere vuota",
       "maxLength": "La password deve avere meno di 100 caratteri."
     },
-    "forgotPassword": "Password dimenticata?"
+    "forgotPassword": "Password dimenticata?",
+    "socialLoginFailed": "Non è stato possibile effettuare l'accesso. Riprova o usa un altro metodo di accesso.",
+    "socialLoginPasswordAccount": "Questa email ha già un account con password. Accedi con la password oppure <a>reimpostala</a> se non la conosci."
   },
   "signUp": {
     "title": "Crea un account",
@@ -550,7 +570,20 @@
       "title": "Aspetto",
       "system": "Preferenza di sistema",
       "light": "Chiaro",
-      "dark": "Scuro"
+      "dark": "Scuro",
+      "description": "Personalizza l’aspetto di HeyForm su questo dispositivo.",
+      "systemShort": "Sistema",
+      "colorMode": "Modalità colore",
+      "colorModeDescription": "Segui il sistema o scegli la modalità chiara o scura",
+      "theme": "Tema",
+      "themes": {
+        "plain": "Semplice",
+        "mist": "Nebbia",
+        "meadow": "Prato",
+        "peach": "Pesca",
+        "lavender": "Lavanda"
+      },
+      "languageDescription": "Scegli la lingua utilizzata in tutto HeyForm"
     },
     "sidebar": {
       "workspaces": "Workspace",
@@ -566,7 +599,12 @@
       "gettingStarted": "Inizia",
       "help": "Centro assistenza",
       "template": "Modelli",
-      "whatsNew": "Novità"
+      "whatsNew": "Novità",
+      "sendFeedback": "Invia feedback",
+      "logoutConfirm": {
+        "headline": "Uscire?",
+        "description": "Dovrai accedere nuovamente per visualizzare i tuoi workspace."
+      }
     },
     "creation": {
       "title": "Crea Workspace",
@@ -611,6 +649,156 @@
       "emptyState": "Nessun risultato trovato."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Fornitore di IA sconosciuto",
+    "unreadableKey": "Impossibile leggere la chiave salvata del fornitore di IA. Inseriscila di nuovo.",
+    "invalidBaseUrl": "Inserisci un URL di base valido",
+    "chooseModel": "Scegli prima un modello di IA nelle impostazioni dello spazio di lavoro",
+    "modelUnavailable": "Questo modello non è più disponibile. Scegline un altro.",
+    "noUsableModels": "Questa chiave non consente di accedere a modelli compatibili con HeyForm",
+    "connectProvider": "Collega prima questo fornitore di IA",
+    "noModelList": "A questo indirizzo non è disponibile un elenco di modelli",
+    "providerUnavailable": "Al momento non è possibile raggiungere questo fornitore",
+    "chatNotFound": "Chat non trovata",
+    "noReply": "Non ci sono risposte da rigenerare",
+    "replyChanged": "Questa risposta ha apportato modifiche e non può essere rigenerata",
+    "invalidApprovals": "Approvazioni non valide",
+    "noPendingChange": "Nessuna modifica in attesa di approvazione",
+    "chatFull": "Questa chat è piena. Avviane una nuova.",
+    "tooLong": "È più di quanto il modello possa leggere in una volta. Avvia una nuova chat o scegli un modello che possa leggere di più.",
+    "projectNotFound": "Progetto non trovato",
+    "providerStatus": "Il fornitore ha risposto con il codice di stato {{status}}",
+    "messageLength": "I messaggi devono contenere da 1 a {{max}} caratteri",
+    "modelFailed": "Il modello non ha funzionato: {{reason}}",
+    "modelError": "{{model}} ha restituito un errore: {{reason}}",
+    "retryModel": "{{model}} ha restituito un errore. Riprova o scegli un altro modello.",
+    "settingsForbidden": "Non hai il permesso di modificare le impostazioni dello spazio di lavoro",
+    "toolsUnsupported": "Questo modello non supporta le chiamate agli strumenti",
+    "outcomeUnknown": "Esito sconosciuto. Non ripetere questa modifica.",
+    "replyLimit": "Questa risposta ha raggiunto il limite. Invia un nuovo messaggio per continuare.",
+    "alreadyAttempted": "Questa modifica è già stata tentata",
+    "additionLimit": "È stato raggiunto il limite di 10 aggiunte per risposta. Non aggiungere altri elementi.",
+    "questionNotFound": "Domanda non trovata",
+    "reenterKey": "Inserisci di nuovo la chiave API per il nuovo indirizzo"
+  },
+  "agent": {
+    "title": "Agente",
+    "newChat": "Nuova chat",
+    "chats": "Chat",
+    "search": "Cerca nelle chat",
+    "noChats": "Le tue chat appaiono qui. Solo tu puoi vederle.",
+    "menuTip": "Opzioni della chat",
+    "today": "Oggi",
+    "yesterday": "Ieri",
+    "previous7Days": "Ultimi 7 giorni",
+    "older": "Meno recenti",
+    "headline": "Cosa vorresti sapere?",
+    "placeholder": "Scrivi all'agente…",
+    "stop": "Interrompi",
+    "notice": "I tuoi messaggi e i dati consultati dall'agente vengono inviati al fornitore del modello che scegli. L'agente può commettere errori.",
+    "model": "Modello",
+    "manageModels": "Gestisci modelli",
+    "thinkingLevel": "Ragionamento",
+    "efforts": {
+      "auto": "Automatico",
+      "low": "Basso",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Molto alto",
+      "max": "Massimo"
+    },
+    "noModel": {
+      "headline": "L'agente ha bisogno di un modello di IA",
+      "owner": "Collega un fornitore di IA con la tua chiave e scegli un modello nelle impostazioni del workspace.",
+      "member": "Chiedi al proprietario di questo workspace di sceglierne uno nelle impostazioni."
+    },
+    "working": "In corso…",
+    "workedFor": "Ha lavorato per {{duration}}",
+    "thinking": "Sto pensando…",
+    "thoughtFor": "Ha pensato per {{duration}}",
+    "steps": "Passaggi",
+    "approval": "Modifiche da approvare",
+    "approve": "Approva",
+    "approveAll": "Approva tutto",
+    "decline": "Rifiuta",
+    "declined": "Rifiutato",
+    "changes": {
+      "added": "Aggiunto",
+      "edited": "Modificato",
+      "removed": "Rimosso"
+    },
+    "suggestions": {
+      "submissions": "Quali moduli hanno ricevuto più invii questo mese?",
+      "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",
+      "completion": "Quali moduli vengono abbandonati prima della fine?"
+    },
+    "builder": {
+      "notSaved": "Le ultime modifiche non sono ancora state salvate. Riprova tra un momento.",
+      "headline": "Cosa vorresti modificare?",
+      "suggestions": {
+        "questions": "Aggiungi domande per il nome e l'indirizzo email",
+        "logic": "Salta le domande che non riguardano la persona",
+        "theme": "Dai al modulo un tema scuro e rilassante"
+      },
+      "changed": "Modulo modificato",
+      "undone": "Modifiche annullate",
+      "undo": "Annulla",
+      "redo": "Ripeti"
+    },
+    "rename": {
+      "headline": "Rinomina chat",
+      "label": "Nome della chat",
+      "required": "Il nome della chat è obbligatorio"
+    },
+    "delete": {
+      "headline": "Elimina chat",
+      "description": "“{{title}}” verrà eliminata definitivamente."
+    },
+    "tools": {
+      "get_current_user": "Consulta il tuo account",
+      "get_user": "Consulta un membro",
+      "get_workspace": "Consulta il workspace",
+      "rename_workspace": "Rinomina il workspace",
+      "list_projects": "Elenca i progetti",
+      "create_project": "Crea un progetto",
+      "rename_project": "Rinomina un progetto",
+      "list_members": "Elenca i membri",
+      "invite_members": "Invita persone",
+      "remove_member": "Rimuovi un membro",
+      "list_forms": "Elenca i moduli",
+      "get_form": "Leggi un modulo",
+      "create_form": "Crea un modulo",
+      "rename_form": "Rinomina un modulo",
+      "duplicate_form": "Duplica un modulo",
+      "move_form": "Sposta un modulo",
+      "update_form_drafts": "Modifica domande",
+      "publish_form": "Pubblica un modulo",
+      "unpublish_form": "Annulla la pubblicazione di un modulo",
+      "set_form_availability": "Apri o chiudi un modulo",
+      "update_form_settings": "Modifica le impostazioni del modulo",
+      "update_form_theme": "Modifica il tema di un modulo",
+      "update_form_hidden_fields": "Modifica i campi nascosti",
+      "update_form_variables": "Modifica le variabili",
+      "trash_form": "Sposta un modulo nel cestino",
+      "restore_form": "Ripristina un modulo",
+      "get_form_analytics": "Leggi le analisi del modulo",
+      "get_form_report": "Leggi il report di un modulo",
+      "list_submissions": "Esamina gli invii",
+      "get_submission": "Leggi un invio",
+      "update_submission_category": "Sposta un invio",
+      "update_submission_answer": "Modifica una risposta",
+      "read_form": "Leggi il modulo",
+      "add_questions": "Aggiungi domande",
+      "update_questions": "Modifica domande",
+      "move_questions": "Sposta domande",
+      "delete_questions": "Elimina domande",
+      "set_logic": "Modifica la logica",
+      "update_variables": "Modifica le variabili",
+      "update_hidden_fields": "Modifica i campi nascosti",
+      "update_theme": "Modifica il tema",
+      "update_display_settings": "Modifica le impostazioni di visualizzazione"
+    }
+  },
   "members": {
     "title": "Membri",
     "name": "Nome",
@@ -625,6 +813,16 @@
       "headline": "Sei sicuro di voler rimuovere {{name}} da questo workspace?",
       "subHeadline": "Una volta confermato, il membro non avrà più accesso ai dati di questo workspace.",
       "confirm": "Rimuovi"
+    },
+    "grantOwner": {
+      "title": "Nomina proprietario",
+      "headline": "Vuoi assegnare a {{name}} il ruolo di proprietario del workspace?",
+      "subHeadline": "Avrà accesso completo al workspace, a tutti i progetti e alle impostazioni di proprietà."
+    },
+    "revokeOwner": {
+      "title": "Revoca ruolo di proprietario",
+      "headline": "Vuoi revocare a {{name}} il ruolo di proprietario?",
+      "subHeadline": "Rimarrà nel workspace e manterrà l'accesso ai progetti per cui ha ricevuto autorizzazioni dirette."
     },
     "transfer": {
       "title": "Trasferisci proprietà",
@@ -646,6 +844,7 @@
       "required": "L'indirizzo email non può essere vuoto",
       "sentSuccess_one": "{{count}} invito inviato",
       "sentSuccess_other": "{{count}} inviti inviati",
+      "sentSuccess_many": "{{count}} inviti inviati",
       "sentSuccessMessage": "I membri invitati sono stati informati via email per iscriversi a HeyForm"
     }
   },
@@ -678,6 +877,80 @@
         "input": "La tua risposta va qui",
         "next": "Avanti"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "La funzione Traduzioni usa la chiave OpenAI del server (OPENAI_API_KEY) finché non scegli qui un modello. Collega un fornitore e scegli un modello per usare le impostazioni dello spazio di lavoro.",
+      "server": "Server",
+      "keepKey": "Lascia vuoto per mantenere la chiave attuale",
+      "removeKey": "Rimuovi la chiave",
+      "title": "Agente IA",
+      "description": "Collega un fornitore di IA con la tua chiave, poi scegli il modello per le funzioni di IA di questo workspace. Il fornitore riceve i contenuti su cui lavorano queste funzioni.",
+      "defaultModels": "Modelli predefiniti",
+      "defaultModelsDescription": "Scegli il modello usato da ogni funzione IA. Una funzione senza modello resta disattivata.",
+      "chooseModels": "Scegli i modelli",
+      "done": "Fine",
+      "default": "Predefinito",
+      "features": {
+        "agent": {
+          "title": "Agente",
+          "description": "Risponde alle domande su moduli e risultati e apporta modifiche"
+        },
+        "translations": {
+          "title": "Traduzioni",
+          "description": "Traduce i moduli in altre lingue"
+        }
+      },
+      "noProvider": "Collega prima un fornitore per attivare le funzioni di IA.",
+      "providers": "Fornitori",
+      "addProvider": "Aggiungi provider",
+      "provider": "Provider",
+      "noProviders": "Ancora nessun provider",
+      "noModels": "Questo provider non ha indicato alcun modello.",
+      "favorites": "Preferiti",
+      "noFavorites": "Ancora nessun preferito. Clicca sulla stella di un modello per aggiungerlo qui.",
+      "favorite": "Aggiungi {{model}} ai preferiti",
+      "unfavorite": "Rimuovi {{model}} dai preferiti",
+      "show": "Mostra modelli",
+      "edit": "Modifica",
+      "disableAll": "Disattiva tutti",
+      "enableAll": "Attiva tutti",
+      "refresh": "Aggiorna",
+      "moveUp": "Sposta su {{model}}",
+      "moveDown": "Sposta giù {{model}}",
+      "choose": "Scegli modello",
+      "search": "Cerca modelli",
+      "noResults": "Nessun modello trovato",
+      "trying": "Prova del modello in corso…",
+      "connect": "Collega",
+      "remove": "Rimuovi",
+      "options": "Opzioni di {{provider}}",
+      "removeHeadline": "Rimuovere {{provider}}?",
+      "removeDescription": "HeyForm eliminerà la sua chiave. Le funzioni che usano uno dei suoi modelli restano disattivate finché non ne scegli un altro.",
+      "custom": "Altro (compatibile con OpenAI)",
+      "connectHeadline": "Collega {{provider}}",
+      "keyNotice": "La chiave viene salvata cifrata e non sarà più mostrata.",
+      "apiKey": "Chiave API",
+      "apiKeyRequired": "Inserisci una chiave API",
+      "apiKeyOptional": "Lascia vuoto se il server non la richiede.",
+      "getKey": "Ottieni una chiave da {{provider}}",
+      "baseUrl": "URL di base",
+      "baseUrlDescription": "L'indirizzo di un'API che funziona come quella di OpenAI, per esempio https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Inserisci l'URL di base"
+    },
+    "connectedAccounts": {
+      "title": "Account collegati",
+      "description": "Gli account sono collegati alle integrazioni. Chiunque faccia parte del workspace può usarli in qualsiasi modulo.",
+      "empty": "Non ci sono ancora account collegati. Puoi collegarne uno dalle integrazioni di un modulo.",
+      "connectedBy": "Collegato da {{name}}",
+      "active": "Collegato",
+      "needsReconnect": "Da ricollegare",
+      "forms_one": "In uso in {{count}} modulo: {{names}}",
+      "forms_other": "In uso in {{count}} moduli: {{names}}",
+      "forms_many": "In uso in {{count}} moduli: {{names}}",
+      "unused": "Nessun modulo usa questo account",
+      "disconnect": "Scollega",
+      "disconnectHeadline": "Vuoi scollegare {{account}}?",
+      "disconnectDescription": "HeyForm smetterà di usare questo account e chiederà a {{provider}} di revocarne l'accesso. Le integrazioni che lo usano saranno sospese e gli invii rimarranno in attesa finché qualcuno non sceglierà un altro account o ricollegherà questo."
     },
     "exportData": {
       "title": "Esporta Dati",
@@ -782,16 +1055,22 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Modulo"
+    },
     "menuTip": "Rinomina, duplica e altro...",
     "metadata_zero": "Ancora nessun invio · Modificato il {{date}}",
     "metadata_one": "{{count}} invio · Modificato il {{date}}",
     "metadata_other": "{{count}} invii · Modificato il {{date}}",
+    "metadata_many": "{{count}} invii · Modificato il {{date}}",
     "metadata2_zero": "Ancora nessun invio · {{date}} rimanenti",
     "metadata2_one": "{{count}} invio · {{date}} rimanente",
     "metadata2_other": "{{count}} invii · {{date}} rimanenti",
+    "metadata2_many": "{{count}} invii · {{date}} rimanenti",
     "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_many": "<span>{{status}}</span> · $t(form.metadata)",
     "editForm": "Modifica modulo",
     "active": "Attivo",
     "draft": "Bozza",
@@ -812,10 +1091,6 @@
         "headline": "Seleziona un modello",
         "subHeadline": "Scegli tra modelli curati a mano per iniziare subito"
       },
-      "ai": {
-        "headline": "Crea con l'IA",
-        "subHeadline": "Genera domande personalizzate con l'IA in pochi secondi"
-      },
       "project": {
         "label": "Progetto",
         "required": "Il progetto non può essere vuoto"
@@ -823,11 +1098,18 @@
     },
     "template": {
       "headline": "Modelli",
+      "emptyHeadline": "Nessun modello disponibile",
+      "emptyDescription": "Puoi importare un modulo da un file JSON o tornare indietro per crearne uno da zero.",
+      "loadError": "Impossibile caricare i modelli. Riapri questa finestra per riprovare.",
+      "importJson": "Importa da JSON",
+      "importError": "Impossibile importare il modulo. Controlla il formato JSON.",
+      "invalidJson": "Formato JSON non valido. Controlla il file.",
+      "fileReadError": "Impossibile leggere il file. Riprova.",
       "categories": [
         "Sondaggio",
         "Generazione Lead",
         "Supporto Clienti",
-        "Feedback",
+        "Pareri e suggerimenti",
         "Dipendenti/Lavoro",
         "Prenotazione e Ordine",
         "Marketing",
@@ -839,40 +1121,18 @@
         "Questionario e Quiz",
         "Lavoro Remoto",
         "Contatto",
-        "Business",
+        "Aziende",
         "COVID-19",
         "Votazione",
         "Richiesta",
         "Banche e Finanza",
-        "Donazioni e Beneficenza"
+        "Donazioni e Beneficenza",
+        "Generali",
+        "Creatori di contenuti",
+        "Informatica",
+        "Altro"
       ],
       "use": "Usa questo modello"
-    },
-    "ai": {
-      "topic": {
-        "label": "Cosa vorresti creare?",
-        "description": "Fornisci quanti più dettagli possibili sul modulo che desideri creare.",
-        "ideasForYou": "Idee per te",
-        "examples": [
-          "Crea un modulo di candidatura per raccogliere dettagli sui candidati e i loro CV.",
-          "Sondaggio sulla soddisfazione dei clienti per valutare la qualità del prodotto e il servizio.",
-          "Dammi un modulo di registrazione a un evento per raccogliere informazioni sui partecipanti."
-        ],
-        "required": "Questo campo non può essere vuoto"
-      },
-      "reference": {
-        "label": "Riferimento (opzionale)",
-        "description": "Dopo aver fornito un riferimento, l'IA genererà domande e opzioni strettamente collegate all'ambito specificato."
-      },
-      "submit": "Genera domande"
-    },
-    "chat": {
-      "title": "Assistente IA HeyForm",
-      "welcome": "Benvenuto nell'assistente IA di HeyForm! Questa è una funzione innovativa basata su tecnologie IA all'avanguardia, progettata per aiutarti a creare domande e logiche per i moduli.",
-      "compose": "Chiedimi qualsiasi cosa...",
-      "fieldsUpdated": "Le domande del tuo modulo sono state aggiornate.",
-      "logicUpdated": "La logica del tuo modulo è stata aggiornata.",
-      "themeUpdated": "Il tema del tuo modulo è stato aggiornato."
     },
     "rename": {
       "headline": "Rinomina questo modulo",
@@ -902,9 +1162,12 @@
         "submission_zero": "Nessun invio ancora",
         "submission_one": "{{count}} invio",
         "submission_other": "{{count}} invii",
+        "submission_many": "{{count}} invii",
         "submission2_zero": "Nessun invio ancora · media {{average}}",
         "submission2_one": "{{count}} invio · media {{average}}",
-        "submission2_other": "{{count}} invii · media {{average}}"
+        "submission2_other": "{{count}} invii · media {{average}}",
+        "submission2_many": "{{count}} invii · media {{average}}",
+        "noOtherText": "Chi ha scelto «Altro» ha lasciato il campo vuoto."
       }
     },
     "customReport": {
@@ -912,6 +1175,7 @@
       "metadata_zero": "Nessun invio ancora",
       "metadata_one": "{{count}} invio",
       "metadata_other": "{{count}} invii",
+      "metadata_many": "{{count}} invii",
       "enablePublicAccess": "Abilita accesso pubblico",
       "copyLink": "Copia link rapporto",
       "theme": "Tema",
@@ -923,6 +1187,8 @@
       "background": "Sfondo"
     },
     "submissions": {
+      "paymentSucceeded": "Pagamento riuscito",
+      "paymentIncomplete": "Pagamento incompleto",
       "title": "Invii",
       "headline": "Nessun invio ancora",
       "subHeadline": "Condividi il modulo online per raggiungere un pubblico più ampio.",
@@ -1126,12 +1392,70 @@
           "headline": "Database"
         }
       },
+      "auth": {
+        "apiKey": "Chiave API",
+        "apiKeySaved": "Hai già salvato una chiave ({{hint}}). Lascia vuoto il campo per mantenerla.",
+        "connectDescription": "Collega il tuo account {{name}} per ricevere le risposte al modulo inviate da HeyForm.",
+        "connectAccount": "Collega un account {{name}}",
+        "reconnect": "Ricollega",
+        "reconnectAccount": "Ricollega l'account {{name}}",
+        "needsReconnect": "Gli invii rimarranno in sospeso finché non ricollegherai il tuo account {{name}}.",
+        "accessDenied": "L'accesso al tuo account {{name}} non è stato autorizzato.",
+        "connectFailed": "Impossibile collegare il tuo account {{name}}. Riprova.",
+        "account": "Account",
+        "accountLabel": "{{email}} (collegato da {{name}})",
+        "accountNeedsReconnect": "{{label}} · da ricollegare",
+        "accountMissingAccess": "{{label}} · accesso a {{app}} non ancora autorizzato",
+        "connectAnother": "Collega un altro account {{name}}",
+        "accountShared": "Tutti i membri di questo workspace possono usare gli account collegati.",
+        "accountsFailed": "Impossibile caricare gli account del workspace."
+      },
+      "records": {
+        "title": "Consegne recenti",
+        "empty": "Nessuna risposta è stata ancora inoltrata.",
+        "succeeded": "Consegnato",
+        "failed": "Non consegnato",
+        "retrying": "Nuovo tentativo in corso",
+        "attempt": "Tentativo {{attempt}} di {{maxAttempts}}",
+        "waiting": "In attesa",
+        "waitingCount_one": "{{count}} risposta in attesa di essere inoltrata.",
+        "waitingCount_other": "{{count}} risposte in attesa di essere inoltrate.",
+        "waitingCount_many": "{{count}} risposte in attesa di essere inoltrate."
+      },
       "apps": {
+        "privatusanalytics": {
+          "description": "Scopri quante persone visualizzano e inviano il tuo modulo e da dove provengono. Privatus Analytics non usa cookie, quindi chi visita il modulo non deve accettarli.",
+          "settings": {
+            "siteId": {
+              "label": "ID del sito",
+              "description": "Nel codice di tracciamento fornito da Privatus Analytics, copia il valore di data-site. Inizia con pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "Con l'integrazione webhook puoi inviare ogni invio direttamente a qualsiasi URL appena viene ricevuto.",
           "settings": {
             "endpointUrl": {
               "label": "URL dell'endpoint"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Aggiunge una riga a un foglio di calcolo di Google Sheets per ogni invio, con una colonna per ciascuna domanda.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Crea un foglio di calcolo",
+              "description": "Al salvataggio verrà creato un foglio di calcolo con il nome di questo modulo nell'account Google collegato."
+            },
+            "spreadsheet": {
+              "label": "URL del foglio di calcolo",
+              "description": "URL o ID di un foglio di calcolo che l'account collegato può modificare.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Scheda",
+              "description": "La prima riga contiene le intestazioni delle colonne. HeyForm ne aggiunge una per ogni nuova domanda.",
+              "placeholder": "Prima scheda"
             }
           }
         }
@@ -1165,7 +1489,7 @@
         "description": "Descrizione",
         "preview": {
           "headline": "Anteprima",
-          "subHeadline": "HeyForm genera automaticamente un'immagine <a>Open Graph</a> per te. Puoi anche <button>caricare la tua immagine</button>.",
+          "subHeadline": "<button>Carica un’immagine</button> per l’anteprima <a>Open Graph</a>. Altrimenti HeyForm condivide solo il titolo e la descrizione. Le anteprime personalizzate sono disponibili solo per i moduli pubblicati, aperti e senza password.",
           "uploadTitle": "Carica la tua immagine Open Graph",
           "uploadDescription": "Dimensioni consigliate: 1200x630 | JPG, PNG."
         }
@@ -1182,7 +1506,7 @@
         "settings": "Impostazioni",
         "width": "Larghezza",
         "height": "Altezza",
-        "auto": "Auto",
+        "auto": "Automatico",
         "fixed": "Fisso",
         "size": "Dimensione modale",
         "small": "Piccola",
@@ -1239,7 +1563,21 @@
         "navigationArrows": {
           "headline": "Frecce di navigazione",
           "subHeadline": "Abilita questa opzione per consentire ai rispondenti di navigare tra le domande."
+        },
+        "autoAdvance": {
+          "headline": "Avanzamento automatico",
+          "subHeadline": "Passa alla domanda successiva appena il rispondente risponde a una domanda a scelta singola, sì/no, di valutazione o simile, senza il pulsante Avanti."
+        },
+        "submitButtonText": {
+          "headline": "Testo del pulsante di invio",
+          "subHeadline": "Appare sul pulsante che invia il modulo. Lascialo vuoto per usare il testo predefinito."
         }
+      },
+      "submissionLimits": {
+        "title": "Limiti di risposta"
+      },
+      "submissionData": {
+        "title": "Dati degli invii"
       },
       "access": {
         "title": "Accesso",
@@ -1262,10 +1600,14 @@
           "hours": "Ore"
         },
         "limitIP": {
-          "headline": "Limita la frequenza di invio per lo stesso indirizzo IP",
-          "subHeadline": "Imposta qui se vuoi limitare il numero di volte che un utente può inviare il modulo dallo stesso IP in un determinato periodo.",
+          "headline": "Limita la frequenza di invio di ogni partecipante",
+          "subHeadline": "Limita quante volte lo stesso indirizzo IP, o lo stesso dispositivo se conti i dispositivi, può inviare il modulo in un periodo.",
           "times": "volte",
-          "inEvery": "ogni"
+          "inEvery": "ogni",
+          "byDevice": {
+            "headline": "Conta i dispositivi invece degli indirizzi IP",
+            "subHeadline": "Le persone sulla stessa rete, come il Wi-Fi di un evento, possono così inviare ciascuna la propria risposta. Cancellare i dati del browser o usare una finestra privata azzera il limite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostra gli indirizzi IP dei partecipanti",
@@ -1291,7 +1633,7 @@
         },
         "translations": {
           "headline": "Traduzioni",
-          "subHeadline": "Traduci automaticamente le domande del modulo nelle lingue scelte utilizzando <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Traduci automaticamente le domande del modulo nelle lingue che preferisci con il modello di IA selezionato per questo spazio di lavoro.",
           "placeholder": "Seleziona lingue"
         },
         "languageSwitcher": {
@@ -1346,7 +1688,7 @@
       }
     },
     "builder": {
-      "title": "Builder",
+      "title": "Editor del modulo",
       "navbar": {
         "syncing": "Salvataggio delle modifiche…",
         "translating": "Traduzione in corso…"
@@ -1377,6 +1719,7 @@
         "legalTerms": "Termini legali",
         "signature": "Firma",
         "website": "Sito web",
+        "choiceMatrix": "Matrice di scelta",
         "inputTable": "Tabella di input",
         "submitDate": "Data di invio",
         "ipAddress": "Indirizzo IP",
@@ -1418,17 +1761,22 @@
         "otherChoice": "Altro",
         "addChoice": "Aggiungi opzione",
         "dateRangeTo": "a",
+        "addRow": "Aggiungi riga",
+        "rowPlaceholder": "Riga {{index}}",
+        "removeMatrixLabel": "Rimuovi {{label}}",
         "addColumn": "Aggiungi colonna",
-        "columnPlaceholder": "Col {{index}}"
+        "columnPlaceholder": "Colonna {{index}}"
       },
       "settings": {
         "title": "Impostazioni",
         "required": "Obbligatorio",
+        "placeholder": "Testo segnaposto",
         "dateFormat": "Formato data",
         "timeField": "Campo ora",
         "multipleSelection": "Selezione multipla",
         "randomize": "Casuale",
         "allowOther": "Opzione \"Altro\"",
+        "requireOtherText": "Rendi obbligatorio il testo per «Altro»",
         "total": "Totale",
         "labels": "Etichette",
         "leftLabel": "Etichetta sinistra",
@@ -1491,7 +1839,40 @@
             "letter": "Lettera",
             "number": "Numero"
           },
-          "verticalAlignment": "Allineamento verticale"
+          "verticalAlignment": "Allineamento verticale",
+          "limit": {
+            "title": "Limite di risposte per opzione",
+            "description": "Lascia vuoto il campo per consentire un numero illimitato di risposte. Una volta raggiunto il limite, chi compila il modulo non potrà più scegliere l'opzione.",
+            "option": "Opzione {{index}}"
+          }
+        },
+        "groups": {
+          "general": "Generale",
+          "display": "Aspetto",
+          "media": "Media",
+          "advanced": "Avanzate"
+        },
+        "shortText": {
+          "validation": "Validazione",
+          "pattern": "Pattern regex",
+          "patternPlaceholder": "es. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintassi RE2 (senza lookaround o backreference), senza barre laterali; usa ^ e $ per verificare l'intero valore",
+          "invalidRegex": "Espressione regolare non valida",
+          "publishInvalidRegex": "Inserisci un pattern regex valido per \"{{title}}\" prima di pubblicare",
+          "errorMessage": "Messaggio di errore personalizzato",
+          "errorMessagePlaceholder": "Messaggio di errore facoltativo",
+          "rules": {
+            "none": "Nessuna",
+            "numeric": "Solo numeri",
+            "alpha": "Solo lettere (A–Z)",
+            "alphanumeric": "Lettere e numeri (A–Z, 0–9)",
+            "ip": "Indirizzo IP",
+            "ipv4": "Indirizzo IPv4",
+            "ipv6": "Indirizzo IPv6",
+            "fqdn": "Nome di dominio",
+            "uuid": "UUID",
+            "regex": "Regex personalizzata"
+          }
         }
       },
       "design": {
@@ -1503,6 +1884,7 @@
         },
         "customize": {
           "title": "Personalizza",
+          "favicon": "Favicon",
           "systemFonts": "Font di sistema",
           "question": "Domande",
           "answer": "Risposte",
@@ -1536,6 +1918,9 @@
           "defaultValue": "Valore predefinito"
         },
         "rule": {
+          "variable": "Variabile",
+          "operator": "Operatore",
+          "value": "Valore",
           "headline": "Regole",
           "bulkEdit": {
             "headline": "Modifica in blocco",
@@ -1553,6 +1938,7 @@
           "addRule": "Aggiungi regola",
           "ruleCount_one": "1 regola impostata",
           "ruleCount_other": "{{count}} regole impostate",
+          "ruleCount_many": "{{count}} regole impostate",
           "is": "È uguale a",
           "isNot": "Non è uguale a",
           "contains": "Contiene",
@@ -1576,10 +1962,32 @@
           "assignment": "Assegna (=)",
           "navigate": "Vai a",
           "calculate": "Calcola"
+        },
+        "nextQuestion": {
+          "label": "Domanda successiva",
+          "formOrder": "Segui l'ordine del modulo",
+          "untitled": "Domanda senza titolo",
+          "description": "Si applica quando non è soddisfatta alcuna condizione di salto. Scegli «Segui l'ordine del modulo» per ripristinare la sequenza normale."
+        },
+        "branching": {
+          "label": "Imposta percorsi in base alla risposta",
+          "description": "Associa a ogni risposta la domanda a cui passare. Devi scegliere una destinazione per tutte le risposte e la domanda diventerà obbligatoria.",
+          "incompatible": "Disattiva la selezione multipla per impostare percorsi in base alla risposta.",
+          "destinationPlaceholder": "Scegli una destinazione",
+          "destinationRequired": "Scegli dove porta questa risposta",
+          "untitledOption": "Opzione {{index}}",
+          "droppedRules_one": "Non è possibile associare una regola di salto esistente a una sola opzione. Verrà rimossa al salvataggio.",
+          "droppedRules_other": "Non è possibile associare {{count}} regole di salto esistenti a una sola opzione ciascuna. Verranno rimosse al salvataggio.",
+          "droppedRules_many": "Non è possibile associare {{count}} regole di salto esistenti a una sola opzione ciascuna. Verranno rimosse al salvataggio.",
+          "incomplete": "Alcune risposte sono senza destinazione",
+          "requiredLocked": "La domanda è obbligatoria perché il percorso cambia in base alla risposta",
+          "settingLocked": "Impostazione non disponibile perché il percorso cambia in base alla risposta",
+          "publishError": "Il percorso di «{{title}}» dipende dalla risposta. La domanda deve essere obbligatoria, consentire una sola risposta e prevedere una destinazione per ogni opzione. Apri le impostazioni della logica della domanda per completare la configurazione."
         }
       },
       "preview": {
         "title": "Anteprima",
+        "unavailable": "Non disponibile in anteprima",
         "desktop": "Desktop",
         "mobile": "Mobile"
       },
@@ -1604,10 +2012,8 @@
         "importDone": "Traduzioni importate: {{count}}",
         "importNothing": "Il file non modifica nessuna traduzione",
         "importSkipped": "Righe saltate perché non corrispondono a nessun testo di questo modulo: {{count}}",
-        "default": "Predefinita",
-        "setDefault": "Imposta come predefinita",
         "languageMenu": "Opzioni per {{language}}",
-        "importInvalid": "Usa una colonna per lingua con intestazioni come English (en-us). Inizia dalla lingua originale e usa il file esportato come modello.",
+        "importInvalid": "Usa il file esportato come modello: prima la colonna Key, poi una colonna per lingua con intestazioni come English (en-us), a partire dalla lingua originale.",
         "original": "Originale",
         "emptyHeadline": "Traduci il tuo modulo",
         "emptySubHeadline": "Aggiungi una lingua, poi scrivi ogni traduzione tu stesso o completa il resto con Traduci automaticamente. I partecipanti vedono una lingua quando il link del modulo termina con ?lang= e il suo codice, ad esempio ?lang=fr.",
@@ -1615,6 +2021,7 @@
         "placeholder": "Aggiungi una traduzione",
         "outdated": "Obsoleta",
         "outdatedTip": "Tradotta da «{{text}}». Il modulo mostra l'originale finché non la aggiorni.",
+        "outdatedLinksTip": "I link dell'originale sono cambiati. Il modulo mostra l'originale finché non la aggiorni.",
         "untranslated": "{{count}} da tradurre",
         "closedMessage": "Messaggio del modulo chiuso",
         "untitled": "Senza titolo",
@@ -1625,12 +2032,15 @@
           "leftLabel": "Etichetta sinistra",
           "centerLabel": "Etichetta centrale",
           "rightLabel": "Etichetta destra",
+          "placeholder": "Testo segnaposto",
           "choices": "Scelta",
           "matrixRows": "Riga",
           "matrixColumns": "Colonna",
           "tableColumns": "Colonna",
+          "errorMessage": "Messaggio di errore personalizzato",
           "closedFormTitle": "Titolo",
-          "closedFormDescription": "Descrizione"
+          "closedFormDescription": "Descrizione",
+          "submitButtonText": "Pulsante di invio"
         }
       }
     },
@@ -1650,6 +2060,83 @@
       "submit": "Inizia con questo modello"
     }
   },
+  "apiAccess": {
+    "account": "Account",
+    "keys": "Chiavi API",
+    "description": "Consulta la <a>documentazione dell'API REST</a>.",
+    "create": "Crea una chiave API",
+    "name": "Nome della chiave",
+    "workspaceAccess": "Accesso ai workspace",
+    "all": "Tutti i workspace",
+    "allHint": "Include sia i workspace di cui fai già parte sia quelli a cui ti unirai in futuro.",
+    "selected": "Solo i workspace selezionati",
+    "selectedHint": "Seleziona almeno un workspace di cui fai parte.",
+    "noWorkspaces": "Non fai ancora parte di alcun workspace.",
+    "chooseWorkspaces": "Seleziona i workspace",
+    "removeWorkspace": "Rimuovi {{name}}",
+    "permissions": "Autorizzazioni",
+    "permissionAvailability": "Puoi selezionare solo le autorizzazioni di cui disponi in ciascuno dei workspace scelti.",
+    "permissionCount": "{{count}} di {{total}} selezionate",
+    "expiration": "Scadenza",
+    "lifetime": {
+      "1m": "1 mese",
+      "1y": "1 anno",
+      "custom": "Data personalizzata",
+      "never": "Senza scadenza"
+    },
+    "expiresOn": "Data di scadenza",
+    "expiresOnHint": "Valida fino alla fine del giorno indicato, in UTC.",
+    "expiresAt": "Scade il {{date}} UTC",
+    "expired": "Scaduta",
+    "createError": "Impossibile creare la chiave API. Controlla la scadenza e l'accesso ai workspace, poi riprova.",
+    "loadError": "Impossibile caricare le impostazioni di accesso all'API.",
+    "retry": "Riprova",
+    "copyHint": "Copia subito la chiave. Dopo aver chiuso questa finestra non potrai più visualizzarla.",
+    "newKey": "Nuova chiave API",
+    "done": "Fine",
+    "empty": "Non hai chiavi API.",
+    "accessSummary": "{{workspaces}} · {{permissions}}",
+    "workspaceCount_one": "{{count}} workspace",
+    "workspaceCount_other": "{{count}} workspace",
+    "workspaceCount_many": "{{count}} workspace",
+    "scopeCount_one": "{{count}} autorizzazione",
+    "scopeCount_other": "{{count}} autorizzazioni",
+    "scopeCount_many": "{{count}} autorizzazioni",
+    "revoked": "Revocata",
+    "actions": "Gestisci {{name}}",
+    "edit": "Modifica l'accesso",
+    "editError": "Impossibile salvare le impostazioni di accesso. Controlla le autorizzazioni nei workspace e riprova.",
+    "delete": "Elimina",
+    "deleteTitle": "Vuoi eliminare la chiave API?",
+    "deleteHint": "Le richieste che usano {{name}} smetteranno subito di funzionare.",
+    "deleteError": "Impossibile eliminare la chiave API.",
+    "regenerate": "Sostituisci",
+    "regenerateTitle": "Vuoi sostituire la chiave API?",
+    "regenerateHint": "La chiave attuale per {{name}} smetterà subito di funzionare. La nuova manterrà la stessa scadenza, le stesse autorizzazioni e lo stesso accesso ai workspace.",
+    "regenerateError": "Impossibile sostituire la chiave API.",
+    "groups": {
+      "workspaces": "Workspace",
+      "users": "Utenti",
+      "projects": "Progetti",
+      "forms": "Moduli",
+      "members": "Membri",
+      "submissions": "Invii",
+      "webhooks": "Webhook"
+    },
+    "scopes": {
+      "workspaces:read": "Visualizzare i workspace",
+      "workspaces:write": "Modificare le impostazioni dei workspace",
+      "users:read": "Visualizzare gli utenti del workspace",
+      "projects:read": "Visualizzare i progetti",
+      "projects:write": "Creare e rinominare i progetti",
+      "forms:read": "Visualizzare i moduli",
+      "forms:write": "Creare, modificare e pubblicare i moduli",
+      "members:read": "Visualizzare i membri del workspace",
+      "members:write": "Invitare e rimuovere membri del workspace",
+      "submissions:read": "Visualizzare gli invii",
+      "submissions:write": "Modificare e archiviare gli invii"
+    }
+  },
   "user": {
     "headline": "Impostazioni",
     "subHeadline": "Le modifiche alle impostazioni dell'account si applicheranno a tutti i tuoi workspace.",
@@ -1658,6 +2145,7 @@
       "subHeadline": "Gravatar viene usato come avatar predefinito di HeyForm, ma puoi caricare il tuo avatar personalizzato qui."
     },
     "name": "Il tuo nome",
+    "managedBy": "Account gestito da {{provider}}. Vedrai le modifiche al prossimo accesso.",
     "email": {
       "headline": "Indirizzo email",
       "subHeadline": "Ti invieremo un'email con un codice di verifica a 6 cifre.",

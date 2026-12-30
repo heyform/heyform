@@ -19,26 +19,29 @@ function testDuplicateEmailErrorsAreRecognised() {
   assert.strictEqual(isDuplicateEmailError(undefined), false)
 }
 
-function userServiceWith(init: () => Promise<unknown>, groups: Array<{ ids: unknown[] }> = []) {
+function userServiceWith(init: () => Promise<unknown>, groups: string[][] = []) {
   const errors: string[] = []
-  const pipelines: unknown[] = []
-  const model = {
-    init,
-    aggregate: async (pipeline: unknown) => {
-      pipelines.push(pipeline)
+  let groupQueries = 0
+  const repository = {
+    ensureIndexes: init,
+    findAccountsSharingAnEmail: async () => {
+      groupQueries++
       return groups
     }
   }
-  const service = new UserService(model as any)
+  const service = new UserService(repository as any)
   ;(service as any).logger = { error: (message: string) => errors.push(message) }
 
-  return { service, errors, pipelines }
+  return { service, errors, groupQueries: () => groupQueries }
 }
 
 async function testStartupNamesTheAccountsThatShareAnEmail() {
   const { service, errors } = userServiceWith(async () => {
     throw duplicateEmail()
-  }, [{ ids: ['user_1', 'user_2'] }, { ids: ['user_3', 'user_4', 'user_5'] }])
+  }, [
+    ['user_1', 'user_2'],
+    ['user_3', 'user_4', 'user_5']
+  ])
 
   await service.onModuleInit()
 
@@ -48,23 +51,23 @@ async function testStartupNamesTheAccountsThatShareAnEmail() {
 }
 
 async function testStartupStaysQuietWhenTheIndexBuilds() {
-  const { service, errors, pipelines } = userServiceWith(async () => undefined)
+  const { service, errors, groupQueries } = userServiceWith(async () => undefined)
 
   await service.onModuleInit()
 
   assert.deepStrictEqual(errors, [])
-  assert.deepStrictEqual(pipelines, [])
+  assert.equal(groupQueries(), 0)
 }
 
 async function testStartupReportsOtherIndexErrors() {
-  const { service, errors, pipelines } = userServiceWith(async () => {
+  const { service, errors, groupQueries } = userServiceWith(async () => {
     throw new Error('not authorized')
   })
 
   await service.onModuleInit()
 
   assert.deepStrictEqual(errors, ["Couldn't build the users indexes: not authorized"])
-  assert.deepStrictEqual(pipelines, [])
+  assert.equal(groupQueries(), 0)
 }
 
 async function testSignUpRejectsAnEmailTakenAfterTheCheck() {
@@ -101,6 +104,7 @@ async function testUpdateEmailRejectsAnEmailTakenAfterTheCheck() {
   const user = {
     id: 'user_1',
     email: 'old@heyform.net',
+    isEmailVerified: true,
     password: await passwordHash('Passw0rd!', 10)
   }
   const authService = {
@@ -116,7 +120,7 @@ async function testUpdateEmailRejectsAnEmailTakenAfterTheCheck() {
       throw duplicateEmail()
     }
   }
-  const resolver = new UpdateEmailResolver(authService as any, userService as any)
+  const resolver = new UpdateEmailResolver(authService as any, userService as any, {} as any)
 
   await assert.rejects(
     () =>

@@ -3,8 +3,9 @@ import got from 'got'
 
 import { answerToText } from '../service/export-file.service'
 import { flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
-import type { FormModel, SubmissionModel } from '@model'
+import type { FormModel } from '@model'
 
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 import { AppError, defineApp } from './types'
 
 export const GOOGLE_SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets'

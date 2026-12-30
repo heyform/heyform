@@ -28,7 +28,7 @@ export default function BuilderTranslations({
   const toast = useToast()
   const { state } = useStoreContext()
   const trackSave = useTrackBuilderSave()
-  const [preview, setPreview] = useState<{ language: string; fieldId?: string }>()
+  const [preview, setPreview] = useState<{ language: string; fieldId?: string; key?: string }>()
   const { form, updateForm, updateSettings } = useFormStore()
 
   const source = form?.settings?.sourceLanguage || form?.settings?.locale || 'en'
@@ -50,7 +50,7 @@ export default function BuilderTranslations({
         return {
           language,
           label,
-          title: option ? t<string>(option.translated) : language,
+          title: option ? t(option.translated) : language,
           sections: getTranslationSections(
             state.fields,
             form?.settings,
@@ -60,19 +60,14 @@ export default function BuilderTranslations({
       }),
     [source, languages, state.fields, form?.settings, form?.translations, t]
   )
-  const defaultLanguage =
-    columns.find(c => c.language === form?.settings?.defaultLanguage)?.language ?? source
-
-  const previewColumn =
-    columns.find(column => column.language === preview?.language) ??
-    columns.find(column => column.language === defaultLanguage)!
+  const previewColumn = columns.find(column => column.language === preview?.language) ?? columns[0]
 
   const languageOptions = useMemo(
     () =>
       FORM_LANGUAGE_OPTIONS.map(l => ({
         value: l.value,
-        label: t<string>(l.translated),
-        englishName: t<string>(l.translated, { lng: 'en' })
+        label: t(l.translated),
+        englishName: t(l.translated, { lng: 'en' })
       })).sort((a, b) => a.englishName.localeCompare(b.englishName, 'en')),
     [t]
   )
@@ -82,7 +77,7 @@ export default function BuilderTranslations({
 
   function showError(err: Any) {
     toast({
-      title: t<string>('components.error.title'),
+      title: t('components.error.title'),
       message: err?.message
     })
   }
@@ -101,17 +96,9 @@ export default function BuilderTranslations({
       const current = useFormStore.getState().form
       if (!current || current.id !== form?.id) return false
       if (settings.sourceLanguage) {
-        const targets = (current.settings?.languages || []).filter(
-          l => l !== settings.sourceLanguage
-        )
-        const previousDefault = current.settings?.defaultLanguage
         updateSettings({
           ...settings,
-          languages: targets,
-          defaultLanguage:
-            previousDefault && targets.includes(previousDefault)
-              ? previousDefault
-              : settings.sourceLanguage
+          languages: (current.settings?.languages || []).filter(l => l !== settings.sourceLanguage)
         })
       } else {
         updateSettings(settings)
@@ -134,13 +121,8 @@ export default function BuilderTranslations({
   function handleLanguageAction(action: string, language: string) {
     if (action === 'assign') {
       setChosenSource(source)
-    } else if (action === 'default') {
-      saveLanguageSettings({ defaultLanguage: language })
     } else if (action === 'remove') {
-      saveLanguageSettings({
-        languages: languages.filter(l => l !== language),
-        ...(language === defaultLanguage && { defaultLanguage: source })
-      })
+      saveLanguageSettings({ languages: languages.filter(l => l !== language) })
     }
   }
 
@@ -236,11 +218,11 @@ export default function BuilderTranslations({
         toast({
           title:
             changes.length > 0
-              ? t<string>('form.builder.translations.importDone', { count: changes.length })
-              : t<string>('form.builder.translations.importNothing'),
+              ? t('form.builder.translations.importDone', { count: changes.length })
+              : t('form.builder.translations.importNothing'),
           message:
             unknown > 0
-              ? t<string>('form.builder.translations.importSkipped', { count: unknown })
+              ? t('form.builder.translations.importSkipped', { count: unknown })
               : undefined
         })
       })
@@ -268,7 +250,7 @@ export default function BuilderTranslations({
       onOpenChange={open => {
         if (!open && !needsSource) setChosenSource(null)
       }}
-      title={t<string>('form.builder.translations.setPrimaryLanguage')}
+      title={t('form.builder.translations.setPrimaryLanguage')}
       contentProps={{
         'aria-label': t('form.builder.translations.setPrimaryLanguage'),
         onOpenAutoFocus: undefined,
@@ -308,7 +290,7 @@ export default function BuilderTranslations({
           }
         }}
       >
-        {t<string>('components.save')}
+        {t('components.save')}
       </Button>
     </Modal.Simple>
   )
@@ -326,8 +308,8 @@ export default function BuilderTranslations({
         }}
       >
         <header className="border-accent-light flex flex-wrap items-center gap-2 border-b px-4 py-2">
-          <h2 className="text-primary mr-auto text-sm font-medium">
-            {t<string>('form.builder.translations.title')}
+          <h2 className="text-primary me-auto text-sm font-medium">
+            {t('form.builder.translations.title')}
           </h2>
           <Button.Ghost
             size="sm"
@@ -336,7 +318,7 @@ export default function BuilderTranslations({
             onClick={handleAutoTranslate}
           >
             <IconSparkles className="h-4 w-4" />
-            {t<string>('form.builder.translations.autoTranslate')}
+            {t('form.builder.translations.autoTranslate')}
           </Button.Ghost>
           <Dropdown
             options={[
@@ -352,7 +334,7 @@ export default function BuilderTranslations({
           >
             <Button.Ghost size="sm" loading={isImporting} disabled={!columns[0].sections.length}>
               <IconFileSpreadsheet className="h-4 w-4" />
-              {t<string>('form.builder.translations.importExport')}
+              {t('form.builder.translations.importExport')}
             </Button.Ghost>
           </Dropdown>
           <input
@@ -370,18 +352,17 @@ export default function BuilderTranslations({
           >
             <Button size="sm" disabled={updatingLanguages || !addableLanguages.length}>
               <IconPlus className="h-4 w-4 text-white" />
-              {t<string>('form.builder.translations.addLanguage')}
+              {t('form.builder.translations.addLanguage')}
               <IconChevronDown className="h-4 w-4 text-white" />
             </Button>
           </Dropdown>
         </header>
         <TranslationTable
           columns={columns}
-          defaultLanguage={defaultLanguage}
           updatingLanguages={updatingLanguages}
           onLanguageAction={handleLanguageAction}
           onSave={handleSave}
-          onCellFocus={(language, fieldId) => setPreview({ language, fieldId })}
+          onCellFocus={(language, fieldId, key) => setPreview({ language, fieldId, key })}
         />
       </div>
       {sourceModal}
@@ -391,8 +372,9 @@ export default function BuilderTranslations({
           value: language,
           label: title
         }))}
-        onLanguageChange={language => setPreview({ language, fieldId: preview?.fieldId })}
+        onLanguageChange={language => setPreview({ ...preview, language })}
         fieldId={preview?.fieldId}
+        textKey={preview?.key}
       />
     </div>
   )

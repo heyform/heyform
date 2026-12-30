@@ -10,9 +10,13 @@ import { cn, useParam, useRouter } from '@/utils'
 import { slugify } from '@heyform-inc/utils'
 
 import { Async, Button, EmptyState, Image, Loader, Tabs, useToast } from '@/components'
-import { TEMPLATE_CATEGORIES } from '@/consts'
+import { TEMPLATE_CATEGORIES, TEMPLATE_TITLE_LANGUAGES } from '@/consts'
 import { useAppStore } from '@/store'
 import { TemplateGroupType, TemplateType } from '@/types'
+
+const titleCatalogs = import.meta.glob<Record<string, string>>('../../locales/templates/*.json', {
+  import: 'default'
+})
 
 export interface TemplatesModelProps {
   onBack: () => void
@@ -89,10 +93,10 @@ const TemplatePreview: FC<TemplatePreviewProps> = ({ template: rawTemplate, onBa
         <div className="flex w-full items-center justify-between pb-4">
           <button
             type="button"
-            className="-ml-[0.15rem] inline-flex items-center gap-1 text-sm/6"
+            className="-ms-[0.15rem] inline-flex items-center gap-1 text-sm/6"
             onClick={onBack}
           >
-            <IconChevronLeft className="h-5 w-5" />
+            <IconChevronLeft className="h-5 w-5 rtl:rotate-180" />
             <span className="font-semibold">{rawTemplate.name}</span>
           </button>
 
@@ -103,7 +107,7 @@ const TemplatePreview: FC<TemplatePreviewProps> = ({ template: rawTemplate, onBa
             onChange={setPlatform}
           />
 
-          <Button className="mr-8" size="md" loading={loading} onClick={run}>
+          <Button className="me-8" size="md" loading={loading} onClick={run}>
             {t('form.template.use')}
           </Button>
         </div>
@@ -147,7 +151,7 @@ const TemplatePreview: FC<TemplatePreviewProps> = ({ template: rawTemplate, onBa
 }
 
 export default function TemplatesModel({ onBack }: TemplatesModelProps) {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
   const { workspaceId, projectId } = useParam()
   const { closeModal } = useAppStore()
@@ -157,44 +161,32 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
   const [templateGroups, setTemplateGroups] = useState<TemplateGroupType[]>([])
   const [template, setTemplate] = useState<TemplateType>()
 
-  const { run: importForm } = useRequest(
+  const { loading: importing, run: importForm } = useRequest(
     async (formJson: string) => {
-      try {
-        const result = await FormService.importFromJSON(projectId, formJson)
-        closeModal('CreateFormModal')
-        router.push(`/workspace/${workspaceId}/project/${projectId}/form/${result}/create`)
-      } catch (error) {
+      const formId = await FormService.importFromJSON(projectId, formJson)
+      closeModal('CreateFormModal')
+      router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/create`)
+    },
+    {
+      manual: true,
+      onError: error =>
         toast({
           title: t('components.error.title'),
           message: t(
-            'form.template.importError',
-            'Failed to import form. Please check the JSON format.'
+            error instanceof SyntaxError ? 'form.template.invalidJson' : 'form.template.importError'
           )
         })
-      }
-    },
-    {
-      manual: true
     }
   )
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
+    event.target.value = ''
 
     const reader = new FileReader()
-    reader.onload = e => {
-      try {
-        const json = e.target?.result as string
-
-        JSON.parse(json)
-        importForm(json)
-      } catch (error) {
-        toast({
-          title: t('components.error.title'),
-          message: t('form.template.invalidJson', 'Invalid JSON format. Please check your file.')
-        })
-      }
+    reader.onload = () => {
+      if (typeof reader.result === 'string') importForm(reader.result)
     }
     reader.onerror = () => {
       toast({
@@ -206,7 +198,13 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
   }
 
   async function fetch() {
-    const result = await FormService.templates()
+    const titleLanguage = TEMPLATE_TITLE_LANGUAGES[i18n.language] || i18n.language
+    const loadTitles = titleCatalogs[`../../locales/templates/${titleLanguage}.json`]
+    const [result, titles] = await Promise.all([FormService.templates(), loadTitles?.()])
+    const templates = result.map(row => ({
+      ...row,
+      name: typeof titles?.[row.name] === 'string' ? titles[row.name] : row.name
+    }))
 
     const categories = [
       ...TEMPLATE_CATEGORIES,
@@ -220,7 +218,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
           id: slugify(category),
           category:
             index < TEMPLATE_CATEGORIES.length ? t(`form.template.categories.${index}`) : category,
-          templates: result.filter(row => row.category === category)
+          templates: templates.filter(row => row.category === category)
         }))
         .filter(group => group.templates.length > 0)
     )
@@ -242,10 +240,10 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
       <div className="bg-foreground sticky -top-6 -mx-6 -mt-6 px-6 pb-3 pt-6">
         <button
           type="button"
-          className="-ml-[0.15rem] inline-flex items-center gap-1 text-sm/6"
+          className="-ms-[0.15rem] inline-flex items-center gap-1 text-sm/6"
           onClick={onBack}
         >
-          <IconChevronLeft className="h-5 w-5" />
+          <IconChevronLeft className="h-5 w-5 rtl:rotate-180" />
           <span className="font-semibold">{t('form.template.headline')}</span>
         </button>
         <input
@@ -253,6 +251,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
           ref={fileInputRef}
           className="hidden"
           accept=".json"
+          disabled={importing}
           onChange={handleFileChange}
           aria-label={t('form.template.importJson')}
         />
@@ -275,6 +274,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
 
       <Async
         fetch={fetch}
+        refreshDeps={[i18n.language]}
         emptyRender={() => (
           <EmptyState
             className="mt-6 py-20"
@@ -302,7 +302,7 @@ export default function TemplatesModel({ onBack }: TemplatesModelProps) {
                   <li key={template.id} className="border-input overflow-hidden rounded-lg border">
                     <button
                       type="button"
-                      className="flex h-full w-full flex-col text-left"
+                      className="flex h-full w-full flex-col text-start"
                       onClick={() => setTemplate(template)}
                     >
                       <Image

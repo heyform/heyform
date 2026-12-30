@@ -4,22 +4,27 @@ import { NestExpressApplication } from '@nestjs/platform-express'
 import bodyParser from 'body-parser'
 import cookieParser from 'cookie-parser'
 import rateLimit from 'express-rate-limit'
-import helmet from 'helmet'
 import { extname } from 'path'
 import serveStatic from 'serve-static'
 
-import { corsOrigin, getUploadContentDisposition, sanitizeUploadFilename } from '@config'
+import {
+  configureSecurityHeaders,
+  corsOrigin,
+  getUploadContentDisposition,
+  sanitizeUploadFilename
+} from '@config'
 import {
   APP_LISTEN_HOSTNAME,
   APP_LISTEN_PORT,
   APP_RATE_LIMIT,
+  DATABASE_DIALECT,
   STATIC_DIR,
   TRUST_PROXY,
   UPLOAD_DIR,
   VIEW_DIR
 } from '@environments'
 import { helper, ms } from '@heyform-inc/utils'
-import { Logger, hbs } from '@utils'
+import { Logger, renderView } from '@utils'
 
 import { AppModule } from './app.module'
 import { AllExceptionsFilter } from './common/filter'
@@ -29,7 +34,9 @@ async function bootstrap() {
     bodyParser: false
   })
 
-  // Apollo Server 4 expects req.body to be populated before the GraphQL middleware runs.
+  if (DATABASE_DIALECT !== 'mongo') app.enableShutdownHooks()
+
+  // The Apollo Express adapter expects JSON parsing before the GraphQL middleware.
   app.use('/graphql', bodyParser.json({ limit: '1mb' }))
 
   // REST controllers require JSON parsing before Nest resolves @Body().
@@ -111,7 +118,7 @@ async function bootstrap() {
   )
 
   // Template rendering
-  app.engine('html', hbs.__express)
+  app.engine('html', renderView)
   app.setBaseViewsDir(VIEW_DIR)
   app.setViewEngine('html')
 
@@ -145,16 +152,7 @@ async function bootstrap() {
     })
   )
 
-  // Security
-  app.use(
-    helmet({
-      // see https://github.com/helmetjs/helmet#reference
-      frameguard: false,
-      contentSecurityPolicy: false,
-      dnsPrefetchControl: false,
-      referrerPolicy: false
-    })
-  )
+  configureSecurityHeaders(app.getHttpAdapter())
 
   await app.listen(APP_LISTEN_PORT, APP_LISTEN_HOSTNAME, () => {
     Logger.info(

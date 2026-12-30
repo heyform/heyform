@@ -1,11 +1,12 @@
-import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Project, ProjectGuard, Team, User } from '@decorator'
 import { DeleteProjectInput } from '@graphql'
 import { ProjectModel, TeamModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { AuthService, FormService, MailService, ProjectService, SubmissionService } from '@service'
+import { AuthService, FormService, MailService, ProjectService } from '@service'
+
+import { rethrowDeletionError } from '../../database/deletion-error'
 
 @Resolver()
 @Auth()
@@ -14,7 +15,6 @@ export class DeleteProjectResolver {
     private readonly authService: AuthService,
     private readonly projectService: ProjectService,
     private readonly formService: FormService,
-    private readonly submissionService: SubmissionService,
     private readonly mailService: MailService
   ) {}
 
@@ -49,21 +49,20 @@ export class DeleteProjectResolver {
       throw new BadRequestException('The project name does not match')
     }
 
-    const forms = await this.formService.findAllInProject(project.id)
-    const formIds = forms.map(form => form.id)
+    try {
+      const forms = await this.formService.findAllInProject(project.id)
+      const formIds = forms.map(form => form.id)
 
-    if (formIds.length > 0) {
-      await this.formService.updateMany(formIds, {
-        'settings.active': false,
-        status: FormStatusEnum.TRASH
-      })
-      await this.submissionService.deleteAll(formIds)
-      await this.formService.delete(formIds)
+      if (formIds.length > 0) {
+        await this.formService.moveToTrash(formIds)
+        await this.formService.delete(formIds)
+      }
+
+      await this.projectService.deleteAllMemberInProject(project.id)
+      await this.projectService.delete(project.id)
+    } catch (error) {
+      rethrowDeletionError(error)
     }
-
-    await this.projectService.deleteAllMemberInProject(project.id)
-    await this.projectService.delete(project.id)
-
     if (isEmailConfirmation) {
       this.mailService.projectDeletionAlert(
         user.email,

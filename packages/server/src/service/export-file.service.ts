@@ -10,7 +10,8 @@ import { FieldInfo, parseAsync } from 'json2csv'
 
 import { choiceMatrixAnswers, htmlUtils, parsePlainAnswer } from '@heyform-inc/answer-utils'
 import { helper, unixDate } from '@heyform-inc/utils'
-import { SubmissionModel } from '@model'
+
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 
 const FIELD_ID_KEY = '#'
 const PSEUDONYM_ID_KEY = 'Pseudonym ID'
@@ -19,8 +20,14 @@ const SUBMIT_DATE_KEY = 'Submit Date (UTC)'
 const IP_ADDRESS_KEY = 'IP Address'
 const LANGUAGE_KEY = 'Language'
 const SPREADSHEET_FORMULA_PREFIXES = new Set(['=', '+', '-', '@'])
+const NEGATIVE_NUMBER_REGEX = /^-\d+(\.\d+)?(e[+-]?\d+)?$/
 
 function neutralizeSpreadsheetFormula(value: string): string {
+  // A plain negative number can't run anything, and a quote would turn it into text
+  if (NEGATIVE_NUMBER_REGEX.test(value)) {
+    return value
+  }
+
   let index = 0
 
   while (index < value.length) {

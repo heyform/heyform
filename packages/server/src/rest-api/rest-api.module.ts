@@ -13,14 +13,15 @@ import {
   Type,
   UseGuards
 } from '@nestjs/common'
-import { MongooseModule } from '@nestjs/mongoose'
 
 import { AccountApiKeysController, AccountApiKeysGuard } from './account-api-keys.controller'
-import { ApiKey, ApiKeySchema, ApiKeyService } from './api-key.service'
+import { ApiKeyService } from './api-key.service'
 import { McpController } from './mcp.controller'
 import { ApiRequest, RestApiKeyGuard } from './rest-api-key.guard'
 import { RestApiService } from './rest-api.service'
 import { AuthGuard } from '@guard'
+
+import { ApiKeyModule } from '../repository/api-key/api-key.module'
 
 @Controller('api/v1')
 @UseGuards(RestApiKeyGuard)
@@ -196,9 +197,30 @@ export class RestApiController {
     @Req() req: ApiRequest,
     @Param('id') id: string,
     @Query('page') page = '1',
-    @Query('limit') limit = '30'
+    @Query('limit') limit = '30',
+    @Query('query') query?: string,
+    @Query('fieldId') fieldId?: string,
+    @Query('category') category?: string,
+    @Query('startDate') startDate?: string,
+    @Query('endDate') endDate?: string
   ) {
-    return this.api.listSubmissions(req.apiPrincipal, id, Number(page), Number(limit))
+    return this.api.listSubmissions(req.apiPrincipal, id, Number(page), Number(limit), {
+      query,
+      fieldId,
+      category,
+      startDate,
+      endDate
+    })
+  }
+
+  @Get('forms/:id/analytics')
+  getFormAnalytics(@Req() req: ApiRequest, @Param('id') id: string, @Query('range') range = '7d') {
+    return this.api.getFormAnalytics(req.apiPrincipal, id, range)
+  }
+
+  @Get('forms/:id/report')
+  getFormReport(@Req() req: ApiRequest, @Param('id') id: string) {
+    return this.api.getFormReport(req.apiPrincipal, id)
   }
 
   @Get('forms/:id')
@@ -212,12 +234,10 @@ export class RestApiModule {
   static register(serviceModule: Type<any>): DynamicModule {
     return {
       module: RestApiModule,
-      imports: [
-        serviceModule,
-        MongooseModule.forFeature([{ name: ApiKey.name, schema: ApiKeySchema }])
-      ],
+      imports: [serviceModule, ApiKeyModule],
       controllers: [RestApiController, AccountApiKeysController, McpController],
-      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
+      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard],
+      exports: [RestApiService, ApiKeyService]
     }
   }
 }

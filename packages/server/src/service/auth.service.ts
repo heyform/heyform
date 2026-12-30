@@ -1,6 +1,4 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { RedisService } from './redis.service'
 import {
@@ -21,24 +19,17 @@ import {
 import {
   helper,
   hs,
-  ms,
   isDateExpired,
+  ms,
   nanoid,
   parseNumber,
   random,
   timestamp
 } from '@heyform-inc/utils'
-import { UserActivityKindEnum, UserActivityModel } from '@model'
 import { aesDecryptObject, aesEncryptObject } from '@utils'
-import { UserAgent } from '@utils'
 
-interface UserActivity {
-  kind: UserActivityKindEnum
-  userId: string
-  deviceId: string
-  ip: string
-  userAgent: UserAgent
-}
+import { ApiKeyRepository } from '../repository/api-key/api-key.repository'
+import { UserActivity, UserActivityRepository } from '../repository/user/user.repository'
 
 interface LoginOptions {
   res: any
@@ -68,9 +59,9 @@ export interface OAuthTransaction {
 @Injectable()
 export class AuthService {
   constructor(
-    @InjectModel(UserActivityModel.name)
-    private readonly userActivityModel: Model<UserActivityModel>,
-    private readonly redisService: RedisService
+    private readonly activities: UserActivityRepository,
+    private readonly redisService: RedisService,
+    private readonly apiKeys: ApiKeyRepository
   ) {}
 
   private static sessionKey(userId: string): string {
@@ -79,6 +70,14 @@ export class AuthService {
 
   async invalidateSessions(userId: string): Promise<void> {
     await this.redisService.del(AuthService.sessionKey(userId))
+  }
+
+  // Ends every way into the account: browser sessions and API keys
+  async revokeCredentials(userId: string): Promise<void> {
+    await this.invalidateSessions(userId)
+
+    const keys = await this.apiKeys.listOwned(userId)
+    await Promise.all(keys.map(key => this.apiKeys.deleteOwned(userId, key.id)))
   }
 
   async devices(userId: string): Promise<string[]> {
@@ -296,8 +295,8 @@ export class AuthService {
     })
   }
 
-  async createUserActivity(userActivity: UserActivity): Promise<UserActivityModel> {
-    return this.userActivityModel.create(userActivity as any)
+  async createUserActivity(userActivity: UserActivity): Promise<void> {
+    return this.activities.record(userActivity)
   }
 
   async failRemaining(key: string, max: number): Promise<number> {
@@ -372,7 +371,7 @@ export class AuthService {
     const cooldownKey = `cooldown:${key}`
     const dailyLimitKey = `limit:day:${key}`
     const now = timestamp()
-    const cooldownMs = hs(VERIFY_EMAIL_RESEND_COOLDOWN)
+    const cooldownSeconds = hs(VERIFY_EMAIL_RESEND_COOLDOWN)
     const dailyCount = parseNumber(await this.redisService.get(dailyLimitKey), 0)
 
     if (dailyCount >= VERIFY_EMAIL_RESEND_DAILY_LIMIT) {
@@ -382,7 +381,7 @@ export class AuthService {
     const cooldownUntil = parseNumber(await this.redisService.get(cooldownKey), 0)
 
     if (cooldownUntil > now) {
-      const waitSeconds = Math.ceil((cooldownUntil - now) / 1000)
+      const waitSeconds = cooldownUntil - now
       const unit = waitSeconds === 1 ? 'second' : 'seconds'
       throw new ForbiddenException(
         `Please wait ${waitSeconds} ${unit} before requesting another code email.`
@@ -402,7 +401,7 @@ export class AuthService {
 
     await this.redisService.set({
       key: cooldownKey,
-      value: now + cooldownMs,
+      value: now + cooldownSeconds,
       duration: VERIFY_EMAIL_RESEND_COOLDOWN
     })
 

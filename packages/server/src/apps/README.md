@@ -247,6 +247,10 @@ short-lived form tokens, so rotating either never breaks the other. Without it, 
 `apiKey` or `oauth2` are unavailable and hidden, and the server logs one warning at startup; `none`
 apps such as the webhook keep working.
 
+The keys of the AI providers that a workspace connects are encrypted the same way. They fall back to
+`FORM_ENCRYPTION_KEY` when `INTEGRATION_ENCRYPTION_KEY` isn't set, since the AI features shouldn't
+need another variable.
+
 Each stored value starts with the id of the key that encrypted it (`<keyId>:…`, a fingerprint of
 the derived key). To rotate the key, set `INTEGRATION_ENCRYPTION_KEY_PREVIOUS` to the old value and
 `INTEGRATION_ENCRYPTION_KEY` to the new one, and restart. The previous key is only used to read.

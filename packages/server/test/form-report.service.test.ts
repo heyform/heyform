@@ -1,9 +1,13 @@
-import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import { FieldKindEnum, SubmissionStatusEnum } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
 import { FormReportResolver } from '../src/resolver/form/form-report.resolver'
 import { FormReportService } from '../src/service/form-report.service'
+import { FORM_REPORT_RATE } from '@environments'
 import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
+import { hs } from '@heyform-inc/utils'
+
+import { MongoSubmissionRepository } from '../src/repository/submission/mongo-submission.repository'
 
 const choices = [
   { id: 'motion', label: 'Motion' },
@@ -14,10 +18,10 @@ async function generate(fields: any[], answers: any[][]) {
   let saved: any
   const service = new FormReportService(
     {
-      findOne: async () => null,
+      findByForm: async () => null,
       create: async (data: any) => {
         saved = data
-        return { id: 'report' }
+        return 'report'
       }
     } as any,
     { findById: async () => ({ fields }) } as any,
@@ -122,7 +126,79 @@ async function testRebuildsReportsSavedBeforeOtherWasCounted() {
   assert.strictEqual(await rebuildsReport(fields, current), false)
 }
 
+async function testBurstQueuesOneDelayedRebuild() {
+  let count = 0
+  const jobs: any[] = []
+  const service = new FormReportService(
+    null,
+    null,
+    {
+      incrementWithExpiry: async (key: string, ttl: string) => {
+        assert.strictEqual(key, 'rate:FormReportQueue:form')
+        assert.strictEqual(ttl, FORM_REPORT_RATE)
+        return ++count
+      }
+    } as any,
+    null,
+    { add: async (...args: any[]) => jobs.push(args) } as any
+  )
+
+  await Promise.all(Array.from({ length: 5 }, () => service.addQueue('form')))
+  assert.deepStrictEqual(jobs, [
+    [{ formId: 'form' }],
+    [{ formId: 'form' }, { delay: hs(FORM_REPORT_RATE) * 1000 }]
+  ])
+}
+
+async function testLastDeletionClearsReport() {
+  const updates: any[] = []
+  const service = new FormReportService(
+    {
+      findByForm: async () => ({ id: 'report', responses: [{ id: 'role', count: 1 }] }),
+      update: async (...args: any[]) => updates.push(args)
+    } as any,
+    { findById: async () => ({ fields: [{ id: 'role', kind: FieldKindEnum.SHORT_TEXT }] }) } as any,
+    null,
+    { findAllByForm: async () => [] } as any,
+    null
+  )
+
+  await service.generate('form')
+  assert.deepStrictEqual(updates, [['report', []]])
+}
+
+async function testMongoLimitsEachFieldBeforeUnwinding() {
+  const fields: string[] = []
+  const sample = { submissionId: 's1', kind: FieldKindEnum.SHORT_TEXT, value: 'yes', endAt: 3 }
+  const repo = new MongoSubmissionRepository({
+    aggregate: async (pipeline: any[]) => {
+      const fieldId = pipeline[0].$match['answers.id']
+      fields.push(fieldId)
+      assert.deepStrictEqual(pipeline[0].$match, {
+        formId: { $eq: 'form' },
+        status: SubmissionStatusEnum.PUBLIC,
+        'answers.id': fieldId
+      })
+      assert.deepStrictEqual(pipeline.slice(1, 6), [
+        { $sort: { endAt: -1, _id: -1 } },
+        { $limit: 2 },
+        { $unwind: '$answers' },
+        { $match: { 'answers.id': fieldId } },
+        { $limit: 2 }
+      ])
+      return fieldId === 'empty' ? [] : [sample]
+    }
+  } as any)
+
+  const groups = await repo.findAllGroupInFieldIds('form', ['rare', 'empty', 'rare'], 2)
+  assert.deepStrictEqual(fields, ['rare', 'empty'])
+  assert.deepStrictEqual(groups, [{ _id: 'rare', answers: [sample] }])
+}
+
 async function run() {
+  await testMongoLimitsEachFieldBeforeUnwinding()
+  await testBurstQueuesOneDelayedRebuild()
+  await testLastDeletionClearsReport()
   await testCountsOtherAnswersBesideOptions()
   await testRebuildsReportsSavedBeforeOtherWasCounted()
 }

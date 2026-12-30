@@ -2,9 +2,11 @@ import { CanActivate, ExecutionContext, Injectable, UnauthorizedException } from
 import { Request } from 'express'
 
 import { ApiKeyScope, ApiKeyService, WorkspaceApiAccess } from './api-key.service'
+import { isEmailVerificationPending } from '@guard'
 import { UserService } from '@service'
 
 export type ApiPrincipal = {
+  apiKeyId: string
   userId: string
   workspaces: Map<string, WorkspaceApiAccess>
   scopes: ApiKeyScope[]
@@ -28,9 +30,18 @@ export class RestApiKeyGuard implements CanActivate {
     if (!key) throw new UnauthorizedException()
 
     const owner = await this.users.findById(key.ownerId)
-    if (!owner || owner.isBlocked || owner.isDeletionScheduled) throw new UnauthorizedException()
+    if (
+      !owner ||
+      owner.isBlocked ||
+      owner.isDeletionScheduled ||
+      // A key made before verification must not outlive the check that sign-in now enforces
+      isEmailVerificationPending(owner)
+    ) {
+      throw new UnauthorizedException()
+    }
 
     req.apiPrincipal = {
+      apiKeyId: key.id,
       userId: owner.id,
       scopes: key.scopes,
       workspaces: await this.keys.allowedWorkspaces(key)

@@ -1,22 +1,17 @@
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Form, FormGuard, User } from '@decorator'
-import { OPENAI_API_KEY } from '@environments'
 import { TranslateFormInput, UpdateFormTranslationsInput } from '@graphql'
-import { getFormTranslationSource } from '@heyform-inc/answer-utils'
-import { helper } from '@heyform-inc/utils'
+import { MAX_PLACEHOLDER_LENGTH, getFormTranslationSource } from '@heyform-inc/answer-utils'
 import { FormModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { FormService } from '@service'
+import { AIModelService, FormService } from '@service'
 import {
   TranslatedString,
-  applyTranslationPathResets,
   getLatestFormFields,
   getMissingTranslationLanguages,
-  getTranslationPathResets,
   getTranslationSourceText,
   getTranslationTargetLanguages,
-  getTranslationWriteUpdates,
   isRichTranslationKey,
   mapToObject,
   toStoredTranslation
@@ -24,6 +19,11 @@ import {
 
 const MAX_RICH_TEXT_LENGTH = 20_000
 const MAX_TEXT_LENGTH = 2_000
+
+function maxTranslationLength(key: string) {
+  if (key === 'placeholder') return MAX_PLACEHOLDER_LENGTH
+  return isRichTranslationKey(key) ? MAX_RICH_TEXT_LENGTH : MAX_TEXT_LENGTH
+}
 
 function assertFormLanguage(form: FormModel, language: string) {
   if (!getTranslationTargetLanguages(form.settings).includes(language)) {
@@ -34,7 +34,10 @@ function assertFormLanguage(form: FormModel, language: string) {
 @Resolver()
 @Auth()
 export class FormTranslationsResolver {
-  constructor(private readonly formService: FormService) {}
+  constructor(
+    private readonly formService: FormService,
+    private readonly aiModelService: AIModelService
+  ) {}
 
   // Saves translations written by hand. Each records the text it translates, so it shows on the
   // form until that text changes, and Auto translate leaves it alone until then.
@@ -51,13 +54,12 @@ export class FormTranslationsResolver {
     const strings: TranslatedString[] = input.translations.map(
       ({ fieldId, key, itemId, value }) => {
         const text = getTranslationSourceText(source, fieldId, key, itemId ?? undefined)
-        const maxLength = isRichTranslationKey(key) ? MAX_RICH_TEXT_LENGTH : MAX_TEXT_LENGTH
 
         if (text === undefined) {
           throw new BadRequestException(`The form has no text ${fieldId}.${key} to translate`)
         }
 
-        if (value && value.length > maxLength) {
+        if (value && value.length > maxTranslationLength(key)) {
           throw new BadRequestException(`The translation of ${fieldId}.${key} is too long`)
         }
 
@@ -80,22 +82,7 @@ export class FormTranslationsResolver {
     }
 
     const existing = mapToObject(form.translations)[input.language]
-    const resets = getTranslationPathResets(input.language, existing, strings)
-
-    // A value cleared to null by earlier code becomes an empty object first, only while it is
-    // still that value, so a concurrent save's strings aren't replaced
-    for (const { path, value } of resets) {
-      await this.formService.update(input.formId, { [path]: {} }, { [path]: value })
-    }
-
-    return this.formService.update(
-      input.formId,
-      getTranslationWriteUpdates(
-        input.language,
-        applyTranslationPathResets(input.language, existing, resets),
-        strings
-      )
-    )
+    return this.formService.saveTranslations(input.formId, input.language, existing, strings)
   }
 
   @Mutation(returns => Boolean)
@@ -116,9 +103,8 @@ export class FormTranslationsResolver {
       languages = [input.language]
     }
 
-    if (helper.isEmpty(OPENAI_API_KEY)) {
-      throw new BadRequestException('OpenAI API key is not configured')
-    }
+    // Says what to do when there is no model
+    await this.aiModelService.getModel(form.teamId, 'translations')
 
     await this.formService.addTranslateQueue(
       input.formId,

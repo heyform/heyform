@@ -4,6 +4,7 @@ import { BadRequestException } from '@nestjs/common'
 import {
   FORM_TRANSLATION_ID,
   LIST_TRANSLATION_KEYS,
+  MAX_PLACEHOLDER_LENGTH,
   RICH_TRANSLATION_KEYS,
   TranslationSource,
   getFormTranslationSource,
@@ -16,8 +17,10 @@ import { normalizeAIRichText } from './ai-rich-text'
 import { mapToObject } from './map-to-object'
 
 export const TRANSLATION_LANGUAGE_NAMES = {
+  ar: 'Arabic',
   cs: 'Czech',
-  de: 'German',
+  de: 'German (formal)',
+  'de-x-informal': 'German (informal)',
   en: 'American English',
   'en-gb': 'British English',
   es: 'Spanish',
@@ -27,12 +30,24 @@ export const TRANSLATION_LANGUAGE_NAMES = {
   ja: 'Japanese',
   pl: 'Polish',
   'pt-br': 'Brazilian Portuguese',
+  ru: 'Russian',
+  sv: 'Swedish',
   tr: 'Turkish',
   'zh-cn': 'Simplified Chinese',
   'zh-tw': 'Traditional Chinese'
 } as const
 
 export const SUPPORTED_TRANSLATION_LANGUAGES = Object.keys(TRANSLATION_LANGUAGE_NAMES)
+
+export function getTranslationToneInstruction(language: string): string {
+  if (language === 'de') {
+    return ' Address the reader formally (Sie, Ihnen, Ihr) throughout, including when the source is already German.'
+  }
+  if (language === 'de-x-informal') {
+    return ' Address the reader informally (du, dich, dir, dein, or ihr and euch for a group) throughout. Rewrite formal German sources into informal German rather than copying their form of address.'
+  }
+  return ''
+}
 
 export function normalizeTranslationLanguages(languages: unknown): string[] {
   if (!Array.isArray(languages)) {
@@ -110,7 +125,15 @@ export function toStoredTranslation(key: string, value: unknown): unknown {
     return nodes.length > 0 ? nodes : null
   }
 
-  return value.trim()
+  const text = value.trim()
+  if (key === 'placeholder' && text.length > MAX_PLACEHOLDER_LENGTH) {
+    // A model can return a longer placeholder. Avoid splitting a surrogate pair.
+    return text
+      .slice(0, MAX_PLACEHOLDER_LENGTH)
+      .replace(/[\uD800-\uDBFF]$/, '')
+      .trimEnd()
+  }
+  return text
 }
 
 // The text a string translates, or undefined when the form doesn't have it
@@ -233,41 +256,32 @@ export function getReturnedTranslations(
   return strings
 }
 
-// MongoDB updates that store each string's value and the text it translates, one path per
-// string so other strings saved meanwhile are left alone. MongoDB can't write through a value
-// that isn't an object (a translation cleared to null), so such a value is replaced whole.
-export function getTranslationWriteUpdates(
-  language: string,
+export interface TranslationChange {
+  path: string[]
+  value: unknown
+}
+
+export function getTranslationChanges(
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
-): Record<string, unknown> {
-  const base = `translations.${language}`
-  const updates: Record<string, unknown> = {}
-
+): TranslationChange[] {
+  const updates = new Map<string, TranslationChange>()
   function write(path: string[], value: unknown) {
     let node: unknown = existing
-
     for (let i = 0; i < path.length - 1; i++) {
       const next = isPlainObject(node) ? node[path[i]] : undefined
-
       if (next !== undefined && !isPlainObject(next)) {
-        const key = [base, ...path.slice(0, i + 1)].join('.')
-        const replacement = isPlainObject(updates[key]) ? updates[key] : {}
-        let target = replacement as Record<string, any>
-
-        path.slice(i + 1, -1).forEach(segment => {
-          target[segment] = isPlainObject(target[segment]) ? target[segment] : {}
-          target = target[segment]
-        })
-        target[path[path.length - 1]] = value
-        updates[key] = replacement
+        const parent = path.slice(0, i + 1)
+        const key = JSON.stringify(parent)
+        const current = updates.get(key)?.value
+        const replacement = isPlainObject(current) ? current : {}
+        setAt(replacement, path.slice(i + 1), value)
+        updates.set(key, { path: parent, value: replacement })
         return
       }
-
       node = next
     }
-
-    updates[[base, ...path].join('.')] = value
+    updates.set(JSON.stringify(path), { path, value })
   }
 
   strings.forEach(({ id, key, itemId, value, source }) => {
@@ -283,13 +297,12 @@ export function getTranslationWriteUpdates(
     }
   })
 
-  return updates
+  return [...updates.values()]
 }
 
-export interface ConditionalTranslationWrite {
-  updates: Record<string, unknown>
-  conditions: Record<string, unknown>
-}
+// All changes in one string are compared and saved together. An undefined expectation
+// requires the path to be absent.
+export type ConditionalTranslationWrite = Array<TranslationChange & { expected: unknown }>
 
 function valueAt(root: unknown, path: string[]): unknown {
   return path.reduce<unknown>(
@@ -310,47 +323,25 @@ function setAt(root: Record<string, any>, path: string[], value: unknown) {
 
 // Build guarded writes against a private snapshot so later strings can use the paths created
 // by earlier ones, including when an earlier write replaced a legacy null parent.
-export function createConditionalTranslationWriter(
-  language: string,
-  existing: Record<string, unknown> | undefined
-) {
-  const prefix = `translations.${language}.`
+export function createConditionalTranslationWriter(existing: Record<string, unknown> | undefined) {
   const snapshot: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
 
   return (string: TranslatedString): ConditionalTranslationWrite | undefined => {
-    const updates = getTranslationWriteUpdates(language, snapshot, [string])
-    const conditions: Record<string, unknown> = {}
-
-    const comparisons = []
-    Object.keys(updates).forEach(key => {
-      const value = valueAt(snapshot, key.slice(prefix.length).split('.'))
-      if (value === undefined) {
-        conditions[key] = { $exists: false }
-      } else {
-        // Query equality can also match an element inside an array. Compare the whole cell.
-        comparisons.push({ $eq: [`$${key}`, { $literal: value }] })
-      }
-    })
-
-    if (comparisons.length) conditions.$expr = { $and: comparisons }
-
-    if (Object.keys(updates).length < 1) {
-      return
+    const changes = getTranslationChanges(snapshot, [string])
+    if (!changes.length) return
+    const write = changes.map(change => ({ ...change, expected: valueAt(snapshot, change.path) }))
+    for (const { path, value } of changes) {
+      setAt(snapshot, path, JSON.parse(JSON.stringify(value)))
     }
-
-    Object.entries(updates).forEach(([key, value]) => {
-      setAt(snapshot, key.slice(prefix.length).split('.'), JSON.parse(JSON.stringify(value)))
-    })
-    return { updates, conditions }
+    return write
   }
 }
 
 export function getConditionalTranslationWrites(
-  language: string,
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
 ): ConditionalTranslationWrite[] {
-  const createWrite = createConditionalTranslationWriter(language, existing)
+  const createWrite = createConditionalTranslationWriter(existing)
   return strings.map(createWrite).filter((write): write is ConditionalTranslationWrite => !!write)
 }
 
@@ -362,7 +353,7 @@ export function getOutdatedTranslationUpdates(
   previousFields: FormField[] | undefined,
   nextFields: FormField[] | undefined,
   translations: Record<string, Record<string, unknown> | undefined> | undefined
-): Record<string, unknown> {
+) {
   const previous = getFormTranslationSource(previousFields)
   const next = getFormTranslationSource(nextFields)
   const changed: Array<{ id: string; key: string; itemId?: string }> = []
@@ -384,7 +375,7 @@ export function getOutdatedTranslationUpdates(
     })
   })
 
-  const updates: Record<string, unknown> = {}
+  const updates: Array<TranslationChange & { language: string }> = []
 
   Object.entries(translations || {}).forEach(([language, fields]) => {
     const strings: TranslatedString[] = changed
@@ -411,7 +402,8 @@ export function getOutdatedTranslationUpdates(
       })
       .map(string => ({ ...string, value: null, source: '' }))
 
-    Object.assign(updates, getTranslationWriteUpdates(language, fields, strings))
+    for (const change of getTranslationChanges(fields, strings))
+      updates.push({ ...change, language })
   })
 
   return updates
@@ -495,11 +487,10 @@ function isTranslated(value: unknown): boolean {
 // objects first, each with the value read, to write only while it is still there. Two saves at
 // once then both write their own strings instead of replacing each other's.
 export function getTranslationPathResets(
-  language: string,
   existing: Record<string, unknown> | undefined,
   strings: TranslatedString[]
-): Array<{ path: string; value: unknown }> {
-  const resets = new Map<string, unknown>()
+): TranslationChange[] {
+  const resets = new Map<string, TranslationChange>()
 
   strings.forEach(({ id, key, itemId }) => {
     const paths = [
@@ -514,7 +505,8 @@ export function getTranslationPathResets(
         const next = isPlainObject(node) ? node[path[i]] : undefined
 
         if (next !== undefined && !isPlainObject(next)) {
-          resets.set([`translations.${language}`, ...path.slice(0, i + 1)].join('.'), next)
+          const parent = path.slice(0, i + 1)
+          resets.set(JSON.stringify(parent), { path: parent, value: next })
           return
         }
 
@@ -523,20 +515,18 @@ export function getTranslationPathResets(
     })
   })
 
-  return Array.from(resets, ([path, value]) => ({ path, value }))
+  return [...resets.values()]
 }
 
 // The translations with the given resets applied, as they will be once those writes succeed
 export function applyTranslationPathResets(
-  language: string,
   existing: Record<string, unknown> | undefined,
-  resets: Array<{ path: string }>
+  resets: Array<{ path: string[] }>
 ): Record<string, unknown> {
   const result: Record<string, unknown> = JSON.parse(JSON.stringify(existing ?? {}))
-  const prefix = `translations.${language}.`
 
   resets.forEach(({ path }) => {
-    setAt(result, path.slice(prefix.length).split('.'), {})
+    setAt(result, path, {})
   })
 
   return result
@@ -548,7 +538,7 @@ export function getClosedFormTranslations(
   translations: Record<string, unknown> | undefined,
   settings: FormSettings | undefined
 ): Record<string, Record<string, unknown>> {
-  return getPublicTranslations(translations, [], settings)
+  return getPublicTranslations(translations, [], { ...settings, enableSubmitButtonText: false })
 }
 
 // A language code as the form uses it: lower case, with a hyphen (pt_BR and pt-BR are pt-br)
@@ -565,28 +555,22 @@ export function getTranslationTargetLanguages(settings: FormSettings | undefined
   return normalizeTranslationLanguages(settings?.languages).filter(language => language !== source)
 }
 
-export function getDefaultContentLanguage(settings: FormSettings | undefined): string {
-  const language = settings?.defaultLanguage
-  return getTranslationTargetLanguages(settings).includes(language)
-    ? language
-    : getSourceLanguage(settings)
-}
-
 export function getLanguageSettingUpdates(
   settings: FormSettings | undefined,
-  input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages' | 'defaultLanguage'>
+  input: Pick<FormSettings, 'sourceLanguage' | 'locale' | 'languages'>
 ) {
   const updates: {
-    'settings.sourceLanguage'?: string
-    'settings.defaultLanguage'?: string
-    'settings.languages'?: string[]
-    $pull?: { 'settings.languages': { $in: string[] } }
+    sourceLanguage?: string
+    languages?: string[]
+    removeLanguages?: string[]
   } = {}
-  const configurationChanged =
-    input.sourceLanguage !== undefined ||
-    input.languages !== undefined ||
-    input.locale !== undefined
-  if (!configurationChanged && input.defaultLanguage === undefined) return updates
+  if (
+    input.sourceLanguage === undefined &&
+    input.languages === undefined &&
+    input.locale === undefined
+  ) {
+    return updates
+  }
 
   const sourceLanguage = input.sourceLanguage ?? settings?.sourceLanguage
   const source = getSourceLanguage({ sourceLanguage, locale: input.locale || settings?.locale })
@@ -599,33 +583,20 @@ export function getLanguageSettingUpdates(
     if (settings?.sourceLanguage && getTranslationTargetLanguages(settings).includes(source)) {
       throw new BadRequestException('Source language is already a translation target')
     }
-    updates['settings.sourceLanguage'] = source
+    updates.sourceLanguage = source
   }
 
   const languages =
     input.languages === undefined ? configured : normalizeTranslationLanguages(input.languages)
   const targets = languages.filter(language => language !== source)
   if (input.languages !== undefined) {
-    updates['settings.languages'] = targets
+    updates.languages = targets
   } else if (input.sourceLanguage !== undefined && configured.includes(source)) {
     // Confirming a former target keeps saved strings and concurrent additions to the list.
     const duplicates = settings.languages.filter(
       language => typeof language === 'string' && normalizeLanguageCode(language) === source
     )
-    updates.$pull = { 'settings.languages': { $in: duplicates } }
-  }
-
-  if (input.defaultLanguage !== undefined) {
-    const language = input.defaultLanguage ?? source
-    if (language !== source && !targets.includes(language)) {
-      throw new BadRequestException('Default language must be one of the form languages')
-    }
-    updates['settings.defaultLanguage'] = language
-  } else if (settings?.defaultLanguage && configurationChanged) {
-    const previous = settings.defaultLanguage
-    // A legacy default can name a translation whose code also matched the old UI locale.
-    const next = configured.includes(previous) && targets.includes(previous) ? previous : source
-    if (previous !== next) updates['settings.defaultLanguage'] = next
+    updates.removeLanguages = duplicates
   }
   return updates
 }

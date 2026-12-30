@@ -1,6 +1,7 @@
 import assert from 'assert'
 
 import { UpdateFormResolver } from '../src/resolver/form/update-form.resolver'
+import { FormService } from '../src/service/form.service'
 import {
   MAX_NOTIFICATION_RECIPIENTS,
   normalizeNotificationRecipients,
@@ -8,6 +9,7 @@ import {
 } from '../src/utils/notification-recipients'
 
 import { SubmissionNotificationQueue } from '../src/queue/submission-notification.queue'
+import { formWrites } from './repository/form-fixture'
 
 // --- validation -------------------------------------------------------------
 
@@ -68,6 +70,10 @@ function testReadIsLenient() {
 async function runUpdate(input: Record<string, any>) {
   let updates: Record<string, any> | undefined
   const formService = {
+    updateSettings: FormService.prototype.updateSettings,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_formId: string, payload: Record<string, any>) => {
       updates = payload
       return true
@@ -125,14 +131,14 @@ interface SentMail {
 
 function createQueue(
   settings: Record<string, any> | undefined,
-  options: { failFor?: string[] } = {}
+  options: { failFor?: string[]; missing?: 'submission' | 'form' | 'owner' } = {}
 ) {
   const sent: SentMail[] = []
   const attempted: string[] = []
   const logs: string[] = []
 
   const queue = new SubmissionNotificationQueue(
-    { findById: async () => ({ answers: [] }) } as any,
+    { findById: async () => (options.missing === 'submission' ? null : { answers: [] }) } as any,
     {
       submissionNotification: async (to: string, _options: unknown, locale?: string) => {
         attempted.push(to)
@@ -145,16 +151,22 @@ function createQueue(
       }
     } as any,
     {
-      findById: async () => ({
-        id: 'form_1',
-        name: 'Contact',
-        teamId: 'team_1',
-        projectId: 'project_1',
-        memberId: 'user_1',
-        settings
-      })
+      findById: async () =>
+        options.missing === 'form'
+          ? null
+          : {
+              id: 'form_1',
+              name: 'Contact',
+              teamId: 'team_1',
+              projectId: 'project_1',
+              memberId: 'user_1',
+              settings
+            }
     } as any,
-    { findById: async () => ({ email: 'Owner@Agency.com', lang: 'en' }) } as any
+    {
+      findById: async () =>
+        options.missing === 'owner' ? null : { email: 'Owner@Agency.com', lang: 'en' }
+    } as any
   )
   queue.logger = { error: (message: string) => logs.push(message) } as any
 
@@ -172,6 +184,23 @@ function createQueue(
   }
 
   return { run: () => queue.process(job as any), sent, attempted, logs, job }
+}
+
+async function testQueueHandlesDeletedRecords() {
+  const settings = { locale: 'pt-br', notificationRecipients: ['info@client.com'] }
+  for (const missing of ['submission', 'form'] as const) {
+    const { run, attempted } = createQueue(settings, { missing })
+    await run()
+    assert.deepStrictEqual(attempted, [])
+  }
+
+  const { run, sent } = createQueue(settings, { missing: 'owner' })
+  await run()
+  assert.deepStrictEqual(sent, [{ to: 'info@client.com', locale: 'pt-br' }])
+
+  const empty = createQueue({}, { missing: 'owner' })
+  await empty.run()
+  assert.deepStrictEqual(empty.attempted, [])
 }
 
 async function testQueueWithoutRecipientsOnlyNotifiesOwner() {
@@ -299,6 +328,7 @@ async function run() {
   await testUpdateEmptyListClearsRecipients()
   await testUpdateOmittedRecipientsLeavesSettingUntouched()
   await testUpdateRejectsInvalidRecipients()
+  await testQueueHandlesDeletedRecords()
   await testQueueWithoutRecipientsOnlyNotifiesOwner()
   await testQueueNotifiesOwnerAndRecipientsInFormLocale()
   await testQueueFallsBackToOwnerLanguageWithoutFormLocale()

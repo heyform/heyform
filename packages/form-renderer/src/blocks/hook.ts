@@ -3,6 +3,7 @@ import type { WheelEvent } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { GlobalTimeout, getChoiceKeyName } from '../utils'
+import { getChoiceLabelHTML } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 interface SelectionRange {
@@ -37,6 +38,8 @@ export function useChoicesOption(
     return list.map((choice, index) => ({
       keyName: getChoiceKeyName(badge, index),
       label: choice.label,
+      // Links open in a new tab, so following one doesn't leave the form
+      labelHTML: getChoiceLabelHTML(choice.labelHTML, true),
       value: choice.id,
       image: choice.image
     }))

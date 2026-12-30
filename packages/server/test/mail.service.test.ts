@@ -1,6 +1,11 @@
 import assert from 'assert'
+import { readFileSync, readdirSync } from 'fs'
+import { join } from 'path'
 
+import { EMAIL_TEMPLATES_DIR } from '../src/environments'
+import { UserLangEnum } from '../src/model/user.model'
 import { MailService } from '../src/service/mail.service'
+import { SUPPORTED_TRANSLATION_LANGUAGES } from '../src/utils/translation'
 
 interface QueuedMail {
   data: {
@@ -65,8 +70,53 @@ async function testEscapesTemplateReplacementsAndPreservesSafeSubmissionHtml() {
   assert.ok(!queued!.data.data.html.includes('javascript:'))
 }
 
+function testTemplateCoverage() {
+  const files = readdirSync(EMAIL_TEMPLATES_DIR).filter(name => name.endsWith('.html'))
+  const placeholders = (text: string) => (text.match(/\{\w+\}/g) || []).sort()
+
+  for (const locale of SUPPORTED_TRANSLATION_LANGUAGES) {
+    // British English shares English text. Extra submission recipients use the form's language.
+    if (locale === 'en' || locale === 'en-gb') continue
+    const templates = Object.values(UserLangEnum).includes(locale as UserLangEnum)
+      ? files
+      : ['submission_notification.html']
+
+    for (const file of templates) {
+      const original = readFileSync(join(EMAIL_TEMPLATES_DIR, file), 'utf8')
+      const translated = readFileSync(join(EMAIL_TEMPLATES_DIR, locale, file), 'utf8')
+      const label = locale + '/' + file
+      assert.match(translated, /^---\ntitle: [^:\n]+\n---\n\n\s*\S/, label)
+      const [subject, body] = translated.split('\n---\n')
+      const [sourceSubject, sourceBody] = original.split('\n---\n')
+      assert.deepStrictEqual(placeholders(subject), placeholders(sourceSubject), label)
+      assert.deepStrictEqual(placeholders(body), placeholders(sourceBody), label)
+      if (locale === 'ar') assert.match(body, /dir="rtl"/, label)
+    }
+  }
+}
+
+async function testLocalizedMailAndFallback() {
+  const messages: QueuedMail['data']['data'][] = []
+  const service = new MailService({
+    add: async ({ data }: QueuedMail['data']) => messages.push(data)
+  } as any)
+
+  for (const lang of ['ar', 'en', 'pt-br', 'unknown']) {
+    await service.emailVerificationRequest('user@example.test', '123456', lang)
+  }
+
+  assert.strictEqual(messages.length, 4)
+  assert.match(messages[0].subject, /[\u0600-\u06ff]/)
+  assert.match(messages[0].html, /dir="rtl"/)
+  assert.match(messages[0].html, /123456/)
+  assert.strictEqual(messages[2].subject, 'Verifique seu endereço de e-mail do HeyForm')
+  assert.deepStrictEqual(messages[3], messages[1])
+}
+
 async function run() {
   await testEscapesTemplateReplacementsAndPreservesSafeSubmissionHtml()
+  testTemplateCoverage()
+  await testLocalizedMailAndFallback()
 }
 
 if (require.main === module) {

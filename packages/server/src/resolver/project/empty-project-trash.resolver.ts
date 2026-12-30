@@ -3,15 +3,12 @@ import { FormStatusEnum } from '@heyform-inc/shared-types-enums'
 import { Auth, ProjectGuard } from '@decorator'
 import { ProjectDetailInput } from '@graphql'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { FormService, SubmissionService } from '@service'
+import { FormService } from '@service'
 
 @Resolver()
 @Auth()
 export class EmptyProjectTrashResolver {
-  constructor(
-    private readonly formService: FormService,
-    private readonly submissionService: SubmissionService
-  ) {}
+  constructor(private readonly formService: FormService) {}
 
   @Mutation(returns => Boolean)
   @ProjectGuard()
@@ -22,7 +19,6 @@ export class EmptyProjectTrashResolver {
       const formIds = forms.map(form => form.id)
 
       await this.formService.delete(formIds)
-      await this.submissionService.deleteAll(formIds)
     }
 
     return true

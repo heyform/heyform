@@ -270,7 +270,7 @@ export const CUSTOM_FIELDS_CONFIGS = [
   {
     kind: FieldKindEnum.VARIABLE,
     icon: IconVariable,
-    label: 'form.builder.question.variable',
+    label: 'form.builder.logic.rule.variable',
     textColor: '#1d4ed8',
     backgroundColor: '#dbeafe'
   }
@@ -380,6 +380,21 @@ export const LAYOUT_OPTIONS = [
     value: FieldLayoutAlignEnum.COVER,
     icon: IconLayoutCover
   }
+]
+
+export const CURRENCY_OPTIONS = [
+  { value: 'EUR', label: 'form.builder.settings.payment.eur' },
+  { value: 'GBP', label: 'form.builder.settings.payment.gbp' },
+  { value: 'USD', label: 'form.builder.settings.payment.usd' },
+  { value: 'AUD', label: 'form.builder.settings.payment.aud' },
+  { value: 'CAD', label: 'form.builder.settings.payment.cad' },
+  { value: 'CHF', label: 'form.builder.settings.payment.chf' },
+  { value: 'NOK', label: 'form.builder.settings.payment.nok' },
+  { value: 'SEK', label: 'form.builder.settings.payment.sek' },
+  { value: 'DKK', label: 'form.builder.settings.payment.dkk' },
+  { value: 'MXN', label: 'form.builder.settings.payment.mxn' },
+  { value: 'NZD', label: 'form.builder.settings.payment.nzd' },
+  { value: 'BRL', label: 'form.builder.settings.payment.brl' }
 ]
 
 export const DATE_FORMAT_OPTIONS = [
@@ -1129,11 +1144,11 @@ export const SINGLE_CHOICE_CONDITIONS = [
 export const TRUE_FALSE_CONDITIONS = [
   {
     value: true,
-    label: 'form.builder.logic.rule.true'
+    label: 'Yes'
   },
   {
     value: false,
-    label: 'form.builder.logic.rule.false'
+    label: 'No'
   }
 ]
 
@@ -1189,6 +1204,10 @@ export const NUMBER_CONDITIONS = [
   {
     value: 'greater_or_equal_than',
     label: 'form.builder.logic.rule.greaterOrEqualThan'
+  },
+  {
+    value: 'less_than',
+    label: 'form.builder.logic.rule.lessThan'
   },
   {
     value: 'less_or_equal_than',
@@ -1262,7 +1281,11 @@ export const TEMPLATE_CATEGORIES = [
   'Poll',
   'Request',
   'Banking & Finance',
-  'Donation & Charity'
+  'Donation & Charity',
+  'Common',
+  'Creators',
+  'IT',
+  'Other'
 ]
 
 export const DEFAULT_CUSTOM_REPORT_THEME = {

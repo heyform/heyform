@@ -3,14 +3,27 @@ import { Document } from 'mongoose'
 
 export enum UserLangEnum {
   EN = 'en',
+  AR = 'ar',
+  DE = 'de',
+  DE_INFORMAL = 'de-x-informal',
+  ES = 'es',
+  FR = 'fr',
+  IT = 'it',
+  JA = 'ja',
+  PL = 'pl',
   PT_BR = 'pt-br',
-  ZH_CN = 'zh-cn'
+  RU = 'ru',
+  SV = 'sv',
+  ZH_CN = 'zh-cn',
+  ZH_TW = 'zh-tw'
 }
 
 @Schema({
   timestamps: true
 })
 export class UserModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   name: string
 

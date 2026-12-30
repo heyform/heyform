@@ -1,14 +1,10 @@
 import { InjectQueue } from '@nestjs/bull'
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
 import { JobOptions, Queue } from 'bull'
-import { Model } from 'mongoose'
 
 import { AppService } from './app.service'
 import {
   FormModel,
-  IntegrationModel,
-  IntegrationRecordModel,
   IntegrationRecordStatusEnum,
   IntegrationStatusEnum,
   MAX_WAITING_RECORDS
@@ -16,6 +12,14 @@ import {
 import { Logger, mapToObject } from '@utils'
 
 import { AppDefinition } from '../apps/types'
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
+import {
+  Integration,
+  IntegrationRecord,
+  IntegrationRepository,
+  IntegrationSettings,
+  NewIntegration
+} from '../repository/integration/integration.repository'
 
 // Longest error message kept on a delivery record
 const RECORD_ERROR_MAX_LENGTH = 500
@@ -92,30 +96,22 @@ export class IntegrationService {
   private readonly logger = new Logger(IntegrationService.name)
 
   constructor(
-    @InjectModel(IntegrationModel.name)
-    private readonly integrationModel: Model<IntegrationModel>,
-    @InjectModel(IntegrationRecordModel.name)
-    private readonly integrationRecordModel: Model<IntegrationRecordModel>,
+    private readonly integrations: IntegrationRepository,
     private readonly appService: AppService,
     @InjectQueue('IntegrationQueue') private readonly integrationQueue: Queue,
     @InjectQueue('SubmissionNotificationQueue') private readonly submissionNotificationQueue: Queue
   ) {}
 
-  async findById(id: string): Promise<IntegrationModel | null> {
-    return this.integrationModel.findById(id)
+  async findById(id: string): Promise<Integration | null> {
+    return this.integrations.findById(id)
   }
 
-  async findAllInForm(formId: string): Promise<IntegrationModel[]> {
-    return this.integrationModel.find({ formId })
+  async findAllInForm(formId: string): Promise<Integration[]> {
+    return this.integrations.findInForm(formId)
   }
 
-  async findAllInFormByApps(formId: string, appIds: string[]): Promise<IntegrationModel[]> {
-    return this.integrationModel.find({
-      formId,
-      appId: {
-        $in: appIds
-      }
-    })
+  async findAllInFormByApps(formId: string, appIds: string[]): Promise<Integration[]> {
+    return this.integrations.findInForm(formId, appIds)
   }
 
   /**
@@ -134,11 +130,9 @@ export class IntegrationService {
       return {}
     }
 
-    const integrations = await this.integrationModel.find({
-      formId,
-      appId: { $in: pageAppIds },
-      status: IntegrationStatusEnum.ACTIVE
-    })
+    const integrations = await this.integrations.findInForm(formId, pageAppIds, [
+      IntegrationStatusEnum.ACTIVE
+    ])
     const result: Record<string, Record<string, string>> = {}
 
     for (const integration of integrations) {
@@ -160,61 +154,33 @@ export class IntegrationService {
     return result
   }
 
-  async findOne(formId: string, appId: string): Promise<IntegrationModel | null> {
-    return this.integrationModel.findOne({
-      formId,
-      appId
-    })
+  async findOne(formId: string, appId: string): Promise<Integration | null> {
+    return (await this.integrations.findInForm(formId, [appId]))[0] ?? null
   }
 
-  async create(integration: IntegrationModel | any): Promise<string | undefined> {
-    const result = await this.integrationModel.create(integration as any)
-    return result.id
+  create(integration: NewIntegration) {
+    return this.integrations.create(integration)
   }
-
-  async update(id: string, updates: Record<string, any>): Promise<any> {
-    const result = await this.integrationModel.updateOne(
-      {
-        _id: id
-      },
-      updates
-    )
-    return result.acknowledged
+  update(id: string, updates: IntegrationSettings) {
+    return this.integrations.update(id, updates)
   }
-
-  async updateAllBy(conditions: Record<string, any>, updates: Record<string, any>): Promise<any> {
-    const result = await this.integrationModel.updateMany(conditions, updates)
-    return result.matchedCount > 0
+  findAllByConnection(id: string) {
+    return this.integrations.findByConnections([id])
   }
-
-  // --- Team connections ---------------------------------------------------------
-
-  async findAllByConnection(connectionId: string): Promise<IntegrationModel[]> {
-    return this.integrationModel.find({ connectionId })
+  findAllByConnections(ids: string[]) {
+    return this.integrations.findByConnections(ids)
   }
-
-  async findAllByConnections(connectionIds: string[]): Promise<IntegrationModel[]> {
-    return this.integrationModel.find({ connectionId: { $in: connectionIds } })
+  markConnectionNeedsReconnect(id: string) {
+    return this.integrations.markConnectionNeedsReconnect(id)
   }
-
-  // The connection stopped working: its active integrations wait for a reconnect
-  async markConnectionNeedsReconnect(connectionId: string): Promise<void> {
-    await this.integrationModel.updateMany(
-      { connectionId, status: IntegrationStatusEnum.ACTIVE },
-      { status: IntegrationStatusEnum.NEEDS_RECONNECT }
-    )
-  }
-
-  // The connection was removed: its integrations need another account
-  async detachConnection(connectionId: string): Promise<void> {
-    await this.markConnectionNeedsReconnect(connectionId)
-    await this.integrationModel.updateMany({ connectionId }, { $unset: { connectionId: 1 } })
+  detachConnection(id: string) {
+    return this.integrations.detachConnection(id)
   }
 
   async createOrUpdate(
     formId: string,
     appId: string,
-    updates: Partial<IntegrationModel>
+    updates: IntegrationSettings
   ): Promise<string> {
     const integration = await this.findOne(formId, appId)
 
@@ -231,17 +197,15 @@ export class IntegrationService {
   }
 
   public async delete(formId: string, appId: string): Promise<boolean> {
-    const result = await this.integrationModel.deleteOne({
-      formId,
-      appId
-    })
-    await this.integrationRecordModel.deleteMany({ formId, appId })
+    return this.integrations.delete(formId, appId)
+  }
 
-    return (result.deletedCount ?? 0) > 0
+  expireRecords(cutoff: Date): Promise<void> {
+    return this.integrations.expireRecords(cutoff)
   }
 
   async addRecord(record: IntegrationRecordInput): Promise<void> {
-    await this.integrationRecordModel.create({
+    await this.integrations.addRecord({
       ...record,
       willRetry: !!record.willRetry,
       error: shortenError(record.error)
@@ -265,12 +229,7 @@ export class IntegrationService {
     const { formId, appId, integrationId, submissionId } = input
     const attempt = input.attempt ?? 0
     const maxAttempts = Math.max(input.maxAttempts ?? 1, attempt)
-    const waiting = await this.integrationRecordModel.countDocuments({
-      integrationId,
-      status: IntegrationRecordStatusEnum.WAITING,
-      // One that's already waiting doesn't count against the cap
-      submissionId: { $ne: submissionId }
-    })
+    const waiting = await this.integrations.countWaiting(integrationId, submissionId)
 
     if (waiting >= MAX_WAITING_RECORDS) {
       await this.addRecord({
@@ -287,23 +246,19 @@ export class IntegrationService {
     }
 
     try {
-      await this.integrationRecordModel.updateOne(
-        { integrationId, submissionId, status: IntegrationRecordStatusEnum.WAITING },
-        {
-          $setOnInsert: {
-            formId,
-            appId,
-            attempt,
-            maxAttempts,
-            willRetry: false,
-            error: shortenError(input.error)
-          }
-        },
-        { upsert: true }
-      )
+      await this.addRecord({
+        formId,
+        appId,
+        integrationId,
+        submissionId,
+        status: IntegrationRecordStatusEnum.WAITING,
+        attempt,
+        maxAttempts,
+        error: input.error
+      })
     } catch (err: any) {
-      // Two concurrent upserts: the other one recorded it
-      if (err?.code !== 11000) {
+      // An existing waiting record already holds this submission.
+      if (!toDuplicateKeyError(err)) {
         throw err
       }
     }
@@ -324,10 +279,7 @@ export class IntegrationService {
   }
 
   async countWaiting(integrationId: string): Promise<number> {
-    return this.integrationRecordModel.countDocuments({
-      integrationId,
-      status: IntegrationRecordStatusEnum.WAITING
-    })
+    return this.integrations.countWaiting(integrationId)
   }
 
   /**
@@ -337,9 +289,7 @@ export class IntegrationService {
    * queued for the submission isn't duplicated, so running this twice sends
    * each submission once. Never throws; returns how many were queued.
    */
-  async resendWaiting(
-    integration: Pick<IntegrationModel, 'id' | 'appId' | 'formId'>
-  ): Promise<number> {
+  async resendWaiting(integration: Pick<Integration, 'id' | 'appId' | 'formId'>): Promise<number> {
     const app = this.appService.findById(integration.appId)
 
     if (!app) {
@@ -349,14 +299,10 @@ export class IntegrationService {
     let resent = 0
 
     try {
-      const waiting = await this.integrationRecordModel
-        .find({ integrationId: integration.id, status: IntegrationRecordStatusEnum.WAITING })
-        .sort({ createdAt: 1, _id: 1 })
+      const waiting = await this.integrations.listWaiting(integration.id)
 
       for (const record of waiting) {
-        const claimed = await this.integrationRecordModel
-          .findOneAndDelete({ _id: record._id, status: IntegrationRecordStatusEnum.WAITING })
-          .lean()
+        const claimed = await this.integrations.claimWaiting(record.id)
 
         if (!claimed) {
           continue
@@ -372,7 +318,7 @@ export class IntegrationService {
         } catch (err) {
           // Put it back unchanged (same id and date), so it keeps its place
           // and the next reconnect tries again
-          await this.integrationRecordModel.collection.insertOne(claimed as any)
+          await this.integrations.restoreWaiting(claimed)
           throw err
         }
 
@@ -426,21 +372,14 @@ export class IntegrationService {
    * so a job that finishes after its integration was deleted can't show up
    * under a new integration of the same app.
    */
-  async findRecords(
-    formId: string,
-    appId: string,
-    limit: number
-  ): Promise<IntegrationRecordModel[]> {
+  async findRecords(formId: string, appId: string, limit: number): Promise<IntegrationRecord[]> {
     const integration = await this.findOne(formId, appId)
 
     if (!integration) {
       return []
     }
 
-    return this.integrationRecordModel
-      .find({ formId, appId, integrationId: integration.id })
-      .sort({ createdAt: -1, _id: -1 })
-      .limit(limit)
+    return this.integrations.recentRecords(integration.id, limit)
   }
 
   public async addQueue(form: FormModel, submissionId: string): Promise<void> {
@@ -452,12 +391,10 @@ export class IntegrationService {
       })
     }
 
-    const integrations = await this.integrationModel.find({
-      formId: form.id,
-      status: {
-        $in: [IntegrationStatusEnum.ACTIVE, IntegrationStatusEnum.NEEDS_RECONNECT]
-      }
-    })
+    const integrations = await this.integrations.findInForm(form.id, undefined, [
+      IntegrationStatusEnum.ACTIVE,
+      IntegrationStatusEnum.NEEDS_RECONNECT
+    ])
 
     for (const integration of integrations) {
       const app = this.appService.findById(integration.appId)

@@ -17,7 +17,7 @@ import {
 import { Request } from 'express'
 
 import { ApiKeyService } from './api-key.service'
-import { AuthGuard } from '@guard'
+import { AuthGuard, EMAIL_VERIFICATION_REQUIRED, isEmailVerificationPending } from '@guard'
 import { UserModel } from '@model'
 
 type AccountRequest = Request & { user: UserModel }
@@ -40,6 +40,10 @@ export class AccountApiKeysGuard implements CanActivate {
 
     await this.auth.canActivate(context)
     if (req.user.isBlocked || req.user.isDeletionScheduled) throw new ForbiddenException()
+    // AuthGuard already refuses unverified accounts here. Keep the check even if that changes.
+    if (isEmailVerificationPending(req.user)) {
+      throw new ForbiddenException(EMAIL_VERIFICATION_REQUIRED)
+    }
     return true
   }
 }

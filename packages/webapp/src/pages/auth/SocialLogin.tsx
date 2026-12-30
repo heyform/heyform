@@ -83,6 +83,7 @@ const SocialLogin: FC<SocialLoginProps> = ({ isSignUp }) => {
       query: {
         state: getDeviceId()
       },
+      exclude: ['error'],
       extend: true
     })
   }

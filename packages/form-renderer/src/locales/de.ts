@@ -1,13 +1,19 @@
 export default {
   'Made with HeyForm': 'Hergestellt mit <icon></icon> <span>HeyForm</span>',
   'This field is required': 'Dieses Feld ist erforderlich',
+  'Password required': 'Passwort erforderlich',
+  'Enter form password here': 'Formularpasswort eingeben',
+  'The password does not match': 'Das Passwort ist falsch',
+  'Could not verify the password':
+    'Das Passwort konnte nicht überprüft werden. Bitte versuchen Sie es erneut.',
   'File type is not supported': 'Dateityp wird nicht unterstützt',
   "File size can't exceed {{size}}": 'Die Dateigröße darf {{size}} nicht überschreiten',
   'Files should not be empty': 'Dateien dürfen nicht leer sein',
   'Re-select file': 'Datei erneut auswählen',
-  'Upload a file or drag and drop': 'Laden Sie eine Datei hoch oder ziehen Sie sie per Drag & Drop',
+  'Upload a file or drag and drop':
+    'Laden Sie eine Datei hoch oder ziehen Sie sie per Drag & Drop hierher',
   'Size limit': 'Größenlimit',
-  Next: 'Nächster',
+  Next: 'Weiter',
   Skip: 'Überspringen',
   Submit: 'Einreichen',
   'First Name': 'Vorname',
@@ -28,7 +34,7 @@ export default {
   'Choose between {{min}} to {{max}} choices':
     'Wählen Sie zwischen {{min}} und {{max}} Auswahlmöglichkeiten',
   'Draw your signature above': 'Zeichnen Sie Ihre Unterschrift oben',
-  Clear: 'Klar',
+  Clear: 'Löschen',
   Yes: 'Ja',
   No: 'Nein',
   'Hit Shift ⇧ + Enter ↵ for new line': 'Drücken Sie Shift ⇧ + Enter ↵ für eine neue Zeile',
@@ -44,6 +50,8 @@ export default {
   "The day isn't valid": 'Der Tag ist nicht gültig',
   "The hour isn't valid": 'Die Stunde ist nicht gültig',
   "The minute isn't valid": 'Die Minute ist nicht gültig',
+  to: 'bis',
+  "The date isn't valid": 'Das Datum ist ungültig',
   'Start date is not valid': 'Startdatum ist nicht gültig',
   'End date is not valid': 'Enddatum ist nicht gültig',
   'End date must be after start date': 'Enddatum muss nach dem Startdatum liegen',
@@ -53,7 +61,7 @@ export default {
   'Thanks for completing this form. Now create your own form.':
     'Danke, dass Sie dieses Formular ausgefüllt haben. Erstellen Sie jetzt Ihr eigenes Formular.',
   'Form unavailable': 'Formular nicht verfügbar',
-  'Create a heyform': 'Erstellen Sie ein Heyform',
+  'Create a heyform': 'Erstellen Sie ein HeyForm',
   "The form can't receive new submissions now.":
     'Das Formular kann jetzt keine neuen Einreichungen mehr empfangen.',
   "This page doesn't exist": 'Diese Seite existiert nicht',
@@ -68,13 +76,16 @@ export default {
   'Type your answer': 'Geben Sie Ihre Antwort ein',
   'Your credit card will be charged': 'Ihre Kreditkarte wird belastet',
   'Name on card': 'Name auf der Karte',
+  'Han Solo': 'Han Solo',
   'Card number': 'Kartennummer',
   'Expiry date': 'Ablaufdatum',
   '{{number}}% completed': '{{number}}% abgeschlossen',
   'Please enter a valid mobile phone number': 'Bitte geben Sie eine gültige Handynummer ein',
   'Please enter a valid email address': 'Bitte geben Sie eine gültige E-Mail-Adresse ein',
   'Please enter a valid url': 'Bitte geben Sie eine gültige URL ein',
-  'Please choose you choice': 'Bitte wählen Sie Ihre Wahl',
+  "This URL isn't valid, should start with the scheme (http, https)":
+    'Geben Sie eine gültige URL ein, die mit http:// oder https:// beginnt',
+  'Please choose you choice': 'Bitte wählen Sie eine Option aus',
   'Other value is not allowed': 'Anderer Wert ist nicht erlaubt',
   'Other value should not be empty': 'Anderer Wert darf nicht leer sein',
   'Multiple choose is not allowed': 'Mehrfachauswahl ist nicht erlaubt',
@@ -92,9 +103,13 @@ export default {
   'Name on card is incomplete': 'Name auf der Karte ist unvollständig',
   'Card number is incomplete': 'Kartennummer ist unvollständig',
   'Expiry date is incomplete': 'Ablaufdatum ist unvollständig',
+  CVC: 'Kartenprüfnummer (CVC)',
+  'CVC is incomplete': 'Die Kartenprüfnummer ist unvollständig',
   'Card cvc is incomplete': 'Karten-CVC ist unvollständig',
   'Invalid payment amount': 'Ungültiger Zahlungsbetrag',
   'Invalid payment currency': 'Ungültige Zahlungswährung',
+  'This field must contain valid matrix selections':
+    'Wählen Sie gültige Optionen in der Matrix aus',
   reportMeta_zero: 'Noch keine Einreichungen',
   reportMeta_one: '{{count}} Einreichung',
   reportMeta_other: '{{count}} Einreichungen',
@@ -133,7 +148,7 @@ export default {
   Bhutan: 'Bhutan',
   Bolivia: 'Bolivien',
   'Bosnia & Herzegovina': 'Bosnien und Herzegowina',
-  Botswana: 'Botswana',
+  Botswana: 'Botsuana',
   Brazil: 'Brasilien',
   'British Virgin Islands': 'Britische Jungferninseln',
   Brunei: 'Brunei',
@@ -239,7 +254,7 @@ export default {
   Montserrat: 'Montserrat',
   Morocco: 'Marokko',
   Mozambique: 'Mosambik',
-  'Myanmar (Burma)': 'Myanmar (Burma)',
+  'Myanmar (Burma)': 'Myanmar (Birma)',
   Namibia: 'Namibia',
   Nepal: 'Nepal',
   Netherlands: 'Niederlande',
@@ -320,5 +335,16 @@ export default {
   Zimbabwe: 'Simbabwe',
 
   // Language switcher
-  Language: 'Sprache'
+  Language: 'Sprache',
+  'Please enter numbers only': 'Bitte nur Ziffern eingeben',
+  'Please enter letters only (A–Z)': 'Bitte nur Buchstaben eingeben (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Bitte nur Buchstaben und Ziffern eingeben (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Bitte eine gültige IP-Adresse eingeben',
+  'Please enter a valid IPv4 address': 'Bitte eine gültige IPv4-Adresse eingeben',
+  'Please enter a valid IPv6 address': 'Bitte eine gültige IPv6-Adresse eingeben',
+  'Please enter a valid domain name': 'Bitte einen gültigen Domainnamen eingeben',
+  'Please enter a valid UUID': 'Bitte eine gültige UUID eingeben',
+  'The value does not match the required format':
+    'Der Wert entspricht nicht dem erforderlichen Format'
 }

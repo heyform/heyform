@@ -65,7 +65,7 @@ export const Branding: FC<{ compact?: boolean }> = ({ compact }) => {
   return (
     <a className="heyform-branding" href="https://heyform.net/?ref=badge" target="_blank">
       <Trans
-        t={t}
+        tOptions={{ lng: state.locale }}
         i18nKey="Made with HeyForm"
         components={{
           icon: <LogoIcon className="inline h-4 w-4" />,

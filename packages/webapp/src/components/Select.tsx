@@ -281,7 +281,7 @@ const SelectComponent: FC<SelectProps> = ({
                 className="text-primary data-[highlighted]:bg-accent-light grid cursor-pointer grid-cols-[theme(spacing.5),1fr] items-center gap-x-2.5 rounded-lg py-2.5 pl-2 pr-3.5 text-base/6 outline-none disabled:opacity-60 data-[disabled]:pointer-events-none data-[disabled]:opacity-50 sm:grid-cols-[theme(spacing.4),1fr] sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-sm/6 [&_[data-slot=item]]:col-start-2 [&_[data-slot=item]]:flex [&_[data-slot=item]]:items-center [&_[data-slot=item]]:gap-x-2.5 [&_[data-slot=item]]:sm:gap-x-2"
               >
                 <ItemIndicator>
-                  <IconCheck className="h-4 w-4" />
+                  <IconCheck className="text-brand h-4 w-4" />
                 </ItemIndicator>
                 <ItemText data-slot="item">
                   {row.icon}
@@ -428,7 +428,7 @@ const MultiSelect: FC<MultiSelectProps> = ({
                   className="text-primary aria-selected:bg-accent-light grid cursor-pointer grid-cols-[theme(spacing.5),1fr] items-center gap-x-2.5 rounded-lg py-2.5 pl-2 pr-3.5 text-base/6 outline-none sm:grid-cols-[theme(spacing.4),1fr] sm:py-1.5 sm:pl-1.5 sm:pr-3 sm:text-sm/6 [&_[data-slot=item]]:col-start-2 [&_[data-slot=item]]:flex [&_[data-slot=item]]:items-center [&_[data-slot=item]]:gap-x-2.5 [&_[data-slot=item]]:sm:gap-x-2"
                   onSelect={handleSelect}
                 >
-                  {value.includes(row.value) && <IconCheck className="h-4 w-4" />}
+                  {value.includes(row.value) && <IconCheck className="text-brand h-4 w-4" />}
                   <div data-slot="item">
                     {row.icon}
                     {row.label}

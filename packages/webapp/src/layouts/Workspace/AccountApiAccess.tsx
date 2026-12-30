@@ -1,4 +1,4 @@
-import { IconChevronDown, IconDots, IconKey, IconPlus, IconX } from '@tabler/icons-react'
+import { IconChevronDown, IconDots, IconPlus } from '@tabler/icons-react'
 import { useRequest } from 'ahooks'
 import type { TOptions } from 'i18next'
 import { FormEvent, useId, useState } from 'react'
@@ -71,22 +71,20 @@ function ApiKeyForm({
   const [name, setName] = useState('')
   const [expiration, setExpiration] = useState<(typeof expirationOptions)[number]>('1m')
   const [expiresOn, setExpiresOn] = useState('')
-  const [workspaceAccess, setWorkspaceAccess] = useState<WorkspaceAccess>(
-    editing?.workspaceAccess ?? 'all'
-  )
-  const [workspaceIds, setWorkspaceIds] = useState(
-    () =>
-      editing?.workspaceIds.filter(id => workspaces.some(workspace => workspace.id === id)) ?? []
+  const [workspaceIds, setWorkspaceIds] = useState(() =>
+    workspaces
+      .filter(
+        workspace =>
+          editing?.workspaceAccess !== 'selected' || editing.workspaceIds.includes(workspace.id)
+      )
+      .map(workspace => workspace.id)
   )
   const [permissions, setPermissions] = useState(() =>
     editing ? scopes.filter(scope => editing.scopes.includes(scope)) : scopes
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
-  const targetWorkspaces =
-    workspaceAccess === 'all'
-      ? workspaces
-      : workspaces.filter(workspace => workspaceIds.includes(workspace.id))
+  const targetWorkspaces = workspaces.filter(workspace => workspaceIds.includes(workspace.id))
   const availableScopes = new Set(
     scopes.filter(
       scope =>
@@ -106,6 +104,9 @@ function ApiKeyForm({
     setBusy(true)
     setError(false)
     try {
+      // Preserve an existing all-workspaces grant when its selection is unchanged.
+      const keepAllAccess =
+        editing?.workspaceAccess === 'all' && targetWorkspaces.length === workspaces.length
       const { token, ...key } = await request<ApiKey & { token?: string }>(
         editing ? '/' + editing.id : '',
         {
@@ -117,8 +118,8 @@ function ApiKeyForm({
               expiration,
               ...(expiration === 'custom' && { expiresOn })
             }),
-            workspaceAccess,
-            workspaceIds: workspaceAccess === 'selected' ? workspaceIds : [],
+            workspaceAccess: keepAllAccess ? 'all' : 'selected',
+            workspaceIds: keepAllAccess ? [] : targetWorkspaces.map(workspace => workspace.id),
             scopes: selectedPermissions
           })
         }
@@ -196,81 +197,27 @@ function ApiKeyForm({
 
         <fieldset className="space-y-2">
           <legend className="text-sm font-medium">{t('apiAccess.workspaceAccess')}</legend>
-          <div className="border-accent-light space-y-3 rounded-lg border p-4">
-            {(['all', 'selected'] as const).map(mode => (
-              <div key={mode} className="flex items-start gap-2 text-sm">
-                <input
-                  id={formId + '-' + mode}
-                  aria-describedby={formId + '-' + mode + '-hint'}
-                  className="accent-brand mt-1 cursor-pointer"
-                  type="radio"
-                  name="workspaceAccess"
-                  checked={workspaceAccess === mode}
-                  onChange={() => setWorkspaceAccess(mode)}
-                />
-                <div>
-                  <label className="cursor-pointer font-medium" htmlFor={formId + '-' + mode}>
-                    {t('apiAccess.' + mode)}
+          {workspaces.length === 0 ? (
+            <p className="text-secondary text-sm">{t('apiAccess.noWorkspaces')}</p>
+          ) : (
+            <ul className="border-accent-light divide-accent-light divide-y overflow-hidden rounded-lg border">
+              {workspaces.map(workspace => (
+                <li key={workspace.id}>
+                  <label className="hover:bg-accent-light flex cursor-pointer items-center justify-between gap-2 px-3 py-2 text-sm">
+                    <span className="min-w-0 break-words">{workspace.name}</span>
+                    <Checkbox
+                      aria-label={workspace.name}
+                      value={workspaceIds.includes(workspace.id)}
+                      onChange={checked => {
+                        setPermissions(selectedPermissions)
+                        setWorkspaceIds(ids => updateSelection(ids, workspace.id, checked))
+                      }}
+                    />
                   </label>
-                  <div id={formId + '-' + mode + '-hint'} className="text-secondary text-xs">
-                    {t('apiAccess.' + mode + 'Hint')}
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            {workspaceAccess === 'selected' && (
-              <div className="space-y-2 pl-5 text-sm">
-                {workspaces.length === 0 ? (
-                  <p className="text-secondary">{t('apiAccess.noWorkspaces')}</p>
-                ) : (
-                  <details>
-                    <summary className="border-accent-light hover:bg-accent-light inline-flex cursor-pointer items-center gap-2 rounded-md border px-3 py-1.5">
-                      {t('apiAccess.chooseWorkspaces')}
-                      <IconChevronDown aria-hidden className="size-4" />
-                    </summary>
-                    <ul className="border-accent-light mt-2 max-h-36 space-y-1 overflow-auto rounded-md border p-2">
-                      {workspaces.map(workspace => (
-                        <li key={workspace.id}>
-                          <label className="hover:bg-accent-light flex cursor-pointer items-center gap-2 rounded p-1.5">
-                            <Checkbox
-                              aria-label={workspace.name}
-                              value={workspaceIds.includes(workspace.id)}
-                              onChange={selected =>
-                                setWorkspaceIds(ids => updateSelection(ids, workspace.id, selected))
-                              }
-                            />
-                            {workspace.name}
-                          </label>
-                        </li>
-                      ))}
-                    </ul>
-                  </details>
-                )}
-                {workspaceIds.length > 0 && (
-                  <ul className="divide-accent-light divide-y">
-                    {workspaces
-                      .filter(workspace => workspaceIds.includes(workspace.id))
-                      .map(workspace => (
-                        <li key={workspace.id} className="flex items-center justify-between">
-                          <span className="truncate">{workspace.name}</span>
-                          <Button.Link
-                            size="sm"
-                            iconOnly
-                            aria-label={t('apiAccess.removeWorkspace', { name: workspace.name })}
-                            onClick={() =>
-                              setWorkspaceIds(updateSelection(workspaceIds, workspace.id, false))
-                            }
-                          >
-                            <IconX aria-hidden className="size-4" />
-                          </Button.Link>
-                        </li>
-                      ))}
-                  </ul>
-                )}
-              </div>
-            )}
-          </div>
+                </li>
+              ))}
+            </ul>
+          )}
         </fieldset>
 
         <fieldset className="space-y-2">
@@ -303,7 +250,6 @@ function ApiKeyForm({
                     >
                       {label}
                       <Checkbox
-                        className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 [&_[data-slot=icon]]:text-white"
                         aria-label={label}
                         value={selectedPermissions.includes(scope)}
                         disabled={disabled}
@@ -335,7 +281,7 @@ function ApiKeyForm({
             disabled={
               (!editing && (!name.trim() || (expiration === 'custom' && !expiresOn))) ||
               !selectedPermissions.length ||
-              (workspaceAccess === 'selected' && !workspaceIds.length)
+              !targetWorkspaces.length
             }
           >
             {t(editing ? 'components.save' : 'apiAccess.create')}
@@ -384,10 +330,10 @@ export default function AccountApiAccess() {
   const accessibleWorkspaceIds = new Set(data.workspaces.map(workspace => workspace.id))
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h3 className="text-base font-semibold">{t('apiAccess.keys')}</h3>
+          <h3 className="text-xl font-semibold">{t('apiAccess.keys')}</h3>
           <p className="text-secondary text-sm">
             <Trans
               i18nKey="apiAccess.description"
@@ -430,7 +376,7 @@ export default function AccountApiAccess() {
           {t('apiAccess.empty')}
         </p>
       ) : (
-        <ul className="border-accent-light divide-accent-light divide-y rounded-lg border">
+        <ul className="divide-accent-light divide-y">
           {data.keys.map(key => {
             const expiresAt = key.expiresAt == null ? null : new Date(key.expiresAt * 1000)
             const expired = expiresAt !== null && expiresAt.getTime() <= now
@@ -438,8 +384,7 @@ export default function AccountApiAccess() {
               accessibleWorkspaceIds.has(id)
             ).length
             return (
-              <li className="flex items-start gap-3 p-3" key={key.id}>
-                <IconKey aria-hidden className="text-secondary mt-0.5 size-4 shrink-0" />
+              <li className="flex items-start gap-3 py-4 first:pt-0 last:pb-0" key={key.id}>
                 <div className="min-w-0 flex-1 space-y-1">
                   <p className="break-words text-sm font-medium">{key.name}</p>
                   <p className="text-secondary break-all font-mono text-xs">
@@ -473,6 +418,9 @@ export default function AccountApiAccess() {
                 </div>
                 <Dropdown
                   disabled={!!secret}
+                  contentProps={{
+                    className: 'min-w-36 [&_[data-value=delete]]:text-error'
+                  }}
                   options={[
                     ...(!key.revokedAt && !expired
                       ? [

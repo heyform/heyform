@@ -1,4 +1,5 @@
 import { FieldKindEnum, FormStatusEnum } from '@heyform-inc/shared-types-enums'
+import { ConflictException } from '@nestjs/common'
 import assert from 'assert'
 
 import { CreateFormResolver } from '../src/resolver/form/create-form.resolver'
@@ -12,6 +13,7 @@ import { RestoreFormResolver } from '../src/resolver/form/restore-form.resolver'
 import { UpdateFormArchiveResolver } from '../src/resolver/form/update-form-archive.resolver'
 import { UpdateFormLogicsResolver } from '../src/resolver/form/update-form-logics.resolver'
 import { UpdateFormSchemasResolver } from '../src/resolver/form/update-form-schemas.resolver'
+import { RestApiService } from '../src/rest-api/rest-api.service'
 import { DeleteFormInTrashSchedule } from '../src/schedule/delete-form-in-trash.schedule'
 import { FormService } from '../src/service/form.service'
 
@@ -60,6 +62,7 @@ async function testNewFormIsAnUnpublishedDraft() {
   assert.strictEqual(form.memberId, collaborator.id)
   assert.strictEqual(form.status, FormStatusEnum.NORMAL)
   assert.strictEqual(form.settings.active, false)
+  assert.strictEqual(form.settings.locale, 'en')
   assert.strictEqual(form.version, 0)
 
   // Nothing is published yet: the starter question and ending are drafts
@@ -68,6 +71,26 @@ async function testNewFormIsAnUnpublishedDraft() {
     JSON.parse(form._drafts).map((field: any) => field.kind),
     [FieldKindEnum.SHORT_TEXT, FieldKindEnum.THANK_YOU]
   )
+}
+
+async function testNewFormUsesDashboardLanguageAndLocalizedEnding() {
+  const { store, owner, projectId } = await setup()
+  const resolver = new CreateFormResolver(store.formService as any)
+  const { team } = await store.inProject(owner, projectId)
+  const formId = await resolver.createForm(team, owner as any, {
+    projectId,
+    interactiveMode: 1,
+    kind: 1,
+    locale: 'ar',
+    thankYouTitle: 'شكرا لك!',
+    thankYouDescription: 'تم استلام ردك.'
+  })
+  const form = formOf(store, formId)
+  assert.strictEqual(form.settings.locale, 'ar')
+  const ending = JSON.parse(form._drafts)[1]
+  assert.deepStrictEqual(ending.title, ['شكرا لك!'])
+  assert.deepStrictEqual(ending.description, ['تم استلام ردك.'])
+  assert.ok(!('thankYouTitle' in form))
 }
 
 async function testFormWithoutANameIsUntitled() {
@@ -212,7 +235,7 @@ async function testDeletingATrashedFormTakesItsSubmissions() {
   const { store, owner, teamId, projectId } = await setup()
   const trashedId = await store.addForm({ teamId, projectId, status: FormStatusEnum.TRASH })
   const otherId = await store.addForm({ teamId, projectId })
-  const resolver = new DeleteFormResolver(store.formService as any, store.submissionService as any)
+  const resolver = new DeleteFormResolver(store.formService as any)
 
   store.addSubmission(trashedId)
   store.addSubmission(trashedId)
@@ -236,7 +259,7 @@ async function testDeletingATrashedFormTakesItsSubmissions() {
 async function testDeletingALiveFormKeepsItsSubmissions() {
   const { store, owner, teamId, projectId } = await setup()
   const formId = await store.addForm({ teamId, projectId })
-  const resolver = new DeleteFormResolver(store.formService as any, store.submissionService as any)
+  const resolver = new DeleteFormResolver(store.formService as any)
 
   store.addSubmission(formId)
   store.addSubmission(formId)
@@ -262,18 +285,15 @@ async function testExpiredTrashIsDeletedWithItsSubmissions() {
     store.addSubmission(formId)
   }
 
-  const schedule = new DeleteFormInTrashSchedule(
-    {
-      ...store.formService,
-      // The real query: in the trash, with a retention date that has passed
-      findAllInTrash: async () =>
-        store.forms.filter(
-          form =>
-            form.status === FormStatusEnum.TRASH && form.retentionAt > 0 && form.retentionAt <= now
-        )
-    } as any,
-    store.submissionService as any
-  )
+  const schedule = new DeleteFormInTrashSchedule({
+    ...store.formService,
+    // The real query: in the trash, with a retention date that has passed
+    findAllInTrash: async () =>
+      store.forms.filter(
+        form =>
+          form.status === FormStatusEnum.TRASH && form.retentionAt > 0 && form.retentionAt <= now
+      )
+  } as any)
 
   await schedule.deleteFormInTrash()
 
@@ -325,14 +345,11 @@ async function testTrashCleanupKeepsSubmissionsOfAConcurrentlyRestoredForm() {
   store.addSubmission(restoredId)
   store.addSubmission(deletedId)
 
-  const schedule = new DeleteFormInTrashSchedule(
-    {
-      ...store.formService,
-      // Both were trashed during the scan; one was restored before deletion.
-      findAllInTrash: async () => [{ id: restoredId }, { id: deletedId }]
-    } as any,
-    store.submissionService as any
-  )
+  const schedule = new DeleteFormInTrashSchedule({
+    ...store.formService,
+    // Both were trashed during the scan; one was restored before deletion.
+    findAllInTrash: async () => [{ id: restoredId }, { id: deletedId }]
+  } as any)
 
   await schedule.deleteFormInTrash()
 
@@ -354,18 +371,15 @@ async function testFailedFormDeletionNeverDeletesSubmissions() {
       throw failure
     }
   }
-  const submissionService = {
-    deleteAll: async () => assert.fail('Submissions must survive a failed form deletion')
-  }
 
   await assert.rejects(
-    new DeleteFormResolver(formService as any, submissionService as any).deleteForm({
+    new DeleteFormResolver(formService as any).deleteForm({
       formId: 'expired'
     }),
     error => error === failure
   )
   await assert.rejects(
-    new DeleteFormInTrashSchedule(formService as any, submissionService as any).deleteFormInTrash(),
+    new DeleteFormInTrashSchedule(formService as any).deleteFormInTrash(),
     error => error === failure
   )
 }
@@ -376,27 +390,21 @@ async function testFormDeletionRequiresTrashAndAnActualDeletedRow() {
     const calls: any[] = []
     const service = new FormService(
       {
-        deleteOne: async (query: any) => {
-          calls.push(['one', query])
-          return { deletedCount }
-        },
-        deleteMany: async (query: any) => {
-          calls.push(['many', query])
-          return { deletedCount }
+        deleteTrashed: async (ids: string[]) => {
+          calls.push(ids)
+          return (deletedCount ?? 0) > 0
         }
       } as any,
       {} as any,
       {} as any,
-      {} as any
+      {} as any,
+      null
     )
 
     const expected = (deletedCount ?? 0) > 0
     assert.strictEqual(await service.delete('form_1'), expected)
     assert.strictEqual(await service.delete(['form_1', 'form_2']), expected)
-    assert.deepStrictEqual(calls, [
-      ['one', { _id: 'form_1', status: FormStatusEnum.TRASH }],
-      ['many', { _id: { $in: ['form_1', 'form_2'] }, status: FormStatusEnum.TRASH }]
-    ])
+    assert.deepStrictEqual(calls, [['form_1'], ['form_1', 'form_2']])
   }
 }
 
@@ -434,6 +442,7 @@ function publishSetup(
   }
 
   return {
+    formService,
     translated,
     userUpdates,
     save: new UpdateFormSchemasResolver(formService as any),
@@ -639,9 +648,57 @@ async function testStaleBuilderCannotSaveOrPublish() {
 
   await assert.rejects(save.updateFormSchemas(stale), isStale)
   await assert.rejects(publish.publishForm(team, owner as any, stale), isStale)
+  const future = { ...stale, version: 6 }
+  await assert.rejects(save.updateFormSchemas(future), isStale)
+  await assert.rejects(publish.publishForm(team, owner as any, future), isStale)
   assert.strictEqual(JSON.stringify(formOf(store, formId)), before)
 
   assert.strictEqual((await save.updateFormSchemas({ ...stale, version: 5 })).version, 6)
+}
+
+async function testConcurrentDraftWrites() {
+  const { store, owner, teamId, projectId } = await setup()
+  const formId = await store.addForm({
+    teamId,
+    projectId,
+    settings: { active: false, languages: ['fr'] },
+    version: 0
+  })
+  const { team } = await store.inForm(owner, formId)
+  const { save, publish, formService, userUpdates, translated } = publishSetup(store)
+  const rest = new RestApiService(
+    null,
+    null,
+    { findById: async () => owner } as any,
+    null,
+    formService as any,
+    null,
+    null,
+    null
+  )
+  const scopes = ['forms:write']
+  const principal = {
+    userId: owner.id,
+    scopes,
+    workspaces: new Map([[teamId, { scopes, projectIds: new Set([projectId]) }]])
+  } as any
+  const input = { formId, version: 0, drafts: [ending] }
+  const invalidVersion = (error: any) => error.response?.error === 'invalid_draft_version'
+
+  // Each read sees version zero before the first save commits.
+  await Promise.all([
+    save.updateFormSchemas({ ...input, drafts: [question] }),
+    assert.rejects(save.updateFormSchemas(input), invalidVersion),
+    assert.rejects(publish.publishForm(team, owner as any, input), invalidVersion),
+    assert.rejects(rest.updateDrafts(principal, formId, input), ConflictException),
+    assert.rejects(rest.publishForm(principal, formId, input), ConflictException)
+  ])
+  const form = formOf(store, formId)
+  assert.strictEqual(form.version, 1)
+  assert.deepStrictEqual(JSON.parse(form._drafts), [question])
+  assert.strictEqual(form.settings.active, false)
+  assert.deepStrictEqual(userUpdates, [])
+  assert.deepStrictEqual(translated, [])
 }
 
 async function testLogicEditsAreDraftsToo() {
@@ -722,6 +779,7 @@ async function testFormIsOutOfReachOutsideItsProject() {
 
 async function run() {
   await testNewFormIsAnUnpublishedDraft()
+  await testNewFormUsesDashboardLanguageAndLocalizedEnding()
   await testFormWithoutANameIsUntitled()
   await testDuplicateIsAnUnpublishedCopyOfTheCallers()
   await testDuplicateOfAFormWithoutDraftsStartsFromThePublishedFields()
@@ -739,6 +797,7 @@ async function run() {
   await testPublishingSucceedsWhenTranslationsCannotBeQueued()
   await testRepublishingKeepsTheFirstPublicationDate()
   await testStaleBuilderCannotSaveOrPublish()
+  await testConcurrentDraftWrites()
   await testLogicEditsAreDraftsToo()
   await testFormListIsPerProjectAndStatus()
   await testFormIsOutOfReachOutsideItsProject()

@@ -7,17 +7,38 @@ on:
     branches: [next, main]
   merge_group:
   workflow_dispatch:
+  schedule:
+    - cron: '23 2 * * *'
+
+permissions:
+  contents: read
 
 concurrency:
-  group: server-e2e-${{ github.ref }}
+  group: server-e2e-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   e2e:
-    name: HTTP/GraphQL e2e suite
-    # Playwright 1.58.2 supports Ubuntu 24.04 for Chromium headless shell.
+    name: HTTP/GraphQL e2e (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The mongo job also runs the repository contracts, which use every database.
+          - name: mongo
+            dialect: mongo
+            database_url: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
+          - name: postgres
+            dialect: postgres
+            database_url: postgresql://heyform:heyform@127.0.0.1:5432/heyform_e2e
+          - name: mysql
+            dialect: mysql
+            database_url: mysql://heyform:heyform@127.0.0.1:3306/heyform_e2e?allowPublicKeyRetrieval=true
+          - name: mariadb
+            dialect: mysql
+            database_url: mysql://heyform:heyform@127.0.0.1:3307/heyform_e2e
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
 
     services:
       # Mongo and KeyDB don't ship dependable healthchecks across image
@@ -27,6 +48,42 @@ jobs:
         image: percona/percona-server-mongodb:6.0
         ports:
           - 27017:27017
+
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: heyform
+          POSTGRES_PASSWORD: heyform
+          POSTGRES_DB: heyform_e2e
+        ports:
+          - 5432:5432
+
+      # The server runs migrations at start-up, so wait until MySQL and MariaDB accept queries.
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_ROOT_PASSWORD: heyform
+          MYSQL_USER: heyform
+          MYSQL_PASSWORD: heyform
+          MYSQL_DATABASE: heyform_e2e
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pheyform"
+          --health-interval=5s --health-timeout=5s --health-retries=30
+
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_ROOT_PASSWORD: heyform
+          MARIADB_USER: heyform
+          MARIADB_PASSWORD: heyform
+          MARIADB_DATABASE: heyform_e2e
+        ports:
+          - 3307:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=30
 
       keydb:
         image: eqalpha/keydb:latest
@@ -42,6 +99,8 @@ jobs:
       SESSION_KEY: ci-session-key-32-chars-aaaaaaaa
       FORM_ENCRYPTION_KEY: ci-form-encryption-key-32-chars-aa
       STRIPE_CONNECT_SECRET_KEY: whsec_ci_e2e
+      DATABASE_DIALECT: ${{ matrix.dialect }}
+      DATABASE_URL: ${{ matrix.database_url }}
       MONGO_URI: mongodb://127.0.0.1:27017/heyform_e2e
       REDIS_HOST: 127.0.0.1
       REDIS_PORT: '6379'
@@ -56,8 +115,6 @@ jobs:
 
       - name: Set up pnpm
         uses: pnpm/action-setup@v4
-        with:
-          version: 9
 
       - name: Set up Node
         uses: actions/setup-node@v4
@@ -72,6 +129,7 @@ jobs:
         run: pnpm build:shared
 
       - name: Run shared and frontend regression tests
+        if: matrix.dialect == 'mongo'
         run: |
           pnpm --filter ./packages/utils exec vitest run
           pnpm --filter ./packages/answer-utils exec vitest run
@@ -82,7 +140,12 @@ jobs:
         run: pnpm --filter ./packages/server type-check
 
       - name: Run server unit tests
+        if: matrix.dialect == 'mongo'
         run: pnpm --filter ./packages/server test:unit
+
+      - name: Run repository contracts
+        if: matrix.dialect == 'mongo'
+        run: pnpm --filter ./packages/server test:repository
 
       - name: Build server
         run: pnpm --filter ./packages/server build
@@ -95,13 +158,41 @@ jobs:
           echo $! > "$RUNNER_TEMP/server.pid"
 
       - name: Run e2e tests
+        env:
+          E2E_GRAPHQL_REPORT: ${{ runner.temp }}/${{ matrix.name }}.json
         run: pnpm --filter ./packages/server test:e2e
 
-      - name: Install Chromium for browser tests
-        run: pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium
+      - name: Save GraphQL observations
+        uses: actions/upload-artifact@v4
+        with:
+          name: graphql-${{ matrix.name }}
+          path: ${{ runner.temp }}/${{ matrix.name }}.json
+          if-no-files-found: error
+          retention-days: 14
 
-      - name: Run browser e2e tests
+      - name: Install browsers
+        if: matrix.dialect == 'mongo'
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium firefox webkit
+          else
+            pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell chromium
+          fi
+
+      - name: Run UI state matrix
+        if: matrix.dialect == 'mongo'
+        env:
+          UI_REQUIRE_FULL: '1'
+          UI_ALL_BROWSERS: ${{ github.event_name == 'schedule' && '1' || '0' }}
         run: pnpm --filter ./packages/webapp test:browser
+
+      - name: Save UI matrix and browser report
+        if: always() && matrix.dialect == 'mongo'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-matrix
+          path: coverage-e2e/ui-matrix/
+          retention-days: 7
 
       - name: Server logs (on failure)
         if: failure()
@@ -115,3 +206,21 @@ jobs:
           if [ -f "$RUNNER_TEMP/server.pid" ]; then
             kill "$(cat "$RUNNER_TEMP/server.pid")" 2>/dev/null || true
           fi
+
+  graphql-parity:
+    name: GraphQL database parity
+    needs: e2e
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: graphql-*
+          path: graphql-reports
+          merge-multiple: true
+      - name: Compare GraphQL contracts across four databases
+        run: node packages/server/test/e2e/scripts/compare-graphql.js graphql-reports

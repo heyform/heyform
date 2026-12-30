@@ -10,6 +10,7 @@ import {
   LanguageSwitcher,
   getLanguageCountry,
   getLanguageName,
+  getLanguageShortCode,
   getSwitcherLanguages
 } from '../src/components/LanguageSwitcher'
 import { initI18n } from '../src/i18n'
@@ -233,7 +234,9 @@ test('languages are the primary one first, then each translation once', () => {
   expect(getLanguageName('zh-cn')).toBe('中文 (简体)')
   expect(getLanguageName('zh-tw')).toBe('中文 (繁體)')
   expect(getSwitcherLanguages(undefined)).toEqual(['en'])
-  expect(getLanguageName('de')).toBe('Deutsch')
+  expect(getLanguageName('de')).toBe('Deutsch (Sie)')
+  expect(getLanguageName('de-x-informal')).toBe('Deutsch (du)')
+  expect(getLanguageCountry('de-x-informal')).toBe('de')
   expect(getLanguageName('id')).toBe('Bahasa Indonesia')
   // English is offered as two languages, each with its own flag; Traditional Chinese has none
   expect(getLanguageName('en')).toBe('English (US)')
@@ -243,4 +246,14 @@ test('languages are the primary one first, then each translation once', () => {
   expect(getLanguageName('not a code')).toBe('not a code')
   expect(getLanguageCountry('pt-br')).toBe('br')
   expect(getLanguageCountry('xx')).toBeUndefined()
+})
+
+test('the pill names the form of address when the form offers both German variants', () => {
+  const both = ['en', 'de', 'de-x-informal']
+  expect(getLanguageShortCode('de', both)).toBe('Sie')
+  expect(getLanguageShortCode('de-x-informal', both)).toBe('du')
+  expect(getLanguageShortCode('en', both)).toBe('EN')
+  // One German variant needs no qualifier, like every other language
+  expect(getLanguageShortCode('de', ['en', 'de'])).toBe('DE')
+  expect(getLanguageShortCode('de-x-informal', ['en', 'de-x-informal'])).toBe('DE')
 })

@@ -21,7 +21,9 @@ import { helper, nanoid, parseJson } from '@heyform-inc/utils'
     virtuals: true
   }
 })
-export class FormModel extends Document {
+export class FormModel extends Document<string> {
+  declare readonly id: string
+
   @Prop({ default: () => nanoid(8) })
   _id: string
 
@@ -84,6 +86,9 @@ export class FormModel extends Document {
 
   @Prop({ type: Object })
   stripeAccount?: StripeAccount
+
+  @Prop({ select: false })
+  purgeStarted?: boolean
 
   @Prop({ default: -1 })
   retentionAt?: number

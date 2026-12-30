@@ -96,7 +96,7 @@ const ThemeItem: FC<{ theme: FormTheme; logo?: string }> = ({ theme, logo }) => 
       />
 
       {logo && (
-        <div className="absolute right-4 top-4">
+        <div className="absolute end-4 top-4">
           <img src={logo} alt="" className="block h-5 w-auto" />
         </div>
       )}

@@ -72,10 +72,14 @@ test('preserves authentication when there is no GraphQL response', () => {
   expect(window.location.href).toBe('/dashboard')
 })
 
-test.each(['UNAUTHORIZED', 'FORBIDDEN'])('handles a real Apollo response with %s', async code => {
+test.each([
+  ['UNAUTHORIZED', 200],
+  ['FORBIDDEN', 200],
+  ['BAD_USER_INPUT', 400]
+] as const)('handles a real Apollo response with %s', async (code, status) => {
   fetchMock.mockResolvedValueOnce(
     new Response(JSON.stringify({ errors: [{ code, message: code }] }), {
-      status: 200,
+      status,
       headers: { 'content-type': 'application/json' }
     })
   )

@@ -1,8 +1,20 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Russian"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "Swedish"
+    },
     "de": {
-      "original": "Deutsch",
-      "translated": "German"
+      "original": "Deutsch (Sie)",
+      "translated": "German (formal)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "German (informal)"
     },
     "en": {
       "original": "English",
@@ -59,6 +71,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "English (UK)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Arabic"
     }
   },
   "timezones": {
@@ -404,6 +420,7 @@
     "lineIsLands": "Line Islands"
   },
   "components": {
+    "breadcrumb": "Breadcrumb",
     "add": "Add",
     "apply": "Apply",
     "cancel": "Cancel",
@@ -449,7 +466,8 @@
       "uploading": "Uploading..."
     },
     "password": {
-      "invalid": "Password must be at least 8 characters, and at least 1 uppercase, 1 lowercase and 1 number."
+      "invalid": "Password must be at least 8 characters, and at least 1 uppercase, 1 lowercase and 1 number.",
+      "show": "Show password"
     },
     "imagePicker": {
       "image": "Image",
@@ -486,7 +504,9 @@
       "required": "The password is not allow to be empty",
       "maxLength": "The password must be less than 100 characters."
     },
-    "forgotPassword": "Forgot your password?"
+    "forgotPassword": "Forgot your password?",
+    "socialLoginFailed": "We couldn't sign you in. Please try again or use another sign-in method.",
+    "socialLoginPasswordAccount": "This email already has an account with a password. Log in with the password, or <a>reset it</a> if you don't know it."
   },
   "signUp": {
     "title": "Create an account",
@@ -550,7 +570,20 @@
       "title": "Appearance",
       "system": "System preference",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "description": "Customize how HeyForm looks on your device.",
+      "systemShort": "System",
+      "colorMode": "Color mode",
+      "colorModeDescription": "Follow the system or choose light or dark mode",
+      "theme": "Theme",
+      "themes": {
+        "plain": "Plain",
+        "mist": "Mist",
+        "meadow": "Meadow",
+        "peach": "Peach",
+        "lavender": "Lavender"
+      },
+      "languageDescription": "Choose the language used throughout HeyForm"
     },
     "sidebar": {
       "workspaces": "Workspaces",
@@ -566,7 +599,12 @@
       "gettingStarted": "Getting started",
       "help": "Help center",
       "template": "Template",
-      "whatsNew": "Whats new"
+      "whatsNew": "Whats new",
+      "sendFeedback": "Send feedback",
+      "logoutConfirm": {
+        "headline": "Log out?",
+        "description": "You will need to sign in again to access your workspaces."
+      }
     },
     "creation": {
       "title": "Create Workspace",
@@ -609,6 +647,156 @@
       "selectProject": "Create a form in project",
       "placeholder": "Search for forms and help documents",
       "emptyState": "No results found."
+    }
+  },
+  "aiErrors": {
+    "unknownProvider": "Unknown AI provider",
+    "unreadableKey": "The saved AI provider key can't be read. Enter it again.",
+    "invalidBaseUrl": "Enter a valid base URL",
+    "chooseModel": "Choose an AI model in the workspace settings first",
+    "modelUnavailable": "This model isn't available anymore. Choose another one.",
+    "noUsableModels": "This key has no models that HeyForm can use",
+    "connectProvider": "Connect this AI provider first",
+    "noModelList": "This address has no list of models",
+    "providerUnavailable": "This provider can't be reached right now",
+    "chatNotFound": "Chat not found",
+    "noReply": "There is no reply to write again",
+    "replyChanged": "This reply changed something, so it can't be written again",
+    "invalidApprovals": "Invalid approvals",
+    "noPendingChange": "There is no change waiting for approval",
+    "chatFull": "This chat is full. Please start a new one.",
+    "tooLong": "This is more than the model can read at once. Start a new chat or choose a model that can read more.",
+    "projectNotFound": "Project not found",
+    "providerStatus": "The provider answered with status {{status}}",
+    "messageLength": "Messages must be 1-{{max}} characters",
+    "modelFailed": "This model didn't work: {{reason}}",
+    "modelError": "{{model}} returned an error: {{reason}}",
+    "retryModel": "{{model}} returned an error. Try again or choose another model.",
+    "settingsForbidden": "You don't have permission to change the workspace settings",
+    "toolsUnsupported": "This model doesn't support tool calls",
+    "outcomeUnknown": "Outcome unknown. Do not repeat this change.",
+    "replyLimit": "This reply reached its limit. Send a new message to continue.",
+    "alreadyAttempted": "This change was already attempted",
+    "additionLimit": "Limit of 10 additions per reply reached. Stop adding items.",
+    "questionNotFound": "Question not found",
+    "reenterKey": "Enter the API key again for the new address"
+  },
+  "agent": {
+    "title": "Agent",
+    "newChat": "New chat",
+    "chats": "Chats",
+    "search": "Search chats",
+    "noChats": "Your chats show up here. Only you can see them.",
+    "menuTip": "Chat options",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "previous7Days": "Previous 7 days",
+    "older": "Older",
+    "headline": "What would you like to know?",
+    "placeholder": "Message Agent…",
+    "stop": "Stop",
+    "notice": "Your messages and the data the agent looks up are sent to the provider of the model you choose. The agent can make mistakes.",
+    "model": "Model",
+    "manageModels": "Manage models",
+    "thinkingLevel": "Thinking",
+    "efforts": {
+      "auto": "Auto",
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "xhigh": "Extra high",
+      "max": "Max"
+    },
+    "noModel": {
+      "headline": "The agent needs an AI model",
+      "owner": "Connect an AI provider with your own key and choose a model in the workspace settings.",
+      "member": "Ask an owner of this workspace to choose one in the settings."
+    },
+    "working": "Working…",
+    "workedFor": "Worked for {{duration}}",
+    "thinking": "Thinking…",
+    "thoughtFor": "Thought for {{duration}}",
+    "steps": "Steps",
+    "approval": "Changes to approve",
+    "approve": "Approve",
+    "approveAll": "Approve all",
+    "decline": "Decline",
+    "declined": "Declined",
+    "changes": {
+      "added": "Added",
+      "edited": "Edited",
+      "removed": "Removed"
+    },
+    "suggestions": {
+      "submissions": "Which forms got the most submissions this month?",
+      "feedback": "Summarize what people wrote in the latest submissions",
+      "completion": "Which forms do people leave without finishing?"
+    },
+    "builder": {
+      "notSaved": "Your latest edits aren't saved yet. Try again in a moment.",
+      "headline": "What would you like to change?",
+      "suggestions": {
+        "questions": "Add questions for a name and an email address",
+        "logic": "Skip questions that don't apply to someone",
+        "theme": "Give the form a calm, dark theme"
+      },
+      "changed": "Changed the form",
+      "undone": "Changes undone",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
+    "rename": {
+      "headline": "Rename chat",
+      "label": "Chat name",
+      "required": "Chat name is required"
+    },
+    "delete": {
+      "headline": "Delete chat",
+      "description": "“{{title}}” will be permanently deleted."
+    },
+    "tools": {
+      "get_current_user": "Look up your account",
+      "get_user": "Look up a member",
+      "get_workspace": "Look up the workspace",
+      "rename_workspace": "Rename the workspace",
+      "list_projects": "List projects",
+      "create_project": "Create a project",
+      "rename_project": "Rename a project",
+      "list_members": "List members",
+      "invite_members": "Invite people",
+      "remove_member": "Remove a member",
+      "list_forms": "List forms",
+      "get_form": "Read a form",
+      "create_form": "Create a form",
+      "rename_form": "Rename a form",
+      "duplicate_form": "Duplicate a form",
+      "move_form": "Move a form",
+      "update_form_drafts": "Edit questions",
+      "publish_form": "Publish a form",
+      "unpublish_form": "Unpublish a form",
+      "set_form_availability": "Open or close a form",
+      "update_form_settings": "Change form settings",
+      "update_form_theme": "Change a form's theme",
+      "update_form_hidden_fields": "Change hidden fields",
+      "update_form_variables": "Change variables",
+      "trash_form": "Move a form to trash",
+      "restore_form": "Restore a form",
+      "get_form_analytics": "Read form analytics",
+      "get_form_report": "Read a form report",
+      "list_submissions": "Look through submissions",
+      "get_submission": "Read a submission",
+      "update_submission_category": "Move a submission",
+      "update_submission_answer": "Edit an answer",
+      "read_form": "Read the form",
+      "add_questions": "Add questions",
+      "update_questions": "Change questions",
+      "move_questions": "Move questions",
+      "delete_questions": "Delete questions",
+      "set_logic": "Change logic",
+      "update_variables": "Change variables",
+      "update_hidden_fields": "Change hidden fields",
+      "update_theme": "Change the theme",
+      "update_display_settings": "Change display settings"
     }
   },
   "members": {
@@ -688,6 +876,65 @@
         "input": "Your answer goes here",
         "next": "Next"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "This server's OpenAI key (OPENAI_API_KEY) powers Translations until you choose a model for it here. Connect a provider and choose a model to move to the workspace settings.",
+      "server": "Server",
+      "keepKey": "Leave empty to keep the current key",
+      "removeKey": "Remove the key",
+      "title": "AI Agent",
+      "description": "Connect an AI provider with your own key, then choose the models for the AI features in this workspace. The provider receives the content those features work with.",
+      "defaultModels": "Default models",
+      "defaultModelsDescription": "Choose the model each AI feature uses. A feature without a model stays off.",
+      "chooseModels": "Choose models",
+      "done": "Done",
+      "default": "Default",
+      "features": {
+        "agent": {
+          "title": "Agent",
+          "description": "Answers questions about your forms and results, and makes changes for you"
+        },
+        "translations": {
+          "title": "Translations",
+          "description": "Translates forms into other languages"
+        }
+      },
+      "noProvider": "Connect a provider first to turn on the AI features.",
+      "providers": "Providers",
+      "addProvider": "Add provider",
+      "provider": "Provider",
+      "noProviders": "No providers yet",
+      "noModels": "This provider reported no models.",
+      "favorites": "Favorites",
+      "noFavorites": "No favorites yet. Star a model to add it here.",
+      "favorite": "Add {{model}} to favorites",
+      "unfavorite": "Remove {{model}} from favorites",
+      "show": "Show models",
+      "edit": "Edit",
+      "disableAll": "Disable all",
+      "enableAll": "Enable all",
+      "refresh": "Refresh",
+      "moveUp": "Move {{model}} up",
+      "moveDown": "Move {{model}} down",
+      "choose": "Choose model",
+      "search": "Search models",
+      "noResults": "No models found",
+      "trying": "Trying the model…",
+      "connect": "Connect",
+      "remove": "Remove",
+      "options": "{{provider}} options",
+      "removeHeadline": "Remove {{provider}}?",
+      "removeDescription": "HeyForm will delete its key. Features that use one of its models stay off until you choose another one.",
+      "custom": "Other (OpenAI-compatible)",
+      "connectHeadline": "Connect {{provider}}",
+      "keyNotice": "The key is stored encrypted and never shown again.",
+      "apiKey": "API key",
+      "apiKeyRequired": "Enter an API key",
+      "apiKeyOptional": "Leave it empty if the server doesn't need one.",
+      "getKey": "Get a key from {{provider}}",
+      "baseUrl": "Base URL",
+      "baseUrlDescription": "The address of an API that works like OpenAI's, for example https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Enter the base URL"
     },
     "connectedAccounts": {
       "title": "Connected accounts",
@@ -806,6 +1053,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Form"
+    },
     "menuTip": "Rename, duplicate and more...",
     "metadata_zero": "No submissions yet · Edited {{date}}",
     "metadata_one": "{{count}} submission · Edited {{date}}",
@@ -836,10 +1086,6 @@
         "headline": "Select a template",
         "subHeadline": "Choose from hand-crafted templates to get started right away"
       },
-      "ai": {
-        "headline": "Create with AI",
-        "subHeadline": "Generate custom questions with AI in seconds"
-      },
       "project": {
         "label": "Project",
         "required": "The project is not allow to be empty"
@@ -851,6 +1097,9 @@
       "emptyDescription": "You can import a form from JSON or go back to create one from scratch.",
       "loadError": "Unable to load templates. Please reopen this window to try again.",
       "importJson": "Import from JSON",
+      "importError": "Failed to import form. Please check the JSON format.",
+      "invalidJson": "Invalid JSON format. Please check your file.",
+      "fileReadError": "Failed to read file. Please try again.",
       "categories": [
         "Survey",
         "Lead Generation",
@@ -872,35 +1121,13 @@
         "Poll",
         "Request",
         "Banking & Finance",
-        "Donation & Charity"
+        "Donation & Charity",
+        "Common",
+        "Creators",
+        "IT",
+        "Other"
       ],
       "use": "Use this template"
-    },
-    "ai": {
-      "topic": {
-        "label": "What do you want to create?",
-        "description": "Please provide as much detail as possible about the form you would like to create.",
-        "ideasForYou": "Ideas for you",
-        "examples": [
-          "Create a job application form to collect candidate details and resumes.",
-          "Customer satisfaction survey to evaluate product quality and customer service.",
-          "Give me an event registration form to collect attendee information."
-        ],
-        "required": "This field is not allowed to be empty"
-      },
-      "reference": {
-        "label": "Reference (optional)",
-        "description": "After providing the Reference, the AI will generate questions and options strictly within the scope specified by the Reference."
-      },
-      "submit": "Generate questions"
-    },
-    "chat": {
-      "title": "HeyForm AI Assistant",
-      "welcome": "Welcome to HeyForm's AI Assistant! This is an innovative feature powered by cutting-edge AI technology, designed to help you create form questions and logics.",
-      "compose": "Ask me anything...",
-      "fieldsUpdated": "Your form's questions have been updated.",
-      "logicUpdated": "Your form's logic has been updated.",
-      "themeUpdated": "your form's theme has been updated."
     },
     "rename": {
       "headline": "Rename this form",
@@ -952,6 +1179,8 @@
       "background": "Background"
     },
     "submissions": {
+      "paymentSucceeded": "Succeeded",
+      "paymentIncomplete": "Incomplete",
       "title": "Submissions",
       "headline": "No submissions yet",
       "subHeadline": "Share the form online to reach a wider audience.",
@@ -1185,6 +1414,15 @@
         "waitingCount_other": "{{count}} submissions are waiting to be sent."
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "See how many people view and submit your form, and where they come from. Privatus Analytics uses no cookies, so visitors are not asked to accept any.",
+          "settings": {
+            "siteId": {
+              "label": "Site ID",
+              "description": "Copy it from the tracking code Privatus Analytics gives you, where it says data-site. It starts with pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "With webhooks integration, you can send every submission straight to any URL as soon as it's submitted.",
           "settings": {
@@ -1242,7 +1480,7 @@
         "description": "Description",
         "preview": {
           "headline": "Preview",
-          "subHeadline": "HeyForm automatically generates an <a>Open Graph</a> image for you. You can also <button>upload your own image</button>.",
+          "subHeadline": "<button>Upload an image</button> for your <a>Open Graph</a> preview. Otherwise, HeyForm shares only the title and description. Custom previews are available only for published, open forms without password protection.",
           "uploadTitle": "Upload your own Open Graph image",
           "uploadDescription": "Recommended size: 1200x630 | JPG, PNG."
         }
@@ -1317,10 +1555,20 @@
           "headline": "Navigation arrows",
           "subHeadline": "You can enable it to let respondents navigate between questions."
         },
-        "openLinksInNewTab": {
-          "headline": "Open external links in a new tab",
-          "subHeadline": "When enabled, links in your questions open in a new browser tab instead of inside the embedded form, avoiding blocked or broken pages when the form is embedded on another site."
+        "autoAdvance": {
+          "headline": "Auto-advance",
+          "subHeadline": "Move on as soon as a respondent picks an answer to a single-choice, yes/no, rating or similar question, without a Next button."
+        },
+        "submitButtonText": {
+          "headline": "Submit button text",
+          "subHeadline": "The label on the button that submits the form. Leave it blank to use the default."
         }
+      },
+      "submissionLimits": {
+        "title": "Response limits"
+      },
+      "submissionData": {
+        "title": "Submission data"
       },
       "access": {
         "title": "Access",
@@ -1343,10 +1591,14 @@
           "hours": "Hours"
         },
         "limitIP": {
-          "headline": "Limit the frequency of submitting for same IP address",
-          "subHeadline": "You can set it here if you want to limit the number of submitting times from a same IP address in a period.",
+          "headline": "Limit how often each respondent can submit",
+          "subHeadline": "Limit how many times the same IP address, or the same device if you count devices, can submit in a period.",
           "times": "times",
-          "inEvery": "in every"
+          "inEvery": "in every",
+          "byDevice": {
+            "headline": "Count devices instead of IP addresses",
+            "subHeadline": "People on the same network, such as a venue's Wi-Fi, can then each submit. Clearing browser data or using a private window resets the limit."
+          }
         },
         "displayIpAddress": {
           "headline": "Show respondents' IP addresses",
@@ -1372,7 +1624,7 @@
         },
         "translations": {
           "headline": "Translations",
-          "subHeadline": "Automatically translate the form's questions into your chosen languages using <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Automatically translate form questions into your chosen languages using the AI model selected for this workspace.",
           "placeholder": "Select languages"
         },
         "languageSwitcher": {
@@ -1509,6 +1761,7 @@
       "settings": {
         "title": "Settings",
         "required": "Required",
+        "placeholder": "Placeholder",
         "dateFormat": "Date format",
         "timeField": "Time field",
         "multipleSelection": "Multiple selection",
@@ -1583,6 +1836,34 @@
             "description": "Leave empty for no limit. Once an option has reached its limit, new submissions can no longer choose it.",
             "option": "Option {{index}}"
           }
+        },
+        "groups": {
+          "general": "General",
+          "display": "Display",
+          "media": "Media",
+          "advanced": "Advanced"
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 syntax (no lookarounds or backreferences), without surrounding slashes; use ^ and $ to match the whole value",
+          "invalidRegex": "Invalid regular expression",
+          "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "numeric": "Numbers only",
+            "alpha": "Letters only (A–Z)",
+            "alphanumeric": "Letters and numbers (A–Z, 0–9)",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "regex": "Custom regex"
+          }
         }
       },
       "design": {
@@ -1594,6 +1875,7 @@
         },
         "customize": {
           "title": "Customize",
+          "favicon": "Favicon",
           "systemFonts": "System fonts",
           "question": "Questions",
           "answer": "Answers",
@@ -1627,6 +1909,9 @@
           "defaultValue": "Default value"
         },
         "rule": {
+          "variable": "Variable",
+          "operator": "Operator",
+          "value": "Value",
           "headline": "Rules",
           "bulkEdit": {
             "headline": "Bulk edit",
@@ -1642,7 +1927,7 @@
           "redirect": "Redirect on completion",
           "required": "The logic rule is not allow to be empty",
           "addRule": "Add rule",
-          "ruleCount_one": "1 rule have been set",
+          "ruleCount_one": "1 rule has been set",
           "ruleCount_other": "{{count}} rules have been set",
           "is": "Is equal to",
           "isNot": "Is not equal to",
@@ -1691,6 +1976,7 @@
       },
       "preview": {
         "title": "Preview",
+        "unavailable": "Unavailable in preview",
         "desktop": "Desktop",
         "mobile": "Mobile"
       },
@@ -1715,10 +2001,8 @@
         "importDone": "Translations imported: {{count}}",
         "importNothing": "The file changes no translations",
         "importSkipped": "Rows skipped because they don't match a text in this form: {{count}}",
-        "default": "Default",
-        "setDefault": "Set as default",
         "languageMenu": "Options for {{language}}",
-        "importInvalid": "Use one column per language with headers like English (en-us). Start with the source language and use the exported file as a template.",
+        "importInvalid": "Use the exported file as a template: the Key column first, then one column per language with headers like English (en-us), starting with the source language.",
         "original": "Original",
         "emptyHeadline": "Translate your form",
         "emptySubHeadline": "Add a language, then write each translation yourself or fill in the rest with Auto translate. Respondents see a language when the form link ends with ?lang= and its code, such as ?lang=fr.",
@@ -1726,6 +2010,7 @@
         "placeholder": "Add a translation",
         "outdated": "Outdated",
         "outdatedTip": "Translated from “{{text}}”. The form shows the original until you update this.",
+        "outdatedLinksTip": "The links in the original have changed. The form shows the original until you update this.",
         "untranslated": "{{count}} to translate",
         "closedMessage": "Closed form message",
         "untitled": "Untitled",
@@ -1736,12 +2021,15 @@
           "leftLabel": "Left label",
           "centerLabel": "Middle label",
           "rightLabel": "Right label",
+          "placeholder": "Placeholder",
           "choices": "Choice",
           "matrixRows": "Row",
           "matrixColumns": "Column",
           "tableColumns": "Column",
+          "errorMessage": "Custom error message",
           "closedFormTitle": "Title",
-          "closedFormDescription": "Description"
+          "closedFormDescription": "Description",
+          "submitButtonText": "Submit button"
         }
       }
     },

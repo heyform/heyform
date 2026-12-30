@@ -12,7 +12,12 @@ import { collectChoiceLimits } from '../src/utils/submission'
 
 const FIELD_ID = 'field_1'
 
-type StoredSubmission = Record<string, any>
+type StoredSubmission = {
+  formId: string
+  title: string
+  category: SubmissionCategoryEnum
+  answers: any[]
+}
 
 function answerOf(...choiceIds: string[]) {
   return {
@@ -23,30 +28,25 @@ function answerOf(...choiceIds: string[]) {
 }
 
 function submissionOf(choiceId: string, category = SubmissionCategoryEnum.INBOX): StoredSubmission {
-  return { formId: 'form_1', category, answers: [answerOf(choiceId)] }
+  return { title: 'Test', formId: 'form_1', category, answers: [answerOf(choiceId)] }
 }
 
-// Stand-in for the Mongoose model. `aggregate` replays what the pipeline of countByChoices asks
-// for (form, non-spam, fields, choices) over the in-memory submissions.
-function createFakeModel(submissions: StoredSubmission[]) {
-  const stage = (pipeline: any[], key: string) => pipeline.find(row => row[key])[key]
-
+function createFakeRepository(submissions: StoredSubmission[]) {
   return {
-    countDocuments: async ({ formId }: { formId: string }) =>
+    countAll: async ([formId]: string[]) =>
       submissions.filter(submission => submission.formId === formId).length,
     create: async (submission: StoredSubmission) => {
       await new Promise(resolve => setTimeout(resolve, 1))
       submissions.push(submission)
-      return { id: `submission_${submissions.length}` }
+      return `submission_${submissions.length}`
     },
-    aggregate: async (pipeline: any[]) => {
-      const { formId, category, answers } = stage(pipeline, '$match')
-      const fieldIds: string[] = answers.$elemMatch.id.$in
-      const choiceIds: string[] = answers.$elemMatch['value.value'].$in
+    countByChoices: async (formId: string, limits: { fieldId: string; choiceId: string }[]) => {
+      const fieldIds = limits.map(row => row.fieldId)
+      const choiceIds = limits.map(row => row.choiceId)
       const counts = new Map<string, number>()
 
       for (const submission of submissions) {
-        if (submission.formId !== formId || submission.category === category.$ne) {
+        if (submission.formId !== formId || submission.category === SubmissionCategoryEnum.SPAM) {
           continue
         }
 
@@ -64,10 +64,7 @@ function createFakeModel(submissions: StoredSubmission[]) {
         }
       }
 
-      return Array.from(counts.entries()).map(([key, count]) => {
-        const [f, c] = key.split(':')
-        return { _id: { f, c }, count }
-      })
+      return Object.fromEntries(counts)
     }
   }
 }
@@ -101,7 +98,7 @@ function createFakeRedis() {
 function createService(submissions: StoredSubmission[]) {
   const redis = createFakeRedis()
   const service = new SubmissionService(
-    createFakeModel(submissions) as any,
+    createFakeRepository(submissions) as any,
     {} as any,
     redis as any
   )

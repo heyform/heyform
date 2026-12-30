@@ -4,8 +4,11 @@ import 'reflect-metadata'
 
 import { PermissionGuard, PermissionScopeEnum } from '../../src/common/guard/permission.guard'
 import { TeamRoleEnum } from '../../src/model'
+import { FormService } from '../../src/service/form.service'
 import { ProjectService } from '../../src/service/project.service'
 import { TeamService } from '../../src/service/team.service'
+
+import { formWrites } from '../repository/form-fixture'
 
 type Row = Record<string, any>
 
@@ -66,12 +69,16 @@ export function createWorkspaceStore() {
   const projectMembers: Row[] = []
   const forms: Row[] = []
   const submissions: Row[] = []
+  const invitations: Row[] = []
   let sequence = 0
 
   const nextId = (prefix: string) => `${prefix}_${++sequence}`
 
   const membershipLocks = new Map<string, Promise<unknown>>()
   const teamService = {
+    get projectService() {
+      return projectService
+    },
     changeOwnership: TeamService.prototype.changeOwnership,
     removeAccountFromTeam: TeamService.prototype.removeAccountFromTeam,
     deleteMember: TeamService.prototype.deleteMember,
@@ -86,19 +93,45 @@ export function createWorkspaceStore() {
         if (membershipLocks.get(teamId) === current) membershipLocks.delete(teamId)
       }
     },
-    teamModel: {
-      updateOne: async (filter: Row, updates: Row) => {
+    repo: {
+      findInvitations: async (teamId: string, emails?: string[]) =>
+        invitations
+          .filter(row => row.teamId === teamId && (!emails || emails.includes(row.email)))
+          .map(row => ({ ...row })),
+      findInvitationById: async (id: string) => {
+        const row = invitations.find(invitation => invitation.id === id)
+        return row ? { ...row } : null
+      },
+      createInvitations: async (teamId: string, emails: string[], expireAt: number) =>
+        emails.map(email => {
+          if (invitations.some(row => row.teamId === teamId && row.email === email)) {
+            throw new Error('E11000 duplicate key: team invitation')
+          }
+          const invitation = { id: nextId('invitation'), teamId, email, expireAt }
+          invitations.push(invitation)
+          return { ...invitation }
+        }),
+      deleteInvitation: async (id: string) => {
+        const index = invitations.findIndex(row => row.id === id)
+        if (index < 0) return false
+        invitations.splice(index, 1)
+        return true
+      },
+      replaceOwners: async (previous: Row, owners: string[]) => {
         const team = teams.find(
           row =>
-            row.id === filter._id &&
-            row.ownerId === filter.ownerId &&
-            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(filter.ownerIds)
+            row.id === previous.id &&
+            row.ownerId === previous.ownerId &&
+            JSON.stringify(row.ownerIds ?? null) === JSON.stringify(previous.ownerIds ?? null)
         )
-        if (team) applyUpdates(team, updates.$set)
-        return { matchedCount: team ? 1 : 0 }
+        if (team) applyUpdates(team, { ownerId: owners[0], ownerIds: owners })
+        return !!team
       }
     },
     resetInviteCode: TeamService.prototype.resetInviteCode,
+    createPersonalInvitations: TeamService.prototype.createPersonalInvitations,
+    findPersonalInvitation: TeamService.prototype.findPersonalInvitation,
+    deleteInvitation: TeamService.prototype.deleteInvitation,
     findById: async (id: string) => toDocument(teams.find(row => row.id === id)),
     findJoinableByInvite: async (teamId: string, inviteCode: string) =>
       toDocument(
@@ -188,20 +221,15 @@ export function createWorkspaceStore() {
   const projectService = {
     createByNewTeam: ProjectService.prototype.createByNewTeam,
     findAccessibleInTeams: ProjectService.prototype.findAccessibleInTeams,
-    projectModel: {
-      find: (conditions: Row) => ({
-        sort: async () =>
-          projects
-            .filter(row =>
-              conditions.$or.some(
-                filter =>
-                  filter.teamId.$in.includes(row.teamId) &&
-                  (!filter._id || filter._id.$in.includes(row.id))
-              )
-            )
-            .reverse()
-            .map(toDocument)
-      })
+    repo: {
+      findAccessible: async (owned: string[], joined: string[], ids: string[]) =>
+        projects
+          .filter(
+            row =>
+              owned.includes(row.teamId) || (joined.includes(row.teamId) && ids.includes(row.id))
+          )
+          .reverse()
+          .map(toDocument)
     },
     addMemberToDefaultProject: ProjectService.prototype.addMemberToDefaultProject,
     // Newest first, as every listing in the real service sorts
@@ -212,16 +240,12 @@ export function createWorkspaceStore() {
         .map(toDocument),
     findDefaultInTeam: async (teamId: string) =>
       toDocument(projects.find(row => row.teamId === teamId)),
-    findOne: async (conditions: Row) =>
-      toDocument(
-        projects.find(row => row.id === conditions._id && row.teamId === conditions.teamId)
-      ),
+    findInTeam: async (id: string, teamId: string) =>
+      toDocument(projects.find(row => row.id === id && row.teamId === teamId)),
     findById: async (id: string) => toDocument(projects.find(row => row.id === id)),
-    findByIds: async (ids: string[], conditions: Row = {}) =>
+    findByIdsInTeam: async (ids: string[], teamId: string) =>
       projects
-        .filter(
-          row => ids.includes(row.id) && (!conditions.teamId || row.teamId === conditions.teamId)
-        )
+        .filter(row => ids.includes(row.id) && row.teamId === teamId)
         .reverse()
         .map(toDocument),
     create: async (project: Row) => {
@@ -295,6 +319,13 @@ export function createWorkspaceStore() {
   }
 
   const formService = {
+    moveToTrash: FormService.prototype.moveToTrash,
+    updateSettings: FormService.prototype.updateSettings,
+    updateDraft: FormService.prototype.updateDraft,
+    publish: FormService.prototype.publish,
+    get forms() {
+      return formWrites(this)
+    },
     findById: async (id: string) => toDocument(forms.find(row => row.id === id)),
     findAll: async (projectId: string | string[], status: FormStatusEnum, keyword?: string) =>
       forms
@@ -316,9 +347,11 @@ export function createWorkspaceStore() {
       forms.push({ id, updatedAt: new Date(0), ...form })
       return id
     },
-    update: async (id: string, updates: Row) => {
+    update: async (id: string, updates: Row, conditions?: Row) => {
       const form = forms.find(row => row.id === id)
 
+      if (conditions && (form?.version !== conditions.version || form.status !== conditions.status))
+        return false
       if (form) {
         applyUpdates(form, updates)
       }
@@ -330,6 +363,9 @@ export function createWorkspaceStore() {
       const kept = forms.filter(
         row => !(asArray(formId).includes(row.id) && row.status === FormStatusEnum.TRASH)
       )
+      for (const row of forms.filter(row => !kept.includes(row))) {
+        await submissionService.deleteAll(row.id)
+      }
       const deleted = kept.length < forms.length
 
       forms.splice(0, forms.length, ...kept)
@@ -399,6 +435,7 @@ export function createWorkspaceStore() {
   return {
     users,
     teams,
+    invitations,
     teamMembers,
     projects,
     projectMembers,

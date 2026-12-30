@@ -1,11 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { DISABLE_SUBMISSION_IP, FORM_ENCRYPTION_KEY } from '@environments'
-import { helper, timestamp } from '@heyform-inc/utils'
-import { FormModel, SubmissionIpLimitModel } from '@model'
+import { timestamp } from '@heyform-inc/utils'
+import { FormModel } from '@model'
 import { hmac } from '@utils'
+
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
+import {
+  NewIpLimit,
+  SubmissionIpLimitRepository
+} from '../repository/submission-ip-limit/submission-ip-limit.repository'
 
 // When submission IPs mustn't be stored, count submissions against a keyed
 // hash of the address instead, so the limit still works. Returns the key in
@@ -17,82 +21,50 @@ function limitKeys(ip: string): [string, string] {
 
 @Injectable()
 export class SubmissionIpLimitService {
-  constructor(
-    @InjectModel(SubmissionIpLimitModel.name)
-    private readonly submissionIpLimitModel: Model<SubmissionIpLimitModel>
-  ) {}
+  constructor(private readonly limits: SubmissionIpLimitRepository) {}
 
   async checkIp(form: FormModel, ip: string): Promise<void> {
-    let expiredAt = 0
-    const now = timestamp()
-
-    if (helper.isValid(form.settings.ipLimitTime)) {
-      expiredAt = timestamp() + form.settings.ipLimitTime!
-    }
-
+    const { ipLimitCount, ipLimitTime } = form.settings
     const [key, otherKey] = limitKeys(ip)
-    let limit = await this.submissionIpLimitModel.findOne({
-      formId: form.id,
-      ip: key
-    })
+    let limit = await this.limits.find(form.id, key)
 
     if (!limit) {
-      // A count kept before DISABLE_SUBMISSION_IP changed: move it to the
-      // current key, so switching doesn't reset the limit and, when turning
-      // it on, the raw address is replaced by its hash
-      limit = await this.submissionIpLimitModel.findOneAndUpdate(
-        {
-          formId: form.id,
-          ip: otherKey
-        },
-        {
-          ip: key
-        },
-        {
-          new: true
+      // Preserve the count when DISABLE_SUBMISSION_IP changes. Another request
+      // may have moved the record between the lookup and the rekey.
+      limit =
+        (await this.limits.rekey(form.id, otherKey, key)) ?? (await this.limits.find(form.id, key))
+    }
+
+    while (true) {
+      const now = timestamp()
+      const expiredAt = ipLimitTime > 0 ? now + ipLimitTime : 0
+
+      if (!limit) {
+        try {
+          await this.create({ formId: form.id, ip: key, count: 1, expiredAt })
+          return
+        } catch (error) {
+          if (!toDuplicateKeyError(error)) throw error
+          limit = await this.limits.find(form.id, key)
+          if (!limit) throw error
         }
-      )
-    }
+      }
 
-    if (!limit) {
-      // Another submission may have just moved it
-      limit = await this.submissionIpLimitModel.findOne({
-        formId: form.id,
-        ip: key
-      })
-    }
-
-    if (!limit) {
-      await this.create({
-        formId: form.id,
-        ip: key,
-        count: 1,
-        expiredAt
-      })
-    } else {
-      if (
-        (expiredAt === 0 && limit.count >= form.settings.ipLimitCount) ||
-        (expiredAt > 0 &&
-          limit.count >= form.settings.ipLimitCount &&
-          (limit.expiredAt === 0 || limit.expiredAt >= now))
-      ) {
+      const expired = limit.expiredAt > 0 && limit.expiredAt <= now
+      if (!expired && limit.count >= ipLimitCount) {
         throw new BadRequestException(
           'The submission quota limits, new submissions are no longer accepted'
         )
       }
 
-      const isTmpRecord = limit.count >= form.settings.ipLimitCount && limit.expiredAt < now
-      const updates: Record<string, any> = {
-        count: isTmpRecord ? 1 : limit.count + 1,
-        expiredAt: expiredAt === 0 || isTmpRecord ? expiredAt : undefined
-      }
+      const updated = await this.limits.update(limit, {
+        count: expired ? 1 : limit.count + 1,
+        expiredAt: expired || !expiredAt ? expiredAt : limit.expiredAt
+      })
+      if (updated) return
 
-      await this.submissionIpLimitModel.updateOne(
-        {
-          _id: limit.id
-        },
-        updates
-      )
+      // A concurrent submission changed the count or started a new window.
+      limit = await this.limits.find(form.id, key)
     }
   }
 
@@ -100,36 +72,18 @@ export class SubmissionIpLimitService {
   async releaseIp(form: FormModel, ip: string): Promise<void> {
     const [key] = limitKeys(ip)
 
-    await this.submissionIpLimitModel.updateOne(
-      {
-        formId: form.id,
-        ip: key,
-        count: { $gt: 0 }
-      },
-      { $inc: { count: -1 } }
-    )
+    await this.limits.release(form.id, key)
   }
-
-  public async findAll(): Promise<SubmissionIpLimitModel[]> {
-    return this.submissionIpLimitModel.find({
-      expiredAt: {
-        $lte: timestamp(),
-        $gt: 0
-      }
-    })
+  findAll() {
+    return this.limits.expired(timestamp())
   }
-
-  public async create(data: SubmissionIpLimitModel | any): Promise<string> {
-    const result = await this.submissionIpLimitModel.create(data)
-    return result.id
+  create(data: NewIpLimit) {
+    return this.limits.create(data)
   }
-
-  public async deleteByIds(ids: string[]): Promise<boolean> {
-    const result = await this.submissionIpLimitModel.deleteMany({
-      _id: {
-        $in: ids
-      }
-    })
-    return (result.deletedCount ?? 0) > 0
+  deleteByIds(ids: string[]) {
+    return this.limits.deleteByIds(ids)
+  }
+  deleteInForms(formIds: string[]) {
+    return this.limits.deleteInForms(formIds)
   }
 }

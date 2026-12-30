@@ -1701,14 +1701,24 @@ export const TIMEZONES = [
   }
 ]
 
+const GERMAN_DATE_FORMATS = {
+  year: 'YYYY',
+  month: 'MMMM',
+  day: 'DD.MM.YYYY',
+  time: 'HH:mm',
+  date: 'DD.MM.YYYY HH:mm'
+}
+
 export const DATE_FORMATS = {
-  de: {
+  ar: {
     year: 'YYYY',
     month: 'MMMM',
-    day: 'DD.MM.YYYY',
+    day: 'D MMMM YYYY',
     time: 'HH:mm',
-    date: 'DD.MM.YYYY HH:mm'
+    date: 'D MMMM YYYY HH:mm'
   },
+  de: GERMAN_DATE_FORMATS,
+  'de-x-informal': GERMAN_DATE_FORMATS,
   en: {
     year: 'YYYY',
     month: 'MMMM',
@@ -1750,6 +1760,20 @@ export const DATE_FORMATS = {
     day: 'DD/MM/YYYY',
     time: 'HH:mm',
     date: 'DD/MM/YYYY HH:mm'
+  },
+  ru: {
+    year: 'YYYY',
+    month: 'MMMM',
+    day: 'DD.MM.YYYY',
+    time: 'HH:mm',
+    date: 'DD.MM.YYYY HH:mm'
+  },
+  sv: {
+    year: 'YYYY',
+    month: 'MMMM',
+    day: 'YYYY-MM-DD',
+    time: 'HH:mm',
+    date: 'YYYY-MM-DD HH:mm'
   },
   'zh-cn': {
     year: 'YYYY年',

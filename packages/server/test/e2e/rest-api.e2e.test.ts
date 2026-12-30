@@ -436,6 +436,12 @@ export function build(baseUrl: string) {
       submissions: []
     })
     await rest('GET', `${path}?page=0`, workspaceKey, 400)
+    assert.strictEqual((await rest('GET', `${path}?query=lovelace`, workspaceKey, 200)).total, 1)
+    assert.strictEqual((await rest('GET', `${path}?query=babbage`, workspaceKey, 200)).total, 0)
+    await rest('GET', `${path}?query=a&query=b`, workspaceKey, 400)
+    await rest('GET', `/forms/${formId}/analytics?range=1m`, workspaceKey, 200)
+    await rest('GET', `/forms/${formId}/analytics?range=2w`, workspaceKey, 400)
+    await rest('GET', `/forms/${formId}/report`, workspaceKey, 200)
     assert.strictEqual(
       submission.id,
       submissionId,
@@ -671,9 +677,14 @@ export function build(baseUrl: string) {
         await rest('POST', '/forms/' + formId + '/move', token, 403, {
           targetProjectId: hiddenProject.id
         })
+        const missingSubmissionId = ['postgres', 'mysql'].includes(
+          process.env.DATABASE_DIALECT as string
+        )
+          ? '9223372036854775807'
+          : '000000000000000000000001'
         await rest(
           'PATCH',
-          '/forms/' + formId + '/submissions/000000000000000000000001/category',
+          `/forms/${formId}/submissions/${missingSubmissionId}/category`,
           token,
           404,
           { category: 'archive' }

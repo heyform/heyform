@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormField, Input } from '../components'
 import { useStore } from '../store'
@@ -35,7 +36,10 @@ export const Number: FC<BlockProps> = ({ field, ...restProps }) => {
             }
           ]}
         >
-          <Input type="number" placeholder={t('Your answer goes here')} />
+          <Input
+            type="number"
+            placeholder={getFieldPlaceholder(field) ?? t('Your answer goes here')}
+          />
         </FormField>
       </Form>
     </Block>

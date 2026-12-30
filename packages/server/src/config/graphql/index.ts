@@ -1,4 +1,3 @@
-import { ApolloServerPluginLandingPageDisabled } from '@apollo/server/plugin/disabled'
 import { ApolloDriverConfig } from '@nestjs/apollo'
 import { HttpStatus, Injectable } from '@nestjs/common'
 
@@ -83,7 +82,7 @@ export class GraphqlService implements GqlOptionsFactory<ApolloDriverConfig> {
       },
       autoSchemaFile: true,
       introspection: true,
-      plugins: [ApolloServerPluginLandingPageDisabled()],
+      graphiql: false,
       transformSchema: schema => lowerDirectiveTransformer(schema),
       formatError: e => {
         const safeHttpError = clientSafeHttpError(e.extensions?.originalError)

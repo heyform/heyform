@@ -1,5 +1,3 @@
-import { BadRequestException, HttpStatus } from '@nestjs/common'
-
 import { Auth, FormGuard, Team, User } from '@decorator'
 import { UpdateFormSchemasInput } from '@graphql'
 import { timestamp } from '@heyform-inc/utils'
@@ -10,10 +8,10 @@ import {
   Logger,
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
+  assertValidDraftVersion,
   assertValidFormNavigation,
-  getOutdatedTranslationUpdates,
+  assertValidShortTextValidations,
   getTranslationTargetLanguages,
-  mapToObject,
   sanitizeFormDrafts
 } from '@utils'
 
@@ -36,51 +34,34 @@ export class PublishFormResolver {
   ): Promise<boolean> {
     const form = await this.formService.findById(input.formId)
 
-    if (form.version > input.version) {
-      throw new BadRequestException({
-        statusCode: HttpStatus.BAD_REQUEST,
-        error: 'invalid_draft_version',
-        message: 'The version provided is not valid'
-      })
-    }
+    assertValidDraftVersion(form?.version === input.version)
 
     const drafts = sanitizeFormDrafts(input.drafts)
     assertValidFormNavigation(drafts)
     assertValidChoiceMatrices(drafts, true)
+    assertValidShortTextValidations(drafts)
     const logics = input.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
 
-    const updates: Record<string, any> = {
-      fields: drafts,
-      logics,
-      draftLogics: logics,
-      _drafts: JSON.stringify(drafts),
-      fieldsUpdatedAt: timestamp(),
-      version: input.version,
-      'settings.active': true
-    }
-
-    if (!form.publishedAt) {
-      updates.publishedAt = updates.fieldsUpdatedAt
-    }
-
-    Object.assign(
-      updates,
-      getOutdatedTranslationUpdates(form.fields, drafts, mapToObject(form.translations))
-    )
-
+    const now = timestamp()
     const targets = getTranslationTargetLanguages(form.settings)
     const languages = targets.length
       ? await this.formService.reserveTranslations(team.id, user.id, targets)
       : []
 
+    const result = await this.formService.publish(input.formId, form, {
+      fields: drafts,
+      logics,
+      version: input.version,
+      fieldsUpdatedAt: now
+    })
+    assertValidDraftVersion(result)
+
     if (!user.hasPublishedForm) {
       await this.userService.update(user.id, {
-        publishedFormAt: timestamp()
+        publishedFormAt: now
       })
     }
-
-    const result = await this.formService.update(input.formId, updates)
 
     // Queued only after the new fields are saved, so the job translates what was just published.
     // The form is live by now and its outdated translations are cleared, so a queue failure

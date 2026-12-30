@@ -6,6 +6,15 @@ import {
   getTranslationSections,
   setTranslationValue
 } from '../src/pages/form/Builder/Translations/utils'
+import {
+  FORM_TRANSLATION_KEYS,
+  LIST_TRANSLATION_KEYS,
+  RICH_TRANSLATION_KEYS,
+  TEXT_TRANSLATION_KEYS,
+  VALIDATION_TRANSLATION_KEYS
+} from '@heyform-inc/answer-utils'
+
+import en from '../src/locales/en.json'
 
 const fields: FormField[] = [
   {
@@ -35,7 +44,12 @@ const fields: FormField[] = [
 test('rows list every text with its translation and status, in the builder order', () => {
   const sections = getTranslationSections(
     fields,
-    { closedFormTitle: 'Closed', closedFormDescription: '' },
+    {
+      closedFormTitle: 'Closed',
+      closedFormDescription: '',
+      enableSubmitButtonText: true,
+      submitButtonText: 'Get my estimate'
+    },
     {
       fruit: {
         title: [['b', ['Préféré']], ' fruit'],
@@ -67,13 +81,25 @@ test('rows list every text with its translation and status, in the builder order
     { key: 'choices', itemId: 'b', source: 'Banana', value: '', status: 'missing' }
   ])
   expect(sections[2].rows).toMatchObject([
-    { id: '@form', key: 'closedFormTitle', value: 'Fermé', status: 'current' }
+    { id: '@form', key: 'closedFormTitle', value: 'Fermé', status: 'current' },
+    { id: '@form', key: 'submitButtonText', source: 'Get my estimate', status: 'missing' }
   ])
-  expect(countUntranslated(sections)).toBe(3)
+  expect(countUntranslated(sections)).toBe(4)
   expect(getTranslationSections(fields, undefined, undefined).map(s => s.id)).toEqual([
     'group',
     'fruit'
   ])
+})
+
+test('only an enabled, nonblank submit label is listed, even if a translation exists', () => {
+  const entries = { '@form': { submitButtonText: 'Envoyer' } }
+  for (const settings of [
+    { submitButtonText: 'Send' },
+    { enableSubmitButtonText: false, submitButtonText: 'Send' },
+    { enableSubmitButtonText: true, submitButtonText: '   ' }
+  ]) {
+    expect(getTranslationSections([], settings, entries)).toEqual([])
+  }
 })
 
 test('a saved string is stored with the text it translates, like the server stores it', () => {
@@ -104,4 +130,17 @@ test('a saved string is stored with the text it translates, like the server stor
   // A shown translation now reads as current
   const [, saved] = getTranslationSections(fields, undefined, entries)
   expect(saved.rows.map(r => r.status)).toEqual(['current', 'current', 'current', 'missing'])
+})
+
+// locale-coverage.test.ts holds the other languages to the English strings
+test('every text that can be translated has a label', () => {
+  const keys = [
+    ...RICH_TRANSLATION_KEYS,
+    ...TEXT_TRANSLATION_KEYS,
+    ...VALIDATION_TRANSLATION_KEYS,
+    ...LIST_TRANSLATION_KEYS,
+    ...FORM_TRANSLATION_KEYS
+  ]
+
+  expect(Object.keys(en.form.builder.translations.keys).sort()).toEqual([...keys].sort())
 })

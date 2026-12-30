@@ -7,8 +7,10 @@ import { TeamService } from './team.service'
 import { UserService } from './user.service'
 import { APP_HOMEPAGE_URL } from '@environments'
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, UserModel } from '@model'
+import { TeamModel } from '@model'
 import { normalizeInvitationRecipients } from '@utils'
+
+import type { User } from '../repository/user/user.repository'
 
 const INVITATION_RECIPIENT_HOURLY_LIMIT = 100
 
@@ -22,8 +24,13 @@ export class TeamMemberService {
     private readonly redisService: RedisService
   ) {}
 
-  // Emails the workspace invite link to recipients who are not members yet.
-  async invite(team: TeamModel, user: UserModel, submittedEmails: string[]): Promise<string[]> {
+  // Emails recipients who are not members yet a link of their own. It works once, and only for
+  // an account with the recipient's address.
+  async invite(
+    team: Pick<TeamModel, 'id' | 'name'>,
+    user: Pick<User, 'name' | 'email' | 'lang'> & { id?: string },
+    submittedEmails: string[]
+  ): Promise<string[]> {
     let exists: string[] = []
     const members = await this.teamService.findMembersInTeam(team.id)
 
@@ -52,6 +59,8 @@ export class TeamMemberService {
       emails.length
     )
 
+    const codes = await this.teamService.createPersonalInvitations(team.id, emails)
+
     await Promise.all(
       emails.map(email =>
         this.mailService.teamInvitation(
@@ -59,7 +68,7 @@ export class TeamMemberService {
           {
             userName: user.name,
             teamName: team.name,
-            link: `${APP_HOMEPAGE_URL}/workspace/${team.id}/invitation/${team.inviteCode}`
+            link: `${APP_HOMEPAGE_URL}/workspace/${team.id}/invitation/${encodeURIComponent(codes.get(email)!)}`
           },
           user.lang
         )

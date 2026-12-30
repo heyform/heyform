@@ -1,18 +1,18 @@
-import { ActionEnum, FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
+import { ActionEnum, FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import clsx from 'clsx'
-import type { FC } from 'react'
-import { useEffect, useMemo, useReducer, useState } from 'react'
+import i18n from 'i18next'
+import type { FC, Ref } from 'react'
+import { useEffect, useImperativeHandle, useMemo, useReducer, useRef, useState } from 'react'
 
-import { calculateProgress, getRespondentFields } from './utils'
-import { getLocaleTranslation, getSourceLanguage, normalizeLanguage } from './utils/language'
-import { applyLogicToFields } from '@heyform-inc/answer-utils'
+import { calculateProgress } from './utils'
+import { getSourceLanguage, normalizeLanguage } from './utils/language'
 import { helper, nanoid } from '@heyform-inc/utils'
 
 import { ClosedMessage } from './blocks/ClosedMessage'
 import { SuspendedMessage } from './blocks/SuspendedMessage'
-import type { IState, IStripe, ISubmitResult } from './store'
-import { StoreContext, StoreReducer, getStorage } from './store'
+import type { IState, IStripe, ISubmission, ISubmitResult } from './store'
+import { StoreContext, StoreReducer, getFieldRoute, getStorage } from './store'
 import { getTheme } from './theme'
 import type { IFormModel } from './typings'
 import { Blocks } from './views/Blocks'
@@ -21,6 +21,8 @@ import { Sidebar } from './views/Sidebar'
 export interface FormRendererProps {
   className?: string
   form: IFormModel
+  // Milliseconds when the open token arrived. Null waits for it, previews omit it.
+  openedAt?: number | null
   locale: string
   query?: Record<string, any>
   stripeApiKey?: string
@@ -34,6 +36,9 @@ export interface FormRendererProps {
   ssr?: boolean
   // The builder can open a translation preview at the field being edited.
   initialFieldId?: string
+  // Only the builder sidebar can request a jump outside the respondent's route.
+  previewNavigationRef?: Ref<(fieldId: string) => void>
+  onActiveFieldChange?: (fieldId: string | undefined) => void
   // Autofocus only when focus isn't elsewhere on the page, so a preview doesn't take it from an editor
   preventFocusSteal?: boolean
   // Called after a respondent picks another language from the switcher
@@ -51,25 +56,27 @@ function initStore(
   autoSave: boolean,
   allowPayment: boolean,
   ssr?: boolean,
-  initialFieldId?: string
+  initialFieldId?: string,
+  isPreview = false
 ): IState {
-  const { welcomeField, thankYouFields, allFields } = getRespondentFields(
-    form.fields,
-    getLocaleTranslation(form, locale),
-    allowPayment
-  )
+  const values = getStorage(form.id, autoSave)
+  const source = {
+    formFields: form.fields,
+    translations: form.translations,
+    settings: form.settings,
+    locale,
+    allowPayment,
+    logics: form.logics,
+    parameters: form.variables,
+    values,
+    preview: isPreview ? { fieldId: initialFieldId, logics: form.logics } : undefined
+  }
+  const route = getFieldRoute(source)
+  const { fields, thankYouFields } = route
 
   const jumpFieldIds = (form.logics || [])
     .filter(l => l.payloads.some(p => p.action.kind === ActionEnum.NAVIGATE))
     .map(l => l.fieldId)
-
-  const values = getStorage(form.id, autoSave)
-  const { fields, variables } = applyLogicToFields(
-    [...allFields, ...thankYouFields].filter(Boolean) as FormField[],
-    form.logics,
-    form.variables,
-    values
-  )
 
   const { questionCount, percentage } = calculateProgress(fields, values)
 
@@ -79,20 +86,11 @@ function initStore(
   return {
     // Preventing hydration mismatch errors
     instanceId: ssr ? '' : nanoid(8),
-    welcomeField,
-    thankYouFields,
-    allFields,
-    fields,
+    ...source,
+    ...route,
     hiddenFields: form.hiddenFields || [],
-    translations: form.translations,
-    formFields: form.fields,
-    allowPayment,
     query: {},
     jumpFieldIds,
-    logics: form.logics,
-    parameters: form.variables,
-    variables,
-    values,
     percentage,
     questionCount,
     passedFieldIds: [],
@@ -102,9 +100,7 @@ function initStore(
     isSubmitted: !!ending,
     thankYouFieldId: ending ? ending.id : undefined,
     scrollTo: 'next',
-    settings: form.settings,
     autoSave,
-    locale,
     theme: getTheme(form.themeSettings?.theme),
     logo: form.themeSettings?.logo
   }
@@ -113,8 +109,9 @@ function initStore(
 export const FormRenderer: FC<FormRendererProps> = ({
   className,
   form,
+  openedAt,
   locale: requestedLocale,
-  query = {},
+  query,
   autoSave = false,
   stripeApiKey,
   stripeAccountId,
@@ -125,6 +122,8 @@ export const FormRenderer: FC<FormRendererProps> = ({
   enableNavigationArrows,
   ssr = false,
   initialFieldId,
+  previewNavigationRef,
+  onActiveFieldChange,
   preventFocusSteal,
   onLocaleChange,
   onSubmit
@@ -166,8 +165,16 @@ export const FormRenderer: FC<FormRendererProps> = ({
       enableNavigationArrows: isNavigationArrowsEnabled,
       onSubmit,
       onLocaleChange,
-      ...initStore(form, locale, autoSave, allowPayment, ssr, initialFieldId),
-      query
+      ...initStore(
+        form,
+        locale,
+        autoSave,
+        allowPayment,
+        ssr,
+        initialFieldId,
+        !!previewNavigationRef
+      ),
+      query: query ?? {}
     }),
     [
       reportAbuseURL,
@@ -184,10 +191,34 @@ export const FormRenderer: FC<FormRendererProps> = ({
       allowPayment,
       ssr,
       initialFieldId,
+      previewNavigationRef,
       query
     ]
   )
-  const [state, dispatch] = useReducer(StoreReducer, memoState)
+  const [store, dispatch] = useReducer(StoreReducer, memoState)
+  const submissionRef = useRef<ISubmission>({})
+  const state = { ...store, openedAt, submissionRef }
+
+  useImperativeHandle(
+    previewNavigationRef,
+    () => fieldId => {
+      const answer = submissionRef.current.getActiveAnswer?.()
+      submissionRef.current.locked = false
+      dispatch({ type: 'previewField', payload: { fieldId, answer } })
+    },
+    []
+  )
+
+  const activeFieldId =
+    !state.isStarted && state.welcomeField
+      ? state.welcomeField.id
+      : state.isSubmitted
+        ? state.thankYouFieldId
+        : state.fields[state.scrollIndex!]?.id
+
+  useEffect(() => {
+    onActiveFieldChange?.(activeFieldId)
+  }, [activeFieldId, onActiveFieldChange])
 
   useEffect(() => {
     dispatch({ type: 'setLocale', payload: { locale } })
@@ -206,7 +237,10 @@ export const FormRenderer: FC<FormRendererProps> = ({
           type: 'setStripe',
           payload: {
             stripe: {
-              elements: stripe.elements({ locale: memoState.locale }),
+              // Stripe accepts German, but not HeyForm's private-use form-of-address tag.
+              elements: stripe.elements({
+                locale: memoState.locale === 'de-x-informal' ? 'de' : memoState.locale
+              }),
               confirmCardPayment: stripe.confirmCardPayment.bind(stripe),
               apiKey: stripeApiKey,
               accountId: stripeAccountId
@@ -220,11 +254,13 @@ export const FormRenderer: FC<FormRendererProps> = ({
   if (form.suspended || !helper.isValidArray(form.fields)) {
     return (
       <StoreContext.Provider value={{ state, dispatch }}>
-        {form.suspended ? (
-          <SuspendedMessage />
-        ) : (
-          <ClosedMessage form={form} locale={state.locale} />
-        )}
+        <div className="heyform-root" lang={state.locale} dir={i18n.dir(state.locale)}>
+          {form.suspended ? (
+            <SuspendedMessage />
+          ) : (
+            <ClosedMessage form={form} locale={state.locale} />
+          )}
+        </div>
       </StoreContext.Provider>
     )
   }
@@ -233,6 +269,8 @@ export const FormRenderer: FC<FormRendererProps> = ({
     <StoreContext.Provider value={{ state, dispatch }}>
       <Tooltip.Provider delayDuration={100}>
         <div
+          lang={state.locale}
+          dir={i18n.dir(state.locale)}
           className={clsx(
             'heyform-root',
             {

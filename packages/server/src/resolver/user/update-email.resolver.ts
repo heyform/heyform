@@ -1,20 +1,30 @@
-import { BadRequestException } from '@nestjs/common'
+import { BadRequestException, ForbiddenException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UpdateEmailInput } from '@graphql'
+import { EMAIL_VERIFICATION_REQUIRED, isEmailVerificationPending } from '@guard'
 import { UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { AuthService, UserService } from '@service'
+import { AuthService, TeamService, UserService } from '@service'
 import { comparePassword, isDuplicateEmailError } from '@utils'
 
 const EMAIL_TAKEN = 'The email address is already exists'
 
+export async function assertEmailChangeAllowed(user: UserModel, teamService: TeamService) {
+  // Sign-up can grant workspace membership through an invitation before email verification.
+  if (isEmailVerificationPending(user) && (await teamService.findAll(user.id)).length) {
+    throw new ForbiddenException(EMAIL_VERIFICATION_REQUIRED)
+  }
+}
+
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class UpdateEmailResolver {
   constructor(
     private readonly authService: AuthService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly teamService: TeamService
   ) {}
 
   @Mutation(returns => Boolean)
@@ -22,6 +32,8 @@ export class UpdateEmailResolver {
     @User() user: UserModel,
     @Args('input') input: UpdateEmailInput
   ): Promise<boolean> {
+    await assertEmailChangeAllowed(user, this.teamService)
+
     const existsUser = await this.userService.findByEmail(input.email)
 
     if (existsUser) {

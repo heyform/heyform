@@ -1,12 +1,13 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UserModel } from '@model'
 import { Mutation, Resolver } from '@nestjs/graphql'
 import { AuthService, MailService } from '@service'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class EmailVerificationCodeResolver {
   constructor(
     private readonly mailService: MailService,

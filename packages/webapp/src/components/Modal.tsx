@@ -98,7 +98,7 @@ const ModalComponent: FC<ModalProps> = ({
           {isCloseButtonShow && (
             <Close asChild>
               <Button.Link
-                className="text-secondary hover:text-primary absolute right-2 top-2"
+                className="text-secondary hover:text-primary absolute end-2 top-2"
                 size="sm"
                 iconOnly
                 onClick={() => handleOpenChange(false)}

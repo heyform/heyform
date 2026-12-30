@@ -1,4 +1,4 @@
-import { Answer } from '@heyform-inc/shared-types-enums'
+import { Answer, SubmissionStatusEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException } from '@nestjs/common'
 
 import { Auth, Form, FormGuard } from '@decorator'
@@ -11,13 +11,16 @@ import {
 } from '@heyform-inc/answer-utils'
 import { FormModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { SubmissionService } from '@service'
+import { FormReportService, SubmissionService } from '@service'
 import { assertSafeSpecialFieldAnswers } from '@utils'
 
 @Resolver()
 @Auth()
 export class UpdateSubmissionAnswerResolver {
-  constructor(private readonly submissionService: SubmissionService) {}
+  constructor(
+    private readonly submissionService: SubmissionService,
+    private readonly formReportService: FormReportService
+  ) {}
 
   @Mutation(returns => Boolean)
   @FormGuard()
@@ -52,7 +55,7 @@ export class UpdateSubmissionAnswerResolver {
 
     const submission = await this.submissionService.findByFormId(input.formId, input.submissionId)
 
-    if (!submission) {
+    if (!submission || submission.status !== SubmissionStatusEnum.PUBLIC) {
       throw new BadRequestException('The submission dose not exist.')
     }
 
@@ -65,10 +68,12 @@ export class UpdateSubmissionAnswerResolver {
       value: input.answer.value
     }
 
-    if (existsAnswer) {
-      return this.submissionService.updateAnswer(input.submissionId, answer)
-    } else {
-      return this.submissionService.createAnswer(input.submissionId, answer)
+    const updated = existsAnswer
+      ? await this.submissionService.updateAnswer(input.submissionId, answer)
+      : await this.submissionService.createAnswer(input.submissionId, answer)
+    if (updated) {
+      await this.formReportService.addQueue(input.formId)
     }
+    return updated
   }
 }

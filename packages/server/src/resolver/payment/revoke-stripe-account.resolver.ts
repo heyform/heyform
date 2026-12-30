@@ -23,10 +23,6 @@ export class RevokeStripeAccountResolver {
       )
     }
 
-    return this.formService.update(input.formId, {
-      $unset: {
-        stripeAccount: 1
-      }
-    })
+    return this.formService.revokeStripeAccount(input.formId)
   }
 }

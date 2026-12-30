@@ -1,5 +1,7 @@
 import { Buffer } from 'buffer'
 
+import { report } from './graphql-report'
+
 import { deviceId as makeDeviceId } from './random'
 
 export interface GraphqlError {
@@ -203,6 +205,7 @@ export class E2EClient {
     } catch (err) {
       throw new Error(`Failed to parse GraphQL response (${res.status}): ${text.slice(0, 200)}`)
     }
+    report?.record(operationName, query, res.status, payload)
     const errors = (payload?.errors as GraphqlError[]) ?? []
     const data = payload?.data ? (payload.data[operationName] ?? payload.data) : null
     return {

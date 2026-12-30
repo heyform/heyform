@@ -14,7 +14,7 @@ const { RestApiService } = require('../src/rest-api/rest-api.service')
 const { SubmissionStatusEnum } = require('@heyform-inc/shared-types-enums')
 /* eslint-enable @typescript-eslint/no-var-requires */
 
-const translated = { locale: 'en', languages: ['fr', 'pt-br'] }
+const translated = { locale: 'en', languages: ['fr', 'pt-br', 'de-x-informal'] }
 
 function testOnlyTheFormsLanguagesAreRecorded() {
   assert.strictEqual(getSubmissionLanguage('fr', translated), 'fr')
@@ -73,7 +73,7 @@ async function testTheResponseIsSavedWithItsLanguage() {
     {} as any
   )
 
-  for (const language of ['en', 'fr', 'original', undefined]) {
+  for (const language of ['en', 'fr', 'de-x-informal', 'original', undefined]) {
     await resolver.completeSubmission(
       { ip: '203.0.113.10', deviceId: 'device_1', lang: 'en', userAgent: {} as any },
       'anonymous_1',
@@ -89,11 +89,11 @@ async function testTheResponseIsSavedWithItsLanguage() {
 
   assert.deepStrictEqual(
     stored.map(submission => submission.language),
-    ['en', 'fr', undefined, undefined]
+    ['en', 'fr', 'de-x-informal', undefined, undefined]
   )
 }
 
-async function testCsvAndWebhookCarryTheLanguage() {
+async function testCsvAndWebhookCarryTheLanguage(language: string) {
   const fields = [{ id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Name' }]
   const submission = {
     id: 'submission_1',
@@ -102,18 +102,18 @@ async function testCsvAndWebhookCarryTheLanguage() {
     variables: [],
     startAt: 1_700_000_000,
     endAt: 1_700_000_060,
-    language: 'fr'
+    language
   }
   const without = await new ExportFileService().csv(fields, [], [submission])
   const withLanguage = await new ExportFileService().csv(fields, [], [submission], false, true)
 
   assert.ok(!without.includes('Language'))
   assert.ok(withLanguage.split('\n')[0].endsWith('"Language"'))
-  assert.ok(withLanguage.split('\n')[1].endsWith('"fr"'))
+  assert.ok(withLanguage.split('\n')[1].endsWith(`"${language}"`))
 
   const form = { id: 'form_1', name: 'Form', fields: [], settings: translated }
 
-  assert.strictEqual(webhookPayload(submission, form).language, 'fr')
+  assert.strictEqual(webhookPayload(submission, form).language, language)
   assert.ok(!('language' in webhookPayload({ ...submission, language: undefined }, form)))
 }
 
@@ -144,7 +144,9 @@ async function testTheRestApiReturnsTheLanguage() {
 async function run() {
   testOnlyTheFormsLanguagesAreRecorded()
   await testTheResponseIsSavedWithItsLanguage()
-  await testCsvAndWebhookCarryTheLanguage()
+  for (const language of ['fr', 'de', 'de-x-informal']) {
+    await testCsvAndWebhookCarryTheLanguage(language)
+  }
   await testTheRestApiReturnsTheLanguage()
 }
 

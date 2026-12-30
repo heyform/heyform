@@ -1,77 +1,52 @@
 import { Injectable, OnModuleInit } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { timestamp } from '@heyform-inc/utils'
-import { UserModel } from '@model'
 import { Logger, isDuplicateEmailError } from '@utils'
+
+import { NewUser, UserRepository } from '../repository/user/user.repository'
 
 @Injectable()
 export class UserService implements OnModuleInit {
   private readonly logger = new Logger(UserService.name)
 
-  constructor(@InjectModel(UserModel.name) private readonly userModel: Model<UserModel>) {}
+  constructor(private readonly users: UserRepository) {}
 
   async onModuleInit() {
     // Mongoose builds the indexes at startup and drops the error when one fails. Wait for the
     // build, since MongoDB accepts duplicate writes while it runs and then abandons the index.
     // The build fails on a database where accounts already share an address, so say which.
-    await this.userModel
-      .init()
+    await this.users
+      .ensureIndexes()
       .catch(error => this.reportIndexError(error))
       .catch(error => this.logger.error(`Couldn't check the users indexes: ${error?.message}`))
   }
 
-  async findById(id: string): Promise<UserModel | null> {
-    return this.userModel.findById(id)
+  findById(id: string) {
+    return this.users.findById(id)
   }
 
-  async findAll(ids: string[]): Promise<UserModel[]> {
-    return this.userModel.find({
-      _id: {
-        $in: ids
-      }
-    })
+  findAll(ids: string[]) {
+    return this.users.findAll(ids)
   }
 
-  async findAllDeletionScheduled(): Promise<UserModel[]> {
-    return this.userModel.find({
-      isDeletionScheduled: true,
-      deletionScheduledAt: {
-        $gt: 0,
-        $lte: timestamp()
-      }
-    })
+  findAllDeletionScheduled() {
+    return this.users.findDeletionScheduledBy(timestamp())
   }
 
-  async findByEmail(email: string): Promise<UserModel | null> {
-    return this.userModel.findOne({
-      email
-    })
+  findByEmail(email: string) {
+    return this.users.findByEmail(email)
   }
 
-  // Throws a duplicate key error (see isDuplicateEmailError) when the email is taken
-  async create(user: UserModel | any): Promise<string | undefined> {
-    const result = await this.userModel.create(user as any)
-    return result.id
+  create(user: NewUser) {
+    return this.users.create(user)
   }
 
-  // Throws a duplicate key error (see isDuplicateEmailError) when `updates` sets a taken email
-  async update(id: string, updates: Record<string, any>): Promise<any> {
-    const result = await this.userModel.updateOne(
-      {
-        _id: id
-      },
-      updates
-    )
-    return result.acknowledged
+  update(id: string, changes: Partial<NewUser>) {
+    return this.users.update(id, changes)
   }
 
-  public async delete(id: string): Promise<boolean> {
-    const result = await this.userModel.deleteOne({
-      _id: id
-    })
-    return (result.deletedCount ?? 0) > 0
+  delete(id: string) {
+    return this.users.delete(id)
   }
 
   private async reportIndexError(error: unknown): Promise<void> {
@@ -80,7 +55,7 @@ export class UserService implements OnModuleInit {
       return
     }
 
-    const groups = await this.findAccountsSharingAnEmail()
+    const groups = await this.users.findAccountsSharingAnEmail()
 
     this.logger.error(
       `Some accounts share an email address, so the unique email index on usermodels wasn't ` +
@@ -89,15 +64,5 @@ export class UserService implements OnModuleInit {
         `address or delete the ones nobody uses, then restart HeyForm to build the index. ` +
         `Accounts sharing an address, by user ID: ${groups.map(ids => ids.join(', ')).join('; ')}`
     )
-  }
-
-  private async findAccountsSharingAnEmail(): Promise<string[][]> {
-    const groups = await this.userModel.aggregate<{ ids: unknown[] }>([
-      { $match: { email: { $gt: '' } } },
-      { $group: { _id: '$email', ids: { $push: '$_id' }, count: { $sum: 1 } } },
-      { $match: { count: { $gt: 1 } } }
-    ])
-
-    return groups.map(group => group.ids.map(String))
   }
 }

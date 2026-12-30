@@ -1,4 +1,5 @@
 import Router, { Route } from '@heyooo-inc/react-router'
+import { DirectionProvider } from '@radix-ui/react-direction'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { ReactNode } from 'react'
 import { Root, createRoot } from 'react-dom/client'
@@ -6,7 +7,14 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { useTranslation } from 'react-i18next'
 import { Navigate } from 'react-router-dom'
 
-import { getAuthState, getDeviceId, setCookie, setDeviceId } from '@/utils'
+import {
+  getAuthState,
+  getDeviceId,
+  initAppearance,
+  setCookie,
+  setDeviceId,
+  useAppearance
+} from '@/utils'
 
 import { Toaster } from '@/components'
 import { REDIRECT_COOKIE_NAME } from '@/consts'
@@ -17,6 +25,8 @@ import '@/styles/globals.scss'
 if (!getDeviceId()) {
   setDeviceId()
 }
+
+initAppearance()
 
 const Fallback = () => {
   const { t } = useTranslation()
@@ -30,6 +40,9 @@ const Fallback = () => {
 }
 
 const App = ({ routes }: { routes: Route[] }) => {
+  const { i18n } = useTranslation()
+  useAppearance()
+
   function render(options?: any, children?: ReactNode) {
     const isLoggedIn = getAuthState()
 
@@ -51,10 +64,12 @@ const App = ({ routes }: { routes: Route[] }) => {
 
   return (
     <ErrorBoundary fallback={<Fallback />}>
-      <Tooltip.Provider>
-        <Router routes={routes} render={render} />
-      </Tooltip.Provider>
-      <Toaster />
+      <DirectionProvider dir={i18n.dir()}>
+        <Tooltip.Provider>
+          <Router routes={routes} render={render} />
+        </Tooltip.Provider>
+        <Toaster />
+      </DirectionProvider>
     </ErrorBoundary>
   )
 }

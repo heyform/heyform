@@ -31,6 +31,18 @@ export const USER_DETAIL_GQL = /* GraphQL */ `
   }
 `
 
+export const EMAIL_VERIFICATION_CODE_GQL = /* GraphQL */ `
+  mutation emailVerificationCode {
+    emailVerificationCode
+  }
+`
+
+export const VERIFY_EMAIL_GQL = /* GraphQL */ `
+  mutation verifyEmail($input: VerifyEmailInput!) {
+    verifyEmail(input: $input)
+  }
+`
+
 export const UPDATE_USER_GQL = /* GraphQL */ `
   mutation updateUser($input: UpdateUserInput!) {
     updateUser(input: $input)
@@ -465,6 +477,12 @@ export const OPEN_FORM_GQL = /* GraphQL */ `
   }
 `
 
+export const VERIFY_FORM_PASSWORD_GQL = /* GraphQL */ `
+  query verifyFormPassword($input: VerifyPasswordInput!) {
+    verifyFormPassword(input: $input)
+  }
+`
+
 export const COMPLETE_SUBMISSION_GQL = /* GraphQL */ `
   mutation completeSubmission($input: CompleteSubmissionInput!) {
     completeSubmission(input: $input) {
@@ -517,5 +535,111 @@ export const TEMPLATES_GQL = /* GraphQL */ `
       id
       name
     }
+  }
+`
+
+export const AI_SETTINGS_GQL = /* GraphQL */ `
+  query aiSettings($input: TeamDetailInput!) {
+    aiSettings(input: $input) {
+      legacyModel {
+        name
+        features
+      }
+      providers {
+        id
+        connected
+        hasApiKey
+      }
+      models {
+        feature
+        provider
+        modelId
+        modelName
+      }
+    }
+  }
+`
+
+export const CONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
+  mutation connectAIProvider($input: ConnectAIProviderInput!) {
+    connectAIProvider(input: $input)
+  }
+`
+
+export const SELECT_AI_MODEL_GQL = /* GraphQL */ `
+  mutation selectAIModel($input: SelectAIModelInput!) {
+    selectAIModel(input: $input)
+  }
+`
+
+export const DISCONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
+  mutation disconnectAIProvider($input: AIProviderInput!) {
+    disconnectAIProvider(input: $input)
+  }
+`
+
+// ── Agent ───────────────────────────────────────────────────────────────────
+export const AGENT_MODEL_GQL = /* GraphQL */ `
+  query agentModel($input: TeamDetailInput!) {
+    agentModel(input: $input) {
+      provider
+      modelId
+      modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = /* GraphQL */ `
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
+    }
+  }
+`
+
+export const AGENT_CHATS_GQL = /* GraphQL */ `
+  query agentChats($input: AgentChatsInput!) {
+    agentChats(input: $input) {
+      id
+      title
+      updatedAt
+    }
+  }
+`
+
+export const AGENT_CHAT_GQL = /* GraphQL */ `
+  query agentChat($input: AgentChatInput!) {
+    agentChat(input: $input) {
+      id
+      title
+      updatedAt
+      messages
+    }
+  }
+`
+
+export const CREATE_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation createAgentChat($input: CreateAgentChatInput!) {
+    createAgentChat(input: $input)
+  }
+`
+
+export const RENAME_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation renameAgentChat($input: RenameAgentChatInput!) {
+    renameAgentChat(input: $input)
+  }
+`
+
+export const DELETE_AGENT_CHAT_GQL = /* GraphQL */ `
+  mutation deleteAgentChat($input: AgentChatInput!) {
+    deleteAgentChat(input: $input)
   }
 `

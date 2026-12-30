@@ -32,7 +32,7 @@ function useSaveBuilderValue<T>(
       await save(formId, value ?? [])
     }).catch(err => {
       toast({
-        title: t<string>('components.error.title'),
+        title: t('components.error.title'),
         message: err instanceof Error ? err.message : undefined
       })
     })
@@ -80,7 +80,10 @@ export default function BuilderSync() {
     const queue = new Queue()
     queueRef.current = queue
     queue.on(event => {
-      dispatch({ type: 'setSyncing', payload: { isSyncing: event === 'start' } })
+      dispatch({
+        type: 'setSyncing',
+        payload: { isSyncing: event === 'start', hasFailed: event === 'failed' }
+      })
     })
 
     return () => {

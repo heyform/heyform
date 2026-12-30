@@ -9,6 +9,7 @@ export default defineConfig({
   resolve: {
     alias: {
       '@': resolve(__dirname, 'src'),
+      '@heyform-inc/form-renderer/src': resolve(__dirname, '../form-renderer/src/index.ts'),
       '@heyform-inc/form-renderer': resolve(__dirname, '../form-renderer/src/index.ts')
     }
   },
@@ -17,10 +18,7 @@ export default defineConfig({
       VITE_HOMEPAGE_URL: 'http://localhost',
       VITE_DASHBOARD_URL: 'http://localhost'
     },
-    poolOptions: {
-      threads: {
-        singleThread: true
-      }
-    }
+    pool: 'threads',
+    maxWorkers: 1
   }
 })

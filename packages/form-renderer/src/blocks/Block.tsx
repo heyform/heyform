@@ -51,20 +51,23 @@ const ALLOWED_ATTRIBUTES = [
   'contenteditable',
   'id'
 ]
-const UNSAFE_URL_PROTOCOLS = new Set(['javascript', 'vbscript', 'data'])
+// Links may only lead to web pages, email addresses and phone numbers: any other scheme, such
+// as javascript:, file: or one that opens an app, is dropped
+const SAFE_URL_PROTOCOLS = new Set(['http', 'https', 'mailto', 'tel'])
 const URL_PROTOCOL_CONTROL_CHARS_REGEX = /[\u0000-\u001f\u007f\s]+/g
 
 function isUnsafeUrlProtocol(value: unknown): boolean {
   const matched = String(value || '')
     .trimStart()
-    .match(/^([^:]+):/)
+    // A colon after a slash or question mark is in the path or query, not a scheme
+    .match(/^([^:/?]+):/)
 
   if (!matched) {
     return false
   }
 
   const protocol = matched[1].replace(URL_PROTOCOL_CONTROL_CHARS_REGEX, '').toLowerCase()
-  return UNSAFE_URL_PROTOCOLS.has(protocol)
+  return !SAFE_URL_PROTOCOLS.has(protocol)
 }
 
 function escapeText(value: unknown): string {
@@ -73,7 +76,7 @@ function escapeText(value: unknown): string {
 
 function escapeAttribute(value: unknown): string {
   return String(value)
-    .replace(/&/g, '&amp;')
+    .replace(/&(?!(?:amp|quot|lt|gt);)/g, '&amp;')
     .replace(/"/g, '&quot;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -137,14 +140,15 @@ function sanitizeRichTextNodes(nodes: unknown[]): any[] {
   return nodes.map(sanitizeRichTextNode).filter(Boolean)
 }
 
-function sanitizeRichTextHTML(value: unknown, openLinksInNewTab?: boolean): string {
+// Links open in a new tab, so following one doesn't leave the form
+function sanitizeRichTextHTML(value: unknown): string {
   if (Array.isArray(value)) {
-    return htmlUtils.serialize(sanitizeRichTextNodes(value), { openLinksInNewTab })
+    return htmlUtils.serialize(sanitizeRichTextNodes(value), { openLinksInNewTab: true })
   }
 
   if (typeof value === 'string') {
     return htmlUtils.serialize(sanitizeRichTextNodes(htmlUtils.parse(value)), {
-      openLinksInNewTab
+      openLinksInNewTab: true
     })
   }
 
@@ -164,21 +168,17 @@ export const Block: FC<BlockProps> = ({
   const { values, fields, query, variables } = state
   const bodyRef = useRef<HTMLDivElement>(null)
 
-  const openLinksInNewTab = state.settings?.openLinksInNewTab
-
   const field: IFormField = useMemo(
     () => ({
       ...rawField,
       title: sanitizeRichTextHTML(
-        replaceHTML(rawField.title as string, values, fields, query, variables),
-        openLinksInNewTab
+        replaceHTML(rawField.title as string, values, fields, query, variables)
       ),
       description: sanitizeRichTextHTML(
-        replaceHTML(rawField.description as string, values, fields, query, variables),
-        openLinksInNewTab
+        replaceHTML(rawField.description as string, values, fields, query, variables)
       )
     }),
-    [fields, openLinksInNewTab, query, rawField, values, variables]
+    [fields, query, rawField, values, variables]
   )
 
   const isInlineLayout = field.layout?.align === FieldLayoutAlignEnum.INLINE

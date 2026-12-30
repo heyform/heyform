@@ -1,5 +1,7 @@
 import {
   CHOICES_FIELD_KINDS,
+  type Choice,
+  FieldKindEnum,
   type FormField,
   type FormSettings
 } from '@heyform-inc/shared-types-enums'
@@ -7,7 +9,9 @@ import {
 import { htmlUtils } from './html-utils'
 import { helper } from '@heyform-inc/utils'
 
+import { getChoiceLabelHTML, setChoiceLabelHTML } from './choice-label'
 import { flattenFields } from './flatten-fields'
+import { getFieldPlaceholder } from './placeholder'
 
 // The translation entry that holds the form's own texts rather than a field's. A field id never
 // contains "@".
@@ -18,24 +22,30 @@ export const TEXT_TRANSLATION_KEYS = [
   'buttonText',
   'leftLabel',
   'centerLabel',
-  'rightLabel'
+  'rightLabel',
+  'placeholder'
 ] as const
+export const VALIDATION_TRANSLATION_KEYS = ['errorMessage'] as const
 export const LIST_TRANSLATION_KEYS = [
   'choices',
   'matrixRows',
   'matrixColumns',
   'tableColumns'
 ] as const
-export const FORM_TRANSLATION_KEYS = ['closedFormTitle', 'closedFormDescription'] as const
+export const CLOSED_FORM_TRANSLATION_KEYS = ['closedFormTitle', 'closedFormDescription'] as const
+export const FORM_TRANSLATION_KEYS = [...CLOSED_FORM_TRANSLATION_KEYS, 'submitButtonText'] as const
+type FormTranslationKey = (typeof FORM_TRANSLATION_KEYS)[number]
 
 export type RichTranslationKey = (typeof RICH_TRANSLATION_KEYS)[number]
 export type TextTranslationKey =
   | (typeof TEXT_TRANSLATION_KEYS)[number]
-  | (typeof FORM_TRANSLATION_KEYS)[number]
+  | (typeof VALIDATION_TRANSLATION_KEYS)[number]
+  | FormTranslationKey
 export type ListTranslationKey = (typeof LIST_TRANSLATION_KEYS)[number]
 
 // Every text a respondent reads in one field (or, under FORM_TRANSLATION_ID, in the form), as
-// strings: rich text as HTML, and list items such as choices by their id.
+// strings: rich text as HTML, and list items such as choices by their id. A choice whose label
+// has links is HTML too.
 export type TranslationSource = Partial<
   Record<RichTranslationKey | TextTranslationKey, string> &
     Record<ListTranslationKey, Record<string, string>>
@@ -60,6 +70,17 @@ const LIST_FIELD_KINDS: Record<ListTranslationKey, (field: FormField) => boolean
   tableColumns: () => true
 }
 
+// The HTML of a list item's label, for a choice that has links in it
+function labelToHTML(key: ListTranslationKey, item: unknown): string | undefined {
+  return key === 'choices' ? getChoiceLabelHTML((item as Choice | undefined)?.labelHTML) : undefined
+}
+
+// Whether a choice's text and its translations are HTML, because its label has links
+export function isRichChoice(field: FormField, itemId?: string): boolean {
+  const choice = field.properties?.choices?.find(row => row.id === itemId)
+  return !!choice && !!labelToHTML('choices', choice)
+}
+
 // Rich text as HTML in one form, whether the field holds it parsed (as saved) or as the HTML
 // the builder's editor produced, so a translation's source matches on both sides
 function richTextToHTML(value: unknown): string | undefined {
@@ -77,6 +98,16 @@ function text(value: unknown): string | undefined {
   return typeof value === 'string' && helper.isValid(value.trim()) ? value : undefined
 }
 
+export function getSubmitButtonText(settings?: FormSettings): string | undefined {
+  if (settings?.enableSubmitButtonText === true && typeof settings.submitButtonText === 'string') {
+    return settings.submitButtonText.trim() || undefined
+  }
+}
+
+function getFormText(settings: FormSettings | undefined, key: FormTranslationKey) {
+  return key === 'submitButtonText' ? getSubmitButtonText(settings) : text(settings?.[key])
+}
+
 export function getFieldTranslationSource(field: FormField): TranslationSource {
   const source: TranslationSource = {}
 
@@ -89,12 +120,23 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
   })
 
   TEXT_TRANSLATION_KEYS.forEach(key => {
-    const value = text(field.properties?.[key])
+    const value = key === 'placeholder' ? getFieldPlaceholder(field) : text(field.properties?.[key])
 
     if (value) {
       source[key] = value
     }
   })
+
+  if (field.kind === FieldKindEnum.SHORT_TEXT) {
+    VALIDATION_TRANSLATION_KEYS.forEach(key => {
+      const raw = field.validations?.[key]
+      const value = typeof raw === 'string' ? text(raw.trim()) : undefined
+
+      if (value) {
+        source[key] = value
+      }
+    })
+  }
 
   LIST_TRANSLATION_KEYS.forEach(key => {
     const items = field.properties?.[key]
@@ -106,7 +148,7 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
     const labels: Record<string, string> = {}
 
     items!.forEach(item => {
-      const label = text(item?.label)
+      const label = labelToHTML(key, item) ?? text(item?.label)
 
       if (item?.id && label) {
         labels[item.id] = label
@@ -122,7 +164,7 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
 }
 
 // The text of every field a respondent can see, questions inside groups included, keyed by
-// field id, plus the form's closed message under FORM_TRANSLATION_ID.
+// field id, plus form-level texts under FORM_TRANSLATION_ID.
 export function getFormTranslationSource(
   fields?: FormField[],
   settings?: FormSettings
@@ -140,7 +182,7 @@ export function getFormTranslationSource(
   const formSource: TranslationSource = {}
 
   FORM_TRANSLATION_KEYS.forEach(key => {
-    const value = text(settings?.[key])
+    const value = getFormText(settings, key)
 
     if (value) {
       formSource[key] = value
@@ -206,6 +248,16 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
     }
   })
 
+  if (field.kind === FieldKindEnum.SHORT_TEXT) {
+    VALIDATION_TRANSLATION_KEYS.forEach(key => {
+      const value = text(translation[key])
+
+      if (value && source[key] && isCurrent(translation, key, source[key])) {
+        result.validations = { ...result.validations, [key]: value }
+      }
+    })
+  }
+
   LIST_TRANSLATION_KEYS.forEach(key => {
     const labels = translation[key]
     const items = field.properties?.[key]
@@ -220,9 +272,17 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
         const label = text(labels[item.id])
         const current = source[key]![item.id]
 
-        return label && current && isCurrent(translation, key, current, item.id)
-          ? { ...item, label }
-          : item
+        if (!label || !current || !isCurrent(translation, key, current, item.id)) {
+          return item
+        }
+
+        if (!labelToHTML(key, item)) {
+          return { ...item, label }
+        }
+
+        // HTML with no text, such as a lone <br>, would leave the option blank
+        const translated = setChoiceLabelHTML(item as Choice, label)
+        return translated.label.trim() ? translated : item
       })
     }
   })
@@ -234,7 +294,7 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
   return result
 }
 
-// The form's closed message in a language, with the same rule as applyFieldTranslation.
+// The form-level texts in a language, with the same rule as applyFieldTranslation.
 export function applyFormTranslation(
   settings: FormSettings | undefined,
   entry?: unknown
@@ -248,7 +308,7 @@ export function applyFormTranslation(
 
   FORM_TRANSLATION_KEYS.forEach(key => {
     const value = text(translation[key])
-    const current = text(settings[key])
+    const current = getFormText(settings, key)
 
     if (value && current && isCurrent(translation, key, current)) {
       result = { ...result, [key]: value }

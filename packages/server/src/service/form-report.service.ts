@@ -1,18 +1,24 @@
-import { AnswerValue, FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import {
+  AnswerValue,
+  CHOICES_FIELD_KINDS,
+  FieldKindEnum,
+  QUESTION_FIELD_KINDS,
+  RATING_FIELD_KINDS
+} from '@heyform-inc/shared-types-enums'
 import { InjectQueue } from '@nestjs/bull'
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
 import { Queue } from 'bull'
-import { Model } from 'mongoose'
 
 import { FormService } from './form.service'
 import { RedisService } from './redis.service'
 import { SubmissionService } from './submission.service'
 import { FORM_REPORT_RATE } from '@environments'
-import { OTHER_CHOICE_ID, flattenFields } from '@heyform-inc/answer-utils'
-import { helper } from '@heyform-inc/utils'
-import { FormReportModel, FormReportResponse } from '@model'
+import { OTHER_CHOICE_ID, flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
+import { helper, hs } from '@heyform-inc/utils'
+import { FormModel, FormReportResponse } from '@model'
 import { OTHER_REPORT_FIELD_KINDS } from '@utils'
+
+import { FormReportRepository } from '../repository/form/form-report.repository'
 
 // An optional question the respondent skipped is stored as '' (or no choices), not left out.
 // It isn't an answer, so it mustn't count as a response or as a rating of 0.
@@ -27,8 +33,7 @@ function isAnswered(value: AnswerValue): boolean {
 @Injectable()
 export class FormReportService {
   constructor(
-    @InjectModel(FormReportModel.name)
-    private readonly formReportModel: Model<FormReportModel>,
+    private readonly repository: FormReportRepository,
     private readonly formService: FormService,
     private readonly redisService: RedisService,
     private readonly submissionService: SubmissionService,
@@ -36,41 +41,89 @@ export class FormReportService {
     private readonly formReportQueue: Queue
   ) {}
 
-  public async findById(formId: string): Promise<FormReportModel | null> {
-    return this.formReportModel.findOne({
-      formId
-    })
+  public async findById(formId: string) {
+    return this.repository.findByForm(formId)
+  }
+
+  // The stored report in words: published questions with their titles and choice labels
+  public async describe(form: Pick<FormModel, 'id' | 'fields'>) {
+    const [report, total] = await Promise.all([
+      this.findById(form.id),
+      this.submissionService.count({ formId: form.id })
+    ])
+    const responses = report?.responses ?? []
+    const questions = flattenFields(form.fields)
+      .filter(field => QUESTION_FIELD_KINDS.includes(field.kind))
+      .map(field => {
+        const row = responses.find(response => response.id === field.id)
+        const counts = row?.chooses ?? []
+        const question = {
+          id: field.id,
+          kind: field.kind,
+          title: helper.isArray(field.title)
+            ? htmlUtils.plain(htmlUtils.serialize(field.title))
+            : String(field.title ?? ''),
+          answered: row?.count ?? 0
+        }
+
+        if (RATING_FIELD_KINDS.includes(field.kind)) {
+          return {
+            ...question,
+            average: row?.average ?? 0,
+            // Counts are stored at the index of their score, with gaps for unused scores
+            scores: Array.from(counts as unknown as (number | null)[], (count, score) => ({
+              score,
+              count: count ?? 0
+            })).filter(({ count }) => count > 0)
+          }
+        }
+
+        if (field.kind === FieldKindEnum.YES_NO || CHOICES_FIELD_KINDS.includes(field.kind)) {
+          const countOf = (id: string) => counts.find(choice => choice?.id === id)?.count ?? 0
+          const other = countOf(OTHER_CHOICE_ID)
+
+          return {
+            ...question,
+            choices: [
+              ...(field.properties?.choices ?? []).map(({ id, label }) => ({
+                id,
+                label,
+                count: countOf(id)
+              })),
+              ...(other > 0 || field.properties?.allowOther
+                ? [{ id: OTHER_CHOICE_ID, label: 'Other', count: other }]
+                : [])
+            ]
+          }
+        }
+
+        return question
+      })
+
+    return { total, questions }
   }
 
   public async addQueue(formId: string): Promise<void> {
     const redisKey = `rate:FormReportQueue:${formId}`
-    const cache = await this.redisService.get(redisKey)
+    const count = await this.redisService.incrementWithExpiry(redisKey, FORM_REPORT_RATE)
 
-    if (helper.isEmpty(cache)) {
-      await this.redisService.set({
-        key: redisKey,
-        value: 1,
-        duration: FORM_REPORT_RATE
-      })
-      this.formReportQueue.add({
-        formId
-      })
+    if (count === 1) {
+      await this.formReportQueue.add({ formId })
+    } else if (count === 2) {
+      // One delayed rebuild covers every further change in this fixed Redis window.
+      await this.formReportQueue.add({ formId }, { delay: hs(FORM_REPORT_RATE) * 1000 })
     }
   }
 
   public async generate(formId: string): Promise<void> {
     const form = await this.formService.findById(formId)
-    if (!form || form.fields.length < 1) {
+    if (!form) {
       return
     }
 
-    const submissions = await this.submissionService.findAllByForm(formId)
-    if (submissions.length < 1) {
-      return
-    }
-
-    const responses: FormReportResponse[] = []
     const fields = flattenFields(form.fields)
+    const submissions = fields.length ? await this.submissionService.findAllByForm(formId) : []
+    const responses: FormReportResponse[] = []
 
     for (const field of fields) {
       const answers = submissions
@@ -151,7 +204,7 @@ export class FormReportService {
 
     if (formReport) {
       await this.update(formReport.id, { responses })
-    } else {
+    } else if (submissions.length) {
       await this.create({
         formId,
         responses
@@ -159,18 +212,10 @@ export class FormReportService {
     }
   }
 
-  async create(data: FormReportModel | any): Promise<string | undefined> {
-    const result = await this.formReportModel.create(data)
-    return result.id
+  create(data: { formId: string; responses: FormReportResponse[] }) {
+    return this.repository.create(data)
   }
-
-  async update(id: string, updates: Record<string, any>): Promise<any> {
-    const result = await this.formReportModel.updateOne(
-      {
-        _id: id
-      },
-      updates
-    )
-    return result.acknowledged
+  update(id: string, { responses }: { responses: FormReportResponse[] }) {
+    return this.repository.update(id, responses)
   }
 }

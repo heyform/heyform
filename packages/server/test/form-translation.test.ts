@@ -1,8 +1,6 @@
 import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
-import { Completions } from 'openai/resources/chat/completions'
 
-import { FormSettingResolver } from '../src/resolver/form/form-setting.resolver'
 import { FormTranslationsResolver } from '../src/resolver/form/form-translations.resolver'
 import { FormService } from '../src/service/form.service'
 import {
@@ -13,15 +11,17 @@ import {
   getPublicTranslations,
   getReturnedTranslations,
   getSubmissionLanguage,
+  getTranslationChanges,
   getTranslationPathResets,
-  getTranslationWriteUpdates,
   hasFormTranslations,
   normalizeTranslationLanguages,
   toStoredTranslation
 } from '../src/utils/translation'
-import { getFormTranslationSource } from '@heyform-inc/answer-utils'
+import { fakeModel, modelService } from './ai-model'
+import { MAX_PLACEHOLDER_LENGTH, getFormTranslationSource } from '@heyform-inc/answer-utils'
 
 import { TranslateFormQueue, chunkTranslations } from '../src/queue/translate-form.queue'
+import { formWrites } from './repository/form-fixture'
 
 function testSourceIncludesQuestionsInsideGroups() {
   const fields: FormField[] = [
@@ -74,7 +74,10 @@ function testSpanishIsATranslationLanguage() {
 
 // Every language the form renderer has text for can be a translation
 function testRendererLanguagesAreTranslationLanguages() {
-  assert.deepStrictEqual(normalizeTranslationLanguages(['id', 'cs', 'tr']), ['id', 'cs', 'tr'])
+  assert.deepStrictEqual(
+    normalizeTranslationLanguages(['id', 'cs', 'tr', 'ru', 'RU', 'sv', 'SV']),
+    ['id', 'cs', 'tr', 'ru', 'sv']
+  )
   assert.deepStrictEqual(normalizeTranslationLanguages(['en-GB']), ['en-gb'])
 }
 
@@ -127,7 +130,10 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
       [choice('Pear'), nested('After'), kept, { id: 'new', kind: FieldKindEnum.SHORT_TEXT }],
       translations
     ),
-    { 'translations.fr.choice.choices.a': null, 'translations.fr.nested.title': null }
+    [
+      { language: 'fr', path: ['choice', 'choices', 'a'], value: null },
+      { language: 'fr', path: ['nested', 'title'], value: null }
+    ]
   )
   // A question whose text was all removed loses its translation too
   assert.deepStrictEqual(
@@ -136,9 +142,12 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
       [{ id: 'kept', kind: FieldKindEnum.SHORT_TEXT }],
       translations
     ),
-    { 'translations.fr.kept.title': null, 'translations.de.kept.title': null }
+    [
+      { language: 'fr', path: ['kept', 'title'], value: null },
+      { language: 'de', path: ['kept', 'title'], value: null }
+    ]
   )
-  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), {})
+  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [kept], translations), [])
   // A string that records its source is checked when the form is shown, so it's kept, while an
   // older string in the same entry is cleared
   assert.deepStrictEqual(
@@ -152,14 +161,14 @@ function testOnlyTranslationsOfChangedTextAreCleared() {
         }
       }
     ),
-    { 'translations.fr.nested.title': null }
+    [{ language: 'fr', path: ['nested', 'title'], value: null }]
   )
   // A cleared entry has nothing to clear
   assert.deepStrictEqual(
     getOutdatedTranslationUpdates([kept], [], { fr: { kept: null } as any }),
-    {}
+    []
   )
-  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), {})
+  assert.deepStrictEqual(getOutdatedTranslationUpdates([kept], [], undefined), [])
 }
 
 const fruit: FormField = {
@@ -235,12 +244,9 @@ function testMissingStatusForRichAndPlainText() {
 }
 
 async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
-  const environments = require('@environments')
-  const originalKey = environments.OPENAI_API_KEY
-  const complete = Completions.prototype.create
   const jobs: Array<{ data: any; options: any }> = []
   const charges: number[] = []
-  const writes: Array<{ updates: any; conditions: any }> = []
+  const writes: Array<{ language: string; changes: any[] }> = []
   const requests: any[] = []
   const filled = {
     title: ['Fruits'],
@@ -262,85 +268,88 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
       ]
     ])
   }
+  const used: string[] = []
+  const models = modelService(
+    fakeModel({
+      text: ({ prompt }) => {
+        requests.push(JSON.parse(prompt))
+        return JSON.stringify({ fruit: { ...filled, title: 'Translated' } })
+      }
+    }),
+    used
+  )
   const service = new FormService(
-    { findById: async () => form } as any,
+    {
+      findById: async () => form,
+      writeTranslations: async (id, language, changes) => {
+        assert.strictEqual(id, 'form_1')
+        writes.push({ language, changes })
+        return { acknowledged: true, matchedCount: 1 }
+      }
+    } as any,
     null,
     { add: async (data, options) => jobs.push({ data, options }) } as any,
-    { throttler: async (_key, _limit, _ttl, amount) => charges.push(amount) } as any
+    { throttler: async (_key, _limit, _ttl, amount) => charges.push(amount) } as any,
+    models
   )
-  const resolver = new FormTranslationsResolver(service)
-  const worker = new TranslateFormQueue(service)
+  const resolver = new FormTranslationsResolver(service, models)
+  const worker = new TranslateFormQueue(service, models)
   const translate = (language?: string) =>
     resolver.translateForm(
       form,
       { id: 'user_1' } as any,
       language ? { formId: 'form_1', language } : { formId: 'form_1' }
     )
-  try {
-    environments.OPENAI_API_KEY = 'test'
-    Completions.prototype.create = (async body => {
-      requests.push(JSON.parse(body.messages[1].content))
-      return {
-        choices: [
-          { message: { content: JSON.stringify({ fruit: { ...filled, title: 'Translated' } }) } }
-        ]
-      }
-    }) as any
-    service.update = async (_, updates, conditions) => {
-      writes.push({ updates, conditions })
-      return true
-    }
+  assert.strictEqual(await translate(), true)
+  assert.deepStrictEqual(charges, [2, 2])
+  assert.deepStrictEqual(
+    jobs.map(job => job.options.jobId),
+    ['translate:form_1:en:missing', 'translate:form_1:de:missing']
+  )
+  assert.ok(jobs.every(job => job.data.missingOnly === true))
 
-    assert.strictEqual(await translate(), true)
-    assert.deepStrictEqual(charges, [2, 2])
-    assert.deepStrictEqual(
-      jobs.map(job => job.options.jobId),
-      ['translate:form_1:en:missing', 'translate:form_1:de:missing']
-    )
-    assert.ok(jobs.every(job => job.data.missingOnly === true))
-
-    // A manual edit between enqueue and execution is excluded when the worker reads the form.
-    form.translations.get('de').fruit.title = ['Obst']
-    await worker.process(jobs[0] as any)
-    await worker.process(jobs[1] as any)
-    assert.deepStrictEqual(requests, [
-      { fruit: { title: 'Fruit' } },
-      { fruit: { choices: { a: 'Apple' } } }
-    ])
-    assert.deepStrictEqual(
-      writes.map(write => Object.keys(write.updates)),
+  // A manual edit between enqueue and execution is excluded when the worker reads the form.
+  form.translations.get('de').fruit.title = ['Obst']
+  await worker.process(jobs[0] as any)
+  await worker.process(jobs[1] as any)
+  assert.deepStrictEqual([...new Set(used)], ['translations'])
+  assert.deepStrictEqual(requests, [
+    { fruit: { title: 'Fruit' } },
+    { fruit: { choices: { a: 'Apple' } } }
+  ])
+  assert.deepStrictEqual(
+    writes.map(({ language, changes }) => [
+      language,
+      changes.map(({ path, expected }) => [path, expected])
+    ]),
+    [
       [
-        ['translations.en.fruit.title', 'translations.en.fruit._source.title'],
-        ['translations.de.fruit.choices.a', 'translations.de.fruit._source.choices.a']
-      ]
-    )
-    assert.deepStrictEqual(writes[0].conditions, {
-      $expr: {
-        $and: [
-          { $eq: ['$translations.en.fruit.title', { $literal: blank }] },
-          { $eq: ['$translations.en.fruit._source.title', { $literal: 'Old title' }] }
+        'en',
+        [
+          [['fruit', 'title'], blank],
+          [['fruit', '_source', 'title'], 'Old title']
         ]
-      }
-    })
-    assert.deepStrictEqual(writes[1].conditions, {
-      'translations.de.fruit._source.choices.a': { $exists: false },
-      $expr: { $and: [{ $eq: ['$translations.de.fruit.choices.a', { $literal: ' ' }] }] }
-    })
+      ],
+      [
+        'de',
+        [
+          [['fruit', 'choices', 'a'], ' '],
+          [['fruit', '_source', 'choices', 'a'], undefined]
+        ]
+      ]
+    ]
+  )
 
-    form.translations.set('en', { fruit: filled }).set('de', { fruit: filled })
-    assert.strictEqual(await translate(), false)
-    assert.deepStrictEqual(charges, [2, 2])
-    assert.strictEqual(jobs.length, 2)
+  form.translations.set('en', { fruit: filled }).set('de', { fruit: filled })
+  assert.strictEqual(await translate(), false)
+  assert.deepStrictEqual(charges, [2, 2])
+  assert.strictEqual(jobs.length, 2)
 
-    assert.strictEqual(await translate('fr'), true)
-    assert.strictEqual(jobs[2].data.missingOnly, false)
-    assert.strictEqual(jobs[2].options.jobId, 'translate:form_1:fr')
-    await assert.rejects(translate('es'), /translated into es/)
-    await assert.rejects(translate('it'), /translated into it/)
-  } finally {
-    Completions.prototype.create = complete
-    environments.OPENAI_API_KEY = originalKey
-  }
+  assert.strictEqual(await translate('fr'), true)
+  assert.strictEqual(jobs[2].data.missingOnly, false)
+  assert.strictEqual(jobs[2].options.jobId, 'translate:form_1:fr')
+  await assert.rejects(translate('es'), /translated into es/)
+  await assert.rejects(translate('it'), /translated into it/)
 }
 
 function testOnlyRequestedStringsAreTakenFromTheReply() {
@@ -370,53 +379,46 @@ function testStringsAreWrittenOnePathEachWithTheirSource() {
   ]
 
   assert.deepStrictEqual(
-    getTranslationWriteUpdates(
-      'fr',
-      { fruit: { title: ['Old'], choices: { b: 'Banane' } } },
-      strings
-    ),
-    {
-      'translations.fr.fruit.title': ['Fruit (fr)'],
-      'translations.fr.fruit._source.title': 'Fruit',
-      'translations.fr.fruit.choices.a': 'Pomme',
-      'translations.fr.fruit._source.choices.a': 'Apple'
-    }
+    getTranslationChanges({ fruit: { title: ['Old'], choices: { b: 'Banane' } } }, strings),
+    [
+      { path: ['fruit', 'title'], value: ['Fruit (fr)'] },
+      { path: ['fruit', '_source', 'title'], value: 'Fruit' },
+      { path: ['fruit', 'choices', 'a'], value: 'Pomme' },
+      { path: ['fruit', '_source', 'choices', 'a'], value: 'Apple' }
+    ]
   )
   // MongoDB can't write through null, so a cleared entry or list is replaced whole
-  assert.deepStrictEqual(getTranslationWriteUpdates('fr', { fruit: null }, strings), {
-    'translations.fr.fruit': {
-      title: ['Fruit (fr)'],
-      choices: { a: 'Pomme' },
-      _source: { title: 'Fruit', choices: { a: 'Apple' } }
-    }
-  })
-  assert.deepStrictEqual(
-    getTranslationWriteUpdates(
-      'fr',
-      { fruit: { choices: null, _source: { choices: 'x' } } },
-      strings
-    ),
+  assert.deepStrictEqual(getTranslationChanges({ fruit: null }, strings), [
     {
-      'translations.fr.fruit.title': ['Fruit (fr)'],
-      'translations.fr.fruit._source.title': 'Fruit',
-      'translations.fr.fruit.choices': { a: 'Pomme' },
-      'translations.fr.fruit._source.choices': { a: 'Apple' }
+      path: ['fruit'],
+      value: {
+        title: ['Fruit (fr)'],
+        choices: { a: 'Pomme' },
+        _source: { title: 'Fruit', choices: { a: 'Apple' } }
+      }
     }
+  ])
+  assert.deepStrictEqual(
+    getTranslationChanges({ fruit: { choices: null, _source: { choices: 'x' } } }, strings),
+    [
+      { path: ['fruit', 'title'], value: ['Fruit (fr)'] },
+      { path: ['fruit', '_source', 'title'], value: 'Fruit' },
+      { path: ['fruit', 'choices'], value: { a: 'Pomme' } },
+      { path: ['fruit', '_source', 'choices'], value: { a: 'Apple' } }
+    ]
   )
   // Clearing writes null and keeps the recorded source
   assert.deepStrictEqual(
-    getTranslationWriteUpdates('fr', {}, [
-      { id: 'fruit', key: 'title', value: null, source: 'Fruit' }
-    ]),
-    { 'translations.fr.fruit.title': null }
+    getTranslationChanges({}, [{ id: 'fruit', key: 'title', value: null, source: 'Fruit' }]),
+    [{ path: ['fruit', 'title'], value: null }]
   )
   // Ids that can't be a MongoDB path segment are never written
   assert.deepStrictEqual(
-    getTranslationWriteUpdates('fr', {}, [
+    getTranslationChanges({}, [
       { id: 'a.b', key: 'title', value: 'x', source: 'y' },
       { id: 'fruit', key: 'choices', itemId: '$x', value: 'x', source: 'y' }
     ]),
-    {}
+    []
   )
 }
 
@@ -448,15 +450,27 @@ function testLongFormsAreSentInParts() {
 
 async function testHandTranslationsAreSavedWithTheirSource() {
   const updates: Record<string, any>[] = []
-  const resolver = new FormTranslationsResolver({
-    update: async (_: string, u: Record<string, any>) => {
-      updates.push(u)
-      return true
-    }
-  } as any)
+  const resolver = new FormTranslationsResolver(
+    {
+      saveTranslations: FormService.prototype.saveTranslations,
+      get forms() {
+        return formWrites(this)
+      },
+      update: async (_: string, u: Record<string, any>) => {
+        updates.push(u)
+        return true
+      }
+    } as any,
+    null
+  )
   const form: any = {
     id: 'form_1',
-    settings: { languages: ['fr'], closedFormTitle: 'Closed' },
+    settings: {
+      languages: ['fr'],
+      closedFormTitle: 'Closed',
+      enableSubmitButtonText: true,
+      submitButtonText: '  Send  '
+    },
     fields: [{ ...fruit, title: ['Published'] }],
     // The editor translates the builder's latest version. The guard passes a plain object, so
     // there's no `drafts` getter.
@@ -464,13 +478,15 @@ async function testHandTranslationsAreSavedWithTheirSource() {
     translations: new Map([['fr', { fruit: { title: ['Ancien'], _source: { title: 'Fruit' } } }]])
   }
 
+  const submitLabel = { fieldId: '@form', key: 'submitButtonText', value: 'Envoyer' }
   await resolver.updateFormTranslations(form, {
     formId: 'form_1',
     language: 'fr',
     translations: [
       { fieldId: 'fruit', key: 'title', value: '<p>Fruit <b>(fr)</b></p>' },
       { fieldId: 'fruit', key: 'choices', itemId: 'a', value: ' Pomme ' },
-      { fieldId: '@form', key: 'closedFormTitle', value: 'Fermé' }
+      { fieldId: '@form', key: 'closedFormTitle', value: 'Fermé' },
+      submitLabel
     ]
   })
 
@@ -487,7 +503,9 @@ async function testHandTranslationsAreSavedWithTheirSource() {
       'translations.fr.fruit.choices.a': 'Pomme',
       'translations.fr.fruit._source.choices.a': 'Apple',
       'translations.fr.@form.closedFormTitle': 'Fermé',
-      'translations.fr.@form._source.closedFormTitle': 'Closed'
+      'translations.fr.@form._source.closedFormTitle': 'Closed',
+      'translations.fr.@form.submitButtonText': 'Envoyer',
+      'translations.fr.@form._source.submitButtonText': 'Send'
     }
   )
 
@@ -516,7 +534,74 @@ async function testHandTranslationsAreSavedWithTheirSource() {
       })
     )
   }
+
+  for (const settings of [
+    { ...form.settings, enableSubmitButtonText: false },
+    { ...form.settings, enableSubmitButtonText: undefined },
+    { ...form.settings, submitButtonText: '  ' }
+  ]) {
+    await assert.rejects(
+      resolver.updateFormTranslations(
+        { ...form, settings },
+        { formId: 'form_1', language: 'fr', translations: [submitLabel] }
+      ),
+      /no text @form.submitButtonText to translate/
+    )
+  }
   assert.strictEqual(updates.length, 2)
+}
+
+async function testPlaceholderTranslationLimit() {
+  const form: any = {
+    teamId: 'team',
+    settings: { languages: ['fr'] },
+    fields: [{ id: 'q', kind: FieldKindEnum.SHORT_TEXT, properties: { placeholder: 'Name' } }]
+  }
+  const atLimit = 'a'.repeat(MAX_PLACEHOLDER_LENGTH)
+  const tooLong = atLimit + 'b'
+  const prefix = 'c'.repeat(MAX_PLACEHOLDER_LENGTH - 1)
+  const models = modelService(
+    fakeModel({
+      text: () => JSON.stringify({ q: { placeholder: tooLong } }),
+      stream: () => [[JSON.stringify({ index: 0, value: prefix + '😀' }), 'stop']]
+    })
+  )
+  const saved: string[] = []
+  const service = new FormService(
+    {
+      findById: async () => form,
+      update: async (_, { translations }) => {
+        saved.push(translations[0].value)
+        return true
+      },
+      writeTranslations: async (_, _language, changes) => {
+        saved.push(changes[0].value)
+        return { acknowledged: true, matchedCount: 1 }
+      }
+    } as any,
+    null,
+    null,
+    { throttler: async () => undefined } as any,
+    models
+  )
+  const resolver = new FormTranslationsResolver(service, models)
+  const data = { formId: 'form', language: 'fr' }
+  const save = (value: string) =>
+    resolver.updateFormTranslations(form, {
+      ...data,
+      translations: [{ fieldId: 'q', key: 'placeholder', value }]
+    })
+  await save(atLimit)
+  await assert.rejects(save(tooLong), /q\.placeholder is too long/)
+  assert.deepStrictEqual(saved, [atLimit])
+
+  await new TranslateFormQueue(service, models).process({ data } as any)
+  assert.deepStrictEqual(saved, [atLimit, atLimit])
+
+  const stream = service.streamMissingTranslations('form', 'user', new AbortController().signal)
+  assert.strictEqual((await stream.next()).value.value, prefix)
+  assert.strictEqual((await stream.next()).done, true)
+  assert.deepStrictEqual(saved, [atLimit, atLimit, prefix])
 }
 
 // The job writes each string only while what it read is still there, so a translation saved
@@ -527,55 +612,32 @@ function testJobWritesAreConditionalOnWhatItRead() {
     { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
   ]
 
-  assert.deepStrictEqual(
-    getConditionalTranslationWrites(
-      'fr',
-      { fruit: { title: ['Vieux'], _source: { title: 'Old' } } },
-      strings
-    ),
+  const writes = getConditionalTranslationWrites(
+    { fruit: { title: ['Vieux'], _source: { title: 'Old' } } },
+    strings
+  )
+  const choice = [
+    { path: ['fruit', 'choices', 'a'], value: 'Pomme', expected: undefined },
+    { path: ['fruit', '_source', 'choices', 'a'], value: 'Apple', expected: undefined }
+  ]
+  assert.deepStrictEqual(writes, [
+    [
+      { path: ['fruit', 'title'], value: ['Fruit (fr)'], expected: ['Vieux'] },
+      { path: ['fruit', '_source', 'title'], value: 'Fruit', expected: 'Old' }
+    ],
+    choice
+  ])
+  assert.deepStrictEqual(getConditionalTranslationWrites({ fruit: null }, strings), [
     [
       {
-        updates: {
-          'translations.fr.fruit.title': ['Fruit (fr)'],
-          'translations.fr.fruit._source.title': 'Fruit'
-        },
-        conditions: {
-          $expr: {
-            $and: [
-              { $eq: ['$translations.fr.fruit.title', { $literal: ['Vieux'] }] },
-              { $eq: ['$translations.fr.fruit._source.title', { $literal: 'Old' }] }
-            ]
-          }
-        }
-      },
-      {
-        updates: {
-          'translations.fr.fruit.choices.a': 'Pomme',
-          'translations.fr.fruit._source.choices.a': 'Apple'
-        },
-        conditions: {
-          'translations.fr.fruit.choices.a': { $exists: false },
-          'translations.fr.fruit._source.choices.a': { $exists: false }
-        }
+        path: ['fruit'],
+        value: { title: ['Fruit (fr)'], _source: { title: 'Fruit' } },
+        expected: null
       }
-    ]
-  )
-
-  // A cleared entry is replaced by the first string; the next builds on it instead of
-  // replacing it again
-  const writes = getConditionalTranslationWrites('fr', { fruit: null }, strings)
-
-  assert.deepStrictEqual(writes[0], {
-    updates: {
-      'translations.fr.fruit': { title: ['Fruit (fr)'], _source: { title: 'Fruit' } }
-    },
-    conditions: { $expr: { $and: [{ $eq: ['$translations.fr.fruit', { $literal: null }] }] } }
-  })
-  assert.deepStrictEqual(writes[1].conditions, {
-    'translations.fr.fruit.choices.a': { $exists: false },
-    'translations.fr.fruit._source.choices.a': { $exists: false }
-  })
-  assert.deepStrictEqual(getConditionalTranslationWrites('fr', undefined, []), [])
+    ],
+    choice
+  ])
+  assert.deepStrictEqual(getConditionalTranslationWrites(undefined, []), [])
 }
 
 // A closed form shows only its closed message, so it sends only that message's translations
@@ -583,13 +645,18 @@ function testClosedFormsSendOnlyTheClosedMessage() {
   const settings = {
     sourceLanguage: 'de',
     languages: ['fr', 'de', 'es'],
-    closedFormTitle: 'Closed'
+    closedFormTitle: 'Closed',
+    enableSubmitButtonText: true,
+    submitButtonText: 'Send'
   }
 
   assert.deepStrictEqual(
     getClosedFormTranslations(
       {
-        fr: { q1: { title: ['Question'] }, '@form': { closedFormTitle: 'Fermé' } },
+        fr: {
+          q1: { title: ['Question'] },
+          '@form': { closedFormTitle: 'Fermé', submitButtonText: 'Envoyer' }
+        },
         de: { '@form': { closedFormTitle: 'Geschlossen' } },
         es: null
       },
@@ -623,8 +690,12 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
       },
       // A question only in the drafts
       draft: { title: ['Brouillon'], _source: { title: 'Draft question' } },
-      // Saved before sources were recorded
-      '@form': { closedFormTitle: 'Fermé' }
+      '@form': {
+        // Saved before sources were recorded
+        closedFormTitle: 'Fermé',
+        submitButtonText: 'Obtenir mon devis',
+        _source: { submitButtonText: 'Get my estimate' }
+      }
     },
     // Not one of the form's languages any more
     de: { fruit: { title: ['Obst'] } }
@@ -633,14 +704,25 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
   assert.deepStrictEqual(
     getPublicTranslations(translations, published, {
       languages: ['fr'],
-      closedFormTitle: 'Closed'
+      closedFormTitle: 'Closed',
+      enableSubmitButtonText: true,
+      submitButtonText: 'Get my estimate'
     }),
     {
       fr: {
         fruit: { title: ['Fruit (fr)'], buttonText: 'Suivant', choices: { a: 'Pomme' } },
-        '@form': { closedFormTitle: 'Fermé' }
+        '@form': { closedFormTitle: 'Fermé', submitButtonText: 'Obtenir mon devis' }
       }
     }
+  )
+  // A label translated from text that has since changed isn't sent
+  assert.deepStrictEqual(
+    getPublicTranslations(translations, published, {
+      languages: ['fr'],
+      enableSubmitButtonText: true,
+      submitButtonText: 'Get my quote'
+    }).fr['@form'],
+    undefined
   )
   assert.deepStrictEqual(getPublicTranslations(undefined, published, { languages: ['fr'] }), {})
 }
@@ -649,12 +731,19 @@ function testThePublicFormGetsOnlyTranslationsOfPublishedText() {
 // null, so two saves at once keep each other's strings
 async function testSavesIntoAClearedEntryKeepOtherStrings() {
   const calls: Array<{ updates: Record<string, any>; conditions?: Record<string, any> }> = []
-  const resolver = new FormTranslationsResolver({
-    update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
-      calls.push({ updates, conditions })
-      return true
-    }
-  } as any)
+  const resolver = new FormTranslationsResolver(
+    {
+      saveTranslations: FormService.prototype.saveTranslations,
+      get forms() {
+        return formWrites(this)
+      },
+      update: async (_: string, updates: Record<string, any>, conditions?: Record<string, any>) => {
+        calls.push({ updates, conditions })
+        return true
+      }
+    } as any,
+    null
+  )
   const form: any = {
     id: 'form_1',
     settings: { languages: ['fr'] },
@@ -671,7 +760,7 @@ async function testSavesIntoAClearedEntryKeepOtherStrings() {
   assert.deepStrictEqual(calls, [
     {
       updates: { 'translations.fr.fruit': {} },
-      conditions: { 'translations.fr.fruit': null }
+      conditions: { $expr: { $and: [{ $eq: ['$translations.fr.fruit', { $literal: null }] }] } }
     },
     {
       updates: {
@@ -682,44 +771,51 @@ async function testSavesIntoAClearedEntryKeepOtherStrings() {
     }
   ])
   assert.deepStrictEqual(
-    getTranslationPathResets('fr', { fruit: { choices: null, _source: 'x' } }, [
+    getTranslationPathResets({ fruit: { choices: null, _source: 'x' } }, [
       { id: 'fruit', key: 'choices', itemId: 'a', value: 'Pomme', source: 'Apple' }
     ]),
     [
-      { path: 'translations.fr.fruit.choices', value: null },
-      { path: 'translations.fr.fruit._source', value: 'x' }
+      { path: ['fruit', 'choices'], value: null },
+      { path: ['fruit', '_source'], value: 'x' }
     ]
   )
   assert.deepStrictEqual(
-    getTranslationPathResets('fr', { fruit: { title: null } }, [
+    getTranslationPathResets({ fruit: { title: null } }, [
       { id: 'fruit', key: 'title', value: 'x', source: 'Fruit' }
     ]),
     []
   )
 }
 
-async function testPublicFormsIncludeDefaultLanguage() {
+async function testPublicFormsIncludeSourceAndTargetLanguages() {
   for (const availability of [
     { active: true },
     { active: false },
     { active: true, enableExpirationDate: true, closedAt: 1 }
   ]) {
-    for (const [sourceLanguage, defaultLanguage, languages, expected] of [
-      [undefined, undefined, ['en'], 'en'],
-      [undefined, 'original', ['fr'], 'en'],
-      ['ja', 'en', ['en', 'fr'], 'en'],
-      ['ja', undefined, ['ja', 'fr'], 'ja'],
-      ['ja', 'fr', ['ja', 'fr'], 'fr']
+    for (const [sourceLanguage, languages] of [
+      [undefined, ['en']],
+      [undefined, ['fr']],
+      ['ja', ['en', 'fr']],
+      ['ja', ['ja', 'fr']]
     ] as const) {
-      const settings = { locale: 'en', sourceLanguage, languages, defaultLanguage, ...availability }
+      // A default language saved before the option was removed isn't sent to respondents
+      const settings = {
+        locale: 'en',
+        sourceLanguage,
+        languages,
+        defaultLanguage: 'fr',
+        ...availability
+      }
       const service = new FormService(
         { findById: async () => ({ settings, fields: [], toObject: () => ({}) }) } as any,
         { findById: async () => ({}) } as any,
         null,
+        null,
         null
       )
       const form = await service.findPublicForm('form_1')
-      assert.strictEqual(new FormSettingResolver().defaultLanguage(form.settings), expected)
+      assert.strictEqual('defaultLanguage' in form.settings, false)
       assert.strictEqual(form.settings.sourceLanguage, sourceLanguage)
       const targets = languages.filter(lang => lang !== (sourceLanguage || 'en'))
       assert.deepStrictEqual(form.settings.languages, targets)
@@ -733,7 +829,7 @@ async function testPublicFormsIncludeDefaultLanguage() {
 }
 
 async function run() {
-  await testPublicFormsIncludeDefaultLanguage()
+  await testPublicFormsIncludeSourceAndTargetLanguages()
   testSourceIncludesQuestionsInsideGroups()
   testChoicesAreSentWithoutATitle()
   testSpanishIsATranslationLanguage()
@@ -748,6 +844,7 @@ async function run() {
   testStoredValues()
   testLongFormsAreSentInParts()
   await testHandTranslationsAreSavedWithTheirSource()
+  await testPlaceholderTranslationLimit()
   testClosedFormsSendOnlyTheClosedMessage()
   testJobWritesAreConditionalOnWhatItRead()
   testThePublicFormGetsOnlyTranslationsOfPublishedText()

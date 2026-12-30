@@ -75,8 +75,6 @@ export const WORKSPACES_GQL = gql`
       memberCount
       additionalSeats
       isOwner
-      inviteCode
-      inviteCodeExpireAt
       removeBranding
       createdAt
       projects {
@@ -155,14 +153,17 @@ export const WORKSPACE_RECENT_FORMS_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
+        enableSubmitButtonText
+        submitButtonText
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -441,14 +442,17 @@ export const FORMS_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
+        enableSubmitButtonText
+        submitButtonText
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -535,10 +539,10 @@ export const FORM_SUMMARY_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -586,10 +590,14 @@ export const FORM_DETAIL_GQL = gql`
         enableIpLimit
         ipLimitCount
         ipLimitTime
+        ipLimitByDevice
         displayIpAddress
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
+        enableSubmitButtonText
+        submitButtonText
         enableLanguageSwitcher
         openLinksInNewTab
         enableEmailNotification
@@ -599,7 +607,6 @@ export const FORM_DETAIL_GQL = gql`
         notificationSkipOwner
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -673,18 +680,6 @@ export const CREATE_FORM_GQL = gql`
   }
 `
 
-export const CREATE_FORM_WITH_AI_GQL = gql`
-  mutation createFormWithAI($input: CreateFormWithAIInput!) {
-    createFormWithAI(input: $input)
-  }
-`
-
-export const CREATE_FIELDS_WITH_AI_GQL = gql`
-  mutation createFieldsWithAI($input: CreateFieldsWithAIInput!) {
-    createFieldsWithAI(input: $input)
-  }
-`
-
 export const IMPORT_FORM_GQL = gql`
   query importExternalForm($input: ImportExternalFormInput!) {
     importExternalForm(input: $input)
@@ -722,18 +717,6 @@ export const PUBLISH_FORM_SQL = gql`
 export const UPDATE_FORM_LOGICS_GQL = gql`
   mutation ($input: UpdateFormLogicsInput!) {
     updateFormLogics(input: $input)
-  }
-`
-
-export const CREATE_FORM_LOGICS_WITH_AI_GQL = gql`
-  mutation createFormLogicsWithAI($input: CreateFieldsWithAIInput!) {
-    createFormLogicsWithAI(input: $input)
-  }
-`
-
-export const CREATE_FORM_THEME_WITH_AI_GQL = gql`
-  mutation createFormThemeWithAI($input: CreateFormThemeWithAIInput!) {
-    createFormThemeWithAI(input: $input)
   }
 `
 
@@ -1536,6 +1519,7 @@ export const PUBLIC_FORM_GQL = gql`
         publishableKey
       }
       settings {
+        metaTitle
         captchaKind
         googleRecaptchaKey
         active
@@ -1558,11 +1542,13 @@ export const PUBLIC_FORM_GQL = gql`
         enableProgress
         enableQuestionList
         enableNavigationArrows
+        enableAutoAdvance
+        enableSubmitButtonText
+        submitButtonText
         enableLanguageSwitcher
         openLinksInNewTab
         locale
         sourceLanguage
-        defaultLanguage
         languages
         enableClosedMessage
         closedFormTitle
@@ -1616,5 +1602,128 @@ export const PUBLIC_FORM_GQL = gql`
 export const VERIFY_FORM_PASSWORD_GQL = gql`
   query verifyFormPassword($input: VerifyPasswordInput!) {
     verifyFormPassword(input: $input)
+  }
+`
+
+export const AI_SETTINGS_GQL = gql`
+  query aiSettings($input: TeamDetailInput!) {
+    aiSettings(input: $input) {
+      legacyModel {
+        name
+        features
+      }
+      providers {
+        id
+        name
+        keyUrl
+        needsBaseUrl
+        hasApiKey
+        connected
+        baseUrl
+      }
+      models {
+        feature
+        provider
+        modelId
+        modelName
+      }
+    }
+  }
+`
+
+export const AI_MODELS_GQL = gql`
+  query aiModels($input: TeamDetailInput!) {
+    aiModels(input: $input) {
+      provider
+      models {
+        id
+        name
+        maker
+      }
+      error
+    }
+  }
+`
+
+export const CONNECT_AI_PROVIDER_GQL = gql`
+  mutation connectAIProvider($input: ConnectAIProviderInput!) {
+    connectAIProvider(input: $input)
+  }
+`
+
+export const DISCONNECT_AI_PROVIDER_GQL = gql`
+  mutation disconnectAIProvider($input: AIProviderInput!) {
+    disconnectAIProvider(input: $input)
+  }
+`
+
+export const SELECT_AI_MODEL_GQL = gql`
+  mutation selectAIModel($input: SelectAIModelInput!) {
+    selectAIModel(input: $input)
+  }
+`
+
+export const AGENT_MODEL_GQL = gql`
+  query agentModel($input: TeamDetailInput!) {
+    agentModel(input: $input) {
+      provider
+      modelId
+      modelName
+    }
+  }
+`
+
+export const AGENT_MODELS_GQL = gql`
+  query agentModels($input: TeamDetailInput!) {
+    agentModels(input: $input) {
+      provider
+      name
+      models {
+        id
+        name
+        maker
+        efforts
+      }
+      error
+    }
+  }
+`
+
+export const AGENT_CHATS_GQL = gql`
+  query agentChats($input: AgentChatsInput!) {
+    agentChats(input: $input) {
+      id
+      title
+      updatedAt
+    }
+  }
+`
+
+export const AGENT_CHAT_GQL = gql`
+  query agentChat($input: AgentChatInput!) {
+    agentChat(input: $input) {
+      id
+      title
+      updatedAt
+      messages
+    }
+  }
+`
+
+export const CREATE_AGENT_CHAT_GQL = gql`
+  mutation createAgentChat($input: CreateAgentChatInput!) {
+    createAgentChat(input: $input)
+  }
+`
+
+export const RENAME_AGENT_CHAT_GQL = gql`
+  mutation renameAgentChat($input: RenameAgentChatInput!) {
+    renameAgentChat(input: $input)
+  }
+`
+
+export const DELETE_AGENT_CHAT_GQL = gql`
+  mutation deleteAgentChat($input: AgentChatInput!) {
+    deleteAgentChat(input: $input)
   }
 `

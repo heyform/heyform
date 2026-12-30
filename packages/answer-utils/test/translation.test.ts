@@ -158,6 +158,29 @@ test('the closed message follows the same rule', () => {
   expect(applyFormTranslation(settings, undefined)).toBe(settings)
 })
 
+test('form translation uses only an enabled submit label with text', () => {
+  const settings = { submitButtonText: '  Get my estimate  ' }
+  const entry = {
+    submitButtonText: 'Recevoir mon estimation',
+    _source: { submitButtonText: 'Get my estimate' }
+  }
+  const enabled = { ...settings, enableSubmitButtonText: true }
+
+  expect(getFormTranslationSource([], enabled)).toEqual({
+    '@form': { submitButtonText: 'Get my estimate' }
+  })
+  expect(applyFormTranslation(enabled, entry)?.submitButtonText).toBe(entry.submitButtonText)
+
+  for (const inactive of [
+    settings,
+    { ...settings, enableSubmitButtonText: false },
+    { ...enabled, submitButtonText: '  ' }
+  ]) {
+    expect(getFormTranslationSource([], inactive)).toEqual({})
+    expect(applyFormTranslation(inactive, entry)).toBe(inactive)
+  }
+})
+
 test("the builder's HTML and the saved title give the same source", () => {
   const saved = getFormTranslationSource([
     { id: 'q', kind: FieldKindEnum.SHORT_TEXT, title: ['Hello', ['br', []], 'world'] }

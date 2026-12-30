@@ -1,4 +1,16 @@
-import { AnswerValue, FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
+import {
+  AnswerValue,
+  FieldKindEnum,
+  FormField,
+  TextValidationTypeEnum
+} from '@heyform-inc/shared-types-enums'
+import { RE2JS } from 're2js'
+import isAlpha from 'validator/lib/isAlpha'
+import isAlphanumeric from 'validator/lib/isAlphanumeric'
+import isFQDN from 'validator/lib/isFQDN'
+import isIP from 'validator/lib/isIP'
+import isNumeric from 'validator/lib/isNumeric'
+import isUUID from 'validator/lib/isUUID'
 
 import { helper, type } from '@heyform-inc/utils'
 
@@ -145,6 +157,113 @@ export function validateRequiredField(field: FormField, values: any): boolean {
   }
 }
 
+export const MAX_REGEX_PATTERN_LENGTH = 500
+export const MAX_REGEX_ANSWER_LENGTH = 1000
+export const MAX_ERROR_MESSAGE_LENGTH = 200
+
+const TEXT_VALIDATION_HANDLERS: Partial<
+  Record<TextValidationTypeEnum, { check: (value: string) => boolean; message: string }>
+> = {
+  [TextValidationTypeEnum.NUMERIC]: {
+    check: value => isNumeric(value, { no_symbols: true }),
+    message: 'Please enter numbers only'
+  },
+  [TextValidationTypeEnum.ALPHA]: {
+    check: value => isAlpha(value),
+    message: 'Please enter letters only (A–Z)'
+  },
+  [TextValidationTypeEnum.ALPHANUMERIC]: {
+    check: value => isAlphanumeric(value),
+    message: 'Please enter letters and numbers only (A–Z, 0–9)'
+  },
+  [TextValidationTypeEnum.IP]: {
+    check: value => isIP(value),
+    message: 'Please enter a valid IP address'
+  },
+  [TextValidationTypeEnum.IPV4]: {
+    check: value => isIP(value, 4),
+    message: 'Please enter a valid IPv4 address'
+  },
+  [TextValidationTypeEnum.IPV6]: {
+    check: value => isIP(value, 6),
+    message: 'Please enter a valid IPv6 address'
+  },
+  [TextValidationTypeEnum.FQDN]: {
+    check: value => isFQDN(value),
+    message: 'Please enter a valid domain name'
+  },
+  [TextValidationTypeEnum.UUID]: {
+    check: value => isUUID(value),
+    message: 'Please enter a valid UUID'
+  }
+}
+
+export function isValidRegex(pattern: string): boolean {
+  if (typeof pattern !== 'string' || !pattern || pattern.length > MAX_REGEX_PATTERN_LENGTH) {
+    return false
+  }
+
+  try {
+    RE2JS.compile(pattern)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function validateTextRule(
+  value: string,
+  rule?: TextValidationTypeEnum,
+  pattern?: string
+): boolean {
+  if (!rule || rule === TextValidationTypeEnum.NONE) {
+    return true
+  }
+
+  if (rule === TextValidationTypeEnum.REGEX) {
+    if (
+      typeof pattern !== 'string' ||
+      !pattern ||
+      pattern.length > MAX_REGEX_PATTERN_LENGTH ||
+      value.length > MAX_REGEX_ANSWER_LENGTH
+    ) {
+      return false
+    }
+
+    try {
+      return RE2JS.compile(pattern).matcher(value).find()
+    } catch {
+      return false
+    }
+  }
+
+  const handler = TEXT_VALIDATION_HANDLERS[rule]
+  return handler ? handler.check(value) : false
+}
+
+export function getTextRuleErrorMessage(
+  rule?: TextValidationTypeEnum,
+  customMessage?: string
+): string {
+  const trimmed = typeof customMessage === 'string' ? customMessage.trim() : ''
+  if (trimmed) {
+    return trimmed
+  }
+
+  if (rule === TextValidationTypeEnum.REGEX) {
+    return 'The value does not match the required format'
+  }
+
+  if (rule) {
+    const handler = TEXT_VALIDATION_HANDLERS[rule]
+    if (handler) {
+      return handler.message
+    }
+  }
+
+  return 'The value does not match the required format'
+}
+
 function validateText(rule: FieldsToValidateRules, value: AnswerValue) {
   if (!helper.isString(value)) {
     throw new ValidateError({
@@ -161,6 +280,19 @@ function validateText(rule: FieldsToValidateRules, value: AnswerValue) {
       kind: rule.kind,
       title: rule.title,
       message: `The text length must be between ${rule.min} to ${rule.max}`
+    })
+  }
+
+  if (
+    rule.kind === FieldKindEnum.SHORT_TEXT &&
+    !helper.isEmpty(value) &&
+    !validateTextRule(value, rule.rule, rule.pattern)
+  ) {
+    throw new ValidateError({
+      id: rule.id,
+      kind: rule.kind,
+      title: rule.title,
+      message: getTextRuleErrorMessage(rule.rule, rule.errorMessage)
     })
   }
 }
@@ -336,7 +468,7 @@ function validateMultipleChoice(rule: FieldsToValidateRules, value: AnswerValue)
   }
 
   const result =
-    validateInt(count, rule.min, rule.max) &&
+    validateInt(count, rule.min, rule.max || undefined) &&
     value.value.filter((row: string) => !rule.choices!.includes(row)).length < 1
 
   if (!result) {
@@ -354,7 +486,7 @@ function validateRating(rule: FieldsToValidateRules, value: AnswerValue) {
   if (
     !helper.isNumeric(value) ||
     !Number.isInteger(Number(value)) ||
-    !validateInt(value, 1, rule.total!)
+    !validateInt(value, 1, rule.total || undefined)
   ) {
     throw new ValidateError({
       id: rule.id,
@@ -613,8 +745,12 @@ function validatePayment(rule: FieldsToValidateRules, value: AnswerValue) {
 }
 
 function validateInt(value: any, min?: number, max?: number): boolean {
-  const int = parseInt(value)
-  return (max ? int <= max : true) && (helper.isNil(min) || int >= min!)
+  const number = Number(value)
+  return (
+    !Number.isNaN(number) &&
+    (helper.isNil(max) || number <= max!) &&
+    (helper.isNil(min) || number >= min!)
+  )
 }
 
 function validateLength(value: AnswerValue, min?: number, max?: number): boolean {

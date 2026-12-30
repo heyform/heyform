@@ -1,9 +1,14 @@
 import { Auth, User } from '@decorator'
 import { TeamType } from '@graphql'
 import { helper } from '@heyform-inc/utils'
-import { TeamModel, UserModel, getTeamOwnerIds, isTeamOwner } from '@model'
+import { UserModel, getTeamOwnerIds, isTeamOwner } from '@model'
 import { Query, Resolver } from '@nestjs/graphql'
 import { BrandKitService, FormService, ProjectService, TeamService } from '@service'
+
+import type { Team } from '../../repository/team/team.repository'
+
+type ListedTeam = Omit<Team, 'inviteCode' | 'inviteCodeExpireAt'> &
+  Partial<Pick<Team, 'inviteCode' | 'inviteCodeExpireAt'>>
 
 @Resolver()
 @Auth()
@@ -16,7 +21,7 @@ export class TeamsResolver {
   ) {}
 
   @Query(returns => [TeamType])
-  async teams(@User() user: UserModel): Promise<TeamModel[]> {
+  async teams(@User() user: UserModel): Promise<ListedTeam[]> {
     const teams = await this.teamService.findAll(user.id)
 
     if (helper.isEmpty(teams)) {
@@ -52,7 +57,13 @@ export class TeamsResolver {
 
       team.brandKits = brandKits.filter(row => row.teamId === team.id)
 
-      return team
+      if (team.isOwner) {
+        return team
+      }
+
+      // Anyone holding the invite code can join, so only owners may hand it out
+      const { inviteCode: _inviteCode, inviteCodeExpireAt: _inviteCodeExpireAt, ...rest } = team
+      return rest
     })
   }
 }

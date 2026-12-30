@@ -19,10 +19,7 @@ export class MoveFormResolver {
     @User() user: UserModel,
     @Args('input') input: MoveFormInput
   ): Promise<boolean> {
-    const project = await this.projectService.findOne({
-      _id: input.targetProjectId,
-      teamId: team.id
-    })
+    const project = await this.projectService.findInTeam(input.targetProjectId, team.id)
 
     if (
       project &&

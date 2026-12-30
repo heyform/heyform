@@ -1,8 +1,20 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "ロシア語"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "スウェーデン語"
+    },
     "de": {
-      "original": "Deutsch",
-      "translated": "ドイツ語"
+      "original": "Deutsch (Sie)",
+      "translated": "ドイツ語（フォーマル）"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "ドイツ語（カジュアル）"
     },
     "en": {
       "original": "English",
@@ -59,6 +71,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "英語（英国）"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "アラビア語"
     }
   },
   "timezones": {
@@ -404,6 +420,7 @@
     "lineIsLands": "ライン諸島"
   },
   "components": {
+    "breadcrumb": "パンくずリスト",
     "add": "追加",
     "apply": "適用",
     "cancel": "キャンセル",
@@ -424,7 +441,7 @@
     "permanentlyDelete": "完全に削除",
     "previous": "前へ",
     "publish": "公開する",
-    "print": "Print",
+    "print": "印刷",
     "revert": "元に戻す",
     "refresh": "データを更新する",
     "rename": "名前を変更する",
@@ -448,7 +465,8 @@
       "uploading": "アップロード中..."
     },
     "password": {
-      "invalid": "パスワードは8文字以上で、少なくとも1つの大文字、1つの小文字、および1つの数字を含む必要があります。"
+      "invalid": "パスワードは8文字以上で、少なくとも1つの大文字、1つの小文字、および1つの数字を含む必要があります。",
+      "show": "パスワードを表示"
     },
     "imagePicker": {
       "image": "画像",
@@ -486,7 +504,9 @@
       "required": "パスワードは必須です",
       "maxLength": "パスワードは100文字未満である必要があります。"
     },
-    "forgotPassword": "パスワードをお忘れですか？"
+    "forgotPassword": "パスワードをお忘れですか？",
+    "socialLoginFailed": "サインインできませんでした。もう一度お試しいただくか、別のサインイン方法をご利用ください。",
+    "socialLoginPasswordAccount": "このメールアドレスには、パスワードで登録されたアカウントがすでにあります。パスワードでログインするか、パスワードがわからない場合は<a>リセット</a>してください。"
   },
   "signUp": {
     "title": "アカウントを作成",
@@ -545,12 +565,26 @@
   },
   "workspace": {
     "notExist": "このワークスペースは存在しません。",
+    "noAccess": "このワークスペースへのアクセス権がありません。",
     "backHome": "HeyForm に戻る",
     "appearance": {
       "title": "外観",
       "system": "システム設定",
       "light": "ライトモード",
-      "dark": "ダークモード"
+      "dark": "ダークモード",
+      "description": "このデバイスでの HeyForm の外観をカスタマイズします。",
+      "systemShort": "システム",
+      "colorMode": "カラーモード",
+      "colorModeDescription": "システム設定に従うか、ライト・ダークモードを選択します",
+      "theme": "テーマ",
+      "themes": {
+        "plain": "プレーン",
+        "mist": "ミスト",
+        "meadow": "メドウ",
+        "peach": "ピーチ",
+        "lavender": "ラベンダー"
+      },
+      "languageDescription": "HeyForm 全体で使用する言語を選択します"
     },
     "sidebar": {
       "workspaces": "ワークスペース",
@@ -566,7 +600,12 @@
       "gettingStarted": "入門ガイド",
       "help": "ヘルプセンター",
       "template": "テンプレート",
-      "whatsNew": "新機能"
+      "whatsNew": "新機能",
+      "sendFeedback": "フィードバックを送信",
+      "logoutConfirm": {
+        "headline": "ログアウトしますか？",
+        "description": "ワークスペースにアクセスするには再度ログインする必要があります。"
+      }
     },
     "creation": {
       "title": "ワークスペースの作成",
@@ -611,6 +650,156 @@
       "emptyState": "結果が見つかりませんでした。"
     }
   },
+  "aiErrors": {
+    "unknownProvider": "不明な AI プロバイダーです",
+    "unreadableKey": "保存した AI プロバイダーのキーを読み取れません。再入力してください。",
+    "invalidBaseUrl": "有効なベース URL を入力してください",
+    "chooseModel": "先にワークスペースの設定で AI モデルを選択してください",
+    "modelUnavailable": "このモデルは利用できなくなりました。別のモデルを選択してください。",
+    "noUsableModels": "このキーで HeyForm が利用できるモデルはありません",
+    "connectProvider": "先にこの AI プロバイダーに接続してください",
+    "noModelList": "このアドレスにはモデル一覧がありません",
+    "providerUnavailable": "現在このプロバイダーに接続できません",
+    "chatNotFound": "チャットが見つかりません",
+    "noReply": "再生成する返信がありません",
+    "replyChanged": "この返信では変更が行われたため、再生成できません",
+    "invalidApprovals": "承認内容が無効です",
+    "noPendingChange": "承認待ちの変更はありません",
+    "chatFull": "このチャットは上限に達しました。新しいチャットを開始してください。",
+    "tooLong": "モデルが一度に読める量を超えています。新しいチャットを開始するか、より多く読めるモデルを選択してください。",
+    "projectNotFound": "プロジェクトが見つかりません",
+    "providerStatus": "プロバイダーがステータスコード {{status}} を返しました",
+    "messageLength": "メッセージは 1～{{max}} 文字で入力してください",
+    "modelFailed": "モデルのテストに失敗しました：{{reason}}",
+    "modelError": "{{model}} がエラーを返しました：{{reason}}",
+    "retryModel": "{{model}} がエラーを返しました。もう一度試すか、別のモデルを選択してください。",
+    "settingsForbidden": "ワークスペースの設定を変更する権限がありません",
+    "toolsUnsupported": "このモデルはツールの呼び出しに対応していません",
+    "outcomeUnknown": "結果が不明です。この変更を繰り返さないでください。",
+    "replyLimit": "この返信は上限に達しました。続けるには新しいメッセージを送信してください。",
+    "alreadyAttempted": "この変更はすでに実行を試みました",
+    "additionLimit": "返信ごとに追加できる上限の 10 件に達しました。これ以上追加できません。",
+    "questionNotFound": "質問が見つかりません",
+    "reenterKey": "アドレスが変わったため、API キーをもう一度入力してください"
+  },
+  "agent": {
+    "title": "エージェント",
+    "newChat": "新しいチャット",
+    "chats": "チャット",
+    "search": "チャットを検索",
+    "noChats": "チャットはここに表示されます。あなただけが見られます。",
+    "menuTip": "チャットのオプション",
+    "today": "今日",
+    "yesterday": "昨日",
+    "previous7Days": "過去7日間",
+    "older": "それ以前",
+    "headline": "何を知りたいですか？",
+    "placeholder": "エージェントにメッセージ…",
+    "stop": "停止",
+    "notice": "メッセージとエージェントが参照したデータは、選択したモデルのプロバイダーに送信されます。エージェントは間違えることがあります。",
+    "model": "モデル",
+    "manageModels": "モデルを管理",
+    "thinkingLevel": "思考",
+    "efforts": {
+      "auto": "自動",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "非常に高い",
+      "max": "最大"
+    },
+    "noModel": {
+      "headline": "エージェントには AI モデルが必要です",
+      "owner": "ご自身のキーで AI プロバイダーを接続し、ワークスペースの設定でモデルを選択してください。",
+      "member": "このワークスペースのオーナーに、設定でモデルを選択するよう依頼してください。"
+    },
+    "working": "作業中…",
+    "workedFor": "作業時間：{{duration}}",
+    "thinking": "考え中…",
+    "thoughtFor": "思考時間：{{duration}}",
+    "steps": "ステップ",
+    "approval": "承認が必要な変更",
+    "approve": "承認",
+    "approveAll": "すべて承認",
+    "decline": "拒否",
+    "declined": "拒否済み",
+    "changes": {
+      "added": "追加",
+      "edited": "変更",
+      "removed": "削除"
+    },
+    "suggestions": {
+      "submissions": "今月、提出数が最も多かったフォームはどれですか？",
+      "feedback": "最近の提出に書かれた内容を要約して",
+      "completion": "途中で離脱されることが多いフォームはどれですか？"
+    },
+    "builder": {
+      "notSaved": "最新の変更はまだ保存されていません。しばらくしてからもう一度お試しください。",
+      "headline": "何を変更しますか？",
+      "suggestions": {
+        "questions": "名前とメールアドレスの質問を追加して",
+        "logic": "該当しない質問をスキップするようにして",
+        "theme": "フォームを落ち着いたダークテーマにして"
+      },
+      "changed": "フォームを変更しました",
+      "undone": "変更を元に戻しました",
+      "undo": "元に戻す",
+      "redo": "やり直す"
+    },
+    "rename": {
+      "headline": "チャット名を変更",
+      "label": "チャット名",
+      "required": "チャット名は必須です"
+    },
+    "delete": {
+      "headline": "チャットを削除",
+      "description": "「{{title}}」は完全に削除されます。"
+    },
+    "tools": {
+      "get_current_user": "アカウントを確認",
+      "get_user": "メンバーを確認",
+      "get_workspace": "ワークスペースを確認",
+      "rename_workspace": "ワークスペース名を変更",
+      "list_projects": "プロジェクトを一覧表示",
+      "create_project": "プロジェクトを作成",
+      "rename_project": "プロジェクト名を変更",
+      "list_members": "メンバーを一覧表示",
+      "invite_members": "メンバーを招待",
+      "remove_member": "メンバーを削除",
+      "list_forms": "フォームを一覧表示",
+      "get_form": "フォームを読み込む",
+      "create_form": "フォームを作成",
+      "rename_form": "フォーム名を変更",
+      "duplicate_form": "フォームを複製",
+      "move_form": "フォームを移動",
+      "update_form_drafts": "質問を編集",
+      "publish_form": "フォームを公開",
+      "unpublish_form": "フォームを非公開にする",
+      "set_form_availability": "フォームの受付を開始または停止",
+      "update_form_settings": "フォームの設定を変更",
+      "update_form_theme": "フォームのテーマを変更",
+      "update_form_hidden_fields": "非表示フィールドを変更",
+      "update_form_variables": "変数を変更",
+      "trash_form": "フォームをゴミ箱に移動",
+      "restore_form": "フォームを復元",
+      "get_form_analytics": "フォームの分析を読み込む",
+      "get_form_report": "フォームのレポートを読み込む",
+      "list_submissions": "提出内容を調べる",
+      "get_submission": "提出内容を読み込む",
+      "update_submission_category": "提出内容を移動",
+      "update_submission_answer": "回答を編集",
+      "read_form": "フォームを読み込む",
+      "add_questions": "質問を追加",
+      "update_questions": "質問を変更",
+      "move_questions": "質問を移動",
+      "delete_questions": "質問を削除",
+      "set_logic": "ロジックを変更",
+      "update_variables": "変数を変更",
+      "update_hidden_fields": "非表示フィールドを変更",
+      "update_theme": "テーマを変更",
+      "update_display_settings": "表示設定を変更"
+    }
+  },
   "members": {
     "title": "メンバー管理",
     "name": "名前",
@@ -625,6 +814,16 @@
       "headline": "{{name}} をこのワークスペースから削除してもよろしいですか？",
       "subHeadline": "確認すると、このメンバーはこのワークスペースのデータにアクセスできなくなります。",
       "confirm": "削除"
+    },
+    "grantOwner": {
+      "title": "オーナーにする",
+      "headline": "{{name}} をワークスペースのオーナーにしますか？",
+      "subHeadline": "すべてのプロジェクトや所有権の設定を含め、ワークスペースへのすべての権限が与えられます。"
+    },
+    "revokeOwner": {
+      "title": "オーナー権限を取り消す",
+      "headline": "{{name}} のオーナー権限を取り消しますか？",
+      "subHeadline": "ワークスペースのメンバーのままで、直接付与されたプロジェクトへのアクセス権もそのまま残ります。"
     },
     "transfer": {
       "title": "所有権を移転する",
@@ -672,6 +871,79 @@
         "input": "あなたの回答をここに記入してください",
         "next": "次へ"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "ここで翻訳用のモデルを選択するまでは、このサーバーの OpenAI キー（OPENAI_API_KEY）が翻訳に使われます。ワークスペースの設定に切り替えるには、プロバイダーに接続してモデルを選択してください。",
+      "server": "サーバー",
+      "keepKey": "空欄のままにすると現在のキーを保持します",
+      "removeKey": "キーを削除",
+      "title": "AI エージェント",
+      "description": "ご自身のキーで AI プロバイダーを接続し、このワークスペースの AI 機能で使うモデルを選択してください。AI 機能が扱う内容はプロバイダーに送信されます。",
+      "defaultModels": "デフォルトモデル",
+      "defaultModelsDescription": "各 AI 機能で使うモデルを選択します。モデルが選択されていない機能はオフのままです。",
+      "chooseModels": "モデルを選択",
+      "done": "完了",
+      "default": "デフォルト",
+      "features": {
+        "agent": {
+          "title": "エージェント",
+          "description": "フォームや結果に関する質問に答え、変更も行います"
+        },
+        "translations": {
+          "title": "翻訳",
+          "description": "フォームを他の言語に翻訳します"
+        }
+      },
+      "noProvider": "AI 機能を使うには、まずプロバイダーを接続してください。",
+      "providers": "プロバイダー",
+      "addProvider": "プロバイダーを追加",
+      "provider": "プロバイダー",
+      "noProviders": "プロバイダーはまだありません",
+      "noModels": "このプロバイダーからモデルが返されませんでした。",
+      "favorites": "お気に入り",
+      "noFavorites": "お気に入りはまだありません。モデルの星をクリックするとここに追加されます。",
+      "favorite": "{{model}} をお気に入りに追加",
+      "unfavorite": "{{model}} をお気に入りから削除",
+      "show": "表示するモデル",
+      "edit": "編集",
+      "disableAll": "すべて無効にする",
+      "enableAll": "すべて有効にする",
+      "refresh": "更新",
+      "moveUp": "{{model}} を上へ移動",
+      "moveDown": "{{model}} を下へ移動",
+      "choose": "モデルを選択",
+      "search": "モデルを検索",
+      "noResults": "モデルが見つかりません",
+      "trying": "モデルを確認しています…",
+      "connect": "接続",
+      "remove": "削除",
+      "options": "{{provider}} のオプション",
+      "removeHeadline": "{{provider}} を削除しますか？",
+      "removeDescription": "HeyForm はこのキーを削除します。このプロバイダーのモデルを使う機能は、別のモデルを選ぶまでオフになります。",
+      "custom": "その他（OpenAI 互換）",
+      "connectHeadline": "{{provider}} を接続",
+      "keyNotice": "キーは暗号化して保存され、再び表示されることはありません。",
+      "apiKey": "API キー",
+      "apiKeyRequired": "API キーを入力してください",
+      "apiKeyOptional": "サーバーがキーを必要としない場合は空のままにしてください。",
+      "getKey": "{{provider}} でキーを取得",
+      "baseUrl": "ベース URL",
+      "baseUrlDescription": "OpenAI と同じように動作する API のアドレス（例：https://api.groq.com/openai/v1）",
+      "baseUrlRequired": "ベース URL を入力してください"
+    },
+    "connectedAccounts": {
+      "title": "接続済みアカウント",
+      "description": "統合のために接続したアカウントです。ワークスペースの全員が、どのフォームでも使えます。",
+      "empty": "まだ接続されたアカウントはありません。フォームの統合から接続してください。",
+      "connectedBy": "{{name}} が接続",
+      "active": "接続済み",
+      "needsReconnect": "再接続が必要",
+      "forms_one": "{{count}} 件のフォームで使用中：{{names}}",
+      "forms_other": "{{count}} 件のフォームで使用中：{{names}}",
+      "unused": "どのフォームでも使われていません",
+      "disconnect": "接続を解除",
+      "disconnectHeadline": "{{account}} の接続を解除しますか？",
+      "disconnectDescription": "HeyForm はこのアカウントの使用をやめ、{{provider}} にアクセス権の取り消しを依頼します。このアカウントを使う統合は一時停止し、誰かが別のアカウントを選ぶか、このアカウントを接続し直すまで、提出データは送信を待ちます。"
     },
     "exportData": {
       "title": "データのエクスポート",
@@ -782,6 +1054,9 @@
     }
   },
   "form": {
+    "render": {
+      "title": "フォーム"
+    },
     "menuTip": "名前の変更、複製など...",
     "metadata2_zero": "提出なし · 残り {{date}}",
     "metadata2_one": "{{count}} 件の提出 · 残り {{date}}",
@@ -813,19 +1088,7 @@
         "headline": "テンプレートを選択する",
         "subHeadline": "手作りのテンプレートから選んで、すぐに開始できます"
       },
-      "ai": {
-        "headline": "AI で作成する",
-        "subHeadline": "数秒で AI によってカスタム質問を生成します"
-      },
       "defaultName": "無題"
-    },
-    "chat": {
-      "title": "HeyForm AI アシスタント",
-      "welcome": "HeyFormのAIアシスタントへようこそ！これは最先端のAI技術によって支えられた革新的な機能で、フォームの質問やロジックを作成するのに役立ちます。",
-      "compose": "何でも聞いてください...",
-      "fieldsUpdated": "フォームの質問が更新されました。",
-      "logicUpdated": "フォームのロジックが更新されました。",
-      "themeUpdated": "フォームのテーマが更新されました。"
     },
     "rename": {
       "headline": "このフォームの名前を変更する",
@@ -857,10 +1120,13 @@
         "submission_other": "{{count}} 回の提出",
         "submission2_zero": "提出はありません · 平均 {{average}}",
         "submission2_one": "{{count}} 回の提出 · 平均 {{average}}",
-        "submission2_other": "{{count}} 回の提出 · 平均 {{average}}"
+        "submission2_other": "{{count}} 回の提出 · 平均 {{average}}",
+        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。"
       }
     },
     "submissions": {
+      "paymentSucceeded": "決済完了",
+      "paymentIncomplete": "決済未完了",
       "title": "提出リスト",
       "headline": "まだ提出がありません",
       "subHeadline": "オンラインでフォームを共有して、より多くのオーディエンスを引き付けましょう。",
@@ -1064,12 +1330,69 @@
           "headline": "データベース"
         }
       },
+      "auth": {
+        "apiKey": "API キー",
+        "apiKeySaved": "キーは保存済みです（{{hint}}）。そのまま使う場合は空欄にしてください。",
+        "connectDescription": "HeyForm が提出データを送れるように、{{name}} のアカウントを接続してください。",
+        "connectAccount": "{{name}} のアカウントを接続",
+        "reconnect": "再接続",
+        "reconnectAccount": "{{name}} のアカウントを再接続",
+        "needsReconnect": "{{name}} のアカウントの再接続が必要です。それまで送信は一時停止します。",
+        "accessDenied": "{{name}} のアカウントへのアクセスが許可されませんでした。",
+        "connectFailed": "{{name}} のアカウントに接続できませんでした。もう一度お試しください。",
+        "account": "アカウント",
+        "accountLabel": "{{email}}（{{name}} が接続）",
+        "accountNeedsReconnect": "{{label}} · 再接続が必要",
+        "accountMissingAccess": "{{label}} · まだ {{app}} へのアクセスを許可していません",
+        "connectAnother": "別の {{name}} アカウントを接続",
+        "accountShared": "アカウントはこのワークスペースの全員で共有されます。",
+        "accountsFailed": "ワークスペースのアカウントを読み込めませんでした。"
+      },
+      "records": {
+        "title": "最近の送信",
+        "empty": "まだ提出データは送信されていません。",
+        "succeeded": "送信済み",
+        "failed": "失敗",
+        "retrying": "再試行中",
+        "attempt": "{{maxAttempts}} 回中 {{attempt}} 回目",
+        "waiting": "待機中",
+        "waitingCount_one": "{{count}} 件の提出データが送信待ちです。",
+        "waitingCount_other": "{{count}} 件の提出データが送信待ちです。"
+      },
       "apps": {
+        "privatusanalytics": {
+          "description": "フォームを閲覧した人数や回答を送信した人数、フォームへの流入元を確認できます。Privatus Analytics は Cookie を使用しないため、訪問者に同意を求める必要はありません。",
+          "settings": {
+            "siteId": {
+              "label": "サイト ID",
+              "description": "Privatus Analytics が発行したトラッキングコードから、data-site の値をコピーしてください。値は pa_ で始まります。"
+            }
+          }
+        },
         "webhook": {
           "description": "Webhook 連携を使うと、送信内容を受信後すぐに任意の URL へ送信できます。",
           "settings": {
             "endpointUrl": {
               "label": "エンドポイント URL"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "提出ごとに Google スプレッドシートに1行追加します。列は質問ごとに作られます。",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "新しいスプレッドシートを作成",
+              "description": "保存すると、接続した Google アカウントに、このフォームの名前のスプレッドシートが作成されます。"
+            },
+            "spreadsheet": {
+              "label": "スプレッドシートの URL",
+              "description": "接続したアカウントが編集できるスプレッドシートの URL または IDです。",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "シート",
+              "description": "1行目は列の見出しです。新しい質問を追加すると、HeyForm が見出しを1つ足します。",
+              "placeholder": "最初のシート"
             }
           }
         }
@@ -1103,7 +1426,7 @@
         "description": "説明",
         "preview": {
           "headline": "プレビュー",
-          "subHeadline": "HeyFormは自動的に<a>Open Graph</a>画像を生成します。<button>独自の画像をアップロードする</button>こともできます。",
+          "subHeadline": "<a>Open Graph</a> プレビュー用の<button>画像をアップロード</button>できます。画像がない場合、HeyForm はタイトルと説明のみを共有します。カスタムプレビューは、公開済みで回答を受け付けており、パスワード保護のないフォームでのみ利用できます。",
           "uploadTitle": "独自のOpen Graph画像をアップロード",
           "uploadDescription": "推奨サイズ: 1200x630 | JPG, PNG."
         }
@@ -1177,7 +1500,21 @@
         "navigationArrows": {
           "headline": "ナビゲーション矢印",
           "subHeadline": "この機能を有効にすると、回答者は質問間を移動できます。"
+        },
+        "autoAdvance": {
+          "headline": "自動で次へ",
+          "subHeadline": "単一選択、はい/いいえ、評価などの質問では、回答を選ぶと「次へ」ボタンなしで次の質問に進みます。"
+        },
+        "submitButtonText": {
+          "headline": "送信ボタンのテキスト",
+          "subHeadline": "フォームを送信するボタンに表示されます。空欄のままにすると既定のテキストを使います。"
         }
+      },
+      "submissionLimits": {
+        "title": "回答制限"
+      },
+      "submissionData": {
+        "title": "回答データ"
       },
       "access": {
         "title": "アクセス",
@@ -1200,10 +1537,14 @@
           "hours": "時間"
         },
         "limitIP": {
-          "headline": "同一 IP アドレスの提出頻度制限",
-          "subHeadline": "同一 IP アドレスからの一定期間内の提出回数を制限したい場合は、ここで設定できます。",
+          "headline": "回答者ごとの提出頻度を制限",
+          "subHeadline": "同一 IP アドレス（デバイスごとに数える場合は同一デバイス）から一定期間内に提出できる回数を制限します。",
           "times": "回数",
-          "inEvery": "毎"
+          "inEvery": "毎",
+          "byDevice": {
+            "headline": "IP アドレスではなくデバイスごとに数える",
+            "subHeadline": "会場の Wi-Fi など同じネットワークの利用者が、それぞれ提出できるようになります。ブラウザのデータを消去するか、プライベートウィンドウを使うと制限はリセットされます。"
+          }
         },
         "displayIpAddress": {
           "headline": "回答者の IP アドレスを表示",
@@ -1229,7 +1570,7 @@
         },
         "translations": {
           "headline": "翻訳",
-          "subHeadline": "<a>OpenAI ChatGPT</a> を使用してフォームの質問を自動的に選択した言語に翻訳します。",
+          "subHeadline": "このワークスペースで選択した AI モデルを使って、フォームの質問を指定した言語に自動翻訳します。",
           "placeholder": "言語を選択"
         },
         "languageSwitcher": {
@@ -1309,6 +1650,7 @@
         "legalTerms": "法的条件",
         "signature": "署名",
         "website": "ウェブサイト",
+        "choiceMatrix": "選択肢マトリックス",
         "inputTable": "入力テーブル",
         "submitDate": "提出日",
         "ipAddress": "IP アドレス",
@@ -1346,17 +1688,22 @@
         "otherChoice": "その他",
         "addChoice": "選択肢を追加",
         "dateRangeTo": "から",
+        "addRow": "行を追加",
+        "rowPlaceholder": "行 {{index}}",
+        "removeMatrixLabel": "{{label}} を削除",
         "addColumn": "列を追加",
         "columnPlaceholder": "列 {{index}}"
       },
       "settings": {
         "title": "設定",
         "required": "必須",
+        "placeholder": "プレースホルダー",
         "dateFormat": "日付形式",
         "timeField": "時間フィールド",
         "multipleSelection": "複数選択",
         "randomize": "ランダム化",
         "allowOther": "「その他」オプション",
+        "requireOtherText": "「その他」の入力を必須にする",
         "total": "合計",
         "labels": "ラベル",
         "leftLabel": "左ラベル",
@@ -1419,7 +1766,40 @@
             "letter": "文字",
             "number": "番号"
           },
-          "verticalAlignment": "垂直配置"
+          "verticalAlignment": "垂直配置",
+          "limit": {
+            "title": "選択肢ごとの回答数の上限",
+            "description": "空欄にすると上限はありません。上限に達した選択肢は、以降の提出では選べなくなります。",
+            "option": "選択肢 {{index}}"
+          }
+        },
+        "groups": {
+          "general": "一般",
+          "display": "表示",
+          "media": "メディア",
+          "advanced": "詳細設定"
+        },
+        "shortText": {
+          "validation": "バリデーション",
+          "pattern": "正規表現パターン",
+          "patternPlaceholder": "例: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 構文（先読み・後読み・後方参照は非対応）、前後のスラッシュ不要。値全体に一致させるには ^ と $ を使用します",
+          "invalidRegex": "無効な正規表現です",
+          "publishInvalidRegex": "公開する前に「{{title}}」の有効な正規表現パターンを入力してください",
+          "errorMessage": "カスタムエラーメッセージ",
+          "errorMessagePlaceholder": "任意のエラーメッセージ",
+          "rules": {
+            "none": "なし",
+            "numeric": "数字のみ",
+            "alpha": "英字のみ (A–Z)",
+            "alphanumeric": "英数字 (A–Z, 0–9)",
+            "ip": "IP アドレス",
+            "ipv4": "IPv4 アドレス",
+            "ipv6": "IPv6 アドレス",
+            "fqdn": "ドメイン名",
+            "uuid": "UUID",
+            "regex": "カスタム正規表現"
+          }
         }
       },
       "design": {
@@ -1431,6 +1811,7 @@
         },
         "customize": {
           "title": "カスタマイズ",
+          "favicon": "ファビコン",
           "systemFonts": "システムフォント",
           "question": "質問",
           "answer": "回答",
@@ -1464,6 +1845,9 @@
           "emptyState": "変数は回答から隠れた値を計算します。 <a>詳細はこちら <icon /></a>"
         },
         "rule": {
+          "variable": "変数",
+          "operator": "演算子",
+          "value": "値",
           "headline": "ルール",
           "bulkEdit": {
             "headline": "一括編集",
@@ -1504,10 +1888,31 @@
           "navigate": "移動する",
           "calculate": "計算する",
           "emptyState": "ロジックは回答に応じてフォームが反応するようにします。 <a>詳細はこちら <icon /></a>"
+        },
+        "nextQuestion": {
+          "label": "次の質問",
+          "formOrder": "フォームの順で次へ",
+          "untitled": "無題の質問",
+          "description": "どの条件付きジャンプにも当てはまらないときに使われます。通常の順序に戻すには「フォームの順で次へ」を選んでください。"
+        },
+        "branching": {
+          "label": "回答で分岐",
+          "description": "回答ごとに、それぞれの質問へ進ませます。すべての回答に移動先が必要で、この質問は必須になります。",
+          "incompatible": "回答で分岐するには、複数選択をオフにしてください。",
+          "destinationPlaceholder": "移動先を選択",
+          "destinationRequired": "この回答の移動先を選択してください",
+          "untitledOption": "選択肢 {{index}}",
+          "droppedRules_one": "既存のジャンプのルール1件が1つの選択肢に対応しないため、保存時に削除されます。",
+          "droppedRules_other": "既存のジャンプのルール {{count}} 件が1つの選択肢に対応しないため、保存時に削除されます。",
+          "incomplete": "移動先が決まっていない回答があります",
+          "requiredLocked": "この質問が回答で分岐している間は必須です",
+          "settingLocked": "この質問が回答で分岐している間は使えません",
+          "publishError": "「{{title}}」は回答で分岐するため、必須・単一選択で、すべての回答に移動先が必要です。ロジックを開いて設定を完了してください。"
         }
       },
       "preview": {
         "title": "プレビュー",
+        "unavailable": "プレビューでは表示できません",
         "desktop": "デスクトップ版",
         "mobile": "モバイル版"
       },
@@ -1542,10 +1947,8 @@
         "importDone": "インポートした翻訳: {{count}}",
         "importNothing": "このファイルで変わる翻訳はありません",
         "importSkipped": "このフォームのテキストに一致しないためスキップした行: {{count}}",
-        "default": "デフォルト",
-        "setDefault": "デフォルトに設定",
         "languageMenu": "{{language}}のオプション",
-        "importInvalid": "言語ごとに列を分け、見出しを English (en-us) の形式にしてください。最初の列は原文の言語です。エクスポートしたファイルをひな形として使用できます。",
+        "importInvalid": "エクスポートしたファイルをひな形として使用してください。最初の列は Key、続いて言語ごとの列を English (en-us) の形式の見出しで並べ、原文の言語から始めます。",
         "original": "元のテキスト",
         "emptyHeadline": "フォームを翻訳する",
         "emptySubHeadline": "言語を追加し、各翻訳を自分で書くか、残りを自動翻訳で埋めてください。フォームのリンクの末尾に ?lang= と言語コード（例: ?lang=fr）を付けると、回答者にその言語で表示されます。",
@@ -1553,6 +1956,7 @@
         "placeholder": "翻訳を追加",
         "outdated": "古い翻訳",
         "outdatedTip": "「{{text}}」から翻訳されました。更新するまでフォームには元のテキストが表示されます。",
+        "outdatedLinksTip": "原文のリンクが変更されました。更新するまでフォームには元のテキストが表示されます。",
         "untranslated": "未翻訳 {{count}} 件",
         "closedMessage": "フォーム終了時のメッセージ",
         "untitled": "無題",
@@ -1563,12 +1967,15 @@
           "leftLabel": "左のラベル",
           "centerLabel": "中央のラベル",
           "rightLabel": "右のラベル",
+          "placeholder": "プレースホルダー",
           "choices": "選択肢",
           "matrixRows": "行",
           "matrixColumns": "列",
           "tableColumns": "列",
+          "errorMessage": "カスタムエラーメッセージ",
           "closedFormTitle": "タイトル",
-          "closedFormDescription": "説明"
+          "closedFormDescription": "説明",
+          "submitButtonText": "送信ボタン"
         }
       }
     },
@@ -1585,6 +1992,13 @@
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
     "template": {
       "headline": "テンプレート",
+      "emptyHeadline": "利用できるテンプレートがありません",
+      "emptyDescription": "JSON からフォームをインポートするか、戻ってゼロから作成できます。",
+      "loadError": "テンプレートを読み込めませんでした。このウィンドウを開き直して、もう一度お試しください。",
+      "importJson": "JSON からインポート",
+      "importError": "フォームをインポートできませんでした。JSON の形式を確認してください。",
+      "invalidJson": "JSON の形式が無効です。ファイルを確認してください。",
+      "fileReadError": "ファイルを読み込めませんでした。もう一度お試しください。",
       "categories": [
         "アンケート",
         "リードジェネレーション",
@@ -1606,27 +2020,13 @@
         "投票",
         "リクエスト",
         "銀行・金融",
-        "寄付・慈善"
+        "寄付・慈善",
+        "一般",
+        "クリエイター",
+        "情報技術",
+        "その他"
       ],
       "use": "このテンプレートを使用する"
-    },
-    "ai": {
-      "topic": {
-        "label": "何を作成したいですか？",
-        "description": "作成したいフォームについて、できるだけ詳しくご提供ください。",
-        "ideasForYou": "あなたへのアイデア",
-        "examples": [
-          "候補者の詳細と履歴書を収集するための求人応募フォームを作成します。",
-          "製品品質と顧客サービスを評価するための顧客満足度調査。",
-          "参加者情報を収集するためのイベント登録フォームが欲しいです。"
-        ],
-        "required": "このフィールドは空にすることはできません"
-      },
-      "reference": {
-        "label": "参考（任意）",
-        "description": "参考を提供した後、AIは指定された範囲内で質問と選択肢を生成します。"
-      },
-      "submit": "質問を生成"
     },
     "customReport": {
       "title": "カスタムレポート",
@@ -1652,6 +2052,7 @@
       "subHeadline": "デフォルトでは Gravatar が HeyForm のアバターとして使用されますが、ここでカスタムアバターをアップロードできます。"
     },
     "name": "あなたの名前",
+    "managedBy": "{{provider}} で管理されています。そちらでの変更は、次回のサインイン時に反映されます。",
     "email": {
       "headline": "メールアドレスを変更",
       "subHeadline": "6桁の確認コードをあなたのメールアドレスに送信します。",
@@ -1694,6 +2095,81 @@
       "project": "プロジェクト",
       "createProject": "プロジェクトを作成",
       "submit": "このテンプレートで開始"
+    }
+  },
+  "apiAccess": {
+    "account": "アカウント",
+    "keys": "API キー",
+    "description": "<a>REST API のドキュメント</a>をご覧ください。",
+    "create": "API キーを作成",
+    "name": "キーの名前",
+    "workspaceAccess": "ワークスペースへのアクセス",
+    "all": "すべてのワークスペース",
+    "allHint": "現在と今後、あなたが所属するワークスペースを含みます。",
+    "selected": "選択したワークスペースのみ",
+    "selectedHint": "所属するワークスペースを1つ以上選択してください。",
+    "noWorkspaces": "まだどのワークスペースにも所属していません。",
+    "chooseWorkspaces": "ワークスペースを選択",
+    "removeWorkspace": "{{name}} を外す",
+    "permissions": "権限",
+    "permissionAvailability": "選択したすべてのワークスペースで、あなたが持っている権限だけを選択できます。",
+    "permissionCount": "{{total}} 件中 {{count}} 件を選択",
+    "expiration": "有効期限",
+    "lifetime": {
+      "1m": "1か月",
+      "1y": "1年",
+      "custom": "日付を指定",
+      "never": "無期限"
+    },
+    "expiresOn": "有効期限の日付",
+    "expiresOnHint": "この日付（UTC）まで有効です。",
+    "expiresAt": "{{date}} UTC まで有効",
+    "expired": "期限切れ",
+    "createError": "API キーを作成できませんでした。有効期限とワークスペースへのアクセスを確認して、もう一度お試しください。",
+    "loadError": "API アクセスの設定を読み込めませんでした。",
+    "retry": "もう一度試す",
+    "copyHint": "このキーを今すぐコピーしてください。表示されるのはこの1回だけです。",
+    "newKey": "新しい API キー",
+    "done": "完了",
+    "empty": "API キーはありません。",
+    "accessSummary": "{{workspaces}}、{{permissions}}",
+    "workspaceCount_one": "ワークスペース {{count}} 件",
+    "workspaceCount_other": "ワークスペース {{count}} 件",
+    "scopeCount_one": "権限 {{count}} 件",
+    "scopeCount_other": "権限 {{count}} 件",
+    "revoked": "取り消し済み",
+    "actions": "{{name}} を管理",
+    "edit": "アクセスを編集",
+    "editError": "アクセスを保存できませんでした。ワークスペースの権限を確認して、もう一度お試しください。",
+    "delete": "削除",
+    "deleteTitle": "API キーを削除しますか？",
+    "deleteHint": "{{name}} を使うリクエストはすぐに使えなくなります。",
+    "deleteError": "API キーを削除できませんでした。",
+    "regenerate": "再発行",
+    "regenerateTitle": "API キーを再発行しますか？",
+    "regenerateHint": "{{name}} の今のキーはすぐに使えなくなります。有効期限・権限・ワークスペースへのアクセスはそのまま引き継がれます。",
+    "regenerateError": "API キーを再発行できませんでした。",
+    "groups": {
+      "workspaces": "ワークスペース",
+      "users": "ユーザー",
+      "projects": "プロジェクト",
+      "forms": "フォーム",
+      "members": "メンバー",
+      "submissions": "提出物",
+      "webhooks": "Webhook"
+    },
+    "scopes": {
+      "workspaces:read": "ワークスペースを表示",
+      "workspaces:write": "ワークスペースの設定を編集",
+      "users:read": "ワークスペースのユーザーを表示",
+      "projects:read": "プロジェクトを表示",
+      "projects:write": "プロジェクトの作成と名前の変更",
+      "forms:read": "フォームを表示",
+      "forms:write": "フォームの作成・編集・公開",
+      "members:read": "ワークスペースのメンバーを表示",
+      "members:write": "ワークスペースのメンバーの招待と削除",
+      "submissions:read": "提出物を表示",
+      "submissions:write": "提出物の編集とアーカイブ"
     }
   }
 }

@@ -10,6 +10,7 @@ import { FormService } from '../src/services'
 import { FORM_LANGUAGE_OPTIONS } from '../src/consts/locale'
 import i18n from '../src/i18n'
 import PreviewModal from '../src/pages/form/Builder/PreviewModal'
+import BuilderSettings from '../src/pages/form/Builder/Settings'
 import BuilderTranslations from '../src/pages/form/Builder/Translations'
 import { type IState, StoreContext } from '../src/pages/form/Builder/store'
 import FormSettings from '../src/pages/form/Settings'
@@ -30,8 +31,7 @@ beforeEach(async () => {
       active: true,
       locale: 'zh-cn',
       sourceLanguage: 'zh-cn',
-      languages: ['en', 'fr'],
-      defaultLanguage: 'fr'
+      languages: ['en', 'fr']
     },
     translations: {
       en: { name: { title: ['English translation'] } },
@@ -46,11 +46,12 @@ beforeEach(async () => {
 afterEach(async () => {
   await act(async () => root.unmount())
   container.remove()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
-test('the language dropdown beside the device tabs switches the preview independently of the published switcher', async () => {
-  Object.assign(HTMLElement.prototype, { scrollIntoView() {}, hasPointerCapture: () => false })
+test('the preview modal follows the browser language without a toolbar language picker', async () => {
+  vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue(['fr-FR', 'en'])
   const fields = [{ id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Full name' }]
   useAppStore.getState().openModal('PreviewModal')
   await act(async () =>
@@ -61,38 +62,17 @@ test('the language dropdown beside the device tabs switches the preview independ
     )
   )
   const modal = document.querySelector<HTMLElement>('[role="dialog"]')!
-  const picker = modal.querySelector<HTMLButtonElement>(
-    'button[role="combobox"][aria-label="Language"]'
-  )!
-  expect(picker.parentElement!.textContent).toContain('Desktop')
-  expect(picker.textContent).toBe('French')
+  expect(modal.textContent).toContain('Desktop')
+  expect(modal.textContent).toContain('Mobile')
+  expect(modal.querySelector('[role="combobox"]')).toBeNull()
   expect(modal.textContent).toContain('Votre nom')
-  await act(async () => {
-    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  })
-  const options = [...document.querySelectorAll<HTMLElement>('[role="option"]')]
-  expect(options.map(option => option.textContent)).toEqual([
-    'Chinese (Simplified)',
-    'English (US)',
-    'French'
-  ])
-  await act(async () => options[0].click())
-  expect(picker.textContent).toBe('Chinese (Simplified)')
-  expect(modal.textContent).toContain('Full name')
-  await act(async () => {
-    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
-  })
-  await act(async () => document.querySelectorAll<HTMLElement>('[role="option"]')[1].click())
-  expect(modal.textContent).toContain('English translation')
-  expect(useFormStore.getState().form?.settings?.defaultLanguage).toBe('fr')
 })
 
 test('the translation editor requires a saved source language before adding a translation', async () => {
   const settings = {
     sourceLanguage: undefined,
     locale: 'en',
-    languages: ['zh-cn'],
-    defaultLanguage: 'en'
+    languages: ['zh-cn']
   }
   useFormStore.getState().updateSettings(settings)
   const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
@@ -168,7 +148,7 @@ test('the translation editor requires a saved source language before adding a tr
   await act(async () => english.click())
   expect(update).toHaveBeenCalledWith('form', { languages: ['en'] })
   const headers = container.querySelectorAll('th[scope="col"]')
-  expect(headers[0].textContent).toBe('Chinese (Simplified)Default')
+  expect(headers[0].textContent).toBe('Chinese (Simplified)')
   expect(headers[1].textContent).toBe('English (US)')
   expect(container.querySelector('th[scope="row"]')?.textContent).toBe('姓名')
   expect(container.querySelector('td [contenteditable="true"]')).toBeTruthy()
@@ -188,10 +168,8 @@ test('the translation editor requires a saved source language before adding a tr
       .click()
   )
   expect(document.querySelector('[role="dialog"]')).toBeNull()
-  await act(async () => useFormStore.getState().updateSettings({ defaultLanguage: 'en' }))
   await openSourceMenu()
-  expect(menuItems().map(item => item.textContent)).toEqual(['Set as default', 'Assign language'])
-  await act(async () => menuItems()[1].click())
+  await act(async () => menuItems()[0].click())
   const assignDialog = document.querySelector<HTMLElement>('[role="dialog"]')!
   const select = assignDialog.querySelector('select')!
   expect(select.value).toBe('zh-cn')
@@ -203,13 +181,105 @@ test('the translation editor requires a saved source language before adding a tr
   await act(async () => assignDialog.querySelector<HTMLButtonElement>('button')!.click())
   expect(useFormStore.getState().form?.settings).toMatchObject({
     sourceLanguage: 'de',
-    locale: 'de',
-    defaultLanguage: 'en'
+    locale: 'de'
   })
-  expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German')
+  expect(container.querySelector('th[scope="col"]')?.textContent).toBe('German (formal)')
 })
 
-test('saving the language switcher setting preserves the languages managed by the builder', async () => {
+async function renderBuilderSettings() {
+  const desktop = Object.assign(new EventTarget(), { matches: window.innerWidth >= 1024 })
+  vi.stubGlobal('matchMedia', () => desktop)
+  const fields = [
+    { id: 'name', kind: FieldKindEnum.SHORT_TEXT, title: 'Full name' },
+    { id: 'email', kind: FieldKindEnum.SHORT_TEXT, title: 'Email' }
+  ]
+  const state = { formId: 'form', locale: 'zh-cn', fields, questions: fields } as IState
+  await act(async () =>
+    root.render(
+      <StoreContext.Provider value={{ state, dispatch: vi.fn() }}>
+        <BuilderSettings />
+      </StoreContext.Provider>
+    )
+  )
+  return desktop
+}
+
+test('builder settings default to mobile on wide screens and only show desktop when selected', async () => {
+  vi.stubGlobal('innerWidth', 1440)
+  const desktop = await renderBuilderSettings()
+  const expectDevice = (device: string) => {
+    expect(container.querySelector('.form-preview-' + device)).toBeTruthy()
+    expect(
+      container.querySelector('[role="tab"][aria-selected="true"]')?.getAttribute('data-tab')
+    ).toBe(device)
+  }
+  expectDevice('mobile')
+  await act(async () => {
+    container
+      .querySelector('[data-tab="desktop"]')!
+      .dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }))
+  })
+  expectDevice('desktop')
+  await act(async () => {
+    desktop.matches = false
+    desktop.dispatchEvent(new Event('change'))
+  })
+  expectDevice('mobile')
+  await act(async () => {
+    desktop.matches = true
+    desktop.dispatchEvent(new Event('change'))
+  })
+  expectDevice('mobile')
+  await act(async () => {
+    vi.stubGlobal('innerWidth', 767)
+    window.dispatchEvent(new Event('resize'))
+  })
+  expect(container.querySelector('.form-preview')).toBeNull()
+})
+
+test('builder settings preview and save the switch separately from its label', async () => {
+  const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
+  await renderBuilderSettings()
+  const toggle = async (name: string) => {
+    await act(async () =>
+      [...container.querySelectorAll('aside label')]
+        .find(label => label.textContent === name)!
+        .click()
+    )
+  }
+  const input = () =>
+    container.querySelector<HTMLInputElement>('input[aria-label="Submit button text"]')
+  const preview = () => container.querySelector('.form-preview')!.textContent
+  expect(container.querySelectorAll('aside section')).toHaveLength(3)
+  expect(container.querySelectorAll('aside [role="switch"]')).toHaveLength(6)
+  expect(input()).toBeNull()
+  expect(container.querySelector('.builder-preview-modal [role="combobox"]')).toBeNull()
+  await toggle('Language switcher')
+  expect(update).toHaveBeenCalledWith('form', { enableLanguageSwitcher: true })
+  expect(container.querySelector('.heyform-language-switcher')).toBeTruthy()
+
+  await toggle('Submit button text')
+  expect(update).toHaveBeenCalledWith('form', { enableSubmitButtonText: true })
+  expect(preview()).toContain('Email')
+  await act(async () => {
+    input()!.focus()
+    input()!.value = '  Send feedback  '
+    input()!.dispatchEvent(new Event('input', { bubbles: true }))
+    input()!.blur()
+  })
+  expect(update).toHaveBeenLastCalledWith('form', { submitButtonText: 'Send feedback' })
+  expect(preview()).toContain('Send feedback')
+
+  await toggle('Submit button text')
+  expect(update).toHaveBeenLastCalledWith('form', { enableSubmitButtonText: false })
+  expect(input()).toBeNull()
+  expect(preview()).not.toContain('Send feedback')
+  await toggle('Submit button text')
+  expect(input()!.value).toBe('Send feedback')
+  expect(useFormStore.getState().form?.settings?.languages).toEqual(['en', 'fr'])
+})
+
+test('form settings saves the same general controls as the builder and preserves translation languages', async () => {
   const update = vi.spyOn(FormService, 'update').mockResolvedValue(true)
   await act(async () =>
     root.render(
@@ -218,19 +288,93 @@ test('saving the language switcher setting preserves the languages managed by th
       </MemoryRouter>
     )
   )
-  const section = container.querySelector('#translations')!
-  expect(section.querySelectorAll('[data-name]')).toHaveLength(1)
-  await act(async () => section.querySelector<HTMLButtonElement>('[role="switch"]')!.click())
-  await act(async () =>
-    container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
+  const sections = [
+    'general',
+    'emailNotification',
+    'access',
+    'submissionLimits',
+    'submissionData',
+    'protection'
+  ]
+  expect([...container.querySelectorAll('form > section')].map(section => section.id)).toEqual(
+    sections
   )
+  expect(
+    [...container.querySelectorAll('aside nav a')].map(link => link.getAttribute('href'))
+  ).toEqual(sections.map(section => `#${section}`))
+  const fieldsIn = (section: string) =>
+    [...container.querySelectorAll(`#${section} [data-name]`)].map(field =>
+      field.getAttribute('data-name')
+    )
+  expect(fieldsIn('access')).toEqual(['closeForm', 'enableExpirationDate', 'enableClosedMessage'])
+  expect(fieldsIn('submissionLimits')).toEqual([
+    'enableTimeLimit',
+    'enableIpLimit',
+    'enableQuotaLimit'
+  ])
+  expect(fieldsIn('submissionData')).toEqual([
+    'allowArchive',
+    'displayIpAddress',
+    'generatePseudonymId'
+  ])
+  const generalFields = [
+    'enableProgress',
+    'enableQuestionList',
+    'enableNavigationArrows',
+    'enableAutoAdvance',
+    'enableLanguageSwitcher',
+    'enableSubmitButtonText'
+  ]
+  expect(fieldsIn('general')).toEqual(generalFields)
+  expect(container.querySelector('#enableNavigationArrows')?.getAttribute('aria-checked')).toBe(
+    'true'
+  )
+  const removedFields = ['openLinksInNewTab', 'languages', 'locale']
+  for (const field of removedFields) {
+    expect(container.querySelector(`[data-name="${field}"]`)).toBeNull()
+  }
+  for (const id of [...generalFields, 'allowArchive']) {
+    await act(async () => container.querySelector<HTMLButtonElement>(`#${id}`)!.click())
+  }
+  const input = container.querySelector<HTMLInputElement>('#submitButtonText')!
+  await act(async () => {
+    input.value = 'x'.repeat(41)
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  expect(input.value).toHaveLength(40)
+  await act(async () => {
+    input.value = '  Send feedback  '
+    input.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+  const save = () =>
+    act(async () => container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click())
+  await save()
   const settings = update.mock.calls[0][1]
-  expect(settings.enableLanguageSwitcher).toBe(true)
-  expect(settings).not.toHaveProperty('languages')
-  expect(settings).not.toHaveProperty('locale')
+  expect(settings).toMatchObject({
+    allowArchive: true,
+    enableProgress: true,
+    enableQuestionList: true,
+    enableNavigationArrows: false,
+    enableAutoAdvance: true,
+    enableLanguageSwitcher: true,
+    enableSubmitButtonText: true,
+    submitButtonText: 'Send feedback'
+  })
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('#enableSubmitButtonText')!.click()
+  )
+  expect(container.querySelector('#submitButtonText')).toBeNull()
+  await save()
+  expect(update.mock.calls[1][1]).not.toHaveProperty('submitButtonText')
+  expect(useFormStore.getState().form?.settings).toMatchObject({
+    enableSubmitButtonText: false,
+    submitButtonText: 'Send feedback'
+  })
+  for (const field of removedFields) {
+    expect(settings).not.toHaveProperty(field)
+  }
   expect(useFormStore.getState().form?.settings).toMatchObject({
     locale: 'zh-cn',
-    languages: ['en', 'fr'],
-    defaultLanguage: 'fr'
+    languages: ['en', 'fr']
   })
 })

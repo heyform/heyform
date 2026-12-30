@@ -5,7 +5,7 @@ import Big from 'big.js'
 import clsx from 'clsx'
 import type { FormProps as RCFormProps } from 'rc-field-form'
 import RCForm, { Field, useForm } from 'rc-field-form'
-import { FC, ReactNode, useEffect, useMemo, useState } from 'react'
+import { FC, ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 
 import {
   getEndingRouteFields,
@@ -15,17 +15,27 @@ import {
   useTranslation,
   validateLogicField
 } from '../utils'
-import { applyLogicToFields, resolveEnding, validateFields } from '@heyform-inc/answer-utils'
+import { getLocaleTranslation } from '../utils/language'
+import {
+  FORM_TRANSLATION_ID,
+  applyFormTranslation,
+  applyLogicToFields,
+  getSubmitButtonText,
+  resolveEnding,
+  validateFields
+} from '@heyform-inc/answer-utils'
 import { clone, helper } from '@heyform-inc/utils'
 
 import { Submit } from '../components'
-import { removeStorage, useStore } from '../store'
+import { removeStorage, startSubmission, useStore } from '../store'
 
 interface FormProps extends RCFormProps {
   field: FormField
   autoSubmit?: boolean
   isSubmitShow?: boolean
   hideSubmitIfErrorOccurred?: boolean
+  // Whether a change answers the question and moves on; every change does unless this says no
+  shouldAutoSubmit?: (changes: any, values: any) => boolean
   getValues?: (values: any) => any
   children?: ReactNode
 }
@@ -38,8 +48,10 @@ export const Form: FC<FormProps> = ({
   isSubmitShow: rawSubmitShow = true,
   validateTrigger: trigger,
   hideSubmitIfErrorOccurred = false,
+  shouldAutoSubmit,
   getValues,
   children,
+  onValuesChange,
   ...restProps
 }) => {
   const [form] = useForm<any>()
@@ -47,6 +59,33 @@ export const Form: FC<FormProps> = ({
   const { state, dispatch } = useStore()
   const [loading, setLoading] = useState(false)
   const [submitError, setSubmitError] = useState<string>()
+  const autoSubmitTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
+  // A question sliding out after the respondent moved on still hears its choice shortcuts, so
+  // only the question on screen moves the form on
+  const isActive = state.fields[state.scrollIndex!]?.id === field.id
+  const isActiveRef = useRef(isActive)
+  isActiveRef.current = isActive
+
+  useEffect(() => {
+    const submission = state.submissionRef?.current
+    if (!submission || (!state.settings?.enableTimeLimit && !state.preview) || !isActive) return
+
+    submission.getActiveAnswer = () => {
+      const values = form.getFieldsValue()
+      return { [field.id]: getValues ? getValues(values) : values }
+    }
+    return () => {
+      delete submission.getActiveAnswer
+    }
+  }, [
+    state.submissionRef,
+    state.settings?.enableTimeLimit,
+    state.preview,
+    isActive,
+    field.id,
+    form,
+    getValues
+  ])
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),
@@ -58,6 +97,16 @@ export const Form: FC<FormProps> = ({
     () => state.scrollIndex! >= state.fields.length - 1,
     [state.fields.length, state.scrollIndex]
   )
+
+  // The form's own label for the button that submits it, in the respondent's language
+  const submitText = useMemo(() => {
+    const settings = applyFormTranslation(
+      state.settings,
+      getLocaleTranslation(state, state.locale)?.[FORM_TRANSLATION_ID]
+    )
+
+    return getSubmitButtonText(settings) || t('Submit')
+  }, [state.settings, state.translations, state.locale, t])
 
   const initialValues = getValues ? getValues(restProps.initialValues) : restProps.initialValues
   const isSubmitShow = useMemo(
@@ -76,11 +125,9 @@ export const Form: FC<FormProps> = ({
     return !field.validations?.required && field.kind !== 'statement' && field.kind !== 'group'
   }, [])
 
-  async function handleFinish(formValue: any) {
-    const value = getValues ? getValues(formValue) : formValue
-    const values = { ...state.values, [field.id]: value }
-    // Dispatch updates the store on the next render. Resolve the route from this
-    // answer now so opening or closing a branch cannot use the previous route.
+  // Dispatch updates the store on the next render. Resolve the route from this
+  // answer now so opening or closing a branch cannot use the previous route.
+  function resolveRoute(values: any) {
     const { fields: routeFields } = applyLogicToFields(
       clone([...state.allFields, ...state.thankYouFields].filter(Boolean) as FormField[]),
       state.logics,
@@ -88,7 +135,17 @@ export const Form: FC<FormProps> = ({
       values
     )
     const routeIndex = routeFields.findIndex(f => f.id === field.id)
-    const isLastField = routeIndex >= routeFields.length - 1
+
+    return { routeFields, routeIndex, isLastField: routeIndex >= routeFields.length - 1 }
+  }
+
+  async function handleFinish(formValue: any) {
+    // Submitting by hand replaces a submit still waiting from the last change
+    clearTimeout(autoSubmitTimer.current)
+
+    const value = getValues ? getValues(formValue) : formValue
+    const values = { ...state.values, [field.id]: value }
+    const { routeFields, routeIndex, isLastField } = resolveRoute(values)
 
     if (helper.isValid(value) || Object.prototype.hasOwnProperty.call(state.values, field.id)) {
       dispatch({
@@ -105,7 +162,7 @@ export const Form: FC<FormProps> = ({
     const isPartialSubmission = state.isScrollNextDisabled && !isTouched
 
     if (isLastField || isPartialSubmission) {
-      if (loading) {
+      if (loading || !startSubmission(state)) {
         return
       }
 
@@ -189,6 +246,7 @@ export const Form: FC<FormProps> = ({
         // Clear storage cache
         removeStorage(state.formId)
       } catch (err: any) {
+        if (state.submissionRef) state.submissionRef.current.locked = false
         console.error(err, err?.response)
         setLoading(false)
 
@@ -230,12 +288,21 @@ export const Form: FC<FormProps> = ({
   }
 
   function handleValuesChange(changes: any, values: any) {
-    restProps.onValuesChange?.(changes, values)
+    onValuesChange?.(changes, values)
 
-    if (autoSubmit) {
-      if (isLastBlock) {
-        const value = getValues ? getValues(changes) : changes
+    // A newer change replaces a submit still waiting from an earlier one, so a respondent who
+    // changes their answer quickly moves on by one question
+    clearTimeout(autoSubmitTimer.current)
 
+    if (
+      autoSubmit &&
+      isActiveRef.current &&
+      (!shouldAutoSubmit || shouldAutoSubmit(changes, values))
+    ) {
+      const value = getValues ? getValues(changes) : changes
+
+      // An answer that ends the form, by position or by a jump to an ending, waits for Submit
+      if (isLastBlock || resolveRoute({ ...state.values, [field.id]: value }).isLastField) {
         if (helper.isValid(value)) {
           dispatch({
             type: 'setValues',
@@ -247,7 +314,11 @@ export const Form: FC<FormProps> = ({
           })
         }
       } else {
-        setTimeout(() => form.submit(), 500)
+        autoSubmitTimer.current = setTimeout(() => {
+          if (isActiveRef.current) {
+            form.submit()
+          }
+        }, 500)
       }
 
       return
@@ -269,6 +340,8 @@ export const Form: FC<FormProps> = ({
       }
     })
   }
+
+  useEffect(() => () => clearTimeout(autoSubmitTimer.current), [])
 
   function handleSkip() {
     dispatch({ type: 'scrollNext' })
@@ -323,7 +396,7 @@ export const Form: FC<FormProps> = ({
             </div>
           )}
           <Field shouldUpdate={true}>
-            <Submit text={t('Submit')} loading={loading} />
+            <Submit text={submitText} loading={loading} />
           </Field>
         </>
       ) : (

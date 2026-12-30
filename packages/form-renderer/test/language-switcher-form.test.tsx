@@ -65,6 +65,88 @@ async function pick(locale: string) {
   )
 }
 
+test('German variants switch placeholders and translated content without rewriting authored text', async () => {
+  const onLocaleChange = vi.fn()
+  const form = {
+    id: 'german-variants',
+    fields: [{ ...question(true), title: ['Wie lautet Ihr Name?'] }],
+    settings: { ...settings, locale: 'de', languages: ['de-x-informal'] },
+    translations: { 'de-x-informal': { name: { title: ['Wie lautet dein Name?'] } } }
+  }
+  await mount(form.fields, { form, locale: 'de', onLocaleChange })
+  expect(container.textContent).toContain('Wie lautet Ihr Name?')
+  expect(container.querySelector('input')?.placeholder).toBe('Ihre Antwort gehört hierhin')
+  await pick('de-x-informal')
+  expect(container.textContent).toContain('Wie lautet dein Name?')
+  expect(container.querySelector('input')?.placeholder).toBe('Deine Antwort gehört hierhin')
+  expect(onLocaleChange).toHaveBeenLastCalledWith('de-x-informal')
+  await act(async () =>
+    container.querySelector<HTMLButtonElement>('button[type="submit"]')!.click()
+  )
+  expect(container.querySelector('.heyform-validation-error')?.textContent).toBe(
+    'Dieses Feld ist erforderlich'
+  )
+  await pick('de')
+  expect(container.textContent).toContain('Wie lautet Ihr Name?')
+  expect(container.querySelector('input')?.placeholder).toBe('Ihre Antwort gehört hierhin')
+  expect(onLocaleChange).toHaveBeenLastCalledWith('de')
+})
+
+test('an informal renderer leaves untranslated user-written questions untouched', async () => {
+  await mount([question(false)], {
+    locale: 'de-x-informal',
+    form: {
+      id: 'authored-german',
+      fields: [{ ...question(false), title: ['Ihre eigene Frage'] }],
+      settings: { locale: 'de-x-informal' }
+    }
+  })
+  expect(container.textContent).toContain('Ihre eigene Frage')
+  expect(container.querySelector('input')?.placeholder).toBe('Deine Antwort gehört hierhin')
+})
+
+test.each(['de', 'de-x-informal'])('a closed %s form keeps its German locale', async locale => {
+  await mount([], {
+    locale,
+    form: { id: 'closed-german', fields: [], settings: { locale, active: false } }
+  })
+  expect(container.textContent).toContain('Formular nicht verfügbar')
+  expect(container.querySelector('.heyform-root')?.getAttribute('lang')).toBe(locale)
+  expect(container.textContent).toContain(
+    'Das Formular kann jetzt keine neuen Einreichungen mehr empfangen.'
+  )
+})
+
+test('informal German payments use German for Stripe and informal wording for HeyForm', async () => {
+  const elements = vi.fn(() => ({
+    getElement: () => undefined,
+    create: () => ({ mount: vi.fn(), on: vi.fn() })
+  }))
+  const stripe = vi.fn(() => ({ elements, confirmCardPayment: vi.fn() }))
+  Object.assign(window, { Stripe: stripe })
+  try {
+    const fields = [
+      {
+        id: 'payment',
+        kind: FieldKindEnum.PAYMENT,
+        title: ['Bezahlung'],
+        properties: { currency: 'EUR', price: { type: 'number' as const, value: 10 } }
+      }
+    ]
+    await mount(fields, {
+      locale: 'de-x-informal',
+      stripeApiKey: 'pk_test_example',
+      stripeAccountId: 'acct_example',
+      form: { id: 'informal-payment', fields, settings: { locale: 'de-x-informal' } }
+    })
+    expect(elements).toHaveBeenCalledWith({ locale: 'de' })
+    expect(container.textContent).toContain('Deine Kreditkarte wird belastet')
+    expect(container.querySelector('.heyform-root')?.getAttribute('lang')).toBe('de-x-informal')
+  } finally {
+    delete (window as any).Stripe
+  }
+})
+
 test('the language menu sits on the left of the footer, not in the header', async () => {
   await mount([question(false)])
 

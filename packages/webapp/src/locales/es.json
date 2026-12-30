@@ -1,8 +1,20 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "Ruso"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "Sueco"
+    },
     "de": {
-      "original": "Deutsch",
-      "translated": "Alemán"
+      "original": "Deutsch (Sie)",
+      "translated": "Alemán (formal)"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "Alemán (informal)"
     },
     "en": {
       "original": "English",
@@ -59,6 +71,10 @@
     "en-gb": {
       "original": "English (UK)",
       "translated": "Inglés (Reino Unido)"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "Árabe"
     }
   },
   "timezones": {
@@ -97,7 +113,7 @@
     "easterisland": "Isla de Pascua",
     "galapagos": "Galápagos",
     "chihuahua": "Chihuahua",
-    "mazatlan": "Mazatlan",
+    "mazatlan": "Mazatlán",
     "boise": "Boise",
     "cambridgebay": "Cambridge Bay",
     "denver": "Denver",
@@ -107,24 +123,24 @@
     "yellowknife": "Yellowknife",
     "eirunepe": "Eirunepe",
     "riobranco": "Rio Branco",
-    "bahiabanderas": "Bahia Banderas",
-    "beulahnorthdakota": "Beulah, North Dakota",
-    "centernorthdakota": "Center, North Dakota",
+    "bahiabanderas": "Bahía de Banderas",
+    "beulahnorthdakota": "Beulah, Dakota del Norte",
+    "centernorthdakota": "Center, Dakota del Norte",
     "chicago": "Chicago",
     "knoxindiana": "Knox, Indiana",
     "matamoros": "Matamoros",
     "menominee": "Menominee",
-    "merida": "Merida",
+    "merida": "Mérida",
     "mexicocity": "Ciudad de México",
     "monterrey": "Monterrey",
-    "newsalemnorthdakota": "New Salem, North Dakota",
+    "newsalemnorthdakota": "New Salem, Dakota del Norte",
     "rainyriver": "Rainy River",
     "rankininlet": "Rankin Inlet",
     "resolute": "Resolute",
     "tellcityindiana": "Tell City, Indiana",
     "winnipeg": "Winnipeg",
     "colombia": "Colombia",
-    "cancun": "Cancun",
+    "cancun": "Cancún",
     "jamaica": "Jamaica",
     "panama": "Panamá",
     "ecuador": "Ecuador",
@@ -152,7 +168,7 @@
     "nipigon": "Nipigon",
     "pangnirtung": "Pangnirtung",
     "petersburgindiana": "Petersburg, Indiana",
-    "portauprince": "Port-au-Prince",
+    "portauprince": "Puerto Príncipe",
     "thunderbay": "Thunder Bay",
     "toronto": "Toronto",
     "vevayindiana": "Vevay, Indiana",
@@ -163,15 +179,15 @@
     "venezuela": "Venezuela",
     "buenosaires": "Buenos Aires",
     "catamarca": "Catamarca",
-    "cordoba": "Cordoba",
+    "cordoba": "Córdoba",
     "jujuy": "Jujuy",
     "larioja": "La Rioja",
     "mendoza": "Mendoza",
-    "riogallegos": "Rio Gallegos",
+    "riogallegos": "Río Gallegos",
     "salta": "Salta",
     "sanjuan": "San Juan",
     "sanluis": "San Luis",
-    "tucuman": "Tucuman",
+    "tucuman": "Tucumán",
     "ushuaia": "Ushuaia",
     "bermuda": "Bermuda",
     "glacebay": "Glace Bay",
@@ -194,10 +210,10 @@
     "rothera": "Rothera",
     "suriname": "Suriname",
     "uruguay": "Uruguay",
-    "newfoundland": "Newfoundland",
+    "newfoundland": "Terranova",
     "fernandodenoronha": "Fernando de Noronha",
     "southgeorgia": "Georgia del Sur",
-    "stpierremiquelon": "St Pierre & Miquelon",
+    "stpierremiquelon": "San Pedro y Miquelón",
     "westgreenland": "Groenlandia occidental",
     "capeverde": "Cabo Verde",
     "azores": "Azores",
@@ -210,15 +226,15 @@
     "monrovia": "Monrovia",
     "reykjavik": "Reykjavik",
     "sãotomé": "São Tomé",
-    "algiers": "Algiers",
-    "tunis": "Tunis",
+    "algiers": "Argel",
+    "tunis": "Túnez",
     "ireland": "Irlanda",
     "morocco": "Marruecos",
     "unitedkingdom": "Reino Unido",
     "lagos": "Lagos",
     "ndjamena": "Ndjamena",
     "canary": "Canarias",
-    "faroe": "Faroe",
+    "faroe": "Islas Feroe",
     "lisbon": "Lisboa",
     "madeira": "Madeira",
     "westernsahara": "Sáhara Occidental",
@@ -226,50 +242,50 @@
     "khartoum": "Khartoum",
     "maputo": "Maputo",
     "windhoek": "Windhoek",
-    "amsterdam": "Amsterdam",
+    "amsterdam": "Ámsterdam",
     "andorra": "Andorra",
-    "belgrade": "Belgrade",
-    "berlin": "Berlin",
+    "belgrade": "Belgrado",
+    "berlin": "Berlín",
     "brussels": "Bruselas",
     "budapest": "Budapest",
     "ceuta": "Ceuta",
     "copenhagen": "Copenhague",
     "gibraltar": "Gibraltar",
-    "luxembourg": "Luxembourg",
+    "luxembourg": "Luxemburgo",
     "madrid": "Madrid",
     "malta": "Malta",
-    "monaco": "Monaco",
+    "monaco": "Mónaco",
     "oslo": "Oslo",
-    "paris": "Paris",
+    "paris": "París",
     "prague": "Praga",
     "rome": "Roma",
     "stockholm": "Estocolmo",
-    "tirane": "Tirane",
+    "tirane": "Tirana",
     "vienna": "Viena",
     "warsaw": "Varsovia",
     "zurich": "Zúrich",
     "cairo": "El Cairo",
     "kaliningrad": "Kaliningrad",
-    "tripoli": "Tripoli",
+    "tripoli": "Trípoli",
     "southafrica": "Sudáfrica",
     "troll": "Troll",
-    "baghdad": "Baghdad",
+    "baghdad": "Bagdad",
     "qatar": "Catar",
-    "riyadh": "Riyadh",
+    "riyadh": "Riad",
     "eastAfrica": "África oriental",
-    "amman": "Amman",
+    "amman": "Amán",
     "athens": "Atenas",
     "beirut": "Beirut",
-    "bucharest": "Bucharest",
+    "bucharest": "Bucarest",
     "chisinau": "Chisinau",
-    "damascus": "Damascus",
+    "damascus": "Damasco",
     "gaza": "Gaza",
-    "hebron": "Hebron",
+    "hebron": "Hebrón",
     "helsinki": "Helsinki",
     "kiev": "Kiev",
     "nicosia": "Nicosia",
     "riga": "Riga",
-    "sofia": "Sofia",
+    "sofia": "Sofía",
     "tallinn": "Tallinn",
     "uzhhorod": "Uzhhorod",
     "vilnius": "Vilnius",
@@ -284,24 +300,24 @@
     "volgograd": "Volgograd",
     "armenia": "Armenia",
     "astrakhan": "Astrakhan",
-    "azerbaijan": "Azerbaijan",
+    "azerbaijan": "Azerbaiyán",
     "georgia": "Georgia",
-    "gulf": "Gulf",
-    "mauritius": "Mauritius",
+    "gulf": "Golfo",
+    "mauritius": "Mauricio",
     "réunion": "Réunion",
     "samara": "Samara",
     "saratov": "Saratov",
     "seychelles": "Seychelles",
     "ulyanovsk": "Ulyanovsk",
-    "afghanistan": "Afghanistan",
+    "afghanistan": "Afganistán",
     "iran": "Irán",
-    "frenchSouthernAntarctic": "French Southern & Antarctic",
-    "maldives": "Maldives",
+    "frenchSouthernAntarctic": "Tierras Australes y Antárticas Francesas",
+    "maldives": "Maldivas",
     "mawson": "Mawson",
-    "pakistan": "Pakistan",
-    "tajikistan": "Tajikistan",
-    "turkmenistan": "Turkmenistan",
-    "samarkand": "Samarkand",
+    "pakistan": "Pakistán",
+    "tajikistan": "Tayikistán",
+    "turkmenistan": "Turkmenistán",
+    "samarkand": "Samarcanda",
     "tashkent": "Tashkent",
     "aktau": "Aktau",
     "aqtobe": "Aqtobe",
@@ -313,45 +329,45 @@
     "kolkata": "Kolkata",
     "nepal": "Nepal",
     "bangladesh": "Bangladesh",
-    "bhutan": "Bhutan",
+    "bhutan": "Bután",
     "almaty": "Almaty",
     "kostanay": "Kostanay",
     "indianOcean": "Océano Índico",
-    "kyrgyzstan": "Kyrgyzstan",
+    "kyrgyzstan": "Kirguistán",
     "omsk": "Omsk",
     "urumqi": "Urumqi",
     "vostok": "Vostok",
-    "cocosIslands": "Cocos Islands",
+    "cocosIslands": "Islas Cocos",
     "myanmar": "Myanmar",
     "barnaul": "Barnaul",
-    "christmasIsland": "Christmas Island",
+    "christmasIsland": "Isla de Navidad",
     "davis": "Davis",
     "hovd": "Hovd",
     "bangkok": "Bangkok",
-    "hoChiMinhCity": "Ho Chi Minh City",
+    "hoChiMinhCity": "Ciudad Ho Chi Minh",
     "krasnoyarsk": "Krasnoyarsk",
     "novokuznetsk": "Novokuznetsk",
     "novosibirsk": "Novosibirsk",
     "tomsk": "Tomsk",
     "jakarta": "Jakarta",
     "pontianak": "Pontianak",
-    "australianWestern": "Australian Western",
-    "bruneiDarussalam": "Brunei Darussalam",
-    "centralIndonesia": "Central Indonesia",
+    "australianWestern": "Australia Occidental",
+    "bruneiDarussalam": "Brunéi Darussalam",
+    "centralIndonesia": "Indonesia central",
     "macao": "Macao",
-    "shanghai": "Shanghai",
+    "shanghai": "Shanghái",
     "hongKong": "Hong Kong",
     "irkutsk": "Irkutsk",
     "kualaLumpur": "Kuala Lumpur",
     "kuching": "Kuching",
-    "philippine": "Philippine",
+    "philippine": "Filipinas",
     "singapore": "Singapur",
-    "taipei": "Taipei",
+    "taipei": "Taipéi",
     "choibalsan": "Choibalsan",
     "ulaanbaatar": "Ulaanbaatar",
-    "australianCentralWestern": "Australian Central Western",
-    "eastTimor": "East Timor",
-    "easternIndonesia": "Eastern Indonesia",
+    "australianCentralWestern": "Centro-oeste de Australia",
+    "eastTimor": "Timor Oriental",
+    "easternIndonesia": "Indonesia oriental",
     "japan": "Japón",
     "pyongyang": "Pyongyang",
     "seoul": "Seúl",
@@ -359,7 +375,7 @@
     "chita": "Chita",
     "khandyga": "Khandyga",
     "yakutsk": "Yakutsk",
-    "australianCentral": "Australian Central",
+    "australianCentral": "Australia central",
     "adelaide": "Adelaide",
     "brokenHill": "Broken Hill",
     "brisbane": "Brisbane",
@@ -378,32 +394,33 @@
     "casey": "Casey",
     "kosrae": "Kosrae",
     "magadan": "Magadan",
-    "newCaledonia": "New Caledonia",
-    "norfolkIsland": "Norfolk Island",
+    "newCaledonia": "Nueva Caledonia",
+    "norfolkIsland": "Isla Norfolk",
     "ponape": "Ponape",
-    "sakhalin": "Sakhalin",
-    "solomonIslands": "Solomon Islands",
+    "sakhalin": "Sajalín",
+    "solomonIslands": "Islas Salomón",
     "srednekolymsk": "Srednekolymsk",
     "vanuatu": "Vanuatu",
     "anadyr": "Anadyr",
-    "fiji": "Fiji",
-    "gilbertIslands": "Gilbert Islands",
+    "fiji": "Fiyi",
+    "gilbertIslands": "Islas Gilbert",
     "kwajalein": "Kwajalein",
     "majuro": "Majuro",
     "nauru": "Nauru",
     "newZealand": "Nueva Zelanda",
     "petropavlovskKamchatski": "Petropavlovsk-Kamchatski",
     "tuvalu": "Tuvalu",
-    "wakeIsland": "Wake Island",
-    "wallisFutuna": "Wallis & Futuna",
+    "wakeIsland": "Isla Wake",
+    "wallisFutuna": "Wallis y Futuna",
     "chatham": "Chatham",
     "apia": "Apia",
-    "phoenixIslands": "Phoenix Islands",
+    "phoenixIslands": "Islas Fénix",
     "tokelau": "Tokelau",
     "tonga": "Tonga",
-    "lineIsLands": "Line Islands"
+    "lineIsLands": "Islas de la Línea"
   },
   "components": {
+    "breadcrumb": "Ruta de navegación",
     "add": "Añadir",
     "apply": "Aplicar",
     "cancel": "Cancelar",
@@ -449,7 +466,8 @@
       "uploading": "Subiendo..."
     },
     "password": {
-      "invalid": "La contraseña debe tener al menos 8 caracteres, y al menos 1 mayúscula, 1 minúscula y 1 número."
+      "invalid": "La contraseña debe tener al menos 8 caracteres, y al menos 1 mayúscula, 1 minúscula y 1 número.",
+      "show": "Mostrar contraseña"
     },
     "imagePicker": {
       "image": "Imagen",
@@ -486,7 +504,9 @@
       "required": "La contraseña no puede estar vacía",
       "maxLength": "La contraseña debe tener menos de 100 caracteres."
     },
-    "forgotPassword": "¿Olvidaste tu contraseña?"
+    "forgotPassword": "¿Olvidaste tu contraseña?",
+    "socialLoginFailed": "No pudimos iniciar tu sesión. Inténtalo de nuevo o usa otro método de inicio de sesión.",
+    "socialLoginPasswordAccount": "Este correo ya tiene una cuenta con contraseña. Inicia sesión con la contraseña o <a>restablécela</a> si no la conoces."
   },
   "signUp": {
     "title": "Crear una cuenta",
@@ -550,7 +570,20 @@
       "title": "Apariencia",
       "system": "Preferencia del sistema",
       "light": "Claro",
-      "dark": "Oscuro"
+      "dark": "Oscuro",
+      "description": "Personaliza la apariencia de HeyForm en este dispositivo.",
+      "systemShort": "Sistema",
+      "colorMode": "Modo de color",
+      "colorModeDescription": "Seguir al sistema o elegir el modo claro u oscuro",
+      "theme": "Tema",
+      "themes": {
+        "plain": "Simple",
+        "mist": "Niebla",
+        "meadow": "Pradera",
+        "peach": "Melocotón",
+        "lavender": "Lavanda"
+      },
+      "languageDescription": "Elige el idioma usado en todo HeyForm"
     },
     "sidebar": {
       "workspaces": "Espacios de trabajo",
@@ -566,7 +599,12 @@
       "gettingStarted": "Primeros pasos",
       "help": "Centro de ayuda",
       "template": "Plantillas",
-      "whatsNew": "Novedades"
+      "whatsNew": "Novedades",
+      "sendFeedback": "Enviar comentarios",
+      "logoutConfirm": {
+        "headline": "¿Cerrar sesión?",
+        "description": "Tendrás que iniciar sesión de nuevo para acceder a tus espacios de trabajo."
+      }
     },
     "creation": {
       "title": "Crear espacio de trabajo",
@@ -611,6 +649,156 @@
       "emptyState": "No se encontraron resultados."
     }
   },
+  "aiErrors": {
+    "unknownProvider": "Proveedor de IA desconocido",
+    "unreadableKey": "No se puede leer la clave guardada del proveedor de IA. Vuelve a introducirla.",
+    "invalidBaseUrl": "Introduce una URL base válida",
+    "chooseModel": "Primero elige un modelo de IA en la configuración del espacio de trabajo",
+    "modelUnavailable": "Este modelo ya no está disponible. Elige otro.",
+    "noUsableModels": "Esta clave no da acceso a ningún modelo compatible con HeyForm",
+    "connectProvider": "Primero conecta este proveedor de IA",
+    "noModelList": "Esta dirección no ofrece una lista de modelos",
+    "providerUnavailable": "No se puede contactar con este proveedor en este momento",
+    "chatNotFound": "No se encontró el chat",
+    "noReply": "No hay ninguna respuesta que volver a generar",
+    "replyChanged": "Esta respuesta ya realizó cambios, por lo que no se puede volver a generar",
+    "invalidApprovals": "Aprobaciones no válidas",
+    "noPendingChange": "No hay cambios pendientes de aprobación",
+    "chatFull": "Este chat está lleno. Inicia uno nuevo.",
+    "tooLong": "Esto es más de lo que el modelo puede leer de una vez. Inicia un chat nuevo o elige un modelo que pueda leer más.",
+    "projectNotFound": "No se encontró el proyecto",
+    "providerStatus": "El proveedor respondió con el código de estado {{status}}",
+    "messageLength": "Los mensajes deben tener entre 1 y {{max}} caracteres",
+    "modelFailed": "El modelo no funcionó: {{reason}}",
+    "modelError": "{{model}} devolvió un error: {{reason}}",
+    "retryModel": "{{model}} devolvió un error. Vuelve a intentarlo o elige otro modelo.",
+    "settingsForbidden": "No tienes permiso para cambiar la configuración del espacio de trabajo",
+    "toolsUnsupported": "Este modelo no admite llamadas a herramientas",
+    "outcomeUnknown": "Se desconoce el resultado. No repitas este cambio.",
+    "replyLimit": "Esta respuesta alcanzó su límite. Envía un mensaje nuevo para continuar.",
+    "alreadyAttempted": "Ya se intentó realizar este cambio",
+    "additionLimit": "Se alcanzó el límite de 10 elementos nuevos por respuesta. No añadas más elementos.",
+    "questionNotFound": "No se encontró la pregunta",
+    "reenterKey": "Vuelve a introducir la clave de API para la nueva dirección"
+  },
+  "agent": {
+    "title": "Agente",
+    "newChat": "Nuevo chat",
+    "chats": "Chats",
+    "search": "Buscar chats",
+    "noChats": "Tus chats aparecen aquí. Solo tú puedes verlos.",
+    "menuTip": "Opciones del chat",
+    "today": "Hoy",
+    "yesterday": "Ayer",
+    "previous7Days": "Últimos 7 días",
+    "older": "Anteriores",
+    "headline": "¿Qué te gustaría saber?",
+    "placeholder": "Escribe al agente…",
+    "stop": "Detener",
+    "notice": "Tus mensajes y los datos que consulta el agente se envían al proveedor del modelo que elijas. El agente puede cometer errores.",
+    "model": "Modelo",
+    "manageModels": "Gestionar modelos",
+    "thinkingLevel": "Razonamiento",
+    "efforts": {
+      "auto": "Automático",
+      "low": "Bajo",
+      "medium": "Medio",
+      "high": "Alto",
+      "xhigh": "Muy alto",
+      "max": "Máximo"
+    },
+    "noModel": {
+      "headline": "El agente necesita un modelo de IA",
+      "owner": "Conecta un proveedor de IA con tu propia clave y elige un modelo en los ajustes del espacio de trabajo.",
+      "member": "Pide al propietario de este espacio de trabajo que elija uno en los ajustes."
+    },
+    "working": "Trabajando…",
+    "workedFor": "Trabajó durante {{duration}}",
+    "thinking": "Pensando…",
+    "thoughtFor": "Pensó durante {{duration}}",
+    "steps": "Pasos",
+    "approval": "Cambios por aprobar",
+    "approve": "Aprobar",
+    "approveAll": "Aprobar todo",
+    "decline": "Rechazar",
+    "declined": "Rechazado",
+    "changes": {
+      "added": "Añadido",
+      "edited": "Editado",
+      "removed": "Eliminado"
+    },
+    "suggestions": {
+      "submissions": "¿Qué formularios recibieron más respuestas este mes?",
+      "feedback": "Resume lo que escribió la gente en los últimas respuestas",
+      "completion": "¿Qué formularios abandona la gente sin terminar?"
+    },
+    "builder": {
+      "notSaved": "Tus últimos cambios aún no se han guardado. Inténtalo de nuevo en un momento.",
+      "headline": "¿Qué te gustaría cambiar?",
+      "suggestions": {
+        "questions": "Añade preguntas para el nombre y el correo electrónico",
+        "logic": "Omite las preguntas que no correspondan a cada persona",
+        "theme": "Dale al formulario un tema oscuro y sereno"
+      },
+      "changed": "Formulario modificado",
+      "undone": "Cambios deshechos",
+      "undo": "Deshacer",
+      "redo": "Rehacer"
+    },
+    "rename": {
+      "headline": "Renombrar chat",
+      "label": "Nombre del chat",
+      "required": "El nombre del chat es obligatorio"
+    },
+    "delete": {
+      "headline": "Eliminar chat",
+      "description": "«{{title}}» se eliminará de forma permanente."
+    },
+    "tools": {
+      "get_current_user": "Consultar tu cuenta",
+      "get_user": "Consultar un miembro",
+      "get_workspace": "Consultar el espacio de trabajo",
+      "rename_workspace": "Renombrar el espacio de trabajo",
+      "list_projects": "Listar proyectos",
+      "create_project": "Crear un proyecto",
+      "rename_project": "Renombrar un proyecto",
+      "list_members": "Listar miembros",
+      "invite_members": "Invitar a personas",
+      "remove_member": "Eliminar a un miembro",
+      "list_forms": "Listar formularios",
+      "get_form": "Leer un formulario",
+      "create_form": "Crear un formulario",
+      "rename_form": "Renombrar un formulario",
+      "duplicate_form": "Duplicar un formulario",
+      "move_form": "Mover un formulario",
+      "update_form_drafts": "Editar preguntas",
+      "publish_form": "Publicar un formulario",
+      "unpublish_form": "Anular la publicación de un formulario",
+      "set_form_availability": "Abrir o cerrar un formulario",
+      "update_form_settings": "Cambiar la configuración del formulario",
+      "update_form_theme": "Cambiar el tema de un formulario",
+      "update_form_hidden_fields": "Cambiar los campos ocultos",
+      "update_form_variables": "Cambiar las variables",
+      "trash_form": "Mover un formulario a la papelera",
+      "restore_form": "Restaurar un formulario",
+      "get_form_analytics": "Leer las analíticas del formulario",
+      "get_form_report": "Leer el informe de un formulario",
+      "list_submissions": "Revisar las respuestas",
+      "get_submission": "Leer una respuesta",
+      "update_submission_category": "Mover una respuesta",
+      "update_submission_answer": "Editar una respuesta",
+      "read_form": "Leer el formulario",
+      "add_questions": "Añadir preguntas",
+      "update_questions": "Cambiar preguntas",
+      "move_questions": "Mover preguntas",
+      "delete_questions": "Eliminar preguntas",
+      "set_logic": "Cambiar la lógica",
+      "update_variables": "Cambiar variables",
+      "update_hidden_fields": "Cambiar campos ocultos",
+      "update_theme": "Cambiar el tema",
+      "update_display_settings": "Cambiar ajustes de visualización"
+    }
+  },
   "members": {
     "title": "Miembros",
     "name": "Nombre",
@@ -625,6 +813,16 @@
       "headline": "¿Seguro que quieres quitar a {{name}} de este espacio de trabajo?",
       "subHeadline": "Una vez que confirmes, el miembro ya no tendrá acceso a los datos de este espacio de trabajo.",
       "confirm": "Quitar"
+    },
+    "grantOwner": {
+      "title": "Nombrar propietario",
+      "headline": "¿Nombrar a {{name}} propietario del espacio de trabajo?",
+      "subHeadline": "Tendrá acceso completo al espacio de trabajo, incluidos todos los proyectos y la configuración de propiedad."
+    },
+    "revokeOwner": {
+      "title": "Revocar la propiedad",
+      "headline": "¿Revocar los permisos de propietario de {{name}}?",
+      "subHeadline": "Seguirá siendo miembro del espacio de trabajo y conservará el acceso a los proyectos que se le haya concedido directamente."
     },
     "transfer": {
       "title": "Transferir propiedad",
@@ -645,6 +843,7 @@
       "addMore": "Añadir más",
       "required": "El correo electrónico no puede estar vacío",
       "sentSuccess_one": "{{count}} invitación enviada",
+      "sentSuccess_many": "{{count}} invitaciones enviadas",
       "sentSuccess_other": "{{count}} invitaciones enviadas",
       "sentSuccessMessage": "Se ha notificado por correo electrónico a los miembros invitados para que se registren en HeyForm"
     }
@@ -678,6 +877,80 @@
         "input": "Tu respuesta va aquí",
         "next": "Siguiente"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "Traducciones usa la clave de OpenAI del servidor (OPENAI_API_KEY) hasta que elijas aquí un modelo para esta función. Conecta un proveedor y elige un modelo para usar la configuración del espacio de trabajo.",
+      "server": "Servidor",
+      "keepKey": "Deja el campo vacío para conservar la clave actual",
+      "removeKey": "Eliminar la clave",
+      "title": "Agente de IA",
+      "description": "Conecta un proveedor de IA con tu propia clave y elige el modelo para las funciones de IA de este espacio de trabajo. El proveedor recibe el contenido con el que trabajan esas funciones.",
+      "defaultModels": "Modelos predeterminados",
+      "defaultModelsDescription": "Elige el modelo que usa cada función de IA. Una función sin modelo permanece desactivada.",
+      "chooseModels": "Elegir modelos",
+      "done": "Listo",
+      "default": "Predeterminado",
+      "features": {
+        "agent": {
+          "title": "Agente",
+          "description": "Responde preguntas sobre tus formularios y resultados, y hace cambios por ti"
+        },
+        "translations": {
+          "title": "Traducciones",
+          "description": "Traduce formularios a otros idiomas"
+        }
+      },
+      "noProvider": "Primero conecta un proveedor para activar las funciones de IA.",
+      "providers": "Proveedores",
+      "addProvider": "Añadir proveedor",
+      "provider": "Proveedor",
+      "noProviders": "Aún no hay proveedores",
+      "noModels": "Este proveedor no ha indicado ningún modelo.",
+      "favorites": "Favoritos",
+      "noFavorites": "Aún no hay favoritos. Marca la estrella de un modelo para añadirlo aquí.",
+      "favorite": "Añadir {{model}} a favoritos",
+      "unfavorite": "Quitar {{model}} de favoritos",
+      "show": "Mostrar modelos",
+      "edit": "Editar",
+      "disableAll": "Desactivar todos",
+      "enableAll": "Activar todos",
+      "refresh": "Actualizar",
+      "moveUp": "Subir {{model}}",
+      "moveDown": "Bajar {{model}}",
+      "choose": "Elegir modelo",
+      "search": "Buscar modelos",
+      "noResults": "No se encontraron modelos",
+      "trying": "Probando el modelo…",
+      "connect": "Conectar",
+      "remove": "Quitar",
+      "options": "Opciones de {{provider}}",
+      "removeHeadline": "¿Quitar {{provider}}?",
+      "removeDescription": "HeyForm eliminará su clave. Las funciones que usan uno de sus modelos quedarán desactivadas hasta que elijas otro.",
+      "custom": "Otro (compatible con OpenAI)",
+      "connectHeadline": "Conectar {{provider}}",
+      "keyNotice": "La clave se guarda cifrada y no se vuelve a mostrar.",
+      "apiKey": "Clave de API",
+      "apiKeyRequired": "Introduce una clave de API",
+      "apiKeyOptional": "Déjalo vacío si el servidor no la necesita.",
+      "getKey": "Obtener una clave de {{provider}}",
+      "baseUrl": "URL base",
+      "baseUrlDescription": "La dirección de una API que funcione como la de OpenAI, por ejemplo https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Introduce la URL base"
+    },
+    "connectedAccounts": {
+      "title": "Cuentas conectadas",
+      "description": "Estas cuentas se usan para las integraciones. Cualquier miembro del espacio de trabajo puede usarlas en cualquier formulario.",
+      "empty": "Aún no hay cuentas conectadas. Conecta una desde las integraciones de un formulario.",
+      "connectedBy": "Conectada por {{name}}",
+      "active": "Conectada",
+      "needsReconnect": "Hay que volver a conectarla",
+      "forms_one": "Se usa en {{count}} formulario: {{names}}",
+      "forms_many": "Se usa en {{count}} formularios: {{names}}",
+      "forms_other": "Se usa en {{count}} formularios: {{names}}",
+      "unused": "No se usa en ningún formulario",
+      "disconnect": "Desconectar",
+      "disconnectHeadline": "¿Desconectar {{account}}?",
+      "disconnectDescription": "HeyForm dejará de usar esta cuenta y pedirá a {{provider}} que le revoque el acceso. Las integraciones que la usen se pausarán y sus respuestas quedarán pendientes hasta que alguien elija otra cuenta o vuelva a conectar esta."
     },
     "exportData": {
       "title": "Exportar datos",
@@ -782,15 +1055,21 @@
     }
   },
   "form": {
+    "render": {
+      "title": "Formulario"
+    },
     "menuTip": "Renombrar, duplicar y más...",
     "metadata_zero": "Aún no hay respuestas · Editado {{date}}",
     "metadata_one": "{{count}} respuesta · Editado {{date}}",
+    "metadata_many": "{{count}} respuestas · Editado {{date}}",
     "metadata_other": "{{count}} respuestas · Editado {{date}}",
     "metadata2_zero": "Aún no hay respuestas · {{date}} restantes",
     "metadata2_one": "{{count}} respuesta · {{date}} restantes",
+    "metadata2_many": "{{count}} respuestas · {{date}} restantes",
     "metadata2_other": "{{count}} respuestas · {{date}} restantes",
     "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
+    "metadata3_many": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
     "editForm": "Editar formulario",
     "active": "Activo",
@@ -812,10 +1091,6 @@
         "headline": "Seleccionar una plantilla",
         "subHeadline": "Elige entre plantillas creadas a mano para empezar de inmediato"
       },
-      "ai": {
-        "headline": "Crear con IA",
-        "subHeadline": "Genera preguntas personalizadas con IA en segundos"
-      },
       "project": {
         "label": "Proyecto",
         "required": "El proyecto no puede estar vacío"
@@ -823,6 +1098,13 @@
     },
     "template": {
       "headline": "Plantillas",
+      "emptyHeadline": "No hay plantillas disponibles",
+      "emptyDescription": "Puedes importar un formulario desde un archivo JSON o volver atrás para crearlo desde cero.",
+      "loadError": "No se pudieron cargar las plantillas. Vuelve a abrir esta ventana para intentarlo de nuevo.",
+      "importJson": "Importar desde JSON",
+      "importError": "No se pudo importar el formulario. Comprueba el formato JSON.",
+      "invalidJson": "El formato JSON no es válido. Revisa el archivo.",
+      "fileReadError": "No se pudo leer el archivo. Inténtalo de nuevo.",
       "categories": [
         "Encuesta",
         "Generación de leads",
@@ -830,7 +1112,7 @@
         "Opiniones",
         "Empleo/Trabajo",
         "Reservas y pedidos",
-        "Marketing",
+        "Mercadotecnia",
         "Registro",
         "Educación",
         "Evento",
@@ -844,35 +1126,13 @@
         "Votación",
         "Petición",
         "Banca y finanzas",
-        "Donaciones y caridad"
+        "Donaciones y caridad",
+        "General",
+        "Creadores de contenido",
+        "Tecnologías de la información",
+        "Otros"
       ],
       "use": "Usar esta plantilla"
-    },
-    "ai": {
-      "topic": {
-        "label": "¿Qué quieres crear?",
-        "description": "Proporciona tantos detalles como sea posible sobre el formulario que quieres crear.",
-        "ideasForYou": "Ideas para ti",
-        "examples": [
-          "Crea un formulario de solicitud de empleo para recopilar los datos y currículums de los candidatos.",
-          "Encuesta de satisfacción del cliente para evaluar la calidad del producto y el servicio al cliente.",
-          "Dame un formulario de registro de evento para recopilar información de los asistentes."
-        ],
-        "required": "Este campo no puede estar vacío"
-      },
-      "reference": {
-        "label": "Referencia (opcional)",
-        "description": "Después de proporcionar la Referencia, la IA generará preguntas y opciones estrictamente dentro del alcance especificado por la Referencia."
-      },
-      "submit": "Generar preguntas"
-    },
-    "chat": {
-      "title": "Asistente de IA de HeyForm",
-      "welcome": "¡Bienvenido al Asistente de IA de HeyForm! Es una función innovadora impulsada por tecnología de IA de vanguardia, diseñada para ayudarte a crear preguntas y lógicas para tus formularios.",
-      "compose": "Pregúntame lo que quieras...",
-      "fieldsUpdated": "Las preguntas de tu formulario se han actualizado.",
-      "logicUpdated": "La lógica de tu formulario se ha actualizado.",
-      "themeUpdated": "El tema de tu formulario se ha actualizado."
     },
     "rename": {
       "headline": "Renombrar este formulario",
@@ -901,9 +1161,11 @@
         "headline": "Informe",
         "submission_zero": "Aún no hay respuestas",
         "submission_one": "{{count}} respuesta",
+        "submission_many": "{{count}} respuestas",
         "submission_other": "{{count}} respuestas",
         "submission2_zero": "Aún no hay respuestas · {{average}} de media",
         "submission2_one": "{{count}} respuesta · {{average}} de media",
+        "submission2_many": "{{count}} respuestas · {{average}} de media",
         "submission2_other": "{{count}} respuestas · {{average}} de media",
         "noOtherText": "Todos los que eligieron “Otro” lo dejaron en blanco."
       }
@@ -912,6 +1174,7 @@
       "title": "Informe personalizado",
       "metadata_zero": "Aún no hay respuestas",
       "metadata_one": "{{count}} respuesta",
+      "metadata_many": "{{count}} respuestas",
       "metadata_other": "{{count}} respuestas",
       "enablePublicAccess": "Habilitar acceso público",
       "copyLink": "Copiar enlace del informe",
@@ -924,6 +1187,8 @@
       "background": "Fondo"
     },
     "submissions": {
+      "paymentSucceeded": "Pago realizado",
+      "paymentIncomplete": "Pago incompleto",
       "title": "Respuestas",
       "headline": "Aún no hay respuestas",
       "subHeadline": "Comparte el formulario en línea para llegar a una audiencia más amplia.",
@@ -947,7 +1212,7 @@
       "readMore": "Leer más sobre la integración con {{name}} <icon />",
       "reporting": "Informes",
       "analytics": "Analíticas",
-      "marketing": "Marketing",
+      "marketing": "Mercadotecnia",
       "automation": "Automatización",
       "customerSupport": "Atención al cliente",
       "developerTools": "Herramientas para desarrolladores",
@@ -1127,12 +1392,70 @@
           "headline": "Base de datos"
         }
       },
+      "auth": {
+        "apiKey": "Clave de API",
+        "apiKeySaved": "Ya hay una clave guardada ({{hint}}). Deja este campo en blanco para conservarla.",
+        "connectDescription": "Conecta tu cuenta de {{name}} para que HeyForm pueda enviarle las respuestas.",
+        "connectAccount": "Conectar cuenta de {{name}}",
+        "reconnect": "Volver a conectar",
+        "reconnectAccount": "Volver a conectar la cuenta de {{name}}",
+        "needsReconnect": "Debes volver a conectar tu cuenta de {{name}}. Los envíos quedarán en pausa hasta entonces.",
+        "accessDenied": "No se concedió acceso a tu cuenta de {{name}}.",
+        "connectFailed": "No se pudo conectar tu cuenta de {{name}}. Inténtalo de nuevo.",
+        "account": "Cuenta",
+        "accountLabel": "{{email}} (conectada por {{name}})",
+        "accountNeedsReconnect": "{{label}} · hay que volver a conectarla",
+        "accountMissingAccess": "{{label}} · aún no tiene permisos para {{app}}",
+        "connectAnother": "Conectar otra cuenta de {{name}}",
+        "accountShared": "Las cuentas se comparten con todos los miembros de este espacio de trabajo.",
+        "accountsFailed": "No se pudieron cargar las cuentas del espacio de trabajo."
+      },
+      "records": {
+        "title": "Envíos recientes",
+        "empty": "Aún no se ha enviado ninguna respuesta.",
+        "succeeded": "Entregado",
+        "failed": "Fallido",
+        "retrying": "Reintentando",
+        "attempt": "Intento {{attempt}} de {{maxAttempts}}",
+        "waiting": "Pendiente",
+        "waitingCount_one": "{{count}} respuesta pendiente de envío.",
+        "waitingCount_many": "{{count}} respuestas pendientes de envío.",
+        "waitingCount_other": "{{count}} respuestas pendientes de envío."
+      },
       "apps": {
+        "privatusanalytics": {
+          "description": "Consulta cuántas personas visitan y envían tu formulario, y de dónde vienen. Privatus Analytics funciona sin cookies, así que los visitantes no tienen que aceptarlas.",
+          "settings": {
+            "siteId": {
+              "label": "ID del sitio",
+              "description": "Copia el valor de data-site del código de seguimiento que te da Privatus Analytics. Empieza por pa_."
+            }
+          }
+        },
         "webhook": {
           "description": "Con la integración de webhooks, puedes enviar cada respuesta directamente a cualquier URL en cuanto se envíe.",
           "settings": {
             "endpointUrl": {
               "label": "URL del endpoint"
+            }
+          }
+        },
+        "googlesheets": {
+          "description": "Añade una fila por cada respuesta en una hoja de cálculo de Google Sheets, con una columna por pregunta.",
+          "settings": {
+            "createSpreadsheet": {
+              "label": "Crear una hoja de cálculo",
+              "description": "Al guardar, se crea una hoja de cálculo con el nombre del formulario en la cuenta de Google conectada."
+            },
+            "spreadsheet": {
+              "label": "URL de la hoja de cálculo",
+              "description": "Introduce la URL o el ID de una hoja de cálculo que la cuenta conectada pueda editar.",
+              "placeholder": "https://docs.google.com/spreadsheets/d/…"
+            },
+            "sheet": {
+              "label": "Pestaña",
+              "description": "La fila 1 contiene los encabezados de las columnas. HeyForm añade una columna por cada pregunta nueva.",
+              "placeholder": "Primera pestaña"
             }
           }
         }
@@ -1166,7 +1489,7 @@
         "description": "Descripción",
         "preview": {
           "headline": "Vista previa",
-          "subHeadline": "HeyForm genera automáticamente una imagen de <a>Open Graph</a> para ti. También puedes <button>subir tu propia imagen</button>.",
+          "subHeadline": "<button>Sube una imagen</button> para la vista previa de <a>Open Graph</a>. Si no lo haces, HeyForm solo comparte el título y la descripción. Las vistas previas personalizadas solo están disponibles para formularios publicados, abiertos y sin contraseña.",
           "uploadTitle": "Sube tu propia imagen de Open Graph",
           "uploadDescription": "Tamaño recomendado: 1200x630 | JPG, PNG."
         }
@@ -1241,10 +1564,20 @@
           "headline": "Flechas de navegación",
           "subHeadline": "Puedes activarlas para que los encuestados se desplacen entre preguntas."
         },
-        "openLinksInNewTab": {
-          "headline": "Abrir enlaces externos en una nueva pestaña",
-          "subHeadline": "Cuando está activado, los enlaces de tus preguntas se abren en una nueva pestaña del navegador en lugar de dentro del formulario incrustado, evitando páginas bloqueadas o rotas cuando el formulario está incrustado en otro sitio."
+        "autoAdvance": {
+          "headline": "Avance automático",
+          "subHeadline": "Pasa a la siguiente pregunta en cuanto el encuestado responde una pregunta de opción única, sí/no, valoración o similar, sin botón Siguiente."
+        },
+        "submitButtonText": {
+          "headline": "Texto del botón de envío",
+          "subHeadline": "Aparece en el botón que envía el formulario. Déjalo vacío para usar el texto predeterminado."
         }
+      },
+      "submissionLimits": {
+        "title": "Límites de respuestas"
+      },
+      "submissionData": {
+        "title": "Datos de los envíos"
       },
       "access": {
         "title": "Acceso",
@@ -1267,10 +1600,14 @@
           "hours": "Horas"
         },
         "limitIP": {
-          "headline": "Limitar la frecuencia de envío desde la misma dirección IP",
-          "subHeadline": "Puedes definirlo aquí si quieres limitar el número de envíos desde una misma dirección IP en un periodo.",
+          "headline": "Limitar con qué frecuencia puede enviar cada encuestado",
+          "subHeadline": "Limita cuántas veces puede enviar una misma dirección IP, o un mismo dispositivo si cuentas dispositivos, en un periodo.",
           "times": "veces",
-          "inEvery": "cada"
+          "inEvery": "cada",
+          "byDevice": {
+            "headline": "Contar dispositivos en lugar de direcciones IP",
+            "subHeadline": "Así, cada persona de una misma red, como el wifi de un evento, puede enviar su respuesta. Borrar los datos del navegador o usar una ventana privada restablece el límite."
+          }
         },
         "displayIpAddress": {
           "headline": "Mostrar las direcciones IP de los encuestados",
@@ -1296,7 +1633,7 @@
         },
         "translations": {
           "headline": "Traducciones",
-          "subHeadline": "Traduce automáticamente las preguntas del formulario a los idiomas que elijas usando <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Traduce automáticamente las preguntas del formulario a los idiomas que elijas con el modelo de IA seleccionado para este espacio de trabajo.",
           "placeholder": "Selecciona idiomas"
         },
         "languageSwitcher": {
@@ -1313,6 +1650,25 @@
         "respondent": {
           "headline": "Notificaciones por correo para los encuestados",
           "subHeadline": "Envía un correo de texto personalizado a los encuestados después de enviar el formulario."
+        },
+        "recipients": {
+          "headline": "Destinatarios adicionales",
+          "subHeadline": "Envía también las respuestas a estas direcciones, aunque sus titulares no tengan cuenta en HeyForm. Escribe una dirección por línea, hasta {{max}}.",
+          "placeholder": "nombre@example.com",
+          "invalid": "{{email}} no es una dirección de correo electrónico válida",
+          "tooMany": "Añade como máximo {{max}} destinatarios"
+        },
+        "replyToRespondent": {
+          "headline": "Responder a quien rellenó el formulario",
+          "subHeadline": "Las respuestas al correo de notificación se enviarán a la primera dirección de correo válida que la persona haya indicado en el formulario."
+        },
+        "subjectRespondent": {
+          "headline": "Incluir el nombre en el asunto",
+          "subHeadline": "Añade al final del asunto el nombre de la persona que respondió, tomado de la primera respuesta de nombre completo o de texto corto."
+        },
+        "skipOwner": {
+          "headline": "No enviarme una copia",
+          "subHeadline": "Si has indicado destinatarios adicionales, no recibirás tu copia. Si no hay ninguno, seguirás recibiendo el correo."
         }
       },
       "protection": {
@@ -1363,6 +1719,7 @@
         "legalTerms": "Términos legales",
         "signature": "Firma",
         "website": "Sitio web",
+        "choiceMatrix": "Matriz de opciones",
         "inputTable": "Tabla de entrada",
         "submitDate": "Fecha de envío",
         "ipAddress": "Dirección IP",
@@ -1404,12 +1761,16 @@
         "otherChoice": "Otro",
         "addChoice": "Añadir opción",
         "dateRangeTo": "a",
+        "addRow": "Añadir fila",
+        "rowPlaceholder": "Fila {{index}}",
+        "removeMatrixLabel": "Quitar {{label}}",
         "addColumn": "Añadir columna",
-        "columnPlaceholder": "Col {{index}}"
+        "columnPlaceholder": "Columna {{index}}"
       },
       "settings": {
         "title": "Ajustes",
         "required": "Obligatorio",
+        "placeholder": "Texto de ejemplo",
         "dateFormat": "Formato de fecha",
         "timeField": "Campo de hora",
         "multipleSelection": "Selección múltiple",
@@ -1478,7 +1839,40 @@
             "letter": "Letra",
             "number": "Número"
           },
-          "verticalAlignment": "Alineación vertical"
+          "verticalAlignment": "Alineación vertical",
+          "limit": {
+            "title": "Límite de respuestas por opción",
+            "description": "Déjalo en blanco para que no haya límite. Cuando una opción alcance el límite, ya no se podrá elegir en nuevas respuestas.",
+            "option": "Opción {{index}}"
+          }
+        },
+        "groups": {
+          "general": "General",
+          "display": "Visualización",
+          "media": "Multimedia",
+          "advanced": "Avanzado"
+        },
+        "shortText": {
+          "validation": "Validación",
+          "pattern": "Patrón regex",
+          "patternPlaceholder": "p. ej. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintaxis RE2 (sin lookarounds ni retroreferencias), sin barras laterales; usa ^ y $ para coincidir con todo el valor",
+          "invalidRegex": "Expresión regular no válida",
+          "publishInvalidRegex": "Introduce un patrón regex válido para \"{{title}}\" antes de publicar",
+          "errorMessage": "Mensaje de error personalizado",
+          "errorMessagePlaceholder": "Mensaje de error opcional",
+          "rules": {
+            "none": "Ninguna",
+            "numeric": "Solo números",
+            "alpha": "Solo letras (A–Z)",
+            "alphanumeric": "Letras y números (A–Z, 0–9)",
+            "ip": "Dirección IP",
+            "ipv4": "Dirección IPv4",
+            "ipv6": "Dirección IPv6",
+            "fqdn": "Nombre de dominio",
+            "uuid": "UUID",
+            "regex": "Regex personalizado"
+          }
         }
       },
       "design": {
@@ -1490,6 +1884,7 @@
         },
         "customize": {
           "title": "Personalizar",
+          "favicon": "Icono del sitio",
           "systemFonts": "Fuentes del sistema",
           "question": "Preguntas",
           "answer": "Respuestas",
@@ -1523,6 +1918,9 @@
           "defaultValue": "Valor predeterminado"
         },
         "rule": {
+          "variable": "Variable",
+          "operator": "Operador",
+          "value": "Valor",
           "headline": "Reglas",
           "bulkEdit": {
             "headline": "Edición masiva",
@@ -1539,6 +1937,7 @@
           "required": "La regla de lógica no puede estar vacía",
           "addRule": "Añadir regla",
           "ruleCount_one": "Se ha definido 1 regla",
+          "ruleCount_many": "Se han definido {{count}} reglas",
           "ruleCount_other": "Se han definido {{count}} reglas",
           "is": "Es igual a",
           "isNot": "No es igual a",
@@ -1578,6 +1977,7 @@
           "destinationRequired": "Elige a dónde va esta respuesta",
           "untitledOption": "Opción {{index}}",
           "droppedRules_one": "1 regla de salto existente no puede asociarse a una sola opción y se eliminará al guardar.",
+          "droppedRules_many": "{{count}} reglas de salto existentes no pueden asociarse a una sola opción y se eliminarán al guardar.",
           "droppedRules_other": "{{count}} reglas de salto existentes no pueden asociarse a una sola opción y se eliminarán al guardar.",
           "incomplete": "Algunas respuestas no tienen destino",
           "requiredLocked": "Obligatorio mientras esta pregunta se ramifica por respuesta",
@@ -1587,6 +1987,7 @@
       },
       "preview": {
         "title": "Vista previa",
+        "unavailable": "No disponible en la vista previa",
         "desktop": "Escritorio",
         "mobile": "Móvil"
       },
@@ -1611,10 +2012,8 @@
         "importDone": "Traducciones importadas: {{count}}",
         "importNothing": "El archivo no cambia ninguna traducción",
         "importSkipped": "Filas omitidas porque no coinciden con ningún texto de este formulario: {{count}}",
-        "default": "Predeterminado",
-        "setDefault": "Establecer como predeterminado",
         "languageMenu": "Opciones de {{language}}",
-        "importInvalid": "Usa una columna por idioma con encabezados como English (en-us). Empieza por el idioma original y usa el archivo exportado como plantilla.",
+        "importInvalid": "Usa el archivo exportado como plantilla: primero la columna Key y después una columna por idioma con encabezados como English (en-us), empezando por el idioma original.",
         "original": "Original",
         "emptyHeadline": "Traduce tu formulario",
         "emptySubHeadline": "Añade un idioma y escribe cada traducción tú mismo o completa el resto con Traducir automáticamente. Los encuestados ven un idioma cuando el enlace del formulario termina en ?lang= y su código, por ejemplo ?lang=fr.",
@@ -1622,6 +2021,7 @@
         "placeholder": "Añadir una traducción",
         "outdated": "Desactualizada",
         "outdatedTip": "Traducida de «{{text}}». El formulario muestra el original hasta que la actualices.",
+        "outdatedLinksTip": "Los enlaces del original han cambiado. El formulario muestra el original hasta que la actualices.",
         "untranslated": "{{count}} por traducir",
         "closedMessage": "Mensaje de formulario cerrado",
         "untitled": "Sin título",
@@ -1632,12 +2032,15 @@
           "leftLabel": "Etiqueta izquierda",
           "centerLabel": "Etiqueta central",
           "rightLabel": "Etiqueta derecha",
+          "placeholder": "Texto de ejemplo",
           "choices": "Opción",
           "matrixRows": "Fila",
           "matrixColumns": "Columna",
           "tableColumns": "Columna",
+          "errorMessage": "Mensaje de error personalizado",
           "closedFormTitle": "Título",
-          "closedFormDescription": "Descripción"
+          "closedFormDescription": "Descripción",
+          "submitButtonText": "Botón de envío"
         }
       }
     },
@@ -1657,6 +2060,83 @@
       "submit": "Empezar con esta plantilla"
     }
   },
+  "apiAccess": {
+    "account": "Cuenta",
+    "keys": "Claves de API",
+    "description": "Consulta la <a>documentación de la API REST</a>.",
+    "create": "Crear clave de API",
+    "name": "Nombre de la clave",
+    "workspaceAccess": "Acceso a espacios de trabajo",
+    "all": "Todos los espacios de trabajo",
+    "allHint": "Incluye los espacios de trabajo a los que perteneces ahora y aquellos a los que te unas en el futuro.",
+    "selected": "Solo los espacios de trabajo seleccionados",
+    "selectedHint": "Selecciona al menos un espacio de trabajo al que pertenezcas.",
+    "noWorkspaces": "Aún no perteneces a ningún espacio de trabajo.",
+    "chooseWorkspaces": "Seleccionar espacios de trabajo",
+    "removeWorkspace": "Quitar {{name}}",
+    "permissions": "Permisos",
+    "permissionAvailability": "Solo puedes seleccionar los permisos que tengas en todos los espacios de trabajo elegidos.",
+    "permissionCount": "{{count}} de {{total}} en la selección",
+    "expiration": "Caducidad",
+    "lifetime": {
+      "1m": "1 mes",
+      "1y": "1 año",
+      "custom": "Fecha personalizada",
+      "never": "No caduca"
+    },
+    "expiresOn": "Fecha de caducidad",
+    "expiresOnHint": "Válida hasta el final de ese día en UTC.",
+    "expiresAt": "Caduca el {{date}} UTC",
+    "expired": "Caducada",
+    "createError": "No se pudo crear la clave de API. Revisa la caducidad y el acceso a los espacios de trabajo e inténtalo de nuevo.",
+    "loadError": "No se pudo cargar la configuración de acceso a la API.",
+    "retry": "Volver a intentar",
+    "copyHint": "Copia esta clave ahora. Solo se muestra una vez.",
+    "newKey": "Nueva clave de API",
+    "done": "Listo",
+    "empty": "No tienes claves de API.",
+    "accessSummary": "{{workspaces}}, {{permissions}}",
+    "workspaceCount_one": "{{count}} espacio de trabajo",
+    "workspaceCount_many": "{{count}} espacios de trabajo",
+    "workspaceCount_other": "{{count}} espacios de trabajo",
+    "scopeCount_one": "{{count}} permiso",
+    "scopeCount_many": "{{count}} permisos",
+    "scopeCount_other": "{{count}} permisos",
+    "revoked": "Revocada",
+    "actions": "Gestionar {{name}}",
+    "edit": "Editar acceso",
+    "editError": "No se pudo guardar el acceso. Revisa tus permisos en los espacios de trabajo e inténtalo de nuevo.",
+    "delete": "Eliminar",
+    "deleteTitle": "¿Eliminar la clave de API?",
+    "deleteHint": "Las solicitudes que usen {{name}} dejarán de funcionar de inmediato.",
+    "deleteError": "No se pudo eliminar la clave de API.",
+    "regenerate": "Rotar",
+    "regenerateTitle": "¿Rotar la clave de API?",
+    "regenerateHint": "La clave actual de {{name}} dejará de funcionar de inmediato. La nueva conservará la caducidad, los permisos y el acceso a los espacios de trabajo.",
+    "regenerateError": "No se pudo rotar la clave de API.",
+    "groups": {
+      "workspaces": "Espacios de trabajo",
+      "users": "Usuarios",
+      "projects": "Proyectos",
+      "forms": "Formularios",
+      "members": "Miembros",
+      "submissions": "Respuestas",
+      "webhooks": "Webhooks"
+    },
+    "scopes": {
+      "workspaces:read": "Ver espacios de trabajo",
+      "workspaces:write": "Editar la configuración del espacio de trabajo",
+      "users:read": "Ver usuarios del espacio de trabajo",
+      "projects:read": "Ver proyectos",
+      "projects:write": "Crear y renombrar proyectos",
+      "forms:read": "Ver formularios",
+      "forms:write": "Crear, editar y publicar formularios",
+      "members:read": "Ver miembros del espacio de trabajo",
+      "members:write": "Invitar y quitar miembros del espacio de trabajo",
+      "submissions:read": "Ver respuestas",
+      "submissions:write": "Editar y archivar respuestas"
+    }
+  },
   "user": {
     "headline": "Configuración",
     "subHeadline": "Los cambios en la configuración de la cuenta se aplicarán a todos tus espacios de trabajo.",
@@ -1665,6 +2145,7 @@
       "subHeadline": "Gravatar se usa de forma predeterminada como tu avatar de HeyForm; aquí puedes subir un avatar personalizado."
     },
     "name": "Tu nombre",
+    "managedBy": "Tu cuenta se gestiona a través de {{provider}}. Los cambios que hagas allí se reflejarán la próxima vez que inicies sesión.",
     "email": {
       "headline": "Correo electrónico",
       "subHeadline": "Te enviaremos un correo con un código de verificación de 6 dígitos.",

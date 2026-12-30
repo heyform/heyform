@@ -13,22 +13,25 @@ import { EndingEmbeds } from './EndingEmbeds'
 export const ThankYou: FC<BlockProps> = ({ field, className, children, ...restProps }) => {
   const { state } = useStore()
   const { t } = useTranslation()
+  const { redirectOnCompletion, redirectUrl, redirectDelay } = field.properties || {}
 
   useEffect(() => {
-    let redirectUrl = field.properties?.redirectUrl
+    // A bare domain such as example.com gets https://, while other schemes never redirect
+    const url =
+      typeof redirectUrl === 'string' && !/^[a-z][a-z\d+.-]*:/i.test(redirectUrl.trim())
+        ? 'https://' + redirectUrl.trim()
+        : redirectUrl
 
-    if (state.customUrlRedirects && field.properties?.redirectOnCompletion && redirectUrl) {
-      const delay = (field.properties?.redirectDelay || 0) * 1_000
+    if (state.customUrlRedirects && redirectOnCompletion && url && isURL(url)) {
+      const delay = (redirectDelay || 0) * 1_000
 
-      if (!isURL(redirectUrl)) {
-        redirectUrl = 'https://' + redirectUrl
-      }
-
-      setTimeout(() => {
-        window.location.href = redirectUrl as string
+      const timer = setTimeout(() => {
+        window.location.href = url
       }, delay)
+
+      return () => clearTimeout(timer)
     }
-  }, [])
+  }, [state.customUrlRedirects, redirectOnCompletion, redirectUrl, redirectDelay])
 
   return (
     <>

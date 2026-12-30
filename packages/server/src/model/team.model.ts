@@ -1,15 +1,19 @@
 import { Prop, Schema, SchemaFactory } from '@nestjs/mongoose'
 import { Document } from 'mongoose'
 
-import { BrandKitModel } from './brand-kit.model'
 import { ProjectModel } from './project.model'
+import { TeamRoleEnum } from './team-member.model'
 import { INVITE_CODE_EXPIRE_DAYS } from '@environments'
 import { date, nanoid } from '@heyform-inc/utils'
+
+import type { BrandKit } from '../repository/brand-kit/brand-kit.repository'
 
 @Schema({
   timestamps: true
 })
-export class TeamModel extends Document {
+export class TeamModel extends Document<string> {
+  declare readonly id: string
+
   @Prop({ default: () => nanoid(8) })
   _id: string
 
@@ -59,7 +63,7 @@ export class TeamModel extends Document {
   memberCount?: number
 
   // Team brand kits
-  brandKits?: BrandKitModel[]
+  brandKits?: BrandKit[]
 
   // If the user is team owner
   isOwner?: boolean
@@ -76,4 +80,9 @@ export function isTeamOwner(
   memberId: string
 ): boolean {
   return getTeamOwnerIds(team).includes(memberId)
+}
+
+// The brand kit styles every form in the workspace, so the member role can't change it
+export function canEditBrandKit(team: { isOwner?: boolean; role?: TeamRoleEnum }): boolean {
+  return Boolean(team.isOwner) || team.role !== TeamRoleEnum.MEMBER
 }

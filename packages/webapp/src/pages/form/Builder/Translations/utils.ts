@@ -2,12 +2,13 @@ import type { FormField, FormSettings } from '@heyform-inc/shared-types-enums'
 
 import {
   FORM_TRANSLATION_ID,
-  FORM_TRANSLATION_KEYS,
   RICH_TRANSLATION_KEYS,
   type TranslationSource,
   flattenFields,
   getFieldTranslationSource,
-  htmlUtils
+  getFormTranslationSource,
+  htmlUtils,
+  isRichChoice
 } from '@heyform-inc/answer-utils'
 
 // missing: no translation yet. outdated: translated from text that has since changed, so the
@@ -21,6 +22,8 @@ export interface TranslationRow {
   // The choice, row or column, for keys that hold a list
   itemId?: string
   rich: boolean
+  // Rich text that can only hold links, such as a choice's label
+  linkOnly?: boolean
   // The text to translate, and its translation; HTML for rich text
   source: string
   value: string
@@ -50,7 +53,12 @@ function toText(value: unknown): string {
   return typeof value === 'string' ? value : ''
 }
 
-function getRows(id: string, source: TranslationSource, entry: unknown): TranslationRow[] {
+function getRows(
+  id: string,
+  source: TranslationSource,
+  entry: unknown,
+  field?: FormField
+): TranslationRow[] {
   const values = isPlainObject(entry) ? entry : {}
   const sources = isPlainObject(values._source) ? values._source : {}
   const rows: TranslationRow[] = []
@@ -62,7 +70,8 @@ function getRows(id: string, source: TranslationSource, entry: unknown): Transla
     translatedFrom: unknown,
     itemId?: string
   ) {
-    const rich = RICH_KEYS.includes(key)
+    const linkOnly = !!field && key === 'choices' && isRichChoice(field, itemId)
+    const rich = linkOnly || RICH_KEYS.includes(key)
     const translation = toText(value)
     const empty = rich ? !htmlUtils.plain(translation).trim() : !translation.trim()
     const outdated = typeof translatedFrom === 'string' && translatedFrom !== text
@@ -72,6 +81,7 @@ function getRows(id: string, source: TranslationSource, entry: unknown): Transla
       key,
       itemId,
       rich,
+      ...(linkOnly ? { linkOnly } : {}),
       source: text,
       value: empty ? '' : translation,
       translatedFrom: outdated ? (translatedFrom as string) : undefined,
@@ -99,7 +109,7 @@ function getRows(id: string, source: TranslationSource, entry: unknown): Transla
 }
 
 // Every text a respondent reads, by field in the builder's order (a group, then its questions),
-// then the form's closed message, each with its translation in one language.
+// then the form's own texts, each with its translation in one language.
 export function getTranslationSections(
   fields: FormField[] | undefined,
   settings: FormSettings | undefined,
@@ -108,27 +118,17 @@ export function getTranslationSections(
   const sections: TranslationSection[] = []
 
   flattenFields(fields, true).forEach(field => {
-    const rows = getRows(field.id, getFieldTranslationSource(field), entries?.[field.id])
+    const rows = getRows(field.id, getFieldTranslationSource(field), entries?.[field.id], field)
 
     if (rows.length > 0) {
       sections.push({ id: field.id, field, rows })
     }
   })
 
-  const formSource: TranslationSource = {}
-
-  FORM_TRANSLATION_KEYS.forEach(key => {
-    const text = settings?.[key]
-
-    if (typeof text === 'string' && text.trim()) {
-      formSource[key] = text
-    }
-  })
-
-  const formRows = getRows(FORM_TRANSLATION_ID, formSource, entries?.[FORM_TRANSLATION_ID])
-
-  if (formRows.length > 0) {
-    sections.push({ id: FORM_TRANSLATION_ID, rows: formRows })
+  const formSource = getFormTranslationSource(undefined, settings)[FORM_TRANSLATION_ID]
+  if (formSource) {
+    const rows = getRows(FORM_TRANSLATION_ID, formSource, entries?.[FORM_TRANSLATION_ID])
+    sections.push({ id: FORM_TRANSLATION_ID, rows })
   }
 
   return sections

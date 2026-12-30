@@ -1,13 +1,28 @@
-import { FieldKindEnum, FormField, Logic } from '@heyform-inc/shared-types-enums'
+import {
+  CHOICES_FIELD_KINDS,
+  Choice,
+  FieldKindEnum,
+  FormField,
+  INPUT_FIELD_KINDS,
+  Logic,
+  TextValidationTypeEnum
+} from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import { APP_HOMEPAGE_URL } from '@environments'
 import {
+  MAX_ERROR_MESSAGE_LENGTH,
+  MAX_PLACEHOLDER_LENGTH,
+  MAX_REGEX_PATTERN_LENGTH,
   createFieldNavigation,
   flattenFields,
   getChoiceBranchingErrors,
-  htmlUtils
+  getChoiceLabelHTML,
+  htmlUtils,
+  isValidRegex,
+  setChoiceLabelHTML
 } from '@heyform-inc/answer-utils'
+import { helper } from '@heyform-inc/utils'
 
 const ALLOWED_BLOCK_TAGS = ['div', 'h1', 'h2', 'h3', 'p', 'br']
 const ALLOWED_TAGS = [
@@ -35,11 +50,13 @@ const ALLOWED_ATTRIBUTES = [
   'contenteditable',
   'id'
 ]
-const UNSAFE_URL_PROTOCOLS = new Set(['javascript', 'vbscript', 'data'])
 const EMBED_URL_MAX_LENGTH = 2048
 const EMBED_HTML_MAX_LENGTH = 100_000
 const EMBED_MIN_HEIGHT = 100
 const EMBED_MAX_HEIGHT = 2000
+// Links may only lead to web pages, email addresses and phone numbers: any other scheme, such
+// as javascript:, file: or one that opens an app, is dropped
+const SAFE_URL_PROTOCOLS = new Set(['http', 'https', 'mailto', 'tel'])
 const URL_PROTOCOL_CONTROL_CHARS_REGEX = /[\u0000-\u001f\u007f\s]+/g
 const UNSAFE_CUSTOM_CSS_REGEX = /[<>\u0000]/
 const UNSAFE_CSS_VALUE_REGEX = /[<>{};]/
@@ -47,14 +64,15 @@ const UNSAFE_CSS_VALUE_REGEX = /[<>{};]/
 function isUnsafeUrlProtocol(value: unknown): boolean {
   const matched = String(value || '')
     .trimStart()
-    .match(/^([^:]+):/)
+    // A colon after a slash or question mark is in the path or query, not a scheme
+    .match(/^([^:/?]+):/)
 
   if (!matched) {
     return false
   }
 
   const protocol = matched[1].replace(URL_PROTOCOL_CONTROL_CHARS_REGEX, '').toLowerCase()
-  return UNSAFE_URL_PROTOCOLS.has(protocol)
+  return !SAFE_URL_PROTOCOLS.has(protocol)
 }
 
 function escapeText(value: unknown): string {
@@ -99,11 +117,16 @@ function sanitizeRichTextNode(node: unknown): any[] | string | undefined {
     return
   }
 
-  const [tag, body, attributes] = node
+  const [tag, second, third] = node
 
   if (!ALLOWED_TAGS.includes(tag)) {
     return
   }
+
+  // htmlUtils.parse omits the body array for empty tags with attributes, e.g. ['variable', { id }]
+  const hasBody = Array.isArray(second)
+  const body = hasBody ? second : undefined
+  const attributes = hasBody ? third : second && typeof second === 'object' ? second : undefined
 
   const sanitizedBody = Array.isArray(body) ? body.map(sanitizeRichTextNode).filter(Boolean) : []
   const sanitizedAttributes = sanitizeAttributes(attributes)
@@ -198,6 +221,110 @@ function sanitizeEmbedProperties(properties: Record<string, any>): Record<string
   return sanitized
 }
 
+// Keeps an option's plain label in step with the one that has links. Only multiple and picture
+// choice show links: others, such as Yes/No, match their options by label.
+function sanitizeChoice(choice: Choice, canLink: boolean): Choice {
+  if (!choice || !Object.prototype.hasOwnProperty.call(choice, 'labelHTML')) {
+    return choice
+  }
+
+  if (canLink && getChoiceLabelHTML(choice.labelHTML)) {
+    return setChoiceLabelHTML(choice, choice.labelHTML!)
+  }
+
+  const { labelHTML: _, ...rest } = choice
+  return rest
+}
+
+const VALID_TEXT_RULES = new Set<string>(Object.values(TextValidationTypeEnum))
+
+function sanitizeValidations(kind: unknown, validations: unknown): Record<string, any> | undefined {
+  if (!validations || typeof validations !== 'object' || Array.isArray(validations)) {
+    return validations as any
+  }
+
+  const next = { ...(validations as Record<string, any>) }
+
+  if (kind !== FieldKindEnum.SHORT_TEXT) {
+    delete next.rule
+    delete next.pattern
+    delete next.errorMessage
+    return next
+  }
+
+  if (next.rule !== undefined) {
+    if (typeof next.rule !== 'string' || !VALID_TEXT_RULES.has(next.rule)) {
+      throw new BadRequestException('Invalid short text validation rule')
+    }
+
+    if (next.rule === TextValidationTypeEnum.NONE) {
+      delete next.rule
+      delete next.pattern
+      delete next.errorMessage
+      return next
+    }
+  } else {
+    delete next.pattern
+    delete next.errorMessage
+    return next
+  }
+
+  if (next.pattern !== undefined) {
+    if (typeof next.pattern !== 'string' || next.pattern.length > MAX_REGEX_PATTERN_LENGTH) {
+      throw new BadRequestException(
+        `Regex pattern must be at most ${MAX_REGEX_PATTERN_LENGTH} characters`
+      )
+    }
+
+    if (next.rule !== TextValidationTypeEnum.REGEX || !next.pattern) {
+      delete next.pattern
+    }
+  }
+
+  if (next.errorMessage !== undefined) {
+    if (typeof next.errorMessage !== 'string') {
+      throw new BadRequestException('Custom error message must be a string')
+    }
+
+    const trimmed = next.errorMessage.trim()
+    if (trimmed.length > MAX_ERROR_MESSAGE_LENGTH) {
+      throw new BadRequestException(
+        `Custom error message must be at most ${MAX_ERROR_MESSAGE_LENGTH} characters`
+      )
+    }
+
+    if (trimmed) {
+      next.errorMessage = trimmed
+    } else {
+      delete next.errorMessage
+    }
+  }
+
+  return next
+}
+
+function sanitizePlaceholder(kind: FieldKindEnum, properties: Record<string, any>) {
+  const { placeholder, ...rest } = properties
+
+  if (!INPUT_FIELD_KINDS.includes(kind) || helper.isNil(placeholder)) {
+    return rest
+  }
+
+  if (typeof placeholder !== 'string') {
+    throw new BadRequestException('Placeholder must be a string')
+  }
+
+  const trimmed = placeholder.trim()
+
+  if (trimmed.length > MAX_PLACEHOLDER_LENGTH) {
+    throw new BadRequestException(
+      `Placeholder must be at most ${MAX_PLACEHOLDER_LENGTH} characters`
+    )
+  }
+
+  return trimmed ? { ...rest, placeholder: trimmed } : rest
+}
+
 function sanitizeField(field: Record<string, any>): Record<string, any> {
   const sanitized = {
     ...field
@@ -213,6 +340,23 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
     sanitized.properties = sanitizeEmbedProperties(sanitized.properties)
   }
 
+  if (Object.prototype.hasOwnProperty.call(sanitized, 'validations')) {
+    sanitized.validations = sanitizeValidations(sanitized.kind, sanitized.validations)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(sanitized.properties ?? {}, 'placeholder')) {
+    sanitized.properties = sanitizePlaceholder(sanitized.kind, sanitized.properties)
+  }
+
+  if (Array.isArray(sanitized.properties?.choices)) {
+    sanitized.properties = {
+      ...sanitized.properties,
+      choices: sanitized.properties.choices.map((choice: Choice) =>
+        sanitizeChoice(choice, CHOICES_FIELD_KINDS.includes(sanitized.kind))
+      )
+    }
+  }
+
   if (Array.isArray(sanitized.properties?.fields)) {
     sanitized.properties = {
       ...sanitized.properties,
@@ -223,8 +367,30 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   return sanitized
 }
 
+export function assertValidDraftVersion(matches: boolean): void {
+  if (!matches) {
+    throw new BadRequestException({
+      statusCode: HttpStatus.BAD_REQUEST,
+      error: 'invalid_draft_version',
+      message: 'The version provided is not valid'
+    })
+  }
+}
+
 export function sanitizeFormDrafts(drafts: any[]): any[] {
   return drafts.map(sanitizeField)
+}
+
+export function assertValidShortTextValidations(drafts: FormField[]): void {
+  for (const field of flattenFields(drafts, true)) {
+    if (
+      field.kind === FieldKindEnum.SHORT_TEXT &&
+      field.validations?.rule === TextValidationTypeEnum.REGEX &&
+      (!field.validations.pattern || !isValidRegex(field.validations.pattern))
+    ) {
+      throw new BadRequestException('Short text regex validation requires a valid pattern')
+    }
+  }
 }
 
 function hasNextFieldIds(fields: FormField[] = []): boolean {

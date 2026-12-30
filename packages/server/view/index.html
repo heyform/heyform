@@ -2,7 +2,27 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
-  <title>HeyForm</title>
+  <title>{{#if metadata}}{{metadata.title}}{{else}}HeyForm{{/if}}</title>
+  {{#if metadata}}
+  <meta property="og:type" content="website" />
+  {{#if metadata.url}}
+  <meta property="og:url" content="{{metadata.url}}" />
+  {{/if}}
+  <meta property="og:title" content="{{metadata.title}}" />
+  <meta name="twitter:title" content="{{metadata.title}}" />
+  {{#if metadata.description}}
+  <meta name="description" content="{{metadata.description}}" />
+  <meta property="og:description" content="{{metadata.description}}" />
+  <meta name="twitter:description" content="{{metadata.description}}" />
+  {{/if}}
+  {{#if metadata.image}}
+  <meta property="og:image" content="{{metadata.image}}" />
+  <meta name="twitter:image" content="{{metadata.image}}" />
+  <meta name="twitter:card" content="summary_large_image" />
+  {{else}}
+  <meta name="twitter:card" content="summary" />
+  {{/if}}
+  {{/if}}
   <link href="https://cdnjs.cloudflare.com" rel="dns-prefetch" />
   <link href="https://js.stripe.com" rel="dns-prefetch" />
   {{#if heyform.enableGoogleFonts}}

@@ -2,7 +2,6 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
 
-import type { BuilderView } from '../store'
 import Design from './Design'
 import { Logic } from './Logic'
 import Question from './Question'
@@ -13,7 +12,7 @@ export default function BuilderSettingsPanel({
   view,
   side
 }: {
-  view: Exclude<BuilderView, 'translations'>
+  view: keyof typeof PANELS
   side: 'left' | 'right'
 }) {
   const { t } = useTranslation()
@@ -24,7 +23,7 @@ export default function BuilderSettingsPanel({
       aria-labelledby="builder-settings-title"
       className={cn(
         'bg-foreground border-accent-light h-full w-[20rem] shrink-0 max-lg:hidden',
-        side === 'left' ? 'border-r' : 'border-l'
+        side === 'left' ? 'border-e' : 'border-s'
       )}
     >
       <div className="flex h-full flex-col">
