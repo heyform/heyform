@@ -8,6 +8,8 @@ import {
   AGENT_MODELS_GQL,
   AGENT_MODEL_GQL,
   CREATE_AGENT_CHAT_GQL,
+  CREATE_FORM_GQL,
+  CREATE_PROJECT_GQL,
   CREATE_TEAM_GQL,
   DELETE_AGENT_CHAT_GQL,
   LEAVE_TEAM_GQL,
@@ -19,6 +21,7 @@ import { defineSuite } from './helpers/runner'
 import { seedTeamMember } from './helpers/seed'
 
 const ROLE_ADMIN = 1
+const ROLE_MEMBER = 3
 
 export function build(baseUrl: string) {
   const { suite, test } = defineSuite('agent')
@@ -27,8 +30,10 @@ export function build(baseUrl: string) {
   let teamId: string
   let chatId: string
 
-  const titles = async (client: E2EClient) => {
-    const chats = await client.gqlOk<any[]>('agentChats', AGENT_CHATS_GQL, { input: { teamId } })
+  const titles = async (client: E2EClient, formId?: string) => {
+    const chats = await client.gqlOk<any[]>('agentChats', AGENT_CHATS_GQL, {
+      input: { teamId, formId }
+    })
     return chats.map(chat => chat.title)
   }
 
@@ -65,6 +70,32 @@ export function build(baseUrl: string) {
     })
     await admin.gql('deleteAgentChat', DELETE_AGENT_CHAT_GQL, { input: { teamId, chatId } })
     assert.deepStrictEqual(await titles(owner), ['Open forms'])
+  })
+
+  test('keeps chats about a form with the form, for people who can open it', async () => {
+    const projectId = await owner.gqlOk<string>('createProject', CREATE_PROJECT_GQL, {
+      input: { teamId, name: 'Private', memberIds: [] }
+    })
+    const formId = await owner.gqlOk<string>('createForm', CREATE_FORM_GQL, {
+      input: { projectId, name: 'Survey', interactiveMode: 1, kind: 1 }
+    })
+    await owner.gqlOk('createAgentChat', CREATE_AGENT_CHAT_GQL, {
+      input: { teamId, title: 'Add a question', formId }
+    })
+    assert.deepStrictEqual(await titles(owner, formId), ['Add a question'])
+    assert.deepStrictEqual(await titles(owner), ['Open forms'])
+
+    const user = await signUpUser(baseUrl)
+    await seedTeamMember({ teamId, memberId: user.id, role: ROLE_MEMBER })
+    for (const id of [formId, 'missing']) {
+      const input = { teamId, title: 'Mine', formId: id }
+      const made = await user.client.gql('createAgentChat', CREATE_AGENT_CHAT_GQL, { input })
+      assert.ok(made.errors.length)
+      const listed = await user.client.gql('agentChats', AGENT_CHATS_GQL, {
+        input: { teamId, formId: id }
+      })
+      assert.ok(listed.errors.length)
+    }
   })
 
   test('refuses people outside the workspace', async () => {

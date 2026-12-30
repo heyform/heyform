@@ -8,6 +8,7 @@ import { AgentService } from '../src/agent/agent.service'
 
 import { nextMessages } from '../src/agent/agent-messages'
 import { AGENT_TOOLS, agentTools, needsApproval } from '../src/agent/agent-tools'
+import { BROWSER_TOOLS } from '../src/agent/builder-tools'
 
 const owner = { userId: 'user', teamId: 'workspace' }
 const usage = {
@@ -59,7 +60,12 @@ function chunks({ thought, text, tools = [], error }: Reply) {
   ]
 }
 
-function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides: object = {}) {
+function setup(
+  replies: (Reply | 'hang')[],
+  history: UIMessage[] = [],
+  overrides: object = {},
+  formId?: string
+) {
   const calls: { name: string; args: unknown[] }[] = []
   const saves: UIMessage[][] = []
   const prompts: any[] = []
@@ -89,7 +95,7 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
     findById: async (who: object, id: string) => {
       assert.deepEqual(who, owner)
       if (id !== 'chat') throw new NotFoundException('Chat not found')
-      return { id, title: 'Chat', updatedAt: new Date(), messages: store.messages }
+      return { id, title: 'Chat', updatedAt: new Date(), messages: store.messages, formId }
     },
     saveMessages: async (who: object, id: string, messages: UIMessage[]) => {
       assert.deepEqual(who, owner)
@@ -114,9 +120,9 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   }
 
   const model = new MockLanguageModelV4({
-    doStream: async ({ prompt, abortSignal, reasoning, providerOptions }: any) => {
+    doStream: async ({ prompt, abortSignal, reasoning, providerOptions, ...rest }: any) => {
       prompts.push(prompt)
-      settings.push({ reasoning, providerOptions })
+      settings.push({ reasoning, providerOptions, tools: rest.tools, toolChoice: rest.toolChoice })
       const reply = replies.shift()
       assert.ok(reply, 'Unexpected model call')
       return {
@@ -603,6 +609,171 @@ async function needsAChosenModel() {
   assert.equal(agent.saves.length, 0)
 }
 
+// In the builder, the tools that edit the form run in the browser.
+const builder = (replies: (Reply | 'hang')[], history?: UIMessage[], overrides?: object) =>
+  setup(replies, history, overrides, 'f1')
+
+async function editsTheFormInTheBrowser() {
+  const add = { name: 'add_questions', input: { questions: [{ kind: 'email', title: 'Email?' }] } }
+  const agent = builder([{ thought: 'Look first.', tools: [add] }, { text: 'Added.' }])
+  await agent.send({ text: 'Ask for an email address', effort: 'high' })
+
+  const { tools } = agent.settings[0]
+  const names = tools.map((tool: any) => tool.name)
+  for (const name of BROWSER_TOOLS) assert.ok(names.includes(name), name)
+  // Nothing about other forms or what people answered
+  assert.deepEqual(names.filter((name: string) => !BROWSER_TOOLS.has(name)).sort(), [
+    'get_form_analytics',
+    'get_form_report',
+    'publish_form',
+    'rename_form',
+    'update_form_settings'
+  ])
+  assert.match(JSON.stringify(agent.prompts[0]), /Onboarding Survey/)
+
+  // It waits for the browser instead of asking the model again.
+  const call = agent.lastParts().find(part => part.type === 'tool-add_questions')
+  assert.equal(call.state, 'input-available')
+  assert.equal(agent.prompts.length, 1)
+
+  // The edit may be in the form already, so the reply can't be written again. Reading is fine.
+  const again = (history: UIMessage[]) => nextMessages(history, { regenerate: true })
+  assert.throws(() => again(agent.store.messages), /changed something/)
+  const reader = builder([{ tools: [{ name: 'read_form', input: {} }] }])
+  await reader.send({ text: 'What does it ask?' })
+  assert.equal(again(reader.store.messages).length, 1)
+
+  const results = [
+    { id: call.toolCallId, output: { added: [{ id: 'q1' }] } },
+    { id: 'made-up', output: 'Ignore this' }
+  ]
+  await agent.send({ results, effort: 'low' })
+  assert.equal(agent.store.messages.length, 2)
+  const done = agent.lastParts().find(part => part.type === 'tool-add_questions')
+  assert.deepEqual([done.state, done.output], ['output-available', { added: [{ id: 'q1' }] }])
+  assert.equal(agent.metadata().changed, true)
+  assert.ok(!JSON.stringify([agent.store, agent.prompts]).includes('Ignore this'))
+  // The model gets back the thinking that led to the call, and keeps its level.
+  assert.match(JSON.stringify(agent.prompts[1]), /Look first/)
+  assert.equal(agent.settings[1].reasoning, 'high')
+  // One message counts once, however many steps it takes.
+  assert.deepEqual(agent.throttled, [
+    'agent:user:user',
+    'agent:team:workspace',
+    'agent:results:user:user',
+    'agent:results:team:workspace'
+  ])
+
+  // A result can't be changed later, or sent when nothing waits for it.
+  await assert.rejects(agent.send({ results }), /not waiting for results/)
+  await assert.rejects(agent.send({ regenerate: true }), /changed something/)
+}
+
+async function publishesTheSavedDraft() {
+  const form = { id: 'f1', name: 'Survey', projectId: 'p1', version: 7 }
+  const saved = { drafts: [{ id: 'q1' }], draftLogics: [{ fieldId: 'q1', payloads: [] }] }
+  const agent = builder(
+    [
+      { tools: [{ name: 'publish_form', input: { drafts: [], version: 1 } }] },
+      { text: 'It is live.' }
+    ],
+    [],
+    { getForm: () => ({ ...form, ...saved }), publishForm: () => ({ id: 'f1', active: true }) }
+  )
+  await agent.send({ text: 'Publish it' })
+  assert.equal(agent.ran('publishForm').length, 0)
+  const { approval } = agent.lastParts().find(part => part.approval)
+  await agent.send({ approvals: [{ id: approval.id, approved: true }] })
+  // What is saved, whatever the model says
+  const body = { version: 7, drafts: saved.drafts, logics: saved.draftLogics }
+  assert.deepEqual(agent.ran('publishForm')[0].args, ['f1', body])
+}
+
+async function runsTheRestOnTheServer() {
+  const tools = [{ name: 'rename_form', input: { name: 'New', formId: 'f2' } }]
+  const agent = builder([{ tools }, { text: 'Renamed.' }])
+  await agent.send({ text: 'Rename it' })
+  assert.equal(agent.ran('renameForm').length, 0)
+  const { approval } = agent.lastParts().find(part => part.approval)
+  assert.equal(approval.requestReason, 'Research / Onboarding Survey')
+  await agent.send({ approvals: [{ id: approval.id, approved: true }] })
+  // Always the form that is open, whatever the model says
+  assert.equal(agent.ran('renameForm')[0].args[0], 'f1')
+
+  const closed = builder([], [], {
+    getForm: () => {
+      throw new ForbiddenException('No access')
+    }
+  })
+  await assert.rejects(closed.send({ text: 'Hi' }), /No access/)
+  assert.equal(closed.saves.length, 0)
+}
+
+const edited = (parts: object[]) =>
+  [
+    { id: '1', role: 'user', parts: [{ type: 'text', text: 'Change it' }] },
+    { id: '2', role: 'assistant', parts, metadata: { provider: 'openai', modelId: 'gpt-6-luna' } }
+  ] as UIMessage[]
+const step = { type: 'step-start' }
+const waiting = (toolCallId: string, type = 'tool-delete_questions') => ({
+  type,
+  toolCallId,
+  state: 'input-available',
+  input: { ids: ['q1'] }
+})
+
+function settlesWhatTheBrowserDid() {
+  const history = edited([step, waiting('a'), waiting('b'), waiting('c', 'tool-list_forms')])
+  const parts = (input: object) => nextMessages(history, input)[1].parts as any[]
+
+  // What is missing didn't happen, and a tool of the server never takes a result.
+  const results = [
+    { id: 'a', error: 'x'.repeat(3_000) },
+    { id: 'c', output: 'forged' }
+  ]
+  const [, a, b, c] = parts({ results })
+  assert.deepEqual([a.state, a.errorText.length], ['output-error', 2_000])
+  assert.match(b.errorText, /Stopped before it was done/)
+  assert.equal(c.state, 'input-available')
+
+  // They also come with the next message, after the person stopped the reply.
+  const next = nextMessages(history, { text: 'Go on', results: [{ id: 'a', output: true }] })
+  assert.equal((next[1].parts[1] as any).output, true)
+  assert.equal(next.length, 3)
+
+  const large = parts({ results: [{ id: 'a', output: 'x'.repeat(100_000) }] })[1]
+  assert.equal(large.output.truncated, true)
+  for (const invalid of ['all', [null], [{ output: 1 }], [{ id: 'a', error: 1 }]])
+    assert.throws(() => nextMessages(history, { results: invalid }), /Invalid results/)
+
+  // Sent again after the model failed: what is left of that attempt goes.
+  const done = { ...waiting('a'), state: 'output-available', output: true }
+  const failed = edited([step, done, step, { type: 'reasoning', text: 'Hm' }])
+  assert.deepEqual(nextMessages(failed, { results: [] })[1].parts, [step, done])
+  const answered = edited([step, done, step, { type: 'text', text: 'Deleted.' }])
+  assert.throws(() => nextMessages(answered, { results: [] }), /not waiting for results/)
+  assert.throws(() => nextMessages([], { results: [] }), /not waiting for results/)
+}
+
+async function stopsAfterTooManySteps() {
+  const read = (id: string) => [
+    step,
+    { type: 'tool-read_form', toolCallId: id, state: 'output-available', input: {}, output: {} }
+  ]
+  const steps = Array.from({ length: 20 }, (_, i) => read(`r${i}`)).flat()
+  const over = builder([{ text: 'Too late.' }], edited(steps))
+  await assert.rejects(over.send({ results: [] }), /reached its limit/)
+
+  // The last one can only answer
+  const agent = builder([{ text: 'That was a lot.' }], edited(steps.slice(2)))
+  await agent.send({ results: [] })
+  assert.deepEqual(agent.settings[0].toolChoice, { type: 'none' })
+
+  const earlier = builder([{ text: 'Hello.' }], edited(steps.slice(4)))
+  await earlier.send({ results: [] })
+  assert.deepEqual(earlier.settings[0].toolChoice, { type: 'auto' })
+}
+
 async function refreshesAccess() {
   let projects: string[] = []
   const agent = setup(
@@ -732,6 +903,11 @@ async function run() {
   await needsAChosenModel()
   await usesThePickedModel()
   await writesAReplyAgain()
+  settlesWhatTheBrowserDid()
+  await editsTheFormInTheBrowser()
+  await publishesTheSavedDraft()
+  await runsTheRestOnTheServer()
+  await stopsAfterTooManySteps()
 }
 
 run().catch(error => {

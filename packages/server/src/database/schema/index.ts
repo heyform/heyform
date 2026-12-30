@@ -553,6 +553,10 @@ export const agentChats = pgTable(
     teamId: bigint('team_id', { mode: 'bigint' })
       .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
+    // Set for a chat in the builder, which is about this form
+    formId: bigint('form_id', { mode: 'bigint' }).references(() => forms.id, {
+      onDelete: 'cascade'
+    }),
     title: text('title').notNull(),
     // JSON as text: jsonb reorders keys, which breaks the prompt cache of AI providers.
     messages: text('messages').notNull().default('[]'),
@@ -561,6 +565,7 @@ export const agentChats = pgTable(
   },
   t => [
     index('agent_chats_user_id_team_id_updated_at_idx').on(t.userId, t.teamId, t.updatedAt),
-    index('agent_chats_team_id_idx').on(t.teamId)
+    index('agent_chats_team_id_idx').on(t.teamId),
+    index('agent_chats_form_id_idx').on(t.formId)
   ]
 )

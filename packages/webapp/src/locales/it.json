@@ -731,6 +731,19 @@
       "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",
       "completion": "Quali moduli vengono abbandonati prima della fine?"
     },
+    "builder": {
+      "notSaved": "Le ultime modifiche non sono ancora state salvate. Riprova tra un momento.",
+      "headline": "Cosa vorresti modificare?",
+      "suggestions": {
+        "questions": "Aggiungi domande per il nome e l'indirizzo email",
+        "logic": "Salta le domande che non riguardano la persona",
+        "theme": "Dai al modulo un tema scuro e rilassante"
+      },
+      "changed": "Modulo modificato",
+      "undone": "Modifiche annullate",
+      "undo": "Annulla",
+      "redo": "Ripeti"
+    },
     "rename": {
       "headline": "Rinomina chat",
       "label": "Nome della chat",
@@ -772,7 +785,17 @@
       "list_submissions": "Esamina gli invii",
       "get_submission": "Leggi un invio",
       "update_submission_category": "Sposta un invio",
-      "update_submission_answer": "Modifica una risposta"
+      "update_submission_answer": "Modifica una risposta",
+      "read_form": "Leggi il modulo",
+      "add_questions": "Aggiungi domande",
+      "update_questions": "Modifica domande",
+      "move_questions": "Sposta domande",
+      "delete_questions": "Elimina domande",
+      "set_logic": "Modifica la logica",
+      "update_variables": "Modifica le variabili",
+      "update_hidden_fields": "Modifica i campi nascosti",
+      "update_theme": "Modifica il tema",
+      "update_display_settings": "Modifica le impostazioni di visualizzazione"
     }
   },
   "members": {
@@ -1810,6 +1833,28 @@
             "title": "Limite di risposte per opzione",
             "description": "Lascia vuoto il campo per consentire un numero illimitato di risposte. Una volta raggiunto il limite, chi compila il modulo non potrà più scegliere l'opzione.",
             "option": "Opzione {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "Validazione",
+          "pattern": "Pattern regex",
+          "patternPlaceholder": "es. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintassi RE2 (senza lookaround o backreference), senza barre laterali; usa ^ e $ per verificare l'intero valore",
+          "invalidRegex": "Espressione regolare non valida",
+          "publishInvalidRegex": "Inserisci un pattern regex valido per \"{{title}}\" prima di pubblicare",
+          "errorMessage": "Messaggio di errore personalizzato",
+          "errorMessagePlaceholder": "Messaggio di errore facoltativo",
+          "rules": {
+            "none": "Nessuna",
+            "numeric": "Solo numeri",
+            "alpha": "Solo lettere (A–Z)",
+            "alphanumeric": "Lettere e numeri (A–Z, 0–9)",
+            "ip": "Indirizzo IP",
+            "ipv4": "Indirizzo IPv4",
+            "ipv6": "Indirizzo IPv6",
+            "fqdn": "Nome di dominio",
+            "uuid": "UUID",
+            "regex": "Regex personalizzata"
           }
         }
       },

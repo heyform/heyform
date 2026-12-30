@@ -11,6 +11,7 @@ import PaymentSettings from './Payment'
 import PhoneNumberSettings from './PhoneNumber'
 import RatingSettings from './Rating'
 import RequiredSettings, { RequiredSettingsProps } from './Required'
+import ShortTextSettings from './ShortText'
 import StatementSettings from './Statement'
 import ThankYouSettings from './ThankYou'
 import TypeSwitcher from './TypeSwitcher'
@@ -18,6 +19,9 @@ import TypeSwitcher from './TypeSwitcher'
 const Settings = ({ field }: RequiredSettingsProps) => {
   const children = useMemo(() => {
     switch (field.kind) {
+      case FieldKindEnum.SHORT_TEXT:
+        return <ShortTextSettings field={field} />
+
       case FieldKindEnum.DATE:
       case FieldKindEnum.DATE_RANGE:
         return <DateSettings field={field} />
@@ -75,7 +79,7 @@ export default function Question() {
       {/* Settings */}
       <div className="border-accent-light mb-4 border-b pb-4">
         <div className="text-sm/6 font-medium">{t('form.builder.settings.title')}</div>
-        <Settings field={state.currentField} />
+        <Settings key={state.fieldRevision} field={state.currentField} />
       </div>
 
       {/* Cover layout */}

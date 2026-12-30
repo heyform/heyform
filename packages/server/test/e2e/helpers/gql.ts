@@ -606,7 +606,7 @@ export const AGENT_MODELS_GQL = /* GraphQL */ `
 `
 
 export const AGENT_CHATS_GQL = /* GraphQL */ `
-  query agentChats($input: TeamDetailInput!) {
+  query agentChats($input: AgentChatsInput!) {
     agentChats(input: $input) {
       id
       title

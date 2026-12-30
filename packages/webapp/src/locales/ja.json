@@ -732,6 +732,19 @@
       "feedback": "最近の提出に書かれた内容を要約して",
       "completion": "途中で離脱されることが多いフォームはどれですか？"
     },
+    "builder": {
+      "notSaved": "最新の変更はまだ保存されていません。しばらくしてからもう一度お試しください。",
+      "headline": "何を変更しますか？",
+      "suggestions": {
+        "questions": "名前とメールアドレスの質問を追加して",
+        "logic": "該当しない質問をスキップするようにして",
+        "theme": "フォームを落ち着いたダークテーマにして"
+      },
+      "changed": "フォームを変更しました",
+      "undone": "変更を元に戻しました",
+      "undo": "元に戻す",
+      "redo": "やり直す"
+    },
     "rename": {
       "headline": "チャット名を変更",
       "label": "チャット名",
@@ -773,7 +786,17 @@
       "list_submissions": "提出内容を調べる",
       "get_submission": "提出内容を読み込む",
       "update_submission_category": "提出内容を移動",
-      "update_submission_answer": "回答を編集"
+      "update_submission_answer": "回答を編集",
+      "read_form": "フォームを読み込む",
+      "add_questions": "質問を追加",
+      "update_questions": "質問を変更",
+      "move_questions": "質問を移動",
+      "delete_questions": "質問を削除",
+      "set_logic": "ロジックを変更",
+      "update_variables": "変数を変更",
+      "update_hidden_fields": "非表示フィールドを変更",
+      "update_theme": "テーマを変更",
+      "update_display_settings": "表示設定を変更"
     }
   },
   "members": {
@@ -1737,6 +1760,28 @@
             "title": "選択肢ごとの回答数の上限",
             "description": "空欄にすると上限はありません。上限に達した選択肢は、以降の提出では選べなくなります。",
             "option": "選択肢 {{index}}"
+          }
+        },
+        "shortText": {
+          "validation": "バリデーション",
+          "pattern": "正規表現パターン",
+          "patternPlaceholder": "例: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 構文（先読み・後読み・後方参照は非対応）、前後のスラッシュ不要。値全体に一致させるには ^ と $ を使用します",
+          "invalidRegex": "無効な正規表現です",
+          "publishInvalidRegex": "公開する前に「{{title}}」の有効な正規表現パターンを入力してください",
+          "errorMessage": "カスタムエラーメッセージ",
+          "errorMessagePlaceholder": "任意のエラーメッセージ",
+          "rules": {
+            "none": "なし",
+            "numeric": "数字のみ",
+            "alpha": "英字のみ (A–Z)",
+            "alphanumeric": "英数字 (A–Z, 0–9)",
+            "ip": "IP アドレス",
+            "ipv4": "IPv4 アドレス",
+            "ipv6": "IPv6 アドレス",
+            "fqdn": "ドメイン名",
+            "uuid": "UUID",
+            "regex": "カスタム正規表現"
           }
         }
       },

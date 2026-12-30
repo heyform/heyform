@@ -39,6 +39,7 @@ import {
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
   assertValidFormNavigation,
+  assertValidShortTextValidations,
   isSafeCSSValue,
   isSafeCustomCSS,
   passwordHash,
@@ -582,6 +583,7 @@ export class RestApiService {
     const drafts = sanitizeFormDrafts(body.drafts)
     assertValidFormNavigation(drafts)
     assertValidChoiceMatrices(drafts, true)
+    assertValidShortTextValidations(drafts)
     const logics = body.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
     const now = timestamp()

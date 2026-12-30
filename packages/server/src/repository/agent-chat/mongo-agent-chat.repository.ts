@@ -22,9 +22,10 @@ export class MongoAgentChatRepository extends AgentChatRepository {
     super()
   }
 
-  async findAll({ userId, teamId }: AgentChatOwner, limit: number) {
+  async findAll({ userId, teamId }: AgentChatOwner, limit: number, formId?: string) {
     const rows = await this.chats
-      .find({ userId, teamId })
+      // Null also matches chats without the field.
+      .find({ userId, teamId, formId: formId ?? null })
       .select('-messages')
       .sort({ updatedAt: -1, _id: -1 })
       .limit(limit)
@@ -34,11 +35,11 @@ export class MongoAgentChatRepository extends AgentChatRepository {
   async findById(owner: AgentChatOwner, id: string) {
     const where = owned(owner, id)
     const row = where && (await this.chats.findOne(where))
-    return row ? { ...summary(row), messages: JSON.parse(row.messages) } : null
+    return row ? { ...summary(row), formId: row.formId, messages: JSON.parse(row.messages) } : null
   }
 
-  async create({ userId, teamId }: AgentChatOwner, title: string) {
-    return (await this.chats.create({ userId, teamId, title })).id
+  async create({ userId, teamId }: AgentChatOwner, title: string, formId?: string) {
+    return (await this.chats.create({ userId, teamId, formId, title })).id
   }
 
   async rename(owner: AgentChatOwner, id: string, title: string) {

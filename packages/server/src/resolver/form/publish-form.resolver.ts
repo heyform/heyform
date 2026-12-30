@@ -10,6 +10,7 @@ import {
   assertValidChoiceMatrices,
   assertValidDraftVersion,
   assertValidFormNavigation,
+  assertValidShortTextValidations,
   getTranslationTargetLanguages,
   sanitizeFormDrafts
 } from '@utils'
@@ -38,6 +39,7 @@ export class PublishFormResolver {
     const drafts = sanitizeFormDrafts(input.drafts)
     assertValidFormNavigation(drafts)
     assertValidChoiceMatrices(drafts, true)
+    assertValidShortTextValidations(drafts)
     const logics = input.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
 

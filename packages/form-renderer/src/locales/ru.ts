@@ -331,5 +331,15 @@ export default {
   reportSubmission_few: '{{count}} ответа',
   reportSubmission_many: '{{count}} ответов',
   reportSubmission2_few: '{{count}} ответа · Среднее {{average}}',
-  reportSubmission2_many: '{{count}} ответов · Среднее {{average}}'
+  reportSubmission2_many: '{{count}} ответов · Среднее {{average}}',
+  'Please enter numbers only': 'Пожалуйста, введите только цифры',
+  'Please enter letters only (A–Z)': 'Пожалуйста, введите только буквы (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Пожалуйста, введите только буквы и цифры (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Пожалуйста, введите корректный IP-адрес',
+  'Please enter a valid IPv4 address': 'Пожалуйста, введите корректный IPv4-адрес',
+  'Please enter a valid IPv6 address': 'Пожалуйста, введите корректный IPv6-адрес',
+  'Please enter a valid domain name': 'Пожалуйста, введите корректное доменное имя',
+  'Please enter a valid UUID': 'Пожалуйста, введите корректный UUID',
+  'The value does not match the required format': 'Значение не соответствует требуемому формату'
 }

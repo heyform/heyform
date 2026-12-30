@@ -26,6 +26,8 @@ interface MessageProps {
   isLast: boolean
   isBusy: boolean
   onRegenerate?: () => void
+  // What can be done about the changes of a reply. The builder has undo here.
+  ChangeActions?: FC<{ messageId: string }>
 }
 
 function useToolLabel(part: AgentToolPart) {
@@ -429,7 +431,13 @@ function collapseSteps(parts: StepPart[]) {
   return result
 }
 
-const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegenerate }) => {
+const AssistantMessage: FC<MessageProps> = ({
+  message,
+  isLast,
+  isBusy,
+  onRegenerate,
+  ChangeActions
+}) => {
   const { t, i18n } = useTranslation()
   const [isOpen, setOpen] = useState(false)
 
@@ -553,6 +561,8 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
           )}
         </div>
       )}
+
+      {ChangeActions && !isRunning && <ChangeActions messageId={message.id} />}
     </div>
   )
 }

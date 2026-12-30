@@ -331,5 +331,14 @@ export default {
   Zimbabwe: 'Zimbabwe',
 
   // Language switcher
-  Language: 'Lingua'
+  Language: 'Lingua',
+  'Please enter numbers only': 'Inserisci solo numeri',
+  'Please enter letters only (A–Z)': 'Inserisci solo lettere (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)': 'Inserisci solo lettere e numeri (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Inserisci un indirizzo IP valido',
+  'Please enter a valid IPv4 address': 'Inserisci un indirizzo IPv4 valido',
+  'Please enter a valid IPv6 address': 'Inserisci un indirizzo IPv6 valido',
+  'Please enter a valid domain name': 'Inserisci un nome di dominio valido',
+  'Please enter a valid UUID': 'Inserisci un UUID valido',
+  'The value does not match the required format': 'Il valore non corrisponde al formato richiesto'
 }
