@@ -8,7 +8,7 @@ import { AgentService } from '@/services'
 import { cn, useParam, useRouter } from '@/utils'
 import { rethrowAIError } from '@/utils/ai-errors'
 
-import { Button, Dropdown, Input, useAlert, usePrompt } from '@/components'
+import { Button, Dropdown, Input, Tooltip, useAlert, usePrompt } from '@/components'
 import { AgentChatSummaryType } from '@/types'
 
 import { getRunningChat } from './chat'
@@ -142,17 +142,19 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
   return (
     <>
       <div className="space-y-3 p-4">
-        <div className="flex items-center justify-between">
+        <div className="flex items-center justify-between gap-1">
           <h1 className="me-auto text-base/6 font-semibold">{t('agent.title')}</h1>
           {hasProvider && (
-            <Link
-              className="text-secondary hover:text-primary hover:bg-accent-light flex items-center gap-1.5 rounded-md px-2 py-1 text-sm/6 font-medium"
-              to={`/workspace/${workspaceId}/agent`}
-              onClick={onSelect}
-            >
-              <IconEdit className="h-4 w-4" />
-              {t('agent.newChat')}
-            </Link>
+            <Tooltip label={t('agent.newChat')}>
+              <Link
+                className="text-primary hover:bg-accent-light flex h-8 w-8 items-center justify-center rounded-md transition-colors lg:-me-1.5"
+                to={`/workspace/${workspaceId}/agent`}
+                aria-label={t('agent.newChat')}
+                onClick={onSelect}
+              >
+                <IconEdit className="h-5 w-5" />
+              </Link>
+            </Tooltip>
           )}
           <Button.Link
             className="-me-2 lg:hidden"
@@ -167,7 +169,7 @@ export const ChatList: FC<ChatListProps> = ({ chats, hasProvider, onChanged, onS
 
         {hasProvider && (
           <Input
-            className="[&_input]:ps-10 sm:[&_input]:ps-9"
+            className="[&_input]:py-1.5 [&_input]:ps-10 sm:[&_input]:py-1 sm:[&_input]:ps-9"
             type="search"
             value={query}
             leading={<IconSearch className="text-secondary h-4 w-4" />}

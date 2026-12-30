@@ -185,9 +185,7 @@ test('without a provider, there is nothing but a way to add one', async () => {
   await open('/workspace/workspace/agent')
   await waitFor(() => expect(button('Add provider')).toBeTruthy())
   expect(container.querySelector('header')!.className).toContain('hidden')
-  expect([...container.querySelectorAll('a')].map(link => link.textContent)).not.toContain(
-    'New chat'
-  )
+  expect(container.querySelector('a[aria-label="New chat"]')).toBeNull()
   expect(container.querySelector('input[type=search]')).toBeNull()
   expect(container.textContent).not.toContain('Your chats show up here')
   await click('Add provider')
