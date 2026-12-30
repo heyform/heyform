@@ -59,7 +59,7 @@ const ModelMenu: FC<Pick<AgentModel, 'model' | 'pick'>> = ({ model, pick }) => {
           {workspace?.isOwner && (
             <Link
               className="border-accent-light text-secondary hover:text-primary flex items-center gap-3 border-t px-5 py-3 text-base/6 sm:text-sm/6"
-              to={`/workspace/${workspaceId}/settings#ai-models`}
+              to={`/workspace/${workspaceId}/settings/ai-agent`}
             >
               <IconSettings className="h-5 w-5" />
               {t('agent.manageModels')}

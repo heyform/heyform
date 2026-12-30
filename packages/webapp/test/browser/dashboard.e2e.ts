@@ -80,35 +80,36 @@ test(
 )
 
 test(
-  'workspace settings link to the empty connected accounts section',
-  { tag: ['@route:WorkspaceSettings'] },
+  'workspace settings open on General and tab to the empty connected accounts',
+  {
+    tag: [
+      '@route:SettingsRoute',
+      '@route:WorkspaceGeneralSettings',
+      '@route:WorkspaceConnectedAccountsSettings'
+    ]
+  },
   async ({ ownerPage: page, survey }) => {
     await page.goto(`${survey.workspacePath}/settings`)
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/general`)
     await expect(page.getByRole('textbox', { name: 'Name' })).toHaveValue('Studio')
     await page.getByRole('link', { name: 'Connected accounts' }).click()
-    await expect(page).toHaveURL(`${survey.workspacePath}/settings#connected-accounts`)
-    await expect(page.getByText('No accounts are connected yet.')).toBeInViewport()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/connected-accounts`)
+    await expect(page.getByText('No accounts are connected yet.')).toBeVisible()
   }
 )
 
 test(
-  'connected accounts stay in view while the AI models above them load',
-  { tag: ['@route:WorkspaceSettings'] },
+  'AI Agent settings open on Providers and link to Default models',
+  {
+    tag: ['@route:AIAgentRoute', '@route:AIAgentProvidersRoute', '@route:AIAgentDefaultModelsRoute']
+  },
   async ({ ownerPage: page, survey }) => {
-    let load = () => {}
-    const loading = new Promise<void>(resolve => (load = resolve))
-    await page.route('**/graphql', async route => {
-      if (route.request().postData()?.includes('query aiSettings')) await loading
-      await route.fallback()
-    })
-    await page.goto(`${survey.workspacePath}/settings`)
-    const accounts = page.getByText('No accounts are connected yet.')
-    await expect(accounts).toBeAttached()
-    await page.getByRole('link', { name: 'Connected accounts' }).click()
-    await expect(accounts).toBeInViewport()
-    load()
-    await expect(page.getByRole('heading', { name: 'Anthropic' })).toBeAttached()
-    await expect(accounts).toBeInViewport()
+    await page.goto(`${survey.workspacePath}/settings/ai-agent`)
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
+    await expect(page.getByRole('heading', { name: 'Providers' })).toBeVisible()
+    await page.getByRole('link', { name: 'Default models' }).click()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/default-models`)
+    await expect(page.getByRole('heading', { name: 'Default models' })).toBeVisible()
   }
 )
 
@@ -121,8 +122,8 @@ test(
     await expect(page).toHaveURL(/\/agent\/?$/)
     await expect(page.getByRole('heading', { name: 'The agent needs an AI model' })).toBeVisible()
     await page.getByRole('button', { name: 'Choose model' }).click()
-    await expect(page).toHaveURL(`${survey.workspacePath}/settings#ai-models`)
-    await expect(page.getByRole('heading', { name: 'AI models' })).toBeInViewport()
+    await expect(page).toHaveURL(`${survey.workspacePath}/settings/ai-agent/providers`)
+    await expect(page.getByRole('heading', { name: 'Providers' })).toBeVisible()
   }
 )
 

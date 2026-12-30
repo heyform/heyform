@@ -795,15 +795,14 @@
       }
     },
     "aiModels": {
-      "title": "Modèles d'IA",
+      "title": "Agent IA",
       "description": "Connectez un fournisseur d'IA avec votre propre clé, puis choisissez le modèle des fonctionnalités d'IA de cet espace de travail. Le fournisseur reçoit le contenu traité par ces fonctionnalités.",
+      "defaultModels": "Modèles par défaut",
+      "defaultModelsDescription": "Choisissez le modèle utilisé par chaque fonctionnalité IA. Une fonctionnalité sans modèle reste désactivée.",
+      "chooseModels": "Choisir les modèles",
+      "done": "Terminé",
       "default": "Par défaut",
-      "sameAsDefault": "Identique au modèle par défaut",
       "features": {
-        "default": {
-          "title": "Modèle par défaut",
-          "description": "Utilisé par toutes les fonctionnalités sans modèle propre"
-        },
         "agent": {
           "title": "Agent",
           "description": "Répond aux questions sur vos formulaires et résultats, et effectue des modifications"
@@ -817,20 +816,32 @@
           "description": "Traduit les formulaires dans d'autres langues"
         }
       },
-      "serverModel": "{{model}}, configuré sur ce serveur, est utilisé tant que vous n'avez pas choisi de modèle.",
-      "noProvider": "Connectez un fournisseur ci-dessous pour activer les fonctionnalités d'IA.",
+      "noProvider": "Connectez d'abord un fournisseur pour activer les fonctionnalités d'IA.",
       "providers": "Fournisseurs",
+      "addProvider": "Ajouter un fournisseur",
+      "provider": "Fournisseur",
+      "noProviders": "Aucun fournisseur pour l’instant",
+      "noModels": "Ce fournisseur n’a signalé aucun modèle.",
+      "favorites": "Favoris",
+      "noFavorites": "Aucun favori pour l’instant. Cliquez sur l’étoile d’un modèle pour l’ajouter ici.",
+      "favorite": "Ajouter {{model}} aux favoris",
+      "unfavorite": "Retirer {{model}} des favoris",
+      "show": "Afficher les modèles",
+      "edit": "Modifier",
+      "disableAll": "Tout désactiver",
+      "enableAll": "Tout activer",
+      "refresh": "Actualiser",
+      "moveUp": "Monter {{model}}",
+      "moveDown": "Descendre {{model}}",
       "choose": "Choisir un modèle",
       "search": "Rechercher un modèle",
       "noResults": "Aucun modèle trouvé",
       "trying": "Essai du modèle…",
-      "connected": "Connecté",
       "connect": "Connecter",
-      "update": "Changer la clé",
       "remove": "Retirer",
       "options": "Options de {{provider}}",
       "removeHeadline": "Retirer {{provider}} ?",
-      "removeDescription": "HeyForm supprimera la clé. Les fonctionnalités qui utilisent l'un de ses modèles reviendront au modèle par défaut. Si celui-ci en fait partie, choisissez-en un autre.",
+      "removeDescription": "HeyForm supprimera sa clé. Les fonctionnalités qui utilisent l’un de ses modèles restent désactivées jusqu’à ce que vous en choisissiez un autre.",
       "custom": "Autre (compatible avec OpenAI)",
       "connectHeadline": "Connecter {{provider}}",
       "keyNotice": "La clé est chiffrée et ne sera plus jamais affichée.",

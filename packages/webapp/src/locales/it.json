@@ -800,15 +800,14 @@
       }
     },
     "aiModels": {
-      "title": "Modelli IA",
+      "title": "Agente IA",
       "description": "Collega un fornitore di IA con la tua chiave, poi scegli il modello per le funzioni di IA di questo workspace. Il fornitore riceve i contenuti su cui lavorano queste funzioni.",
+      "defaultModels": "Modelli predefiniti",
+      "defaultModelsDescription": "Scegli il modello usato da ogni funzione IA. Una funzione senza modello resta disattivata.",
+      "chooseModels": "Scegli i modelli",
+      "done": "Fine",
       "default": "Predefinito",
-      "sameAsDefault": "Uguale al predefinito",
       "features": {
-        "default": {
-          "title": "Modello predefinito",
-          "description": "Usato da tutte le funzioni senza un modello proprio"
-        },
         "agent": {
           "title": "Agente",
           "description": "Risponde alle domande su moduli e risultati e apporta modifiche"
@@ -822,20 +821,32 @@
           "description": "Traduce i moduli in altre lingue"
         }
       },
-      "serverModel": "Finché non scegli un modello viene usato {{model}}, configurato su questo server.",
-      "noProvider": "Collega un fornitore qui sotto per attivare le funzioni di IA.",
+      "noProvider": "Collega prima un fornitore per attivare le funzioni di IA.",
       "providers": "Fornitori",
+      "addProvider": "Aggiungi provider",
+      "provider": "Provider",
+      "noProviders": "Ancora nessun provider",
+      "noModels": "Questo provider non ha indicato alcun modello.",
+      "favorites": "Preferiti",
+      "noFavorites": "Ancora nessun preferito. Clicca sulla stella di un modello per aggiungerlo qui.",
+      "favorite": "Aggiungi {{model}} ai preferiti",
+      "unfavorite": "Rimuovi {{model}} dai preferiti",
+      "show": "Mostra modelli",
+      "edit": "Modifica",
+      "disableAll": "Disattiva tutti",
+      "enableAll": "Attiva tutti",
+      "refresh": "Aggiorna",
+      "moveUp": "Sposta su {{model}}",
+      "moveDown": "Sposta giù {{model}}",
       "choose": "Scegli modello",
       "search": "Cerca modelli",
       "noResults": "Nessun modello trovato",
       "trying": "Prova del modello in corso…",
-      "connected": "Collegato",
       "connect": "Collega",
-      "update": "Cambia chiave",
       "remove": "Rimuovi",
       "options": "Opzioni di {{provider}}",
       "removeHeadline": "Rimuovere {{provider}}?",
-      "removeDescription": "HeyForm eliminerà la chiave. Le funzioni che usano uno dei suoi modelli torneranno a quello predefinito. Se anche il predefinito è tra questi, scegline un altro.",
+      "removeDescription": "HeyForm eliminerà la sua chiave. Le funzioni che usano uno dei suoi modelli restano disattivate finché non ne scegli un altro.",
       "custom": "Altro (compatibile con OpenAI)",
       "connectHeadline": "Collega {{provider}}",
       "keyNotice": "La chiave viene salvata cifrata e non sarà più mostrata.",

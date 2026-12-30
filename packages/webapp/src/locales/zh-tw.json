@@ -794,15 +794,14 @@
       }
     },
     "aiModels": {
-      "title": "AI 模型",
+      "title": "AI 智慧代理",
       "description": "使用您自己的金鑰連接 AI 服務商，然後選擇此工作空間的 AI 功能所使用的模型。服務商會收到這些功能處理的內容。",
+      "defaultModels": "預設模型",
+      "defaultModelsDescription": "為每個 AI 功能選擇要使用的模型。未選擇模型的功能將保持關閉。",
+      "chooseModels": "選擇模型",
+      "done": "完成",
       "default": "預設",
-      "sameAsDefault": "與預設模型相同",
       "features": {
-        "default": {
-          "title": "預設模型",
-          "description": "用於所有未單獨選擇模型的功能"
-        },
         "agent": {
           "title": "智慧代理",
           "description": "回答有關表單和結果的問題，並進行變更"
@@ -816,20 +815,32 @@
           "description": "將表單翻譯成其他語言"
         }
       },
-      "serverModel": "在您選擇模型之前，將使用此伺服器上設定的 {{model}}。",
-      "noProvider": "請在下方連接服務商以啟用 AI 功能。",
+      "noProvider": "請先連接服務商以啟用 AI 功能。",
       "providers": "服務商",
+      "addProvider": "新增供應商",
+      "provider": "供應商",
+      "noProviders": "尚未新增供應商",
+      "noModels": "此供應商沒有回傳任何模型。",
+      "favorites": "收藏",
+      "noFavorites": "尚無收藏。點亮模型旁的星號即可加入這裡。",
+      "favorite": "收藏 {{model}}",
+      "unfavorite": "取消收藏 {{model}}",
+      "show": "顯示模型",
+      "edit": "編輯",
+      "disableAll": "全部停用",
+      "enableAll": "全部啟用",
+      "refresh": "重新整理",
+      "moveUp": "上移 {{model}}",
+      "moveDown": "下移 {{model}}",
       "choose": "選擇模型",
       "search": "搜尋模型",
       "noResults": "找不到模型",
       "trying": "正在測試模型…",
-      "connected": "已連接",
       "connect": "連接",
-      "update": "更換金鑰",
       "remove": "移除",
       "options": "{{provider}} 選項",
       "removeHeadline": "移除 {{provider}}？",
-      "removeDescription": "HeyForm 將刪除其金鑰。使用該服務商模型的功能會恢復為預設模型。如果預設模型也屬於該服務商，請重新選擇。",
+      "removeDescription": "HeyForm 將刪除其金鑰。使用其模型的功能將保持關閉，直到選擇其他模型。",
       "custom": "其他（相容 OpenAI）",
       "connectHeadline": "連接 {{provider}}",
       "keyNotice": "金鑰會加密儲存，之後不會再顯示。",

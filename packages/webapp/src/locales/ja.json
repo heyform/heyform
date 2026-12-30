@@ -794,15 +794,14 @@
       }
     },
     "aiModels": {
-      "title": "AI モデル",
+      "title": "AI エージェント",
       "description": "ご自身のキーで AI プロバイダーを接続し、このワークスペースの AI 機能で使うモデルを選択してください。AI 機能が扱う内容はプロバイダーに送信されます。",
+      "defaultModels": "デフォルトモデル",
+      "defaultModelsDescription": "各 AI 機能で使うモデルを選択します。モデルが選択されていない機能はオフのままです。",
+      "chooseModels": "モデルを選択",
+      "done": "完了",
       "default": "デフォルト",
-      "sameAsDefault": "デフォルトと同じ",
       "features": {
-        "default": {
-          "title": "デフォルトのモデル",
-          "description": "個別のモデルがない機能すべてで使用します"
-        },
         "agent": {
           "title": "エージェント",
           "description": "フォームや結果に関する質問に答え、変更も行います"
@@ -816,20 +815,32 @@
           "description": "フォームを他の言語に翻訳します"
         }
       },
-      "serverModel": "モデルを選択するまで、このサーバーに設定されている {{model}} を使用します。",
-      "noProvider": "AI 機能を使うには、以下からプロバイダーを接続してください。",
+      "noProvider": "AI 機能を使うには、まずプロバイダーを接続してください。",
       "providers": "プロバイダー",
+      "addProvider": "プロバイダーを追加",
+      "provider": "プロバイダー",
+      "noProviders": "プロバイダーはまだありません",
+      "noModels": "このプロバイダーからモデルが返されませんでした。",
+      "favorites": "お気に入り",
+      "noFavorites": "お気に入りはまだありません。モデルの星をクリックするとここに追加されます。",
+      "favorite": "{{model}} をお気に入りに追加",
+      "unfavorite": "{{model}} をお気に入りから削除",
+      "show": "表示するモデル",
+      "edit": "編集",
+      "disableAll": "すべて無効にする",
+      "enableAll": "すべて有効にする",
+      "refresh": "更新",
+      "moveUp": "{{model}} を上へ移動",
+      "moveDown": "{{model}} を下へ移動",
       "choose": "モデルを選択",
       "search": "モデルを検索",
       "noResults": "モデルが見つかりません",
       "trying": "モデルを確認しています…",
-      "connected": "接続済み",
       "connect": "接続",
-      "update": "キーを変更",
       "remove": "削除",
       "options": "{{provider}} のオプション",
       "removeHeadline": "{{provider}} を削除しますか？",
-      "removeDescription": "HeyForm はキーを削除します。このプロバイダーのモデルを使用している機能は、デフォルトのモデルに戻ります。デフォルトのモデルも含まれる場合は、新しいモデルを選択してください。",
+      "removeDescription": "HeyForm はこのキーを削除します。このプロバイダーのモデルを使う機能は、別のモデルを選ぶまでオフになります。",
       "custom": "その他（OpenAI 互換）",
       "connectHeadline": "{{provider}} を接続",
       "keyNotice": "キーは暗号化して保存され、再び表示されることはありません。",

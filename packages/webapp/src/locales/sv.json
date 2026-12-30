@@ -799,15 +799,14 @@
       }
     },
     "aiModels": {
-      "title": "AI-modeller",
+      "title": "AI-agent",
       "description": "Anslut en AI-leverantör med din egen nyckel och välj sedan modell för AI-funktionerna i den här arbetsytan. Leverantören får det innehåll som funktionerna arbetar med.",
+      "defaultModels": "Standardmodeller",
+      "defaultModelsDescription": "Välj vilken modell varje AI-funktion använder. En funktion utan modell förblir avstängd.",
+      "chooseModels": "Välj modeller",
+      "done": "Klar",
       "default": "Standard",
-      "sameAsDefault": "Samma som standard",
       "features": {
-        "default": {
-          "title": "Standardmodell",
-          "description": "Används av alla funktioner utan egen modell"
-        },
         "agent": {
           "title": "Agent",
           "description": "Svarar på frågor om formulär och resultat och gör ändringar"
@@ -821,20 +820,32 @@
           "description": "Översätter formulär till andra språk"
         }
       },
-      "serverModel": "{{model}}, som är inställd på den här servern, används tills du väljer en modell.",
-      "noProvider": "Anslut en leverantör nedan för att slå på AI-funktionerna.",
+      "noProvider": "Anslut en leverantör först för att slå på AI-funktionerna.",
       "providers": "Leverantörer",
+      "addProvider": "Lägg till leverantör",
+      "provider": "Leverantör",
+      "noProviders": "Inga leverantörer ännu",
+      "noModels": "Leverantören rapporterade inga modeller.",
+      "favorites": "Favoriter",
+      "noFavorites": "Inga favoriter ännu. Stjärnmärk en modell för att lägga till den här.",
+      "favorite": "Lägg till {{model}} i favoriter",
+      "unfavorite": "Ta bort {{model}} från favoriter",
+      "show": "Visa modeller",
+      "edit": "Redigera",
+      "disableAll": "Inaktivera alla",
+      "enableAll": "Aktivera alla",
+      "refresh": "Uppdatera",
+      "moveUp": "Flytta upp {{model}}",
+      "moveDown": "Flytta ned {{model}}",
       "choose": "Välj modell",
       "search": "Sök modeller",
       "noResults": "Inga modeller hittades",
       "trying": "Testar modellen…",
-      "connected": "Ansluten",
       "connect": "Anslut",
-      "update": "Byt nyckel",
       "remove": "Ta bort",
       "options": "Alternativ för {{provider}}",
       "removeHeadline": "Ta bort {{provider}}?",
-      "removeDescription": "HeyForm raderar nyckeln. Funktioner som använder en av leverantörens modeller går tillbaka till standardmodellen. Om standardmodellen är en av dem behöver du välja en ny.",
+      "removeDescription": "HeyForm raderar nyckeln. Funktioner som använder någon av dess modeller förblir avstängda tills du väljer en annan.",
       "custom": "Annan (OpenAI-kompatibel)",
       "connectHeadline": "Anslut {{provider}}",
       "keyNotice": "Nyckeln lagras krypterad och visas aldrig igen.",

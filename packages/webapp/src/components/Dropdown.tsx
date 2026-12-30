@@ -4,6 +4,7 @@ import {
   Item,
   Portal,
   Root,
+  Separator,
   Trigger
 } from '@radix-ui/react-dropdown-menu'
 import { FC, MouseEvent, ReactNode, useMemo } from 'react'
@@ -14,6 +15,8 @@ import { cn } from '@/utils'
 interface DropdownOption {
   icon?: ReactNode
   disabled?: boolean
+  // A line between groups of options
+  divider?: boolean
   [key: string]: any
 }
 
@@ -75,7 +78,8 @@ export const Dropdown: FC<DropdownProps> = ({
           value,
           label: multiLanguage ? t(label) : label,
           icon: row.icon,
-          disabled: row.disabled
+          disabled: row.disabled,
+          divider: row.divider
         }
       }),
     [rawOptions, valueKey, labelKey, multiLanguage, t]
@@ -96,9 +100,13 @@ export const Dropdown: FC<DropdownProps> = ({
             contentProps?.className
           )}
         >
-          {options.map(row => (
-            <DropdownItem key={row.value} option={row} onClick={onClick} />
-          ))}
+          {options.map(row =>
+            row.divider ? (
+              <Separator key={row.value} className="bg-accent-light mx-1 my-1 h-px" />
+            ) : (
+              <DropdownItem key={row.value} option={row} onClick={onClick} />
+            )
+          )}
         </Content>
       </Portal>
     </Root>

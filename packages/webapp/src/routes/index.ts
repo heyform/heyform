@@ -1,5 +1,5 @@
 import { Suspense, createElement, lazy } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useParams } from 'react-router-dom'
 
 import { hasInvitationCookie } from '@/utils'
 
@@ -21,16 +21,33 @@ import FormSubmissions from '@/pages/form/Submissions'
 import ProjectForms from '@/pages/project/Forms'
 import ProjectMembers from '@/pages/project/Members'
 import ProjectTrash from '@/pages/project/Trash'
+import AIAgentSettings from '@/pages/workspace/AIAgentSettings'
 import CreateWorkspace from '@/pages/workspace/Create'
 import WorkspaceDashboard from '@/pages/workspace/Dashboard'
 import WorkspaceInvitation from '@/pages/workspace/Invitation'
 import WorkspaceMembers from '@/pages/workspace/Members'
-import WorkspaceSettings from '@/pages/workspace/Settings'
+import {
+  WorkspaceConnectedAccountsSettings,
+  WorkspaceGeneralSettings
+} from '@/pages/workspace/Settings'
 
 const SignUpRoute = () =>
   isRegistrationDisabled() && !hasInvitationCookie()
     ? createElement(Navigate, { to: '/login', replace: true })
     : createElement(SignUp)
+
+// Opens the first page of a part of the workspace settings
+const redirectTo = (page: string) => () => {
+  const { workspaceId } = useParams()
+  return createElement(Navigate, {
+    to: `/workspace/${workspaceId}/settings/${page}`,
+    replace: true
+  })
+}
+const SettingsRoute = redirectTo('general')
+const AIAgentRoute = redirectTo('ai-agent/providers')
+const AIAgentProvidersRoute = () => createElement(AIAgentSettings, { page: 'providers' })
+const AIAgentDefaultModelsRoute = () => createElement(AIAgentSettings, { page: 'default-models' })
 
 // Loaded on its own, because the chat and Markdown libraries are only used here
 const Agent = lazy(() => import('@/pages/workspace/Agent'))
@@ -145,10 +162,55 @@ const routes = [
   {
     path: '/workspace/:workspaceId/settings',
     layout: WorkspaceLayout,
-    component: WorkspaceSettings,
+    component: SettingsRoute,
     options: {
       loginRequired: true,
-      title: 'form.settings.title'
+      title: 'settings.title'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/settings/general',
+    layout: WorkspaceLayout,
+    component: WorkspaceGeneralSettings,
+    options: {
+      loginRequired: true,
+      title: 'settings.title'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/settings/connected-accounts',
+    layout: WorkspaceLayout,
+    component: WorkspaceConnectedAccountsSettings,
+    options: {
+      loginRequired: true,
+      title: 'settings.connectedAccounts.title'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/settings/ai-agent',
+    layout: WorkspaceLayout,
+    component: AIAgentRoute,
+    options: {
+      loginRequired: true,
+      title: 'settings.aiModels.title'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/settings/ai-agent/providers',
+    layout: WorkspaceLayout,
+    component: AIAgentProvidersRoute,
+    options: {
+      loginRequired: true,
+      title: 'settings.aiModels.providers'
+    }
+  },
+  {
+    path: '/workspace/:workspaceId/settings/ai-agent/default-models',
+    layout: WorkspaceLayout,
+    component: AIAgentDefaultModelsRoute,
+    options: {
+      loginRequired: true,
+      title: 'settings.aiModels.defaultModels'
     }
   },
   {

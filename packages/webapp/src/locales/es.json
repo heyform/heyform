@@ -800,15 +800,14 @@
       }
     },
     "aiModels": {
-      "title": "Modelos de IA",
+      "title": "Agente de IA",
       "description": "Conecta un proveedor de IA con tu propia clave y elige el modelo para las funciones de IA de este espacio de trabajo. El proveedor recibe el contenido con el que trabajan esas funciones.",
+      "defaultModels": "Modelos predeterminados",
+      "defaultModelsDescription": "Elige el modelo que usa cada función de IA. Una función sin modelo permanece desactivada.",
+      "chooseModels": "Elegir modelos",
+      "done": "Listo",
       "default": "Predeterminado",
-      "sameAsDefault": "Igual que el predeterminado",
       "features": {
-        "default": {
-          "title": "Modelo predeterminado",
-          "description": "Lo usan todas las funciones sin modelo propio"
-        },
         "agent": {
           "title": "Agente",
           "description": "Responde preguntas sobre tus formularios y resultados, y hace cambios por ti"
@@ -822,20 +821,32 @@
           "description": "Traduce formularios a otros idiomas"
         }
       },
-      "serverModel": "Se usa {{model}}, configurado en este servidor, hasta que elijas un modelo.",
-      "noProvider": "Conecta un proveedor para activar las funciones de IA.",
+      "noProvider": "Primero conecta un proveedor para activar las funciones de IA.",
       "providers": "Proveedores",
+      "addProvider": "Añadir proveedor",
+      "provider": "Proveedor",
+      "noProviders": "Aún no hay proveedores",
+      "noModels": "Este proveedor no ha indicado ningún modelo.",
+      "favorites": "Favoritos",
+      "noFavorites": "Aún no hay favoritos. Marca la estrella de un modelo para añadirlo aquí.",
+      "favorite": "Añadir {{model}} a favoritos",
+      "unfavorite": "Quitar {{model}} de favoritos",
+      "show": "Mostrar modelos",
+      "edit": "Editar",
+      "disableAll": "Desactivar todos",
+      "enableAll": "Activar todos",
+      "refresh": "Actualizar",
+      "moveUp": "Subir {{model}}",
+      "moveDown": "Bajar {{model}}",
       "choose": "Elegir modelo",
       "search": "Buscar modelos",
       "noResults": "No se encontraron modelos",
       "trying": "Probando el modelo…",
-      "connected": "Conectado",
       "connect": "Conectar",
-      "update": "Cambiar clave",
       "remove": "Quitar",
       "options": "Opciones de {{provider}}",
       "removeHeadline": "¿Quitar {{provider}}?",
-      "removeDescription": "HeyForm eliminará su clave. Las funciones que usan uno de sus modelos volverán al predeterminado. Si el predeterminado es uno de ellos, elige otro.",
+      "removeDescription": "HeyForm eliminará su clave. Las funciones que usan uno de sus modelos quedarán desactivadas hasta que elijas otro.",
       "custom": "Otro (compatible con OpenAI)",
       "connectHeadline": "Conectar {{provider}}",
       "keyNotice": "La clave se guarda cifrada y no se vuelve a mostrar.",

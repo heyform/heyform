@@ -10,7 +10,7 @@ import { AgentService } from '../src/services'
 import i18n from '../src/i18n'
 import Agent from '../src/pages/workspace/Agent'
 import { formatDuration } from '../src/pages/workspace/Agent/chat'
-import { useWorkspaceStore } from '../src/store'
+import { useAIModelsStore, useWorkspaceStore } from '../src/store'
 import type { AgentModelsType, WorkspaceType } from '../src/types'
 
 let root: Root
@@ -69,6 +69,7 @@ beforeEach(async () => {
   })
   vi.spyOn(AgentService, 'models').mockResolvedValue(groups)
   localStorage.clear()
+  useAIModelsStore.setState({ lists: {}, preferences: {} })
   vi.spyOn(AgentService, 'chats').mockResolvedValue([chat])
   vi.spyOn(AgentService, 'chat').mockImplementation(async () => ({ ...chat, messages: history }))
   vi.spyOn(AgentService, 'create').mockResolvedValue('chat')
@@ -92,7 +93,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-const Settings = () => <>Settings of the workspace {useLocation().hash}</>
+const Settings = () => <>AI Agent settings at {useLocation().pathname}</>
 
 async function open(path: string) {
   await act(async () =>
@@ -100,7 +101,7 @@ async function open(path: string) {
       <MemoryRouter initialEntries={[path]}>
         <Routes>
           <Route path="/workspace/:workspaceId/agent/:chatId?" element={<Agent />} />
-          <Route path="/workspace/:workspaceId/settings" element={<Settings />} />
+          <Route path="/workspace/:workspaceId/settings/ai-agent/:page?" element={<Settings />} />
         </Routes>
       </MemoryRouter>
     )
@@ -109,7 +110,7 @@ async function open(path: string) {
 
 // Its label starts with what it chooses and goes on with what is chosen
 function labelled(start: string) {
-  return container.querySelector<HTMLElement>(`button[aria-label^="${start}"]`) ?? undefined!
+  return document.querySelector<HTMLElement>(`button[aria-label^="${start}"]`) ?? undefined!
 }
 
 function button(label: string) {
@@ -149,7 +150,26 @@ test('without a model, owners are sent to the settings and members to an owner',
   await act(async () => isOwner(true))
   expect(container.textContent).toContain('Connect an AI provider with your own key')
   await click('Choose model')
-  expect(container.textContent).toBe('Settings of the workspace #ai-models')
+  expect(container.textContent).toBe('AI Agent settings at /workspace/workspace/settings/ai-agent')
+})
+
+test('without a provider, there is nothing but a way to add one', async () => {
+  vi.mocked(AgentService.model).mockResolvedValue(null)
+  vi.mocked(AgentService.models).mockResolvedValue([])
+  useWorkspaceStore.setState({ workspace: { id: 'workspace', isOwner: true } as WorkspaceType })
+
+  await open('/workspace/workspace/agent')
+  await waitFor(() => expect(button('Add provider')).toBeTruthy())
+  expect(container.querySelector('header')!.className).toContain('hidden')
+  expect([...container.querySelectorAll('a')].map(link => link.textContent)).not.toContain(
+    'New chat'
+  )
+  expect(container.querySelector('input[type=search]')).toBeNull()
+  expect(container.textContent).not.toContain('Your chats show up here')
+  await click('Add provider')
+  expect(container.textContent).toBe(
+    'AI Agent settings at /workspace/workspace/settings/ai-agent/providers'
+  )
 })
 
 const reply = (metadata: object, parts: object[] = [{ type: 'text', text: 'Two.' }]) => ({
@@ -165,10 +185,25 @@ const opus = {
   modelName: 'Claude Opus 5.6'
 }
 
-const pickModel = async (name: string) => {
+const items = () => [...document.querySelectorAll<HTMLElement>('[cmdk-item]')]
+// The picker shows one provider at a time
+const showProvider = async (name: string) => {
+  await act(async () =>
+    labelled('Show models').dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })
+    )
+  )
+  const menu = [...document.querySelectorAll<HTMLElement>('[role="menuitem"]')]
+  await act(async () => menu.find(item => item.textContent === name)!.click())
+}
+const pickModel = async (name: string, provider: string) => {
   await act(async () => labelled('Model:').click())
-  const items = [...document.querySelectorAll<HTMLElement>('[cmdk-item]')]
-  await act(async () => items.find(item => item.textContent!.startsWith(name))!.click())
+  await showProvider(provider)
+  await act(async () =>
+    items()
+      .find(item => item.textContent!.startsWith(name))!
+      .click()
+  )
 }
 const openLevels = () =>
   act(async () => {
@@ -184,13 +219,19 @@ test('a model and thinking level can be picked, and the next chat starts with th
   expect(labelled('Model:').textContent).toBe('GPT-6 Luna')
 
   await act(async () => labelled('Model:').click())
-  expect([...document.querySelectorAll('[cmdk-item]')].map(item => item.textContent)).toEqual([
-    'GPT-6 LunaDefault',
-    'Claude Opus 5.6Anthropic',
-    'Qwen 4Qwen'
-  ])
+  // The provider of the chosen model
+  expect(labelled('Show models').textContent).toBe('OpenAI')
+  expect(items().map(item => item.textContent)).toEqual(['GPT-6 LunaDefault'])
+  await showProvider('OpenRouter')
+  expect(items().map(item => item.textContent)).toEqual(['Claude Opus 5.6Anthropic', 'Qwen 4Qwen'])
+  // A favorite is shown first the next time
+  await act(async () => labelled('Add Qwen 4 to favorites').click())
   await act(async () => labelled('Model:').click())
-  await pickModel('Claude Opus 5.6')
+  await act(async () => labelled('Model:').click())
+  expect(labelled('Show models').textContent).toBe('Favorites')
+  expect(items().map(item => item.textContent)).toEqual(['Qwen 4Qwen'])
+  await act(async () => labelled('Model:').click())
+  await pickModel('Claude Opus 5.6', 'OpenRouter')
 
   await openLevels()
   expect(levels().map(item => item.textContent)).toEqual(['Thinking', 'Auto', 'Low', 'Extra high'])
@@ -201,9 +242,9 @@ test('a model and thinking level can be picked, and the next chat starts with th
   expect(bodies[0]).toEqual({ text: 'How many?', model, effort: 'xhigh' })
 
   // This one has no levels. The level is kept for a model that does.
-  await pickModel('Qwen 4')
+  await pickModel('Qwen 4', 'OpenRouter')
   expect(labelled('Thinking:')).toBeUndefined()
-  await pickModel('GPT-6 Luna')
+  await pickModel('GPT-6 Luna', 'OpenAI')
   expect(labelled('Thinking:').textContent).toBe('Auto')
   await type('And now?')
   await waitFor(() => expect(container.textContent).toContain('Still two.'))
@@ -220,6 +261,8 @@ test('a chat goes on with its own model, or the default once that is gone', asyn
 
   await act(async () => root.unmount())
   root = createRoot(container)
+  // The list kept in the browser has expired
+  useAIModelsStore.setState({ lists: {} })
   vi.mocked(AgentService.models).mockResolvedValue(groups.slice(0, 1))
   await open('/workspace/workspace/agent/chat')
   await waitFor(() => expect(labelled('Model:').textContent).toBe('GPT-6 Luna'))
@@ -227,6 +270,8 @@ test('a chat goes on with its own model, or the default once that is gone', asyn
   // Its provider only has a problem right now
   await act(async () => root.unmount())
   root = createRoot(container)
+  // The list kept in the browser has expired
+  useAIModelsStore.setState({ lists: {} })
   vi.mocked(AgentService.models).mockResolvedValue([
     groups[0],
     { ...groups[1], models: [], error: "This provider can't be reached right now" }
@@ -239,7 +284,7 @@ test('a chat goes on with its own model, or the default once that is gone', asyn
 test('only owners get a link to the settings in the list of models', async () => {
   const isOwner = (value: boolean) =>
     useWorkspaceStore.setState({ workspace: { id: 'workspace', isOwner: value } as WorkspaceType })
-  const link = () => document.querySelector<HTMLAnchorElement>('a[href$="#ai-models"]')
+  const link = () => document.querySelector<HTMLAnchorElement>('a[href$="/settings/ai-agent"]')
 
   isOwner(false)
   await open('/workspace/workspace/agent')
@@ -248,7 +293,7 @@ test('only owners get a link to the settings in the list of models', async () =>
   expect(link()).toBeNull()
   await act(async () => isOwner(true))
   await act(async () => link()!.click())
-  expect(container.textContent).toBe('Settings of the workspace #ai-models')
+  expect(container.textContent).toBe('AI Agent settings at /workspace/workspace/settings/ai-agent')
 })
 
 test('shows what the model thinks while it works, and folds it away after', async () => {
@@ -290,7 +335,7 @@ test('the last reply can be written again, unless it changed something', async (
   ]
   await open('/workspace/workspace/agent/chat')
   await waitFor(() => expect(button('Retry')).toBeTruthy())
-  await pickModel('GPT-6 Luna')
+  await pickModel('GPT-6 Luna', 'OpenAI')
   await click('Retry')
   await waitFor(() => expect(container.textContent).toContain('Too many requests'))
   // The server still has the old reply, so it has to hear the same thing again.

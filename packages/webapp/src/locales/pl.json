@@ -796,15 +796,14 @@
       }
     },
     "aiModels": {
-      "title": "Modele AI",
+      "title": "Agent AI",
       "description": "Połącz dostawcę AI własnym kluczem, a następnie wybierz model dla funkcji AI w tym miejscu pracy. Dostawca otrzymuje treści, na których działają te funkcje.",
+      "defaultModels": "Domyślne modele",
+      "defaultModelsDescription": "Wybierz model dla każdej funkcji AI. Funkcja bez modelu pozostaje wyłączona.",
+      "chooseModels": "Wybierz modele",
+      "done": "Gotowe",
       "default": "Domyślny",
-      "sameAsDefault": "Taki sam jak domyślny",
       "features": {
-        "default": {
-          "title": "Model domyślny",
-          "description": "Dla wszystkich funkcji bez własnego modelu"
-        },
         "agent": {
           "title": "Agent",
           "description": "Odpowiada na pytania o formularze i wyniki oraz wprowadza zmiany"
@@ -818,20 +817,32 @@
           "description": "Tłumaczy formularze na inne języki"
         }
       },
-      "serverModel": "Dopóki nie wybierzesz modelu, używany jest {{model}} skonfigurowany na tym serwerze.",
-      "noProvider": "Połącz dostawcę poniżej, aby włączyć funkcje AI.",
+      "noProvider": "Najpierw połącz dostawcę, aby włączyć funkcje AI.",
       "providers": "Dostawcy",
+      "addProvider": "Dodaj dostawcę",
+      "provider": "Dostawca",
+      "noProviders": "Brak dostawców",
+      "noModels": "Ten dostawca nie zgłosił żadnych modeli.",
+      "favorites": "Ulubione",
+      "noFavorites": "Brak ulubionych. Kliknij gwiazdkę przy modelu, aby go tu dodać.",
+      "favorite": "Dodaj {{model}} do ulubionych",
+      "unfavorite": "Usuń {{model}} z ulubionych",
+      "show": "Pokaż modele",
+      "edit": "Edytuj",
+      "disableAll": "Wyłącz wszystkie",
+      "enableAll": "Włącz wszystkie",
+      "refresh": "Odśwież",
+      "moveUp": "Przenieś {{model}} w górę",
+      "moveDown": "Przenieś {{model}} w dół",
       "choose": "Wybierz model",
       "search": "Szukaj modeli",
       "noResults": "Nie znaleziono modeli",
       "trying": "Sprawdzanie modelu…",
-      "connected": "Połączono",
       "connect": "Połącz",
-      "update": "Zmień klucz",
       "remove": "Usuń",
       "options": "Opcje: {{provider}}",
       "removeHeadline": "Usunąć {{provider}}?",
-      "removeDescription": "HeyForm usunie klucz. Funkcje korzystające z modeli tego dostawcy wrócą do modelu domyślnego. Jeśli model domyślny też do nich należy, wybierz nowy.",
+      "removeDescription": "HeyForm usunie klucz. Funkcje korzystające z modeli tego dostawcy pozostaną wyłączone, dopóki nie wybierzesz innego modelu.",
       "custom": "Inny (zgodny z OpenAI)",
       "connectHeadline": "Połącz {{provider}}",
       "keyNotice": "Klucz jest przechowywany w postaci zaszyfrowanej i nie zostanie ponownie wyświetlony.",

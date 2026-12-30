@@ -9,7 +9,7 @@ export interface AIProviderType {
 }
 
 export interface AIModelChoiceType {
-  // `default`, or the feature that has its own model
+  // The feature, e.g. `agent`
   feature: string
   // None of these is set while nothing is chosen
   provider?: string
@@ -20,8 +20,6 @@ export interface AIModelChoiceType {
 export interface AISettingsType {
   providers: AIProviderType[]
   models: AIModelChoiceType[]
-  // The model from the server's environment, used until the workspace chooses a default
-  serverModelName?: string
 }
 
 export interface AIProviderModelsType {

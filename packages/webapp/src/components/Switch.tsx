@@ -12,7 +12,15 @@ interface SwitchProps extends Omit<ComponentProps, 'onChange'> {
   onChange?: (value: boolean, event: MouseEvent) => void
 }
 
-export const Switch: FC<SwitchProps> = ({ id, className, disabled, loading, value, onChange }) => {
+export const Switch: FC<SwitchProps> = ({
+  id,
+  className,
+  disabled,
+  loading,
+  value,
+  onChange,
+  'aria-label': ariaLabel
+}) => {
   const handleChange = useCallback(
     (event: MouseEvent) => {
       onChange?.(!value, event)
@@ -32,6 +40,7 @@ export const Switch: FC<SwitchProps> = ({ id, className, disabled, loading, valu
         type="button"
         role="switch"
         id={id}
+        aria-label={ariaLabel}
         disabled={loading || disabled}
         aria-checked={value}
         data-checked={value}

@@ -794,15 +794,14 @@
       }
     },
     "aiModels": {
-      "title": "KI-Modelle",
+      "title": "KI-Agent",
       "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
+      "defaultModels": "Standardmodelle",
+      "defaultModelsDescription": "Für jede KI-Funktion wird hier das Modell festgelegt. Eine Funktion ohne Modell bleibt deaktiviert.",
+      "chooseModels": "Modelle auswählen",
+      "done": "Fertig",
       "default": "Standard",
-      "sameAsDefault": "Wie der Standard",
       "features": {
-        "default": {
-          "title": "Standardmodell",
-          "description": "Für alle Funktionen ohne eigenes Modell"
-        },
         "agent": {
           "title": "Agent",
           "description": "Beantwortet Fragen zu Formularen und Ergebnissen und nimmt Änderungen vor"
@@ -816,20 +815,32 @@
           "description": "Übersetzt Formulare in andere Sprachen"
         }
       },
-      "serverModel": "Bis Sie ein Modell wählen, wird das auf diesem Server eingerichtete {{model}} verwendet.",
-      "noProvider": "Verbinden Sie unten einen Anbieter, um die KI-Funktionen zu aktivieren.",
+      "noProvider": "Verbinden Sie zuerst einen Anbieter, um die KI-Funktionen zu aktivieren.",
       "providers": "Anbieter",
+      "addProvider": "Anbieter hinzufügen",
+      "provider": "Anbieter",
+      "noProviders": "Noch keine Anbieter",
+      "noModels": "Dieser Anbieter hat keine Modelle gemeldet.",
+      "favorites": "Favoriten",
+      "noFavorites": "Noch keine Favoriten. Ein Stern neben einem Modell fügt es hier hinzu.",
+      "favorite": "{{model}} zu Favoriten hinzufügen",
+      "unfavorite": "{{model}} aus Favoriten entfernen",
+      "show": "Modelle anzeigen",
+      "edit": "Bearbeiten",
+      "disableAll": "Alle deaktivieren",
+      "enableAll": "Alle aktivieren",
+      "refresh": "Aktualisieren",
+      "moveUp": "{{model}} nach oben",
+      "moveDown": "{{model}} nach unten",
       "choose": "Modell wählen",
       "search": "Modelle suchen",
       "noResults": "Keine Modelle gefunden",
       "trying": "Modell wird getestet…",
-      "connected": "Verbunden",
       "connect": "Verbinden",
-      "update": "Schlüssel ändern",
       "remove": "Entfernen",
       "options": "Optionen für {{provider}}",
       "removeHeadline": "{{provider}} entfernen?",
-      "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, nutzen danach wieder das Standardmodell. Gehört auch dieses dazu, muss ein neues ausgewählt werden.",
+      "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, bleiben deaktiviert, bis ein anderes Modell ausgewählt wird.",
       "custom": "Andere (OpenAI-kompatibel)",
       "connectHeadline": "{{provider}} verbinden",
       "keyNotice": "Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt.",

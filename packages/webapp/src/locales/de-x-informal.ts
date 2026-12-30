@@ -145,9 +145,9 @@ export default {
       ...de.settings.aiModels,
       description:
         'Verbinde einen KI-Anbieter mit deinem eigenen Schlüssel und wähle dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.',
-      serverModel:
-        'Bis du ein Modell wählst, wird das auf diesem Server eingerichtete {{model}} verwendet.',
-      noProvider: 'Verbinde unten einen Anbieter, um die KI-Funktionen zu aktivieren.',
+      defaultModelsDescription:
+        'Wähle das Modell für jede KI-Funktion. Eine Funktion ohne Modell bleibt deaktiviert.',
+      noProvider: 'Verbinde zuerst einen Anbieter, um die KI-Funktionen zu aktivieren.',
       apiKeyRequired: 'Gib einen API-Schlüssel ein',
       apiKeyOptional: 'Lass das Feld leer, wenn der Server keinen Schlüssel benötigt.',
       baseUrlRequired: 'Gib die Basis-URL ein'

@@ -3,14 +3,14 @@ import { IconChevronLeft, IconCopy, IconDots, IconTag, IconTrash } from '@tabler
 import { useRequest } from 'ahooks'
 import { FC, useEffect, useMemo } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
-import { Link, NavLink } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 
 import { FormService } from '@/services'
-import { cn, timeFromNow, useParam, useRouter } from '@/utils'
+import { timeFromNow, useParam, useRouter } from '@/utils'
 
 import IconLink from '@/assets/link.svg?react'
 import IconMoveTo from '@/assets/move-to.svg?react'
-import { Button, Dropdown, Skeleton, Tooltip, useAlert, usePrompt } from '@/components'
+import { Button, Dropdown, NavTabs, Skeleton, Tooltip, useAlert, usePrompt } from '@/components'
 import { useFormStore, useWorkspaceStore } from '@/store'
 
 const DROPDOWN_OPTIONS = [
@@ -303,26 +303,7 @@ export const FormShell: FC<ComponentProps> = ({ children }) => {
         </div>
       </div>
 
-      <div className="mt-5 overflow-x-auto">
-        <div className="border-accent-light border-b">
-          <nav className="text-secondary flex items-center gap-6 text-sm font-medium">
-            {navigations.map(n => (
-              <NavLink
-                key={n.value}
-                className={({ isActive }) =>
-                  cn('hover:text-primary text-nowrap py-3', {
-                    'text-primary after:bg-primary relative after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full':
-                      isActive
-                  })
-                }
-                to={n.to}
-              >
-                {n.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-      </div>
+      <NavTabs className="mt-5" tabs={navigations} />
 
       {children}
     </>
