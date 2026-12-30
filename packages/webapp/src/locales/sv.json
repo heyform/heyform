@@ -665,6 +665,7 @@
     "invalidApprovals": "Ogiltiga godkännanden",
     "noPendingChange": "Inga ändringar väntar på godkännande",
     "chatFull": "Chatten är full. Starta en ny.",
+    "tooLong": "Det här är mer än modellen kan läsa på en gång. Starta en ny chatt eller välj en modell som kan läsa mer.",
     "projectNotFound": "Projektet hittades inte",
     "providerStatus": "Leverantören svarade med statuskod {{status}}",
     "messageLength": "Meddelanden måste innehålla mellan 1 och {{max}} tecken",
@@ -731,6 +732,19 @@
       "feedback": "Sammanfatta vad folk skrev i de senaste svaren",
       "completion": "Vilka formulär lämnar folk utan att slutföra?"
     },
+    "builder": {
+      "notSaved": "Dina senaste ändringar är inte sparade än. Försök igen om en stund.",
+      "headline": "Vad vill du ändra?",
+      "suggestions": {
+        "questions": "Lägg till frågor om namn och e-postadress",
+        "logic": "Hoppa över frågor som inte gäller personen",
+        "theme": "Ge formuläret ett lugnt, mörkt tema"
+      },
+      "changed": "Formuläret har ändrats",
+      "undone": "Ändringarna har ångrats",
+      "undo": "Ångra",
+      "redo": "Gör om"
+    },
     "rename": {
       "headline": "Byt namn på chatten",
       "label": "Chattens namn",
@@ -772,7 +786,17 @@
       "list_submissions": "Gå igenom svar",
       "get_submission": "Läs en svarsinlämning",
       "update_submission_category": "Flytta en svarsinlämning",
-      "update_submission_answer": "Redigera ett svar"
+      "update_submission_answer": "Redigera ett svar",
+      "read_form": "Läs formuläret",
+      "add_questions": "Lägg till frågor",
+      "update_questions": "Ändra frågor",
+      "move_questions": "Flytta frågor",
+      "delete_questions": "Ta bort frågor",
+      "set_logic": "Ändra logiken",
+      "update_variables": "Ändra variabler",
+      "update_hidden_fields": "Ändra dolda fält",
+      "update_theme": "Ändra temat",
+      "update_display_settings": "Ändra visningsinställningar"
     }
   },
   "members": {
@@ -1456,7 +1480,7 @@
         "description": "Beskrivning",
         "preview": {
           "headline": "Förhandsgranskning",
-          "subHeadline": "HeyForm skapar automatiskt en <a>Open Graph</a>-bild åt dig. Du kan också <button>ladda upp en egen bild</button>.",
+          "subHeadline": "<button>Ladda upp en bild</button> för förhandsvisningen i <a>Open Graph</a>. Annars delar HeyForm bara rubriken och beskrivningen. Anpassade förhandsvisningar är bara tillgängliga för publicerade, öppna formulär utan lösenordsskydd.",
           "uploadTitle": "Ladda upp en egen Open Graph-bild",
           "uploadDescription": "Rekommenderad storlek: 1200x630 | JPG, PNG."
         }
@@ -1737,6 +1761,7 @@
       "settings": {
         "title": "Inställningar",
         "required": "Obligatorisk",
+        "placeholder": "Platshållartext",
         "dateFormat": "Datumformat",
         "timeField": "Tidsfält",
         "multipleSelection": "Flera val",
@@ -1808,6 +1833,28 @@
           "display": "Visning",
           "media": "Media",
           "advanced": "Avancerat"
+        },
+        "shortText": {
+          "validation": "Validering",
+          "pattern": "Regex-mönster",
+          "patternPlaceholder": "t.ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2-syntax (utan lookarounds eller bakåtreferenser), utan omgivande snedstreck; använd ^ och $ för hela värdet",
+          "invalidRegex": "Ogiltigt reguljärt uttryck",
+          "publishInvalidRegex": "Ange ett giltigt regex-mönster för \"{{title}}\" innan du publicerar",
+          "errorMessage": "Anpassat felmeddelande",
+          "errorMessagePlaceholder": "Valfritt felmeddelande",
+          "rules": {
+            "none": "Ingen",
+            "numeric": "Endast siffror",
+            "alpha": "Endast bokstäver (A–Z)",
+            "alphanumeric": "Bokstäver och siffror (A–Z, 0–9)",
+            "ip": "IP-adress",
+            "ipv4": "IPv4-adress",
+            "ipv6": "IPv6-adress",
+            "fqdn": "Domännamn",
+            "uuid": "UUID",
+            "regex": "Anpassat regex"
+          }
         }
       },
       "design": {
@@ -1964,10 +2011,12 @@
           "leftLabel": "Vänsteretikett",
           "centerLabel": "Mittenetikett",
           "rightLabel": "Högeretikett",
+          "placeholder": "Platshållartext",
           "choices": "Alternativ",
           "matrixRows": "Rad",
           "matrixColumns": "Kolumn",
           "tableColumns": "Kolumn",
+          "errorMessage": "Anpassat felmeddelande",
           "closedFormTitle": "Titel",
           "closedFormDescription": "Beskrivning",
           "submitButtonText": "Skicka-knapp"

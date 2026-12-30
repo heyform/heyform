@@ -1,6 +1,7 @@
 import {
   CHOICES_FIELD_KINDS,
   type Choice,
+  FieldKindEnum,
   type FormField,
   type FormSettings
 } from '@heyform-inc/shared-types-enums'
@@ -10,6 +11,7 @@ import { helper } from '@heyform-inc/utils'
 
 import { getChoiceLabelHTML, setChoiceLabelHTML } from './choice-label'
 import { flattenFields } from './flatten-fields'
+import { getFieldPlaceholder } from './placeholder'
 
 // The translation entry that holds the form's own texts rather than a field's. A field id never
 // contains "@".
@@ -20,8 +22,10 @@ export const TEXT_TRANSLATION_KEYS = [
   'buttonText',
   'leftLabel',
   'centerLabel',
-  'rightLabel'
+  'rightLabel',
+  'placeholder'
 ] as const
+export const VALIDATION_TRANSLATION_KEYS = ['errorMessage'] as const
 export const LIST_TRANSLATION_KEYS = [
   'choices',
   'matrixRows',
@@ -33,7 +37,10 @@ export const FORM_TRANSLATION_KEYS = [...CLOSED_FORM_TRANSLATION_KEYS, 'submitBu
 type FormTranslationKey = (typeof FORM_TRANSLATION_KEYS)[number]
 
 export type RichTranslationKey = (typeof RICH_TRANSLATION_KEYS)[number]
-export type TextTranslationKey = (typeof TEXT_TRANSLATION_KEYS)[number] | FormTranslationKey
+export type TextTranslationKey =
+  | (typeof TEXT_TRANSLATION_KEYS)[number]
+  | (typeof VALIDATION_TRANSLATION_KEYS)[number]
+  | FormTranslationKey
 export type ListTranslationKey = (typeof LIST_TRANSLATION_KEYS)[number]
 
 // Every text a respondent reads in one field (or, under FORM_TRANSLATION_ID, in the form), as
@@ -113,12 +120,23 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
   })
 
   TEXT_TRANSLATION_KEYS.forEach(key => {
-    const value = text(field.properties?.[key])
+    const value = key === 'placeholder' ? getFieldPlaceholder(field) : text(field.properties?.[key])
 
     if (value) {
       source[key] = value
     }
   })
+
+  if (field.kind === FieldKindEnum.SHORT_TEXT) {
+    VALIDATION_TRANSLATION_KEYS.forEach(key => {
+      const raw = field.validations?.[key]
+      const value = typeof raw === 'string' ? text(raw.trim()) : undefined
+
+      if (value) {
+        source[key] = value
+      }
+    })
+  }
 
   LIST_TRANSLATION_KEYS.forEach(key => {
     const items = field.properties?.[key]
@@ -229,6 +247,16 @@ export function applyFieldTranslation<T extends FormField>(field: T, entry?: unk
       properties = { ...properties, [key]: value }
     }
   })
+
+  if (field.kind === FieldKindEnum.SHORT_TEXT) {
+    VALIDATION_TRANSLATION_KEYS.forEach(key => {
+      const value = text(translation[key])
+
+      if (value && source[key] && isCurrent(translation, key, source[key])) {
+        result.validations = { ...result.validations, [key]: value }
+      }
+    })
+  }
 
   LIST_TRANSLATION_KEYS.forEach(key => {
     const labels = translation[key]

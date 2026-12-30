@@ -1,7 +1,10 @@
+import { useRequest } from 'ahooks'
 import { createContext, useContext, useState } from 'react'
 
+import { AgentService } from '@/services'
 import { useParam } from '@/utils'
 
+import { useCachedAIModels } from '@/store'
 import { AgentModelType, AgentModelsType } from '@/types'
 
 import type { AgentMessage } from './chat'
@@ -9,12 +12,39 @@ import type { AgentMessage } from './chat'
 export interface AgentModels {
   // The one the owners chose
   defaultModel?: AgentModelType | null
+  isDefaultLoading: boolean
   // What can be picked instead. Empty until the providers have answered.
   groups: AgentModelsType[]
   loading: boolean
+  hasProvider: boolean
+  error?: Error
+  // Reads what failed again
+  refresh: () => void
 }
 
-export const AgentModelsContext = createContext<AgentModels>({ groups: [], loading: false })
+export const AgentModelsContext = createContext<AgentModels>(null!)
+
+// What the workspace's owners connected, for one place that has the agent
+export function useAgentModels(): AgentModels {
+  const { workspaceId } = useParam()
+  const model = useRequest(() => AgentService.model(workspaceId))
+  const list = useCachedAIModels(workspaceId, 'agent', () => AgentService.models(workspaceId))
+  const groups = list.data ?? []
+
+  return {
+    defaultModel: model.data,
+    isDefaultLoading: model.loading,
+    groups,
+    loading: list.loading,
+    // Until the list has loaded, it's taken that there is one
+    hasProvider: list.loading || groups.length > 0,
+    error: model.error ?? list.error,
+    refresh: () => {
+      if (model.error) model.refresh()
+      if (list.error) list.refresh()
+    }
+  }
+}
 
 interface Picked {
   // Not set for the default, so it follows what the owners choose

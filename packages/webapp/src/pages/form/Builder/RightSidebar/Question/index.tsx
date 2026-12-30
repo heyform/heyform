@@ -15,9 +15,11 @@ import {
 import { OpinionScaleDisplay, OpinionScaleGeneral } from './OpinionScale'
 import PaymentSettings from './Payment'
 import PhoneNumberSettings from './PhoneNumber'
+import PlaceholderSettings from './Placeholder'
 import { RatingDisplay, RatingGeneral } from './Rating'
 import RequiredSettings from './Required'
 import { SettingsGroup } from './Section'
+import ShortTextSettings from './ShortText'
 import StatementSettings from './Statement'
 import { ThankYouAdvanced, ThankYouGeneral } from './ThankYou'
 import TypeSwitcher from './TypeSwitcher'
@@ -30,6 +32,9 @@ interface FieldSettingGroups {
 
 function getFieldGroups(field: FormFieldType): FieldSettingGroups {
   switch (field.kind) {
+    case FieldKindEnum.SHORT_TEXT:
+      return { general: <ShortTextSettings field={field} /> }
+
     case FieldKindEnum.DATE:
     case FieldKindEnum.DATE_RANGE:
       return { general: <DateSettings field={field} /> }
@@ -92,9 +97,10 @@ export default function Question() {
       {/* Change question type */}
       <TypeSwitcher />
 
-      <div key={field.id} className="space-y-4">
+      <div key={`${field.id}-${state.fieldRevision ?? 0}`} className="space-y-4">
         <SettingsGroup title={String(t('form.builder.settings.groups.general'))}>
           <RequiredSettings field={field} />
+          <PlaceholderSettings field={field} />
           {general}
         </SettingsGroup>
 

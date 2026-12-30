@@ -327,5 +327,14 @@ export default {
   Zimbabwe: '津巴布韦',
 
   // Language switcher
-  Language: '语言'
+  Language: '语言',
+  'Please enter numbers only': '请仅输入数字',
+  'Please enter letters only (A–Z)': '请仅输入字母 (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)': '请仅输入字母和数字 (A–Z, 0–9)',
+  'Please enter a valid IP address': '请输入有效的 IP 地址',
+  'Please enter a valid IPv4 address': '请输入有效的 IPv4 地址',
+  'Please enter a valid IPv6 address': '请输入有效的 IPv6 地址',
+  'Please enter a valid domain name': '请输入有效的域名',
+  'Please enter a valid UUID': '请输入有效的 UUID',
+  'The value does not match the required format': '输入值不符合要求的格式'
 }

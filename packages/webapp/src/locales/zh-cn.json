@@ -665,6 +665,7 @@
     "invalidApprovals": "批准信息无效",
     "noPendingChange": "没有待批准的更改",
     "chatFull": "此对话已满，请新建对话。",
+    "tooLong": "内容超出了模型一次可读取的长度。请新建对话，或选择可读取更多内容的模型。",
     "projectNotFound": "未找到项目",
     "providerStatus": "服务商返回了状态码 {{status}}",
     "messageLength": "消息长度须为 1 至 {{max}} 个字符",
@@ -731,6 +732,19 @@
       "feedback": "总结一下最近的提交记录中大家写了什么",
       "completion": "哪些表单经常没有填完就被放弃？"
     },
+    "builder": {
+      "notSaved": "最近的更改尚未保存，请稍后重试。",
+      "headline": "您想更改什么？",
+      "suggestions": {
+        "questions": "添加询问姓名和邮箱地址的问题",
+        "logic": "跳过不适用于填写者的问题",
+        "theme": "给表单换一个沉静的深色主题"
+      },
+      "changed": "已更改表单",
+      "undone": "已撤销更改",
+      "undo": "撤销",
+      "redo": "重做"
+    },
     "rename": {
       "headline": "重命名对话",
       "label": "对话名称",
@@ -772,7 +786,17 @@
       "list_submissions": "查阅提交记录",
       "get_submission": "读取提交记录",
       "update_submission_category": "移动提交记录",
-      "update_submission_answer": "编辑回答"
+      "update_submission_answer": "编辑回答",
+      "read_form": "读取表单",
+      "add_questions": "添加问题",
+      "update_questions": "更改问题",
+      "move_questions": "移动问题",
+      "delete_questions": "删除问题",
+      "set_logic": "更改逻辑",
+      "update_variables": "更改变量",
+      "update_hidden_fields": "更改隐藏字段",
+      "update_theme": "更改主题",
+      "update_display_settings": "更改显示设置"
     }
   },
   "members": {
@@ -1456,7 +1480,7 @@
         "description": "描述",
         "preview": {
           "headline": "预览",
-          "subHeadline": "HeyForm 自动为您生成一个<a>Open Graph</a> 图像，您也可以 <button>上传您自己的图像</button>。",
+          "subHeadline": "为 <a>Open Graph</a> 预览<button>上传图片</button>。如果不上传图片，HeyForm 仅分享标题和描述。只有已发布、正在接收回复且未设置密码保护的表单才能使用自定义预览。",
           "uploadTitle": "上传您自己的 Open Graph 图像",
           "uploadDescription": "推荐尺寸：1200x630 | JPG, PNG。"
         }
@@ -1737,6 +1761,7 @@
       "settings": {
         "title": "设置",
         "required": "必填",
+        "placeholder": "占位文本",
         "dateFormat": "日期格式",
         "timeField": "时间字段",
         "multipleSelection": "多选",
@@ -1808,6 +1833,28 @@
           "display": "显示",
           "media": "媒体",
           "advanced": "高级设置"
+        },
+        "shortText": {
+          "validation": "格式校验",
+          "pattern": "正则表达式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 语法（不支持环视和反向引用），无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
+          "invalidRegex": "正则表达式无效",
+          "publishInvalidRegex": "发布前请为「{{title}}」填写有效的正则表达式",
+          "errorMessage": "自定义错误提示",
+          "errorMessagePlaceholder": "可选错误提示",
+          "rules": {
+            "none": "无",
+            "numeric": "仅数字",
+            "alpha": "仅字母 (A–Z)",
+            "alphanumeric": "字母和数字 (A–Z, 0–9)",
+            "ip": "IP 地址",
+            "ipv4": "IPv4 地址",
+            "ipv6": "IPv6 地址",
+            "fqdn": "域名",
+            "uuid": "UUID",
+            "regex": "自定义正则"
+          }
         }
       },
       "design": {
@@ -1964,10 +2011,12 @@
           "leftLabel": "左侧标签",
           "centerLabel": "中间标签",
           "rightLabel": "右侧标签",
+          "placeholder": "占位文本",
           "choices": "选项",
           "matrixRows": "行",
           "matrixColumns": "列",
           "tableColumns": "列",
+          "errorMessage": "自定义错误提示",
           "closedFormTitle": "标题",
           "closedFormDescription": "描述",
           "submitButtonText": "提交按钮"

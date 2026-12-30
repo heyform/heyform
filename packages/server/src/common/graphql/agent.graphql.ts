@@ -10,7 +10,14 @@ export class AgentChatInput extends TeamDetailInput {
 }
 
 @InputType()
-export class CreateAgentChatInput extends TeamDetailInput {
+export class AgentChatsInput extends TeamDetailInput {
+  // Set for the chats in this form's builder
+  @Field({ nullable: true })
+  formId?: string
+}
+
+@InputType()
+export class CreateAgentChatInput extends AgentChatsInput {
   @Field()
   title: string
 }

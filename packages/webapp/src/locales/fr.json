@@ -666,6 +666,7 @@
     "invalidApprovals": "Approbations non valides",
     "noPendingChange": "Aucune modification en attente d’approbation",
     "chatFull": "Cette discussion est pleine. Démarrez-en une nouvelle.",
+    "tooLong": "C'est plus que ce que le modèle peut lire en une fois. Démarrez une nouvelle discussion ou choisissez un modèle capable d'en lire davantage.",
     "projectNotFound": "Projet introuvable",
     "providerStatus": "Le fournisseur a renvoyé le code d’état {{status}}",
     "messageLength": "Les messages doivent contenir entre 1 et {{max}} caractères",
@@ -732,6 +733,19 @@
       "feedback": "Résume ce que les gens ont écrit dans les dernières soumissions",
       "completion": "Quels formulaires les gens quittent-ils sans les terminer ?"
     },
+    "builder": {
+      "notSaved": "Vos dernières modifications ne sont pas encore enregistrées. Réessayez dans un instant.",
+      "headline": "Que souhaitez-vous modifier ?",
+      "suggestions": {
+        "questions": "Ajoute des questions pour le nom et l'adresse e-mail",
+        "logic": "Passe les questions qui ne concernent pas la personne",
+        "theme": "Donne au formulaire un thème sombre et apaisant"
+      },
+      "changed": "Formulaire modifié",
+      "undone": "Modifications annulées",
+      "undo": "Annuler",
+      "redo": "Rétablir"
+    },
     "rename": {
       "headline": "Renommer la discussion",
       "label": "Nom de la discussion",
@@ -773,7 +787,17 @@
       "list_submissions": "Parcourir les soumissions",
       "get_submission": "Lire une soumission",
       "update_submission_category": "Déplacer une soumission",
-      "update_submission_answer": "Modifier une réponse"
+      "update_submission_answer": "Modifier une réponse",
+      "read_form": "Lire le formulaire",
+      "add_questions": "Ajouter des questions",
+      "update_questions": "Modifier des questions",
+      "move_questions": "Déplacer des questions",
+      "delete_questions": "Supprimer des questions",
+      "set_logic": "Modifier la logique",
+      "update_variables": "Modifier les variables",
+      "update_hidden_fields": "Modifier les champs cachés",
+      "update_theme": "Modifier le thème",
+      "update_display_settings": "Modifier les paramètres d'affichage"
     }
   },
   "members": {
@@ -1412,7 +1436,7 @@
         "description": "Description",
         "preview": {
           "headline": "Aperçu",
-          "subHeadline": "HeyForm génère automatiquement une image <a>Open Graph</a> pour vous. Vous pouvez également <button>télécharger votre propre image</button>.",
+          "subHeadline": "<button>Importez une image</button> pour l’aperçu <a>Open Graph</a>. Sinon, HeyForm ne partage que le titre et la description. Les aperçus personnalisés sont réservés aux formulaires publiés, ouverts et sans mot de passe.",
           "uploadTitle": "Téléchargez votre propre image Open Graph",
           "uploadDescription": "Taille recommandée : 1200x630 | JPG, PNG."
         }
@@ -1683,6 +1707,7 @@
       "settings": {
         "title": "Paramètres",
         "required": "Obligatoire",
+        "placeholder": "Texte indicatif",
         "dateFormat": "Format de date",
         "timeField": "Champ d'heure",
         "multipleSelection": "Sélection multiple",
@@ -1754,6 +1779,28 @@
           "display": "Affichage",
           "media": "Média",
           "advanced": "Avancé"
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Motif regex",
+          "patternPlaceholder": "ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Syntaxe RE2 (sans lookarounds ni références arrière), sans barres obliques ; utilisez ^ et $ pour correspondre à toute la valeur",
+          "invalidRegex": "Expression régulière invalide",
+          "publishInvalidRegex": "Veuillez saisir un motif regex valide pour « {{title}} » avant de publier",
+          "errorMessage": "Message d'erreur personnalisé",
+          "errorMessagePlaceholder": "Message d'erreur facultatif",
+          "rules": {
+            "none": "Aucune",
+            "numeric": "Chiffres uniquement",
+            "alpha": "Lettres uniquement (A–Z)",
+            "alphanumeric": "Lettres et chiffres (A–Z, 0–9)",
+            "ip": "Adresse IP",
+            "ipv4": "Adresse IPv4",
+            "ipv6": "Adresse IPv6",
+            "fqdn": "Nom de domaine",
+            "uuid": "UUID",
+            "regex": "Regex personnalisé"
+          }
         }
       },
       "design": {
@@ -1923,10 +1970,12 @@
           "leftLabel": "Libellé de gauche",
           "centerLabel": "Libellé du milieu",
           "rightLabel": "Libellé de droite",
+          "placeholder": "Texte indicatif",
           "choices": "Choix",
           "matrixRows": "Ligne",
           "matrixColumns": "Colonne",
           "tableColumns": "Colonne",
+          "errorMessage": "Message d'erreur personnalisé",
           "closedFormTitle": "Titre",
           "closedFormDescription": "Description",
           "submitButtonText": "Bouton d'envoi"

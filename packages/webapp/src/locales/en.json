@@ -665,6 +665,7 @@
     "invalidApprovals": "Invalid approvals",
     "noPendingChange": "There is no change waiting for approval",
     "chatFull": "This chat is full. Please start a new one.",
+    "tooLong": "This is more than the model can read at once. Start a new chat or choose a model that can read more.",
     "projectNotFound": "Project not found",
     "providerStatus": "The provider answered with status {{status}}",
     "messageLength": "Messages must be 1-{{max}} characters",
@@ -731,6 +732,19 @@
       "feedback": "Summarize what people wrote in the latest submissions",
       "completion": "Which forms do people leave without finishing?"
     },
+    "builder": {
+      "notSaved": "Your latest edits aren't saved yet. Try again in a moment.",
+      "headline": "What would you like to change?",
+      "suggestions": {
+        "questions": "Add questions for a name and an email address",
+        "logic": "Skip questions that don't apply to someone",
+        "theme": "Give the form a calm, dark theme"
+      },
+      "changed": "Changed the form",
+      "undone": "Changes undone",
+      "undo": "Undo",
+      "redo": "Redo"
+    },
     "rename": {
       "headline": "Rename chat",
       "label": "Chat name",
@@ -772,7 +786,17 @@
       "list_submissions": "Look through submissions",
       "get_submission": "Read a submission",
       "update_submission_category": "Move a submission",
-      "update_submission_answer": "Edit an answer"
+      "update_submission_answer": "Edit an answer",
+      "read_form": "Read the form",
+      "add_questions": "Add questions",
+      "update_questions": "Change questions",
+      "move_questions": "Move questions",
+      "delete_questions": "Delete questions",
+      "set_logic": "Change logic",
+      "update_variables": "Change variables",
+      "update_hidden_fields": "Change hidden fields",
+      "update_theme": "Change the theme",
+      "update_display_settings": "Change display settings"
     }
   },
   "members": {
@@ -1456,7 +1480,7 @@
         "description": "Description",
         "preview": {
           "headline": "Preview",
-          "subHeadline": "HeyForm automatically generates an <a>Open Graph</a> image for you. You can also <button>upload your own image</button>.",
+          "subHeadline": "<button>Upload an image</button> for your <a>Open Graph</a> preview. Otherwise, HeyForm shares only the title and description. Custom previews are available only for published, open forms without password protection.",
           "uploadTitle": "Upload your own Open Graph image",
           "uploadDescription": "Recommended size: 1200x630 | JPG, PNG."
         }
@@ -1737,6 +1761,7 @@
       "settings": {
         "title": "Settings",
         "required": "Required",
+        "placeholder": "Placeholder",
         "dateFormat": "Date format",
         "timeField": "Time field",
         "multipleSelection": "Multiple selection",
@@ -1808,6 +1833,28 @@
           "display": "Display",
           "media": "Media",
           "advanced": "Advanced"
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 syntax (no lookarounds or backreferences), without surrounding slashes; use ^ and $ to match the whole value",
+          "invalidRegex": "Invalid regular expression",
+          "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "numeric": "Numbers only",
+            "alpha": "Letters only (A–Z)",
+            "alphanumeric": "Letters and numbers (A–Z, 0–9)",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "regex": "Custom regex"
+          }
         }
       },
       "design": {
@@ -1964,10 +2011,12 @@
           "leftLabel": "Left label",
           "centerLabel": "Middle label",
           "rightLabel": "Right label",
+          "placeholder": "Placeholder",
           "choices": "Choice",
           "matrixRows": "Row",
           "matrixColumns": "Column",
           "tableColumns": "Column",
+          "errorMessage": "Custom error message",
           "closedFormTitle": "Title",
           "closedFormDescription": "Description",
           "submitButtonText": "Submit button"

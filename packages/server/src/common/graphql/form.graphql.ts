@@ -19,6 +19,7 @@ import {
   LogicCondition,
   LogicPayload,
   Property,
+  TextValidationTypeEnum,
   Validation,
   Variable
 } from '@heyform-inc/shared-types-enums'
@@ -102,6 +103,9 @@ class PricePropertyInput {
 
 @InputType()
 class SharedPropertyInput {
+  @Field({ nullable: true })
+  placeholder?: string
+
   @Field({ nullable: true })
   showButton?: boolean
 
@@ -223,7 +227,7 @@ export class PropertyInput extends SharedPropertyInput {
 }
 
 @InputType()
-class ValidationInput {
+export class ValidationInput {
   @Field({ nullable: true })
   required?: boolean
 
@@ -235,6 +239,23 @@ class ValidationInput {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  @IsOptional()
+  @IsEnum(TextValidationTypeEnum)
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  pattern?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  errorMessage?: string
 }
 
 @InputType()
@@ -840,8 +861,9 @@ export class FormTranslationValueInput {
   @Field()
   fieldId: string
 
-  // title, description, buttonText, leftLabel, centerLabel, rightLabel, choices, matrixRows,
-  // matrixColumns, tableColumns, closedFormTitle, closedFormDescription or submitButtonText
+  // title, description, buttonText, leftLabel, centerLabel, rightLabel, placeholder, choices,
+  // matrixRows, matrixColumns, tableColumns, closedFormTitle, closedFormDescription or
+  // submitButtonText
   @Field()
   key: string
 
@@ -960,6 +982,9 @@ export class ChoiceType {
 @ObjectType()
 export class PropertyType {
   @Field({ nullable: true })
+  placeholder?: string
+
+  @Field({ nullable: true })
   showButton?: boolean
 
   @Field({ nullable: true })
@@ -1036,6 +1061,15 @@ export class ValidationType {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  pattern?: string
+
+  @Field({ nullable: true })
+  errorMessage?: string
 }
 
 @ObjectType()

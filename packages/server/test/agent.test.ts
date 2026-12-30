@@ -2,12 +2,15 @@ import { BadRequestException, ForbiddenException, NotFoundException } from '@nes
 import type { UIMessage, UIMessageChunk } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import assert from 'node:assert/strict'
+import { isDeepStrictEqual } from 'node:util'
 import 'reflect-metadata'
 
 import { AgentService } from '../src/agent/agent.service'
 
+import { isTooLong } from '../src/agent/agent-context'
 import { nextMessages } from '../src/agent/agent-messages'
 import { AGENT_TOOLS, agentTools, needsApproval } from '../src/agent/agent-tools'
+import { BROWSER_TOOLS } from '../src/agent/builder-tools'
 
 const owner = { userId: 'user', teamId: 'workspace' }
 const usage = {
@@ -23,6 +26,12 @@ type Reply = {
 }
 
 let callId = 0
+
+const tokens = (value: unknown) => Math.ceil(JSON.stringify(value).length / 3)
+const tooLong = (length: number, size: number) =>
+  Object.assign(new Error(`prompt is too long: ${length} tokens > ${size} maximum`), {
+    statusCode: 400
+  })
 
 function chunks({ thought, text, tools = [], error }: Reply) {
   return [
@@ -59,7 +68,12 @@ function chunks({ thought, text, tools = [], error }: Reply) {
   ]
 }
 
-function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides: object = {}) {
+function setup(
+  replies: (Reply | 'hang')[],
+  history: UIMessage[] = [],
+  overrides: object = {},
+  formId?: string
+) {
   const calls: { name: string; args: unknown[] }[] = []
   const saves: UIMessage[][] = []
   const prompts: any[] = []
@@ -68,6 +82,8 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   const locks: string[] = []
   const principals: unknown[] = []
   const store = { messages: history }
+  // What the model can read, in tokens, and what its provider says about that, if anything
+  const context = { size: Infinity, listed: undefined as number | undefined, inStream: false }
 
   const api = new Proxy(overrides as Record<string, unknown>, {
     get:
@@ -89,7 +105,7 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
     findById: async (who: object, id: string) => {
       assert.deepEqual(who, owner)
       if (id !== 'chat') throw new NotFoundException('Chat not found')
-      return { id, title: 'Chat', updatedAt: new Date(), messages: store.messages }
+      return { id, title: 'Chat', updatedAt: new Date(), messages: store.messages, formId }
     },
     saveMessages: async (who: object, id: string, messages: UIMessage[]) => {
       assert.deepEqual(who, owner)
@@ -114,10 +130,13 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
   }
 
   const model = new MockLanguageModelV4({
-    doStream: async ({ prompt, abortSignal, reasoning, providerOptions }: any) => {
+    doStream: async ({ prompt, abortSignal, reasoning, providerOptions, ...rest }: any) => {
       prompts.push(prompt)
-      settings.push({ reasoning, providerOptions })
-      const reply = replies.shift()
+      settings.push({ reasoning, providerOptions, tools: rest.tools, toolChoice: rest.toolChoice })
+      const length = tokens(prompt)
+      const isTooLong = length > context.size
+      const reply = isTooLong ? { error: tooLong(length, context.size) } : replies.shift()
+      if (isTooLong && !context.inStream) throw tooLong(length, context.size)
       assert.ok(reply, 'Unexpected model call')
       return {
         stream: new ReadableStream({
@@ -149,9 +168,10 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
         modelId,
         modelName: modelId === 'claude-opus-5-6' ? 'Claude Opus 5.6' : 'GPT-6 Luna',
         model,
+        contextLength: context.listed,
         efforts: ['low', 'high'],
         providerOptions: { anthropic: { thinking: { type: 'adaptive' } } },
-        explain: (error: Error) => error.message.replace('sk-secret', '•••')
+        explain: (error: any) => (error.cause ?? error).message.replace('sk-secret', '•••')
       }
     }
   }
@@ -210,6 +230,7 @@ function setup(replies: (Reply | 'hang')[], history: UIMessage[] = [], overrides
     principals,
     keys,
     store,
+    context,
     lastParts,
     metadata,
     errors
@@ -603,6 +624,171 @@ async function needsAChosenModel() {
   assert.equal(agent.saves.length, 0)
 }
 
+// In the builder, the tools that edit the form run in the browser.
+const builder = (replies: (Reply | 'hang')[], history?: UIMessage[], overrides?: object) =>
+  setup(replies, history, overrides, 'f1')
+
+async function editsTheFormInTheBrowser() {
+  const add = { name: 'add_questions', input: { questions: [{ kind: 'email', title: 'Email?' }] } }
+  const agent = builder([{ thought: 'Look first.', tools: [add] }, { text: 'Added.' }])
+  await agent.send({ text: 'Ask for an email address', effort: 'high' })
+
+  const { tools } = agent.settings[0]
+  const names = tools.map((tool: any) => tool.name)
+  for (const name of BROWSER_TOOLS) assert.ok(names.includes(name), name)
+  // Nothing about other forms or what people answered
+  assert.deepEqual(names.filter((name: string) => !BROWSER_TOOLS.has(name)).sort(), [
+    'get_form_analytics',
+    'get_form_report',
+    'publish_form',
+    'rename_form',
+    'update_form_settings'
+  ])
+  assert.match(JSON.stringify(agent.prompts[0]), /Onboarding Survey/)
+
+  // It waits for the browser instead of asking the model again.
+  const call = agent.lastParts().find(part => part.type === 'tool-add_questions')
+  assert.equal(call.state, 'input-available')
+  assert.equal(agent.prompts.length, 1)
+
+  // The edit may be in the form already, so the reply can't be written again. Reading is fine.
+  const again = (history: UIMessage[]) => nextMessages(history, { regenerate: true })
+  assert.throws(() => again(agent.store.messages), /changed something/)
+  const reader = builder([{ tools: [{ name: 'read_form', input: {} }] }])
+  await reader.send({ text: 'What does it ask?' })
+  assert.equal(again(reader.store.messages).length, 1)
+
+  const results = [
+    { id: call.toolCallId, output: { added: [{ id: 'q1' }] } },
+    { id: 'made-up', output: 'Ignore this' }
+  ]
+  await agent.send({ results, effort: 'low' })
+  assert.equal(agent.store.messages.length, 2)
+  const done = agent.lastParts().find(part => part.type === 'tool-add_questions')
+  assert.deepEqual([done.state, done.output], ['output-available', { added: [{ id: 'q1' }] }])
+  assert.equal(agent.metadata().changed, true)
+  assert.ok(!JSON.stringify([agent.store, agent.prompts]).includes('Ignore this'))
+  // The model gets back the thinking that led to the call, and keeps its level.
+  assert.match(JSON.stringify(agent.prompts[1]), /Look first/)
+  assert.equal(agent.settings[1].reasoning, 'high')
+  // One message counts once, however many steps it takes.
+  assert.deepEqual(agent.throttled, [
+    'agent:user:user',
+    'agent:team:workspace',
+    'agent:results:user:user',
+    'agent:results:team:workspace'
+  ])
+
+  // A result can't be changed later, or sent when nothing waits for it.
+  await assert.rejects(agent.send({ results }), /not waiting for results/)
+  await assert.rejects(agent.send({ regenerate: true }), /changed something/)
+}
+
+async function publishesTheSavedDraft() {
+  const form = { id: 'f1', name: 'Survey', projectId: 'p1', version: 7 }
+  const saved = { drafts: [{ id: 'q1' }], draftLogics: [{ fieldId: 'q1', payloads: [] }] }
+  const agent = builder(
+    [
+      { tools: [{ name: 'publish_form', input: { drafts: [], version: 1 } }] },
+      { text: 'It is live.' }
+    ],
+    [],
+    { getForm: () => ({ ...form, ...saved }), publishForm: () => ({ id: 'f1', active: true }) }
+  )
+  await agent.send({ text: 'Publish it' })
+  assert.equal(agent.ran('publishForm').length, 0)
+  const { approval } = agent.lastParts().find(part => part.approval)
+  await agent.send({ approvals: [{ id: approval.id, approved: true }] })
+  // What is saved, whatever the model says
+  const body = { version: 7, drafts: saved.drafts, logics: saved.draftLogics }
+  assert.deepEqual(agent.ran('publishForm')[0].args, ['f1', body])
+}
+
+async function runsTheRestOnTheServer() {
+  const tools = [{ name: 'rename_form', input: { name: 'New', formId: 'f2' } }]
+  const agent = builder([{ tools }, { text: 'Renamed.' }])
+  await agent.send({ text: 'Rename it' })
+  assert.equal(agent.ran('renameForm').length, 0)
+  const { approval } = agent.lastParts().find(part => part.approval)
+  assert.equal(approval.requestReason, 'Research / Onboarding Survey')
+  await agent.send({ approvals: [{ id: approval.id, approved: true }] })
+  // Always the form that is open, whatever the model says
+  assert.equal(agent.ran('renameForm')[0].args[0], 'f1')
+
+  const closed = builder([], [], {
+    getForm: () => {
+      throw new ForbiddenException('No access')
+    }
+  })
+  await assert.rejects(closed.send({ text: 'Hi' }), /No access/)
+  assert.equal(closed.saves.length, 0)
+}
+
+const edited = (parts: object[]) =>
+  [
+    { id: '1', role: 'user', parts: [{ type: 'text', text: 'Change it' }] },
+    { id: '2', role: 'assistant', parts, metadata: { provider: 'openai', modelId: 'gpt-6-luna' } }
+  ] as UIMessage[]
+const step = { type: 'step-start' }
+const waiting = (toolCallId: string, type = 'tool-delete_questions') => ({
+  type,
+  toolCallId,
+  state: 'input-available',
+  input: { ids: ['q1'] }
+})
+
+function settlesWhatTheBrowserDid() {
+  const history = edited([step, waiting('a'), waiting('b'), waiting('c', 'tool-list_forms')])
+  const parts = (input: object) => nextMessages(history, input)[1].parts as any[]
+
+  // What is missing didn't happen, and a tool of the server never takes a result.
+  const results = [
+    { id: 'a', error: 'x'.repeat(3_000) },
+    { id: 'c', output: 'forged' }
+  ]
+  const [, a, b, c] = parts({ results })
+  assert.deepEqual([a.state, a.errorText.length], ['output-error', 2_000])
+  assert.match(b.errorText, /Stopped before it was done/)
+  assert.equal(c.state, 'input-available')
+
+  // They also come with the next message, after the person stopped the reply.
+  const next = nextMessages(history, { text: 'Go on', results: [{ id: 'a', output: true }] })
+  assert.equal((next[1].parts[1] as any).output, true)
+  assert.equal(next.length, 3)
+
+  const large = parts({ results: [{ id: 'a', output: 'x'.repeat(100_000) }] })[1]
+  assert.equal(large.output.truncated, true)
+  for (const invalid of ['all', [null], [{ output: 1 }], [{ id: 'a', error: 1 }]])
+    assert.throws(() => nextMessages(history, { results: invalid }), /Invalid results/)
+
+  // Sent again after the model failed: what is left of that attempt goes.
+  const done = { ...waiting('a'), state: 'output-available', output: true }
+  const failed = edited([step, done, step, { type: 'reasoning', text: 'Hm' }])
+  assert.deepEqual(nextMessages(failed, { results: [] })[1].parts, [step, done])
+  const answered = edited([step, done, step, { type: 'text', text: 'Deleted.' }])
+  assert.throws(() => nextMessages(answered, { results: [] }), /not waiting for results/)
+  assert.throws(() => nextMessages([], { results: [] }), /not waiting for results/)
+}
+
+async function stopsAfterTooManySteps() {
+  const read = (id: string) => [
+    step,
+    { type: 'tool-read_form', toolCallId: id, state: 'output-available', input: {}, output: {} }
+  ]
+  const steps = Array.from({ length: 20 }, (_, i) => read(`r${i}`)).flat()
+  const over = builder([{ text: 'Too late.' }], edited(steps))
+  await assert.rejects(over.send({ results: [] }), /reached its limit/)
+
+  // The last one can only answer
+  const agent = builder([{ text: 'That was a lot.' }], edited(steps.slice(2)))
+  await agent.send({ results: [] })
+  assert.deepEqual(agent.settings[0].toolChoice, { type: 'none' })
+
+  const earlier = builder([{ text: 'Hello.' }], edited(steps.slice(4)))
+  await earlier.send({ results: [] })
+  assert.deepEqual(earlier.settings[0].toolChoice, { type: 'auto' })
+}
+
 async function refreshesAccess() {
   let projects: string[] = []
   const agent = setup(
@@ -714,7 +900,221 @@ async function checksBeforeCounting() {
   assert.deepEqual(agent.throttled, [])
 }
 
+const look = (projectId: string) => ({ tools: [{ name: 'list_forms', input: { projectId } }] })
+
+// Questions the agent looked something up for. Each result is about 10,000 tokens.
+function longChat(length: number): UIMessage[] {
+  return Array.from({ length }, (_, i) => [
+    { id: `q${i}`, role: 'user', parts: [{ type: 'text', text: `Question ${i}` }] },
+    {
+      id: `a${i}`,
+      role: 'assistant',
+      parts: [
+        { type: 'step-start' },
+        {
+          type: 'tool-list_forms',
+          toolCallId: `old-${i}`,
+          state: 'output-available',
+          input: { projectId: 'p1' },
+          output: { result: i, forms: 'x'.repeat(30_000) }
+        },
+        { type: 'step-start' },
+        { type: 'text', text: `Answer ${i}` }
+      ]
+    }
+  ]).flat() as UIMessage[]
+}
+
+// Providers refuse a call without its result, a result without its call, and a chat that doesn't
+// start with the person.
+function assertComplete(prompt: any[]) {
+  const ids = (type: string) =>
+    prompt.flatMap(({ content }) =>
+      Array.isArray(content) ? content.filter(p => p.type === type).map(p => p.toolCallId) : []
+    )
+  assert.deepEqual(ids('tool-call'), ids('tool-result'))
+  assert.equal(prompt.find(({ role }) => role !== 'system').role, 'user')
+}
+
+async function shortensLongChats() {
+  const agent = setup([{ text: 'Hello.' }], longChat(6))
+  Object.assign(agent.context, { size: 40_000, listed: 40_000 })
+  await agent.send({ text: 'And now?' })
+
+  // It fits the first time, as the provider says how much the model can read.
+  assert.equal(agent.prompts.length, 1)
+  const [prompt] = agent.prompts
+  assertComplete(prompt)
+  const sent = JSON.stringify(prompt)
+  // The oldest results go first. What was said stays, and so do the newest results.
+  for (let i = 0; i < 6; i++)
+    assert.ok(sent.includes(`Question ${i}`) && sent.includes(`Answer ${i}`))
+  assert.ok(!sent.includes('"result":0') && sent.includes('"result":5'))
+  assert.match(sent, /And now\?/)
+  // The person still sees everything.
+  assert.equal(agent.store.messages.length, 14)
+  assert.deepEqual(agent.store.messages.slice(0, 12), longChat(6))
+}
+
+// A cut that moved with every message would mean paying for the whole chat each time.
+async function keepsTheStartOfLongChats() {
+  const agent = setup(Array(12).fill({ text: 'Hello.' }), longChat(24))
+  Object.assign(agent.context, { size: 80_000, listed: 80_000 })
+  for (let i = 0; i < 12; i++) await agent.send({ text: `Next ${i}` })
+  assert.match(JSON.stringify(agent.prompts[0]), /left out because the chat is long/)
+  const moved = agent.prompts
+    .slice(1)
+    .filter(
+      (prompt, i) => !isDeepStrictEqual(prompt.slice(0, agent.prompts[i].length), agent.prompts[i])
+    )
+  assert.equal(moved.length, 1)
+}
+
+async function dropsOldMessagesLast() {
+  const history = longChat(8).map(message => ({
+    ...message,
+    parts: message.parts.map(part =>
+      part.type === 'text' ? { ...part, text: `${part.text} ${'y'.repeat(6_000)}` } : part
+    )
+  }))
+  const agent = setup([{ text: 'Hello.' }], history)
+  Object.assign(agent.context, { size: 20_000, listed: 20_000 })
+  await agent.send({ text: 'And now?' })
+  assert.equal(agent.prompts.length, 1)
+  assertComplete(agent.prompts[0])
+  const sent = JSON.stringify(agent.prompts[0])
+  assert.ok(!sent.includes('Question 0') && sent.includes('Question 7'))
+  assert.match(sent, /HeyForm left out the messages before this one/)
+  assert.match(sent, /And now\?/)
+  assert.ok(!JSON.stringify(agent.store).includes('left out'))
+}
+
+async function fitsOneLongReply() {
+  const form = (id: string) => ({ id, content: `${id}-${'x'.repeat(30_000)}` })
+  const agent = setup(
+    [
+      { tools: [{ name: 'create_form', input: { projectId: 'p1', name: 'New' } }] },
+      ...Array.from({ length: 10 }, (_, i) => ({ thought: `Thought ${i}`, ...look(`page-${i}`) })),
+      { tools: [{ name: 'move_form', input: { formId: 'f1', targetProjectId: 'p2' } }] },
+      ...Array.from({ length: 3 }, (_, i) => look(`more-${i}`)),
+      { text: 'All read.' }
+    ],
+    [],
+    { listForms: form, createForm: () => ({ id: 'created' }) }
+  )
+  Object.assign(agent.context, { size: 50_000, listed: 50_000 })
+  await agent.send({ text: 'Read everything' })
+  const { approval } = agent.lastParts().find(part => part.approval)
+  assert.equal(agent.ran('moveForm').length, 0)
+  await agent.send({ approvals: [{ id: approval.id, approved: true }] })
+
+  // Never refused, and the change ran once.
+  assert.equal(agent.prompts.length, 16)
+  assert.equal(agent.ran('moveForm').length, 1)
+  assert.equal(agent.lastParts().at(-1).text, 'All read.')
+  agent.prompts.forEach(assertComplete)
+  const [before, after] = [11, 12].map(i => JSON.stringify(agent.prompts[i]))
+  // The new result is whole, and older ones are gone. Thinking stays with its call.
+  assert.ok(before.includes('page-9-xxx') && !before.includes('page-0-xxx'))
+  for (let i = 0; i < 10; i++) assert.ok(after.includes(`Thought ${i}`))
+  assert.match(after, /Read everything/)
+  // Short results stay, so nothing is created twice.
+  assert.match(JSON.stringify(agent.prompts.at(-1)), /"id":"created"/)
+  assert.equal(agent.lastParts().filter(part => part.output?.content?.length > 30_000).length, 13)
+}
+
+// Each result comes back in a request of its own.
+async function fitsALongBuilderReply() {
+  const read = { tools: [{ name: 'read_form', input: {} }] }
+  const agent = builder([
+    ...Array.from({ length: 15 }, (_, i) => ({ thought: `Thought ${i}`, ...read })),
+    { text: 'Done.' }
+  ])
+  Object.assign(agent.context, { size: 40_000, listed: 40_000 })
+  await agent.send({ text: 'Fix everything' })
+  for (let i = 0; i < 15; i++) {
+    const { toolCallId: id } = agent.lastParts().find(part => part.state === 'input-available')
+    await agent.send({ results: [{ id, output: { step: i, form: 'x'.repeat(30_000) } }] })
+  }
+  assert.equal(agent.prompts.length, 16)
+  assert.equal(agent.lastParts().at(-1).text, 'Done.')
+  agent.prompts.forEach(assertComplete)
+  const sent = JSON.stringify(agent.prompts[15])
+  assert.ok(sent.includes('"step":14') && !sent.includes('"step":0,'))
+  assert.match(sent, /Thought 0/)
+}
+
+async function findsOutWhatAModelCanRead() {
+  for (const inStream of [false, true]) {
+    const agent = setup([look('p1'), look('p2'), { text: 'Read.' }], longChat(20), {
+      listForms: (id: string) => ({ id, content: 'z'.repeat(60_000) })
+    })
+    Object.assign(agent.context, { size: 12_000, inStream })
+    await agent.send({ text: 'Look again' })
+    assert.equal(agent.lastParts().at(-1).text, 'Read.')
+    agent.prompts.forEach(assertComplete)
+    // It remembers what was refused for the rest of the reply.
+    const refused = agent.prompts.map(prompt => tokens(prompt) > 12_000)
+    assert.equal(refused.lastIndexOf(true) + 1, refused.filter(Boolean).length)
+    assert.ok(refused.filter(Boolean).length <= 4)
+    // A new result that is too long by itself is cut.
+    assert.match(JSON.stringify(agent.prompts.at(-1)), /The result was cut off/)
+    assert.deepEqual(agent.errors, [])
+  }
+}
+
+async function saysWhenNothingFits() {
+  for (const isOwner of [false, true]) {
+    const agent = setup([], longChat(3))
+    agent.context.size = 100
+    const received = await agent.send({ text: 'Hi' }, undefined, undefined, isOwner)
+    assert.equal(
+      (received.find(chunk => chunk.type === 'error') as any).errorText,
+      'This is more than the model can read at once. Start a new chat or choose a model that can read more.'
+    )
+    assert.ok(agent.prompts.length < 12)
+    assert.equal(agent.store.messages.length, 7)
+    const [{ statusCode, message }] = agent.errors as any[]
+    assert.equal(statusCode, 400)
+    assert.match(message, /prompt is too long/)
+  }
+}
+
+function knowsWhenAMessageIsTooLong() {
+  for (const message of [
+    'Your input exceeds the context window of this model. Please adjust your input and try again.',
+    "This model's maximum context length is 128000 tokens. However, your messages resulted in 142310 tokens.",
+    'prompt is too long: 215400 tokens > 200000 maximum',
+    'input length and `max_tokens` exceed context limit: 193125 + 21333 > 200000',
+    'The input token count (1337419) exceeds the maximum number of tokens allowed (1048576).',
+    'Prompt contains 65673 tokens, too large for model with 32768 maximum context length',
+    'Please reduce the length of the messages or completion.',
+    'request (9000 tokens) exceeds the available context size (8192 tokens), try increasing it',
+    'The number of tokens to keep from the initial prompt is greater than the context length.',
+    'the prompt is longer than the context length currently available to the model'
+  ])
+    assert.ok(isTooLong(new Error(message)), message)
+  assert.ok(
+    isTooLong({ message: 'Bad Request', responseBody: '{"error":"context_length_exceeded"}' })
+  )
+  for (const message of [
+    'Incorrect API key provided',
+    'Rate limit reached: 30000 tokens per minute',
+    'max_tokens is too large'
+  ])
+    assert.ok(!isTooLong(new Error(message)), message)
+  assert.ok(!isTooLong(undefined))
+}
+
 async function run() {
+  knowsWhenAMessageIsTooLong()
+  await shortensLongChats()
+  await keepsTheStartOfLongChats()
+  await dropsOldMessagesLast()
+  await fitsOneLongReply()
+  await fitsALongBuilderReply()
+  await findsOutWhatAModelCanRead()
+  await saysWhenNothingFits()
   await refreshesAccess()
   await namesQuestions()
   await limitsEachReply()
@@ -732,6 +1132,11 @@ async function run() {
   await needsAChosenModel()
   await usesThePickedModel()
   await writesAReplyAgain()
+  settlesWhatTheBrowserDid()
+  await editsTheFormInTheBrowser()
+  await publishesTheSavedDraft()
+  await runsTheRestOnTheServer()
+  await stopsAfterTooManySteps()
 }
 
 run().catch(error => {

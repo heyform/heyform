@@ -3,18 +3,25 @@ import {
   Choice,
   FieldKindEnum,
   FormField,
-  Logic
+  INPUT_FIELD_KINDS,
+  Logic,
+  TextValidationTypeEnum
 } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import {
+  MAX_ERROR_MESSAGE_LENGTH,
+  MAX_PLACEHOLDER_LENGTH,
+  MAX_REGEX_PATTERN_LENGTH,
   createFieldNavigation,
   flattenFields,
   getChoiceBranchingErrors,
   getChoiceLabelHTML,
   htmlUtils,
+  isValidRegex,
   setChoiceLabelHTML
 } from '@heyform-inc/answer-utils'
+import { helper } from '@heyform-inc/utils'
 
 const ALLOWED_BLOCK_TAGS = ['div', 'h1', 'h2', 'h3', 'p', 'br']
 const ALLOWED_TAGS = [
@@ -166,6 +173,95 @@ function sanitizeChoice(choice: Choice, canLink: boolean): Choice {
   return rest
 }
 
+const VALID_TEXT_RULES = new Set<string>(Object.values(TextValidationTypeEnum))
+
+function sanitizeValidations(kind: unknown, validations: unknown): Record<string, any> | undefined {
+  if (!validations || typeof validations !== 'object' || Array.isArray(validations)) {
+    return validations as any
+  }
+
+  const next = { ...(validations as Record<string, any>) }
+
+  if (kind !== FieldKindEnum.SHORT_TEXT) {
+    delete next.rule
+    delete next.pattern
+    delete next.errorMessage
+    return next
+  }
+
+  if (next.rule !== undefined) {
+    if (typeof next.rule !== 'string' || !VALID_TEXT_RULES.has(next.rule)) {
+      throw new BadRequestException('Invalid short text validation rule')
+    }
+
+    if (next.rule === TextValidationTypeEnum.NONE) {
+      delete next.rule
+      delete next.pattern
+      delete next.errorMessage
+      return next
+    }
+  } else {
+    delete next.pattern
+    delete next.errorMessage
+    return next
+  }
+
+  if (next.pattern !== undefined) {
+    if (typeof next.pattern !== 'string' || next.pattern.length > MAX_REGEX_PATTERN_LENGTH) {
+      throw new BadRequestException(
+        `Regex pattern must be at most ${MAX_REGEX_PATTERN_LENGTH} characters`
+      )
+    }
+
+    if (next.rule !== TextValidationTypeEnum.REGEX || !next.pattern) {
+      delete next.pattern
+    }
+  }
+
+  if (next.errorMessage !== undefined) {
+    if (typeof next.errorMessage !== 'string') {
+      throw new BadRequestException('Custom error message must be a string')
+    }
+
+    const trimmed = next.errorMessage.trim()
+    if (trimmed.length > MAX_ERROR_MESSAGE_LENGTH) {
+      throw new BadRequestException(
+        `Custom error message must be at most ${MAX_ERROR_MESSAGE_LENGTH} characters`
+      )
+    }
+
+    if (trimmed) {
+      next.errorMessage = trimmed
+    } else {
+      delete next.errorMessage
+    }
+  }
+
+  return next
+}
+
+function sanitizePlaceholder(kind: FieldKindEnum, properties: Record<string, any>) {
+  const { placeholder, ...rest } = properties
+
+  if (!INPUT_FIELD_KINDS.includes(kind) || helper.isNil(placeholder)) {
+    return rest
+  }
+
+  if (typeof placeholder !== 'string') {
+    throw new BadRequestException('Placeholder must be a string')
+  }
+
+  const trimmed = placeholder.trim()
+
+  if (trimmed.length > MAX_PLACEHOLDER_LENGTH) {
+    throw new BadRequestException(
+      `Placeholder must be at most ${MAX_PLACEHOLDER_LENGTH} characters`
+    )
+  }
+
+  return trimmed ? { ...rest, placeholder: trimmed } : rest
+}
+
 function sanitizeField(field: Record<string, any>): Record<string, any> {
   const sanitized = {
     ...field
@@ -175,6 +271,14 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
     if (Object.prototype.hasOwnProperty.call(sanitized, key)) {
       sanitized[key] = sanitizeRichTextSchema(sanitized[key])
     }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(sanitized, 'validations')) {
+    sanitized.validations = sanitizeValidations(sanitized.kind, sanitized.validations)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(sanitized.properties ?? {}, 'placeholder')) {
+    sanitized.properties = sanitizePlaceholder(sanitized.kind, sanitized.properties)
   }
 
   if (Array.isArray(sanitized.properties?.choices)) {
@@ -208,6 +312,18 @@ export function assertValidDraftVersion(matches: boolean): void {
 
 export function sanitizeFormDrafts(drafts: any[]): any[] {
   return drafts.map(sanitizeField)
+}
+
+export function assertValidShortTextValidations(drafts: FormField[]): void {
+  for (const field of flattenFields(drafts, true)) {
+    if (
+      field.kind === FieldKindEnum.SHORT_TEXT &&
+      field.validations?.rule === TextValidationTypeEnum.REGEX &&
+      (!field.validations.pattern || !isValidRegex(field.validations.pattern))
+    ) {
+      throw new BadRequestException('Short text regex validation requires a valid pattern')
+    }
+  }
 }
 
 function hasNextFieldIds(fields: FormField[] = []): boolean {

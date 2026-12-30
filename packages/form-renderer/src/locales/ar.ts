@@ -336,5 +336,14 @@ export default {
   Zimbabwe: 'زيمبابوي',
 
   // Language switcher
-  Language: 'اللغة'
+  Language: 'اللغة',
+  'Please enter numbers only': 'يرجى إدخال أرقام فقط',
+  'Please enter letters only (A–Z)': 'يرجى إدخال حروف فقط (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)': 'يرجى إدخال حروف وأرقام فقط (A–Z, 0–9)',
+  'Please enter a valid IP address': 'يرجى إدخال عنوان IP صالح',
+  'Please enter a valid IPv4 address': 'يرجى إدخال عنوان IPv4 صالح',
+  'Please enter a valid IPv6 address': 'يرجى إدخال عنوان IPv6 صالح',
+  'Please enter a valid domain name': 'يرجى إدخال اسم نطاق صالح',
+  'Please enter a valid UUID': 'يرجى إدخال معرّف UUID صالح',
+  'The value does not match the required format': 'القيمة لا تطابق التنسيق المطلوب'
 }

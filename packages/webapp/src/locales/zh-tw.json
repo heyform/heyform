@@ -666,6 +666,7 @@
     "invalidApprovals": "核准資訊無效",
     "noPendingChange": "沒有待核准的變更",
     "chatFull": "此對話已滿，請建立新對話。",
+    "tooLong": "內容超出了模型一次可讀取的長度。請建立新對話，或選擇可讀取更多內容的模型。",
     "projectNotFound": "找不到專案",
     "providerStatus": "服務商回傳了狀態碼 {{status}}",
     "messageLength": "訊息長度須為 1 至 {{max}} 個字元",
@@ -732,6 +733,19 @@
       "feedback": "總結一下最近的提交紀錄中大家寫了什麼",
       "completion": "哪些表單經常沒有填完就被放棄？"
     },
+    "builder": {
+      "notSaved": "最近的變更尚未儲存，請稍後再試。",
+      "headline": "您想變更什麼？",
+      "suggestions": {
+        "questions": "新增詢問姓名和電子郵件地址的問題",
+        "logic": "跳過不適用於填寫者的問題",
+        "theme": "為表單換上沉靜的深色主題"
+      },
+      "changed": "已變更表單",
+      "undone": "已復原變更",
+      "undo": "復原",
+      "redo": "重做"
+    },
     "rename": {
       "headline": "重新命名對話",
       "label": "對話名稱",
@@ -773,7 +787,17 @@
       "list_submissions": "查閱提交紀錄",
       "get_submission": "讀取提交紀錄",
       "update_submission_category": "移動提交紀錄",
-      "update_submission_answer": "編輯回答"
+      "update_submission_answer": "編輯回答",
+      "read_form": "讀取表單",
+      "add_questions": "新增問題",
+      "update_questions": "變更問題",
+      "move_questions": "移動問題",
+      "delete_questions": "刪除問題",
+      "set_logic": "變更邏輯",
+      "update_variables": "變更變數",
+      "update_hidden_fields": "變更隱藏欄位",
+      "update_theme": "變更主題",
+      "update_display_settings": "變更顯示設定"
     }
   },
   "members": {
@@ -1402,7 +1426,7 @@
         "description": "描述",
         "preview": {
           "headline": "預覽",
-          "subHeadline": "HeyForm 自動為您生成一個<a>Open Graph</a>圖像。您也可以<button>上傳自己的圖像</button>。",
+          "subHeadline": "為 <a>Open Graph</a> 預覽<button>上傳圖片</button>。若不上傳圖片，HeyForm 只會分享標題和說明。只有已發佈、正在接受回覆且未設密碼保護的表單才能使用自訂預覽。",
           "uploadTitle": "上傳您自己的 Open Graph 圖像",
           "uploadDescription": "建議大小：1200x630 | JPG, PNG。"
         }
@@ -1673,6 +1697,7 @@
       "settings": {
         "title": "設定",
         "required": "必填",
+        "placeholder": "預留位置文字",
         "dateFormat": "日期格式",
         "timeField": "時間字段",
         "multipleSelection": "多選",
@@ -1744,6 +1769,28 @@
           "display": "顯示",
           "media": "媒體",
           "advanced": "進階設定"
+        },
+        "shortText": {
+          "validation": "格式驗證",
+          "pattern": "正規表示式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 語法（不支援環視與反向引用），無需前後斜線；使用 ^ 和 $ 匹配完整輸入值",
+          "invalidRegex": "正規表示式無效",
+          "publishInvalidRegex": "發布前請為「{{title}}」填寫有效的正規表示式",
+          "errorMessage": "自訂錯誤提示",
+          "errorMessagePlaceholder": "可選錯誤提示",
+          "rules": {
+            "none": "無",
+            "numeric": "僅數字",
+            "alpha": "僅字母 (A–Z)",
+            "alphanumeric": "字母和數字 (A–Z, 0–9)",
+            "ip": "IP 位址",
+            "ipv4": "IPv4 位址",
+            "ipv6": "IPv6 位址",
+            "fqdn": "網域名稱",
+            "uuid": "UUID",
+            "regex": "自訂正規表示式"
+          }
         }
       },
       "design": {
@@ -1910,10 +1957,12 @@
           "leftLabel": "左側標籤",
           "centerLabel": "中間標籤",
           "rightLabel": "右側標籤",
+          "placeholder": "預留位置文字",
           "choices": "選項",
           "matrixRows": "列",
           "matrixColumns": "欄",
           "tableColumns": "欄",
+          "errorMessage": "自訂錯誤提示",
           "closedFormTitle": "標題",
           "closedFormDescription": "描述",
           "submitButtonText": "提交按鈕"

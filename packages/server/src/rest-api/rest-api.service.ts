@@ -39,6 +39,7 @@ import {
   assertValidChoiceBranching,
   assertValidChoiceMatrices,
   assertValidFormNavigation,
+  assertValidShortTextValidations,
   isSafeCSSValue,
   isSafeCustomCSS,
   passwordHash,
@@ -582,6 +583,7 @@ export class RestApiService {
     const drafts = sanitizeFormDrafts(body.drafts)
     assertValidFormNavigation(drafts)
     assertValidChoiceMatrices(drafts, true)
+    assertValidShortTextValidations(drafts)
     const logics = body.logics ?? form.draftLogics ?? form.logics ?? []
     assertValidChoiceBranching(drafts, logics)
     const now = timestamp()
@@ -719,6 +721,7 @@ export class RestApiService {
       ? await this.submissions.updateAnswer(submissionId, answer)
       : await this.submissions.createAnswer(submissionId, answer)
     if (!updated) throw new ConflictException('Answer update failed')
+    await this.reports.addQueue(id)
     return { id: submissionId, updated: true }
   }
   async getFormAnalytics(principal: ApiPrincipal, id: string, range: string) {

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 
-import { createSurvey, expect, test } from './fixtures'
+import { createSurvey, expect, serverURL, test } from './fixtures'
 import { mockForm } from './mock-form'
 
 async function visit(page: Page, requirePassword = false) {
@@ -38,6 +38,25 @@ async function visit(page: Page, requirePassword = false) {
   await page.goto('/form/feedback')
   return { submissions, opened }
 }
+
+test(
+  'the shared title matches the browser tab after editing and clearing it',
+  { tag: ['@route:FormShare', '@route:FormRender'] },
+  async ({ ownerPage, respondent, survey, request }) => {
+    await ownerPage.goto(`${survey.formPath}/share`)
+    const path = `/form/${survey.formId}`
+    for (const title of ['Public survey', '']) {
+      await ownerPage.locator('#meta-title').fill(title)
+      const expected = title || 'Feedback'
+      await expect
+        .poll(async () => (await request.get(serverURL + path)).text())
+        .toContain(`property="og:title" content="${expected}"`)
+      await respondent.goto(path)
+      await expect(respondent.getByRole('heading', { name: 'Your feedback' })).toBeVisible()
+      await expect(respondent).toHaveTitle(expected)
+    }
+  }
+)
 
 test(
   'closed form hides the questions and submit action',

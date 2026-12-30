@@ -19,6 +19,7 @@ export async function mockForm(
     stripe: null,
     settings: {
       active: true,
+      metaTitle: null,
       captchaKind: null,
       googleRecaptchaKey: null,
       enableExpirationDate: false,

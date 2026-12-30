@@ -45,7 +45,9 @@ export interface AIProviderModels {
 }
 
 export interface AIChatModel extends Pick<AIModelChoice, 'provider' | 'modelId' | 'modelName'> {
-  model: LanguageModel
+  model: Exclude<LanguageModel, string>
+  // How many tokens it can read, where the provider says so
+  contextLength?: number
   efforts: AIEffort[]
   // Asks the model to send its thinking along
   providerOptions: AIProviderOptions
@@ -171,6 +173,7 @@ export class AIModelService {
       modelId,
       modelName: info?.name ?? (isChoice ? choice.modelName : modelNameFromId(modelId)),
       model: model(credentials, modelId),
+      contextLength: info?.contextLength,
       efforts,
       providerOptions: showThoughts ? (thoughts ?? {}) : {},
       explain: error => reason(error, credentials)

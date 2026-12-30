@@ -1,12 +1,12 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
 import type { UIMessage } from 'ai'
-import { and, desc, eq, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, sql } from 'drizzle-orm'
 
 import { UidResolver } from '../../database/uid-resolver'
 
 import { parsePgEntityId } from '../../database/entity-id'
 import { PG_DB, PgDatabase } from '../../database/postgres'
-import { agentChats as chats } from '../../database/schema'
+import { agentChats as chats, forms } from '../../database/schema'
 import { AgentChatOwner, AgentChatRepository } from './agent-chat.repository'
 
 const summary = {
@@ -38,13 +38,20 @@ export class PgAgentChatRepository extends AgentChatRepository {
       : null
   }
 
-  async findAll(chatOwner: AgentChatOwner, limit: number) {
+  async findAll(chatOwner: AgentChatOwner, limit: number, formId?: string) {
     const owner = await this.owner(chatOwner)
-    if (!owner) return []
+    const form = formId ? await this.uids.resolve('forms', formId) : undefined
+    if (!owner || (formId && !form)) return []
     return this.db
       .select(summary)
       .from(chats)
-      .where(and(eq(chats.userId, owner.userId), eq(chats.teamId, owner.teamId)))
+      .where(
+        and(
+          eq(chats.userId, owner.userId),
+          eq(chats.teamId, owner.teamId),
+          form ? eq(chats.formId, form) : isNull(chats.formId)
+        )
+      )
       .orderBy(desc(chats.updatedAt), desc(chats.id))
       .limit(limit)
   }
@@ -53,18 +60,23 @@ export class PgAgentChatRepository extends AgentChatRepository {
     const where = await this.owned(owner, id)
     if (!where) return null
     const [row] = await this.db
-      .select({ ...summary, messages: chats.messages })
+      .select({ ...summary, formId: forms.uid, messages: chats.messages })
       .from(chats)
+      .leftJoin(forms, eq(chats.formId, forms.id))
       .where(where)
-    return row ? { ...row, messages: JSON.parse(row.messages) } : null
+    return row
+      ? { ...row, formId: row.formId ?? undefined, messages: JSON.parse(row.messages) }
+      : null
   }
 
-  async create(chatOwner: AgentChatOwner, title: string) {
+  async create(chatOwner: AgentChatOwner, title: string, formId?: string) {
     const owner = await this.owner(chatOwner)
     if (!owner) throw new NotFoundException('Workspace or user not found')
+    const form = formId ? await this.uids.resolve('forms', formId) : undefined
+    if (formId && !form) throw new NotFoundException('Form not found')
     const [row] = await this.db
       .insert(chats)
-      .values({ ...owner, title })
+      .values({ ...owner, formId: form, title })
       .returning({ id: chats.id })
     return String(row.id)
   }

@@ -19,6 +19,10 @@ const messages = new Map([
   ['Invalid approvals', 'aiErrors.invalidApprovals'],
   ['There is no change waiting for approval', 'aiErrors.noPendingChange'],
   ['This chat is full. Please start a new one.', 'aiErrors.chatFull'],
+  [
+    'This is more than the model can read at once. Start a new chat or choose a model that can read more.',
+    'aiErrors.tooLong'
+  ],
   ['Project not found', 'aiErrors.projectNotFound'],
   ["You don't have permission to change the workspace settings", 'aiErrors.settingsForbidden'],
   ["This model doesn't support tool calls", 'aiErrors.toolsUnsupported'],
