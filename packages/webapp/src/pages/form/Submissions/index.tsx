@@ -321,7 +321,9 @@ export default function FormSubmissions() {
           helper.isArray(field.title) && field.title.length > 0
             ? String(field.title[0])
             : String(field.title || field.id),
-        icon: hiddenFieldIds.includes(field.id) ? undefined : <IconCheck className="h-4 w-4" />
+        icon: hiddenFieldIds.includes(field.id) ? undefined : (
+          <IconCheck className="text-brand h-4 w-4" />
+        )
       })),
     [fields, hiddenFieldIds]
   )
