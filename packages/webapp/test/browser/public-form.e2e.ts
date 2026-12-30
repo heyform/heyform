@@ -44,6 +44,8 @@ test(
   { tag: ['@route:FormShare', '@route:FormRender'] },
   async ({ ownerPage, respondent, survey, request }) => {
     await ownerPage.goto(`${survey.formPath}/share`)
+    // Typing before the form has loaded would be added to the title that loads afterwards
+    await expect(ownerPage.locator('#meta-title')).toHaveValue('Feedback')
     const path = `/form/${survey.formId}`
     for (const title of ['Public survey', '']) {
       await ownerPage.locator('#meta-title').fill(title)
