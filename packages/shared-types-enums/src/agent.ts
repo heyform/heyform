@@ -113,7 +113,7 @@ export interface AgentBuilderTools {
     | 'backgroundBrightness'
   > & {
     backgroundGradient?: { angle: number; colors: string[] } | null
-    backgroundPhoto?: string
+    backgroundImage?: string
   }
   update_display_settings: Pick<
     FormSettings,
@@ -124,7 +124,7 @@ export interface AgentBuilderTools {
     | 'enableLanguageSwitcher'
     | 'enableSubmitButtonText'
     | 'submitButtonText'
-  > & { linkPreviewPhoto?: string | null }
+  > & { linkPreviewImage?: string | null }
 }
 
 // What people can attach to a message for the agent. The web app checks this before sending, and

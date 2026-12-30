@@ -23,7 +23,7 @@ import { type ApplyEditAction, type IState, useStoreContext, useTrackBuilderSave
 import { describeForm } from './describe'
 import { type DisplaySettings, type Draft, displaySettings } from './draft'
 import { applyEdit, isEdit } from './edits'
-import { foundPhotos } from './photos'
+import { foundImages } from './images'
 import { type Step, redoSteps, undoSteps } from './undo'
 
 // What a reply changed in the form
@@ -186,11 +186,11 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
       )
     }
 
-    const photos = foundPhotos(messages)
+    const photos = foundImages(messages)
     const placed = new Set<AgentPhoto>()
     const { draft, output, selectId } = applyEdit(before, name, input, id => {
       const photo = photos.get(id)
-      if (!photo) throw new Error(`There is no photo "${id}". Use the ID of one you searched for.`)
+      if (!photo) throw new Error(`There is no image "${id}". Use the ID of one you searched for.`)
       placed.add(photo)
       return photo.url
     })

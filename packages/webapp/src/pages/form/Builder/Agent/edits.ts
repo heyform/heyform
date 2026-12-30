@@ -25,8 +25,8 @@ import {
   describeVariables
 } from './describe'
 import { DISPLAY_SETTINGS, Draft, allFields, isEnding, isGroup, isWelcome, nameOf } from './draft'
+import type { ImageURL } from './images'
 import { dropBrokenRules, toNumber, toPayloads } from './logic'
-import type { PhotoURL } from './photos'
 import { changeQuestion, newQuestion } from './questions'
 import { refreshLabels } from './richText'
 
@@ -151,9 +151,9 @@ function settle(before: Draft, draft: Draft, problems: string[] = []): Draft {
   return { ...next, logics }
 }
 
-function addQuestions(draft: Draft, input: Input<'add_questions'>, photoURL: PhotoURL): Edit {
+function addQuestions(draft: Draft, input: Input<'add_questions'>, imageURL: ImageURL): Edit {
   const problems: string[] = []
-  const added = input.questions.map(question => newQuestion(question, draft, problems, photoURL))
+  const added = input.questions.map(question => newQuestion(question, draft, problems, imageURL))
   const next = settle(draft, { ...draft, fields: insert(draft.fields, added, input) }, problems)
   return {
     draft: next,
@@ -166,14 +166,14 @@ function addQuestions(draft: Draft, input: Input<'add_questions'>, photoURL: Pho
 function updateQuestions(
   draft: Draft,
   { questions }: Input<'update_questions'>,
-  photoURL: PhotoURL
+  imageURL: ImageURL
 ): Edit {
   const problems: string[] = []
   const fields = questions.reduce(
     (fields, { id, ...input }) =>
       replace(
         fields,
-        changeQuestion(find({ ...draft, fields }, id), input, draft, problems, photoURL)
+        changeQuestion(find({ ...draft, fields }, id), input, draft, problems, imageURL)
       ),
     draft.fields
   )
@@ -332,8 +332,8 @@ function color(value: string): string {
   return value
 }
 
-function updateTheme(draft: Draft, input: Input<'update_theme'>, photoURL: PhotoURL): Edit {
-  const { backgroundGradient, backgroundPhoto, fontFamily, backgroundBrightness, ...colors } = input
+function updateTheme(draft: Draft, input: Input<'update_theme'>, imageURL: ImageURL): Edit {
+  const { backgroundGradient, backgroundImage, fontFamily, backgroundBrightness, ...colors } = input
   const theme: FormTheme = { ...draft.theme }
 
   if (fontFamily !== undefined) {
@@ -344,10 +344,10 @@ function updateTheme(draft: Draft, input: Input<'update_theme'>, photoURL: Photo
   for (const [key, value] of Object.entries(colors))
     if (value !== undefined) Object.assign(theme, { [key]: color(value) })
 
-  if (backgroundGradient && backgroundPhoto)
-    throw new Error('Give either backgroundGradient or backgroundPhoto')
-  if (backgroundPhoto) {
-    theme.backgroundImage = photoURL(backgroundPhoto)
+  if (backgroundGradient && backgroundImage)
+    throw new Error('Give either backgroundGradient or backgroundImage')
+  if (backgroundImage) {
+    theme.backgroundImage = imageURL(backgroundImage)
     theme.backgroundBrightness = 0
   } else if (backgroundGradient) {
     const { angle, colors } = backgroundGradient
@@ -359,7 +359,7 @@ function updateTheme(draft: Draft, input: Input<'update_theme'>, photoURL: Photo
   }
   if (backgroundBrightness !== undefined) {
     if (!theme.backgroundImage && backgroundBrightness !== 0)
-      throw new Error('backgroundBrightness needs a gradient or photo')
+      throw new Error('backgroundBrightness needs a gradient or image')
     theme.backgroundBrightness = backgroundBrightness
   }
 
@@ -370,7 +370,7 @@ function updateTheme(draft: Draft, input: Input<'update_theme'>, photoURL: Photo
 function updateDisplaySettings(
   draft: Draft,
   input: Input<'update_display_settings'>,
-  photoURL: PhotoURL
+  imageURL: ImageURL
 ): Edit {
   const settings = { ...draft.settings }
   for (const key of DISPLAY_SETTINGS)
@@ -381,16 +381,16 @@ function updateDisplaySettings(
     settings.enableSubmitButtonText =
       input.enableSubmitButtonText ?? settings.submitButtonText !== ''
   }
-  const { linkPreviewPhoto } = input
-  if (linkPreviewPhoto !== undefined)
-    settings.metaOGImageUrl = linkPreviewPhoto === null ? '' : photoURL(linkPreviewPhoto)
+  const { linkPreviewImage } = input
+  if (linkPreviewImage !== undefined)
+    settings.metaOGImageUrl = linkPreviewImage === null ? '' : imageURL(linkPreviewImage)
   return { draft: { ...draft, settings }, output: { displaySettings: describeSettings(settings) } }
 }
 
 export type EditName = Exclude<keyof AgentBuilderTools, 'read_form'>
 
 // The input was checked against the tool's schema on the server
-const EDITS: { [K in EditName]: (draft: Draft, input: Input<K>, photoURL: PhotoURL) => Edit } = {
+const EDITS: { [K in EditName]: (draft: Draft, input: Input<K>, imageURL: ImageURL) => Edit } = {
   add_questions: addQuestions,
   update_questions: updateQuestions,
   move_questions: moveQuestions,
@@ -405,9 +405,9 @@ const EDITS: { [K in EditName]: (draft: Draft, input: Input<K>, photoURL: PhotoU
 export const isEdit = (name: string): name is EditName => name in EDITS
 
 // Does all of an edit or throws, with a message for the model
-export function applyEdit(draft: Draft, name: EditName, input: unknown, photoURL: PhotoURL): Edit {
-  const run = EDITS[name] as (draft: Draft, input: unknown, photoURL: PhotoURL) => Edit
-  const { problems = [], output, ...edit } = run(draft, input, photoURL)
+export function applyEdit(draft: Draft, name: EditName, input: unknown, imageURL: ImageURL): Edit {
+  const run = EDITS[name] as (draft: Draft, input: unknown, imageURL: ImageURL) => Edit
+  const { problems = [], output, ...edit } = run(draft, input, imageURL)
   return {
     ...edit,
     output: {

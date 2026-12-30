@@ -4,10 +4,10 @@ import { getToolName, isToolUIPart } from 'ai'
 import type { AgentMessage } from '@/pages/workspace/Agent/chat'
 
 // The address of a photo the model gave the ID of. Throws an error for the model.
-export type PhotoURL = (id: string) => string
+export type ImageURL = (id: string) => string
 
 // What the agent found in this chat, by ID
-export function foundPhotos(messages: AgentMessage[]): Map<string, AgentPhoto> {
+export function foundImages(messages: AgentMessage[]): Map<string, AgentPhoto> {
   const outputs = messages
     .flatMap(({ parts }) => parts)
     .filter(isToolUIPart)

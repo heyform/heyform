@@ -267,14 +267,14 @@ test('a photo the agent searched for is placed, reported to Unsplash and can be 
     ],
     text('Added a photo.'),
     // It still knows the photo later on
-    call(['update_display_settings', { linkPreviewPhoto: 'cafe' }]),
+    call(['update_display_settings', { linkPreviewImage: 'cafe' }]),
     text('Also in the preview.')
   ]
   await open()
   await send('Add a photo of a cafe')
   await waitFor(() => expect(panel().textContent).toContain('Added a photo.'))
 
-  expect(bodies[1].results[1].error).toContain('There is no photo "https://evil.test/x.png"')
+  expect(bodies[1].results[1].error).toContain('There is no image "https://evil.test/x.png"')
   const layout = () => (drafts()[0] as Any).layout
   await waitForSave(() => expect(layout()?.mediaUrl).toBe(photo.url))
   expect(trackDownload.mock.calls).toEqual([[photo.downloadUrl]])

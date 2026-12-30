@@ -23,7 +23,7 @@ import { CURRENCY_OPTIONS, DATE_FORMAT_OPTIONS } from '@/consts'
 import { FormFieldType } from '@/types'
 
 import { Draft, isEnding, isGroup, isWelcome, nameOf } from './draft'
-import type { PhotoURL } from './photos'
+import type { ImageURL } from './images'
 import { fromModelText } from './richText'
 
 const { RATING, OPINION_SCALE, DATE, DATE_RANGE, PHONE_NUMBER, STATEMENT, GROUP, WELCOME } =
@@ -68,7 +68,7 @@ function mergeItems<T extends Choice | Column>(
   items: NonNullable<AgentQuestionInput['choices']>,
   current: T[] | null | undefined,
   minimum: number,
-  photoURL?: PhotoURL
+  imageURL?: ImageURL
 ): T[] {
   const labels = items.map(({ label }) => label.trim())
   if (items.length < minimum) throw new Error(`${name} needs at least ${minimum}`)
@@ -85,7 +85,7 @@ function mergeItems<T extends Choice | Column>(
     if (limit === null) delete item.limit
     else if (limit !== undefined) item.limit = limit
     if (image === null) delete item.image
-    else if (image && photoURL) item.image = photoURL(image)
+    else if (image && imageURL) item.image = imageURL(image)
     return item
   })
 }
@@ -117,15 +117,15 @@ function changeKind(field: FormFieldType, kind: FieldKindEnum): FormFieldType {
 function changeImage(
   field: FormFieldType,
   image: AgentQuestionImage | null,
-  photoURL: PhotoURL
+  imageURL: ImageURL
 ): Layout {
   if (image === null) return {}
   const { layout } = field
   const { id, brightness = layout?.brightness ?? 0 } = image
-  if (!id && !layout?.mediaUrl) throw new Error(`${nameOf(field)} has no image. Give a photo ID.`)
+  if (!id && !layout?.mediaUrl) throw new Error(`${nameOf(field)} has no image. Give an image ID.`)
   return {
     ...layout,
-    ...(id && { mediaType: 'image', mediaUrl: photoURL(id) }),
+    ...(id && { mediaType: 'image', mediaUrl: imageURL(id) }),
     brightness,
     align: image.layout ?? layout?.align ?? FieldLayoutAlignEnum.INLINE
   }
@@ -136,7 +136,7 @@ export function changeQuestion(
   { kind, title, description, image, ...input }: Omit<AgentQuestionChange, 'id'>,
   draft: Draft,
   problems: string[],
-  photoURL: PhotoURL
+  imageURL: ImageURL
 ): FormFieldType {
   const field = kind && kind !== original.kind ? changeKind(original, kind) : { ...original }
   const validations = { ...field.validations }
@@ -144,7 +144,7 @@ export function changeQuestion(
 
   if (title !== undefined) field.title = fromModelText(title, draft)
   if (description !== undefined) field.description = fromModelText(description, draft)
-  if (image !== undefined) field.layout = changeImage(field, image, photoURL)
+  if (image !== undefined) field.layout = changeImage(field, image, imageURL)
 
   const ignored = (Object.keys(input) as (keyof typeof input)[]).filter(
     key => input[key] !== undefined && KINDS[key] && !KINDS[key]!.includes(field.kind)
@@ -169,7 +169,7 @@ export function changeQuestion(
           input.choices!,
           properties.choices,
           1,
-          field.kind === PICTURE_CHOICE ? photoURL : undefined
+          field.kind === PICTURE_CHOICE ? imageURL : undefined
         )
         break
       case 'allowMultiple':
@@ -245,12 +245,12 @@ export function newQuestion(
   { kind, questions, ...input }: AgentNewQuestion,
   draft: Draft,
   problems: string[],
-  photoURL: PhotoURL
+  imageURL: ImageURL
 ): FormFieldType {
   const empty = getFieldFromKind(kind)
   // The example options, rows and columns are there for a person to type over
   if (input.choices) empty.properties!.choices = []
-  const field = changeQuestion(empty, input, draft, problems, photoURL)
+  const field = changeQuestion(empty, input, draft, problems, imageURL)
 
   if (CHOICES_FIELD_KINDS.includes(kind) && !input.choices)
     throw new Error('A new choice question needs choices')
@@ -265,7 +265,7 @@ export function newQuestion(
       fields: questions.map(question => {
         if ([GROUP, WELCOME, THANK_YOU].includes(question.kind!))
           throw new Error(`A group can't have a ${question.kind} in it`)
-        return newQuestion(question, draft, problems, photoURL)
+        return newQuestion(question, draft, problems, imageURL)
       })
     }
   }

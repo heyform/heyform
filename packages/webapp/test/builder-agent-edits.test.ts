@@ -44,11 +44,11 @@ function draft(more: Partial<Draft> = {}): Draft {
 
 const ids = ({ fields }: Draft) => allFields(fields).map(({ id }) => id)
 const get = ({ fields }: Draft, id: string) => allFields(fields).find(f => f.id === id)!
-const photoURL = (id: string) => {
-  if (id === 'made-up') throw new Error('There is no photo "made-up"')
+const imageURL = (id: string) => {
+  if (id === 'made-up') throw new Error('There is no image "made-up"')
   return `https://images.unsplash.com/${id}`
 }
-const edit = (from: Draft, name: EditName, input: object) => applyEdit(from, name, input, photoURL)
+const edit = (from: Draft, name: EditName, input: object) => applyEdit(from, name, input, imageURL)
 const problems = (output: unknown) => (output as { problems?: string[] }).problems ?? []
 
 const skipWalks = {
@@ -381,24 +381,24 @@ test('photos go with questions, on choices, behind the form and in its link prev
   expect(get(third, cup).layout).toEqual({})
   expect(get(third, cup).properties!.choices).toEqual([{ id: red.id, label: 'Red' }])
 
-  const theme = edit(draft(), 'update_theme', { backgroundPhoto: 'sea', backgroundBrightness: -20 })
+  const theme = edit(draft(), 'update_theme', { backgroundImage: 'sea', backgroundBrightness: -20 })
   expect(theme.draft.theme).toMatchObject({
     backgroundImage: `${url}/sea`,
     backgroundBrightness: -20
   })
-  const preview = edit(draft(), 'update_display_settings', { linkPreviewPhoto: 'sea' })
+  const preview = edit(draft(), 'update_display_settings', { linkPreviewImage: 'sea' })
   expect(preview.draft.settings.metaOGImageUrl).toBe(`${url}/sea`)
   expect(JSON.stringify(preview.output)).not.toContain(url)
-  const cleared = edit(preview.draft, 'update_display_settings', { linkPreviewPhoto: null })
+  const cleared = edit(preview.draft, 'update_display_settings', { linkPreviewImage: null })
   expect(cleared.draft.settings.metaOGImageUrl).toBe('')
 })
 
 test('a photo that does not fit is refused or left out', () => {
   const update = (question: object) => edit(draft(), 'update_questions', { questions: [question] })
-  expect(() => update({ id: 'name', image: { id: 'made-up' } })).toThrow('There is no photo')
+  expect(() => update({ id: 'name', image: { id: 'made-up' } })).toThrow('There is no image')
   expect(() => update({ id: 'name', image: { layout: 'cover' } })).toThrow('has no image')
   const both = {
-    backgroundPhoto: 'sea',
+    backgroundImage: 'sea',
     backgroundGradient: { angle: 0, colors: ['#fff', '#000'] }
   }
   expect(() => edit(draft(), 'update_theme', both)).toThrow('Give either')

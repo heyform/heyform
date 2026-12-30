@@ -289,7 +289,7 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
         .nullable()
         .optional()
         .describe('Shown over the background color, in place of an image. null removes either.'),
-      backgroundPhoto: photoId
+      backgroundImage: photoId
         .optional()
         .describe('Photo ID from search_photos. Shown in place of a gradient.'),
       backgroundBrightness: brightness.optional()
@@ -306,7 +306,7 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
       enableLanguageSwitcher: z.boolean().optional().describe('Let people pick a language'),
       enableSubmitButtonText: z.boolean().optional().describe('Use the custom submit button text'),
       submitButtonText: z.string().max(40).optional(),
-      linkPreviewPhoto: photoId
+      linkPreviewImage: photoId
         .nullable()
         .optional()
         .describe(

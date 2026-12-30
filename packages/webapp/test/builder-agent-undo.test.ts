@@ -100,12 +100,12 @@ function randomEdit(draft: Draft, { below, pick }: Random): [EditName, object] {
     () => ['update_variables', { delete: [pick(draft.variables)?.id] }],
     () => ['update_hidden_fields', { set: [{ id: pick(draft.hiddenFields)?.id, name: text }] }],
     () => ['update_theme', { buttonBackground: `#00000${below(10)}` }],
-    () => ['update_theme', { backgroundPhoto: text }],
+    () => ['update_theme', { backgroundImage: text }],
     () => [
       'update_questions',
       { questions: [{ id: id(), image: pick([null, { id: text }, { layout: 'cover' }]) }] }
     ],
-    () => ['update_display_settings', { linkPreviewPhoto: pick([null, text]) }],
+    () => ['update_display_settings', { linkPreviewImage: pick([null, text]) }],
     () => ['update_display_settings', { enableProgress: !!below(2), submitButtonText: text }]
   ])()
 }
