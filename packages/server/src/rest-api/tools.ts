@@ -1,4 +1,9 @@
-import { SubmissionCategoryEnum } from '@heyform-inc/shared-types-enums'
+import {
+  ActionEnum,
+  CalculateEnum,
+  ComparisonEnum,
+  SubmissionCategoryEnum
+} from '@heyform-inc/shared-types-enums'
 import { z } from 'zod'
 
 import { ApiPrincipal } from './rest-api-key.guard'
@@ -21,18 +26,49 @@ const projectId = z.string().describe('Project ID')
 const formId = z.string().describe('Form ID')
 const submissionId = z.string().describe('Submission ID')
 const name = z.string().describe('Name (1-100 characters)')
-const logics = z
+const drafts = z
   .array(z.record(z.string(), z.any()))
-  .optional()
   .describe(
-    'Logic rules per question: { fieldId, payloads: [{ id, condition: { comparison, expected }, action }] }. ' +
-      'For choice fields, expected is the choice id (comparisons: is, is_not, contains, does_not_contain; ' +
-      'number/rating: equal, not_equal, greater_than, less_than, greater_or_equal_than, less_or_equal_than; ' +
-      'text: is, is_not, contains, does_not_contain, starts_with, ends_with; ' +
-      'date: is, is_not, is_before, is_after; any: is_empty, is_not_empty). ' +
-      'Actions: { kind: "calculate", variable: "<variableId>", operator: "addition"|"subtraction"|"multiplication"|"division"|"assignment", value } ' +
-      'or { kind: "navigate", fieldId: "<targetFieldId>" }.'
+    'Fields, same shape as get_form drafts. Titles and descriptions may embed <span data-variable="id">name</span>, <span data-mention="fieldId">label</span> or <span data-hiddenfield="id">name</span>.'
   )
+const logicCondition = z.object({
+  comparison: z.enum(ComparisonEnum),
+  expected: z
+    .union([z.string(), z.number(), z.boolean(), z.array(z.string())])
+    .optional()
+    .describe('Value to match; choice ID for choice fields, omitted for is_empty / is_not_empty'),
+  ref: z.string().optional()
+})
+const logicAction = z.object({
+  kind: z.enum(ActionEnum),
+  fieldId: z.string().optional().describe('Target field ID when kind is navigate'),
+  variable: z.string().optional().describe('Variable ID when kind is calculate'),
+  operator: z.enum(CalculateEnum).optional().describe('Operator when kind is calculate'),
+  value: z.union([z.string(), z.number()]).optional().describe('Value when kind is calculate'),
+  ref: z
+    .string()
+    .optional()
+    .describe('Optional source field ID to read the value from when kind is calculate')
+})
+const logics = z
+  .array(
+    z.object({
+      fieldId: z.string().describe('Question ID this logic belongs to'),
+      branchByAnswer: z
+        .boolean()
+        .optional()
+        .describe('When true on a choice question, every choice must have a navigate rule'),
+      payloads: z.array(
+        z.object({
+          id: z.string().describe('Unique rule ID'),
+          condition: logicCondition,
+          action: logicAction
+        })
+      )
+    })
+  )
+  .optional()
+  .describe('Conditional navigation or variable calculation rules')
 
 export const API_TOOLS: ApiTool[] = [
   {
@@ -158,9 +194,7 @@ export const API_TOOLS: ApiTool[] = [
     input: {
       formId,
       version: z.number().int().describe('Current form version'),
-      drafts: z
-        .array(z.record(z.string(), z.any()))
-        .describe('Draft fields, same shape as get_form drafts'),
+      drafts,
       logics
     },
     run: (api, principal, { formId, ...body }) => api.updateDrafts(principal, formId, body)
@@ -172,9 +206,7 @@ export const API_TOOLS: ApiTool[] = [
     input: {
       formId,
       version: z.number().int().describe('Current form version'),
-      drafts: z
-        .array(z.record(z.string(), z.any()))
-        .describe('Fields to publish, same shape as get_form drafts'),
+      drafts,
       logics
     },
     run: (api, principal, { formId, ...body }) => api.publishForm(principal, formId, body)
@@ -224,7 +256,7 @@ export const API_TOOLS: ApiTool[] = [
   {
     name: 'update_form_variables',
     description:
-      'Replace the variables of a form (e.g. a number variable for quiz scores, updated by logics and shown in titles or descriptions with <span data-variable="id">name</span>).',
+      'Replace the variables of a form. Variables can be updated by logics (calculate actions) and shown in titles or descriptions with <span data-variable="id">name</span>.',
     input: {
       formId,
       variables: z.array(
