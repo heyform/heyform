@@ -10,7 +10,7 @@ import {
   IconSparkles,
   IconUsers
 } from '@tabler/icons-react'
-import { FC, ForwardRefExoticComponent, PointerEvent as ReactPointerEvent } from 'react'
+import { FC, ForwardRefExoticComponent, PointerEvent as ReactPointerEvent, forwardRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 
@@ -32,6 +32,11 @@ interface LinkProps {
   label: string
   end?: boolean
 }
+
+// The thin stars look lighter than the other icons at the same stroke
+const IconAgent = forwardRef<SVGSVGElement, AnyMap>((props, ref) => (
+  <IconSparkles ref={ref} stroke={2.5} {...props} />
+))
 
 const RESOURCE_LINKS = [
   {
@@ -75,7 +80,7 @@ const WorkspaceSidebarComponent = () => {
           {/* Agent */}
           <Link
             to={`/workspace/${workspaceId}/agent`}
-            icon={IconSparkles}
+            icon={IconAgent}
             label={t('agent.title')}
             end={false}
           />
