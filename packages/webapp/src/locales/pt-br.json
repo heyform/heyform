@@ -731,6 +731,19 @@
       "feedback": "Resuma o que as pessoas escreveram nos últimos envios",
       "completion": "Quais formulários as pessoas abandonam sem concluir?"
     },
+    "builder": {
+      "notSaved": "Suas últimas alterações ainda não foram salvas. Tente novamente em instantes.",
+      "headline": "O que você gostaria de alterar?",
+      "suggestions": {
+        "questions": "Adicione perguntas para o nome e o e-mail",
+        "logic": "Pule as perguntas que não se aplicam à pessoa",
+        "theme": "Dê ao formulário um tema escuro e tranquilo"
+      },
+      "changed": "Formulário alterado",
+      "undone": "Alterações desfeitas",
+      "undo": "Desfazer",
+      "redo": "Refazer"
+    },
     "rename": {
       "headline": "Renomear chat",
       "label": "Nome do chat",
@@ -772,7 +785,17 @@
       "list_submissions": "Examinar os envios",
       "get_submission": "Ler um envio",
       "update_submission_category": "Mover um envio",
-      "update_submission_answer": "Editar uma resposta"
+      "update_submission_answer": "Editar uma resposta",
+      "read_form": "Ler o formulário",
+      "add_questions": "Adicionar perguntas",
+      "update_questions": "Alterar perguntas",
+      "move_questions": "Mover perguntas",
+      "delete_questions": "Excluir perguntas",
+      "set_logic": "Alterar a lógica",
+      "update_variables": "Alterar variáveis",
+      "update_hidden_fields": "Alterar campos ocultos",
+      "update_theme": "Alterar o tema",
+      "update_display_settings": "Alterar configurações de exibição"
     }
   },
   "members": {

@@ -731,6 +731,19 @@
       "feedback": "Resume lo que escribió la gente en los últimas respuestas",
       "completion": "¿Qué formularios abandona la gente sin terminar?"
     },
+    "builder": {
+      "notSaved": "Tus últimos cambios aún no se han guardado. Inténtalo de nuevo en un momento.",
+      "headline": "¿Qué te gustaría cambiar?",
+      "suggestions": {
+        "questions": "Añade preguntas para el nombre y el correo electrónico",
+        "logic": "Omite las preguntas que no correspondan a cada persona",
+        "theme": "Dale al formulario un tema oscuro y sereno"
+      },
+      "changed": "Formulario modificado",
+      "undone": "Cambios deshechos",
+      "undo": "Deshacer",
+      "redo": "Rehacer"
+    },
     "rename": {
       "headline": "Renombrar chat",
       "label": "Nombre del chat",
@@ -772,7 +785,17 @@
       "list_submissions": "Revisar las respuestas",
       "get_submission": "Leer una respuesta",
       "update_submission_category": "Mover una respuesta",
-      "update_submission_answer": "Editar una respuesta"
+      "update_submission_answer": "Editar una respuesta",
+      "read_form": "Leer el formulario",
+      "add_questions": "Añadir preguntas",
+      "update_questions": "Cambiar preguntas",
+      "move_questions": "Mover preguntas",
+      "delete_questions": "Eliminar preguntas",
+      "set_logic": "Cambiar la lógica",
+      "update_variables": "Cambiar variables",
+      "update_hidden_fields": "Cambiar campos ocultos",
+      "update_theme": "Cambiar el tema",
+      "update_display_settings": "Cambiar ajustes de visualización"
     }
   },
   "members": {

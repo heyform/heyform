@@ -731,6 +731,19 @@
       "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",
       "completion": "Quali moduli vengono abbandonati prima della fine?"
     },
+    "builder": {
+      "notSaved": "Le ultime modifiche non sono ancora state salvate. Riprova tra un momento.",
+      "headline": "Cosa vorresti modificare?",
+      "suggestions": {
+        "questions": "Aggiungi domande per il nome e l'indirizzo email",
+        "logic": "Salta le domande che non riguardano la persona",
+        "theme": "Dai al modulo un tema scuro e rilassante"
+      },
+      "changed": "Modulo modificato",
+      "undone": "Modifiche annullate",
+      "undo": "Annulla",
+      "redo": "Ripeti"
+    },
     "rename": {
       "headline": "Rinomina chat",
       "label": "Nome della chat",
@@ -772,7 +785,17 @@
       "list_submissions": "Esamina gli invii",
       "get_submission": "Leggi un invio",
       "update_submission_category": "Sposta un invio",
-      "update_submission_answer": "Modifica una risposta"
+      "update_submission_answer": "Modifica una risposta",
+      "read_form": "Leggi il modulo",
+      "add_questions": "Aggiungi domande",
+      "update_questions": "Modifica domande",
+      "move_questions": "Sposta domande",
+      "delete_questions": "Elimina domande",
+      "set_logic": "Modifica la logica",
+      "update_variables": "Modifica le variabili",
+      "update_hidden_fields": "Modifica i campi nascosti",
+      "update_theme": "Modifica il tema",
+      "update_display_settings": "Modifica le impostazioni di visualizzazione"
     }
   },
   "members": {

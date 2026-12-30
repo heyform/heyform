@@ -213,7 +213,7 @@ export default function BuilderCompose() {
           </div>
 
           <div className="compose-container heyform-body">
-            <Fields />
+            <Fields key={state.fieldRevision} />
           </div>
         </div>
       </div>

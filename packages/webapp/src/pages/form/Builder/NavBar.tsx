@@ -210,7 +210,7 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
             </Button.Link>
           </Tooltip>
 
-          {state.activeTabName !== 'settings' && (
+          {state.activeTabName !== 'settings' && state.activeTabName !== 'agent' && (
             <Button.Link
               className="block lg:hidden"
               size="md"

@@ -732,6 +732,19 @@
       "feedback": "Résume ce que les gens ont écrit dans les dernières soumissions",
       "completion": "Quels formulaires les gens quittent-ils sans les terminer ?"
     },
+    "builder": {
+      "notSaved": "Vos dernières modifications ne sont pas encore enregistrées. Réessayez dans un instant.",
+      "headline": "Que souhaitez-vous modifier ?",
+      "suggestions": {
+        "questions": "Ajoute des questions pour le nom et l'adresse e-mail",
+        "logic": "Passe les questions qui ne concernent pas la personne",
+        "theme": "Donne au formulaire un thème sombre et apaisant"
+      },
+      "changed": "Formulaire modifié",
+      "undone": "Modifications annulées",
+      "undo": "Annuler",
+      "redo": "Rétablir"
+    },
     "rename": {
       "headline": "Renommer la discussion",
       "label": "Nom de la discussion",
@@ -773,7 +786,17 @@
       "list_submissions": "Parcourir les soumissions",
       "get_submission": "Lire une soumission",
       "update_submission_category": "Déplacer une soumission",
-      "update_submission_answer": "Modifier une réponse"
+      "update_submission_answer": "Modifier une réponse",
+      "read_form": "Lire le formulaire",
+      "add_questions": "Ajouter des questions",
+      "update_questions": "Modifier des questions",
+      "move_questions": "Déplacer des questions",
+      "delete_questions": "Supprimer des questions",
+      "set_logic": "Modifier la logique",
+      "update_variables": "Modifier les variables",
+      "update_hidden_fields": "Modifier les champs cachés",
+      "update_theme": "Modifier le thème",
+      "update_display_settings": "Modifier les paramètres d'affichage"
     }
   },
   "members": {
