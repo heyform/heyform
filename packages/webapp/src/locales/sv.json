@@ -1961,6 +1961,7 @@
       },
       "preview": {
         "title": "Förhandsgranska",
+        "unavailable": "Inte tillgänglig i förhandsvisningen",
         "desktop": "Dator",
         "mobile": "Mobil"
       },

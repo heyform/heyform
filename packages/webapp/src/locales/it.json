@@ -1972,6 +1972,7 @@
       },
       "preview": {
         "title": "Anteprima",
+        "unavailable": "Non disponibile in anteprima",
         "desktop": "Desktop",
         "mobile": "Mobile"
       },

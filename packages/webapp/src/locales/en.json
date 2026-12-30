@@ -1961,6 +1961,7 @@
       },
       "preview": {
         "title": "Preview",
+        "unavailable": "Unavailable in preview",
         "desktop": "Desktop",
         "mobile": "Mobile"
       },

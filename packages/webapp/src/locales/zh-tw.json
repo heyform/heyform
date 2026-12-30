@@ -1897,6 +1897,7 @@
       },
       "preview": {
         "title": "預覽",
+        "unavailable": "預覽中無法使用",
         "desktop": "桌面版",
         "mobile": "手機版"
       },

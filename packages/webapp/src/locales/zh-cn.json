@@ -1961,6 +1961,7 @@
       },
       "preview": {
         "title": "预览",
+        "unavailable": "预览中不可用",
         "desktop": "桌面版",
         "mobile": "手机版"
       },

@@ -1897,6 +1897,7 @@
       },
       "preview": {
         "title": "Vorschau",
+        "unavailable": "In der Vorschau nicht verfügbar",
         "desktop": "Desktop",
         "mobile": "Mobilgerät"
       },

@@ -1973,6 +1973,7 @@
       },
       "preview": {
         "title": "Visualização",
+        "unavailable": "Indisponível na prévia",
         "desktop": "Computador",
         "mobile": "Celular"
       },

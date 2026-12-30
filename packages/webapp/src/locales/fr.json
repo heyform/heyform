@@ -1910,6 +1910,7 @@
       },
       "preview": {
         "title": "Aperçu",
+        "unavailable": "Indisponible en aperçu",
         "desktop": "Bureau",
         "mobile": "Mobile"
       },
