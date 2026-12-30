@@ -1832,6 +1832,28 @@
             "description": "اتركه فارغًا لعدم وضع حد. بعد أن يبلغ الخيار حده، لن يتمكن المستجيبون الجدد من اختياره.",
             "option": "الخيار {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "التحقق",
+          "pattern": "نمط التعبير النمطي (Regex)",
+          "patternPlaceholder": "مثال: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "صيغة RE2 (بدون lookarounds أو مراجع خلفية)، بدون شرطات محيطة؛ استخدم ^ و $ لمطابقة القيمة بالكامل",
+          "invalidRegex": "تعبير نمطي غير صالح",
+          "publishInvalidRegex": "يرجى إدخال نمط تعبير نمطي صالح للسؤال \"{{title}}\" قبل النشر",
+          "errorMessage": "رسالة خطأ مخصصة",
+          "errorMessagePlaceholder": "رسالة خطأ اختيارية",
+          "rules": {
+            "none": "بدون",
+            "numeric": "أرقام فقط",
+            "alpha": "حروف فقط (A–Z)",
+            "alphanumeric": "حروف وأرقام (A–Z, 0–9)",
+            "ip": "عنوان IP",
+            "ipv4": "عنوان IPv4",
+            "ipv6": "عنوان IPv6",
+            "fqdn": "اسم النطاق",
+            "uuid": "UUID",
+            "regex": "تعبير نمطي مخصص"
+          }
         }
       },
       "design": {

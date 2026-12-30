@@ -8,7 +8,8 @@ import type {
   FieldLayoutAlignEnum,
   FormKindEnum,
   FormStatusEnum,
-  InteractiveModeEnum
+  InteractiveModeEnum,
+  TextValidationTypeEnum
 } from './enums/form'
 
 export interface FormSettings {
@@ -203,6 +204,9 @@ export interface Validation {
   min?: number
   max?: number
   matchExpected?: boolean
+  rule?: TextValidationTypeEnum
+  pattern?: string
+  errorMessage?: string
 }
 
 export interface FormField {

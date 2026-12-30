@@ -1811,6 +1811,28 @@
             "description": "Déjalo en blanco para que no haya límite. Cuando una opción alcance el límite, ya no se podrá elegir en nuevas respuestas.",
             "option": "Opción {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validación",
+          "pattern": "Patrón regex",
+          "patternPlaceholder": "p. ej. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintaxis RE2 (sin lookarounds ni retroreferencias), sin barras laterales; usa ^ y $ para coincidir con todo el valor",
+          "invalidRegex": "Expresión regular no válida",
+          "publishInvalidRegex": "Introduce un patrón regex válido para \"{{title}}\" antes de publicar",
+          "errorMessage": "Mensaje de error personalizado",
+          "errorMessagePlaceholder": "Mensaje de error opcional",
+          "rules": {
+            "none": "Ninguna",
+            "numeric": "Solo números",
+            "alpha": "Solo letras (A–Z)",
+            "alphanumeric": "Letras y números (A–Z, 0–9)",
+            "ip": "Dirección IP",
+            "ipv4": "Dirección IPv4",
+            "ipv6": "Dirección IPv6",
+            "fqdn": "Nombre de dominio",
+            "uuid": "UUID",
+            "regex": "Regex personalizado"
+          }
         }
       },
       "design": {

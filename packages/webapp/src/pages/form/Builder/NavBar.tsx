@@ -1,4 +1,5 @@
 import { flattenFieldsWithGroups } from '@heyform-inc/form-renderer'
+import { FieldKindEnum, TextValidationTypeEnum } from '@heyform-inc/shared-types-enums'
 import {
   IconChevronLeft,
   IconChevronRight,
@@ -14,7 +15,7 @@ import { Link } from 'react-router-dom'
 import { getFilteredFields } from './utils'
 import { FormService } from '@/services'
 import { useParam, useRouter } from '@/utils'
-import { getChoiceBranchingErrors, htmlUtils } from '@heyform-inc/answer-utils'
+import { getChoiceBranchingErrors, htmlUtils, isValidRegex } from '@heyform-inc/answer-utils'
 
 import { Button, Loader, Tooltip, usePrompt, useToast } from '@/components'
 import { useAppStore, useFormStore, useWorkspaceStore } from '@/store'
@@ -56,6 +57,23 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
             t('form.builder.logic.branching.publishError', {
               title:
                 htmlUtils.plain(field?.title as string) ||
+                t('form.builder.logic.nextQuestion.untitled')
+            })
+          )
+        }
+
+        const invalidRegexField = flattened.find(
+          field =>
+            field.kind === FieldKindEnum.SHORT_TEXT &&
+            field.validations?.rule === TextValidationTypeEnum.REGEX &&
+            (!field.validations.pattern || !isValidRegex(field.validations.pattern))
+        )
+
+        if (invalidRegexField) {
+          throw new Error(
+            t('form.builder.settings.shortText.publishInvalidRegex', {
+              title:
+                htmlUtils.plain(invalidRegexField.title as string) ||
                 t('form.builder.logic.nextQuestion.untitled')
             })
           )

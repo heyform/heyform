@@ -1811,6 +1811,28 @@
             "description": "Lascia vuoto il campo per consentire un numero illimitato di risposte. Una volta raggiunto il limite, chi compila il modulo non potrà più scegliere l'opzione.",
             "option": "Opzione {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validazione",
+          "pattern": "Pattern regex",
+          "patternPlaceholder": "es. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintassi RE2 (senza lookaround o backreference), senza barre laterali; usa ^ e $ per verificare l'intero valore",
+          "invalidRegex": "Espressione regolare non valida",
+          "publishInvalidRegex": "Inserisci un pattern regex valido per \"{{title}}\" prima di pubblicare",
+          "errorMessage": "Messaggio di errore personalizzato",
+          "errorMessagePlaceholder": "Messaggio di errore facoltativo",
+          "rules": {
+            "none": "Nessuna",
+            "numeric": "Solo numeri",
+            "alpha": "Solo lettere (A–Z)",
+            "alphanumeric": "Lettere e numeri (A–Z, 0–9)",
+            "ip": "Indirizzo IP",
+            "ipv4": "Indirizzo IPv4",
+            "ipv6": "Indirizzo IPv6",
+            "fqdn": "Nome di dominio",
+            "uuid": "UUID",
+            "regex": "Regex personalizzata"
+          }
         }
       },
       "design": {

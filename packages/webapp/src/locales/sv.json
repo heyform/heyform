@@ -1802,6 +1802,28 @@
             "description": "Lämna tomt för obegränsat antal. När ett alternativ har nått sin gräns kan det inte längre väljas i nya svar.",
             "option": "Alternativ {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validering",
+          "pattern": "Regex-mönster",
+          "patternPlaceholder": "t.ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2-syntax (utan lookarounds eller bakåtreferenser), utan omgivande snedstreck; använd ^ och $ för hela värdet",
+          "invalidRegex": "Ogiltigt reguljärt uttryck",
+          "publishInvalidRegex": "Ange ett giltigt regex-mönster för \"{{title}}\" innan du publicerar",
+          "errorMessage": "Anpassat felmeddelande",
+          "errorMessagePlaceholder": "Valfritt felmeddelande",
+          "rules": {
+            "none": "Ingen",
+            "numeric": "Endast siffror",
+            "alpha": "Endast bokstäver (A–Z)",
+            "alphanumeric": "Bokstäver och siffror (A–Z, 0–9)",
+            "ip": "IP-adress",
+            "ipv4": "IPv4-adress",
+            "ipv6": "IPv6-adress",
+            "fqdn": "Domännamn",
+            "uuid": "UUID",
+            "regex": "Anpassat regex"
+          }
         }
       },
       "design": {
