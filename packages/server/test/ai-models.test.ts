@@ -15,7 +15,7 @@ delete process.env.ALLOW_PRIVATE_OUTBOUND
 // The AI SDK reads this one by itself. A workspace's key must never go there.
 process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 
-const environments = require('@environments')
+require('@environments')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
 const { modelNameFromId } = require('../src/service/ai-model-name')
@@ -226,7 +226,7 @@ async function testAChatCanUseAnotherModel() {
   // Connected, but nothing chosen yet
   await assert.rejects(service.chatModel('team', 'agent', luna), /Choose an AI model/)
   mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-4o')
+  await service.select('team', 'agent', 'openai', 'gpt-4o')
 
   const requests = mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-4o' }] }])
   const chosen = await service.chatModel('team', 'agent')
@@ -258,7 +258,7 @@ async function testAChatCanUseAnotherModel() {
   mockFetch(() => [200, { data: [{ id: 'gpt-4o' }] }])
   await down.service.connect('team', 'openai', { apiKey: KEY })
   mockFetch(() => [200, answer])
-  await down.service.select('team', 'default', 'openai', 'gpt-4o')
+  await down.service.select('team', 'agent', 'openai', 'gpt-4o')
   mockFetch(() => [500, { error: { message: 'Down' } }])
   assert.equal((await down.service.chatModel('team', 'agent')).modelName, 'GPT-4o')
   await assert.rejects(down.service.chatModel('team', 'agent', luna), /isn't available anymore/)
@@ -380,18 +380,18 @@ async function testTheModelIsTriedBeforeItIsUsed() {
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-6.2-sol' }] }])
   await service.connect('team', 'openai', { apiKey: KEY })
   await assert.rejects(
-    service.select('team', 'default', 'google', 'gemini'),
+    service.select('team', 'agent', 'google', 'gemini'),
     /Connect this AI provider/
   )
 
   mockFetch(() => [429, { error: { message: `Quota exceeded for ${KEY}` } }])
-  await assert.rejects(service.select('team', 'default', 'openai', 'gpt-6-luna'), {
+  await assert.rejects(service.select('team', 'agent', 'openai', 'gpt-6-luna'), {
     message: "This model didn't work: Quota exceeded for •••"
   })
-  assert.equal(await service.selectedModel('team', 'forms'), null)
+  assert.equal(await service.selectedModel('team', 'agent'), null)
 
   const requests = mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-6-luna')
+  await service.select('team', 'agent', 'openai', 'gpt-6-luna')
   // Its name comes from the list, or from the id when that fails like here.
   assert.equal(choices('team')[0].modelName, 'GPT-6 Luna')
   requests.sort((a, b) => b.url.localeCompare(a.url))
@@ -401,7 +401,7 @@ async function testTheModelIsTriedBeforeItIsUsed() {
   assert.equal(requests[0].body.model, 'gpt-6-luna')
   assert.equal(requests[0].body.store, false)
   assert.equal(requests[0].body.tools.length, 1)
-  assert.equal(((await service.selectedModel('team', 'forms')) as any).modelId, 'gpt-6-luna')
+  assert.equal(((await service.selectedModel('team', 'agent')) as any).modelId, 'gpt-6-luna')
 
   // A new key keeps the model while it can still use it.
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
@@ -419,7 +419,7 @@ async function testAFeatureCanHaveItsOwnModel() {
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-6.2-sol' }] }])
   await service.connect('team', 'openai', { apiKey: KEY })
 
-  // Without a default, only the feature with a model works.
+  // Only the feature with a model works.
   const requests = mockFetch(() => [200, answer])
   await service.select('team', 'translations', 'openai', 'gpt-6-luna')
   // Translating needs no tools, so a model without them will do.
@@ -432,13 +432,12 @@ async function testAFeatureCanHaveItsOwnModel() {
   assert.equal(await service.isConfigured('team', 'translations'), true)
   assert.equal(await service.choice('team', 'agent'), undefined)
 
-  await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
+  await service.select('team', 'forms', 'openai', 'gpt-6.2-sol')
   assert.deepEqual(
     [await modelId('forms'), await modelId('translations')],
     ['gpt-6.2-sol', 'gpt-6-luna']
   )
-
-  assert.equal((await service.choice('team', 'agent'))?.modelName, 'GPT-6.2 Sol')
+  assert.equal(await service.choice('team', 'agent'), undefined)
 
   // A new key only clears what it can't use.
   mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
@@ -447,10 +446,8 @@ async function testAFeatureCanHaveItsOwnModel() {
     { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
   ])
 
-  mockFetch(() => [200, answer])
-  await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
   assert.equal(await service.reset('team', 'translations'), true)
-  assert.equal(await modelId('translations'), 'gpt-6.2-sol')
+  assert.equal(await modelId('translations'), undefined)
 }
 
 async function testOneFailingProviderDoesNotHideTheOthers() {
@@ -467,7 +464,7 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
     { provider: 'from-a-later-version', baseUrl: null, apiKey: null }
   )
   choices('team').push({
-    feature: 'default',
+    feature: 'forms',
     provider: 'from-a-later-version',
     modelId: 'x',
     modelName: 'X'
@@ -492,37 +489,22 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
   assert.equal(await service.selectedModel('team', 'forms'), null)
 }
 
-async function testTheServerModelIsTheFallback() {
+async function testThereIsNoModelUntilOneIsChosen() {
   const { service } = setup()
-  const { OPENAI_API_KEY, OPENAI_BASE_URL } = environments
-  try {
-    environments.OPENAI_API_KEY = ''
-    assert.equal(await service.isConfigured('team', 'forms'), false)
-    assert.equal(service.serverModelId, null)
-    await assert.rejects(
-      service.getModel('team', 'forms'),
-      /Choose an AI model in the workspace settings/
-    )
+  assert.equal(await service.isConfigured('team', 'forms'), false)
+  assert.equal(await service.selectedModel('team', 'forms'), null)
+  await assert.rejects(
+    service.getModel('team', 'forms'),
+    /Choose an AI model in the workspace settings/
+  )
 
-    environments.OPENAI_API_KEY = 'server-key'
-    assert.equal(await service.isConfigured('team', 'forms'), true)
-    assert.equal(await service.selectedModel('team', 'forms'), null)
-    const compatible: any = await service.getModel('team', 'forms')
-    assert.equal(compatible.provider, 'openai.chat')
-    environments.OPENAI_BASE_URL = ''
-    const openai: any = await service.getModel('team', 'forms')
-    assert.equal(openai.provider, 'openai.responses')
-    assert.equal(openai.modelId, 'gpt-6-luna')
-
-    mockFetch(() => [200, { data: [{ id: 'gpt-6.2-sol' }] }])
-    await service.connect('team', 'openai', { apiKey: KEY })
-    mockFetch(() => [200, answer])
-    await service.select('team', 'default', 'openai', 'gpt-6.2-sol')
-    assert.equal(((await service.getModel('team', 'forms')) as any).modelId, 'gpt-6.2-sol')
-    assert.equal(((await service.getModel('other', 'forms')) as any).modelId, 'gpt-6-luna')
-  } finally {
-    Object.assign(environments, { OPENAI_API_KEY, OPENAI_BASE_URL })
-  }
+  mockFetch(() => [200, { data: [{ id: 'gpt-6.2-sol' }] }])
+  await service.connect('team', 'openai', { apiKey: KEY })
+  mockFetch(() => [200, answer])
+  await service.select('team', 'forms', 'openai', 'gpt-6.2-sol')
+  assert.equal(await service.isConfigured('team', 'forms'), true)
+  assert.equal(((await service.getModel('team', 'forms')) as any).modelId, 'gpt-6.2-sol')
+  await assert.rejects(service.getModel('other', 'forms'), /Choose an AI model/)
 }
 
 async function testCustomServers() {
@@ -560,7 +542,7 @@ async function testCustomServers() {
 
     await service.connect('team', 'custom', { baseUrl: `${origin}/v1/` })
     assert.deepEqual(rows('team'), [{ provider: 'custom', baseUrl: `${origin}/v1`, apiKey: null }])
-    await service.select('team', 'default', 'custom', 'llama')
+    await service.select('team', 'agent', 'custom', 'llama')
     assert.ok(seen.some(({ url }) => url === '/v1/chat/completions'))
     assert.ok(seen.every(({ authorization }) => !authorization))
     assert.equal(choices('team')[0].modelId, 'llama')
@@ -568,7 +550,7 @@ async function testCustomServers() {
     // The address is checked again on every use.
     delete process.env.ALLOW_PRIVATE_OUTBOUND
     const count = seen.length
-    await assert.rejects(service.select('team', 'default', 'custom', 'llama'), /Private/)
+    await assert.rejects(service.select('team', 'agent', 'custom', 'llama'), /Private/)
     assert.equal(seen.length, count)
   } finally {
     delete process.env.ALLOW_PRIVATE_OUTBOUND
@@ -623,7 +605,6 @@ async function testOnlyOwnersManageModels() {
     ]
   )
   assert.deepEqual(settings.models, [
-    { feature: 'default' },
     { feature: 'agent' },
     { feature: 'forms', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' },
     { feature: 'translations' }
@@ -646,7 +627,7 @@ async function run() {
     await testTheModelIsTriedBeforeItIsUsed()
     await testAFeatureCanHaveItsOwnModel()
     await testOneFailingProviderDoesNotHideTheOthers()
-    await testTheServerModelIsTheFallback()
+    await testThereIsNoModelUntilOneIsChosen()
     await testCustomServers()
     await testOnlyOwnersManageModels()
   } finally {

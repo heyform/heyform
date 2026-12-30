@@ -1,6 +1,6 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { AI_MODEL_SLOTS } from '../../service/ai-features'
+import { AI_FEATURES } from '../../service/ai-features'
 import { AI_PROVIDERS } from '../../service/ai-providers'
 import { Auth, Team, TeamGuard } from '@decorator'
 import {
@@ -55,10 +55,7 @@ export class AISettingsResolver {
           baseUrl: row?.baseUrl ?? undefined
         }
       }),
-      models: AI_MODEL_SLOTS.map(
-        feature => models.find(row => row.feature === feature) ?? { feature }
-      ),
-      serverModelName: this.aiModelService.serverModelName ?? undefined
+      models: AI_FEATURES.map(feature => models.find(row => row.feature === feature) ?? { feature })
     }
   }
 

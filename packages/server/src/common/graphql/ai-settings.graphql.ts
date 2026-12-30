@@ -1,6 +1,6 @@
 import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
 
-import { AIFeature, AIModelSlot, AI_FEATURES, AI_MODEL_SLOTS } from '../../service/ai-features'
+import { AIFeature, AI_FEATURES } from '../../service/ai-features'
 import { TeamDetailInput } from './team.graphql'
 import { Field, InputType, ObjectType } from '@nestjs/graphql'
 
@@ -29,8 +29,8 @@ export class ConnectAIProviderInput extends AIProviderInput {
 @InputType()
 export class SelectAIModelInput extends AIProviderInput {
   @Field(type => String)
-  @IsIn(AI_MODEL_SLOTS)
-  feature: AIModelSlot
+  @IsIn(AI_FEATURES)
+  feature: AIFeature
 
   @Field()
   @IsString()
@@ -88,13 +88,9 @@ export class AISettingsType {
   @Field(type => [AIProviderType])
   providers: AIProviderType[]
 
-  // The default, then every feature that can have its own
+  // One for every feature
   @Field(type => [AIModelChoiceType])
   models: AIModelChoiceType[]
-
-  // The model from the server's environment, used until the workspace chooses a default
-  @Field({ nullable: true })
-  serverModelName?: string
 }
 
 @ObjectType()

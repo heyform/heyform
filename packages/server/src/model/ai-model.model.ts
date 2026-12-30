@@ -9,7 +9,7 @@ export class AIModelModel extends Document {
   @Prop({ required: true })
   teamId: string
 
-  // One of AI_MODEL_SLOTS in ai-features.ts
+  // One of AI_FEATURES in ai-features.ts
   @Prop({ required: true })
   feature: string
 

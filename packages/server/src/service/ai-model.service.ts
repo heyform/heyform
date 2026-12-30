@@ -1,24 +1,15 @@
-import { createOpenAICompatible } from '@ai-sdk/openai-compatible'
 import { BadRequestException, Injectable } from '@nestjs/common'
 import { type LanguageModel, generateText, tool } from 'ai'
 import { z } from 'zod'
 
 import { modelNameFromId } from './ai-model-name'
-import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
-import { helper } from '@heyform-inc/utils'
 
 import {
   AIModelChoice,
   AIProviderRecord,
   AIProviderRepository
 } from '../repository/ai-provider/ai-provider.repository'
-import {
-  AIFeature,
-  AIModelSlot,
-  AI_MODEL_SLOTS,
-  DEFAULT_MODEL,
-  SLOTS_WITH_TOOLS
-} from './ai-features'
+import { AIFeature, AI_FEATURES, FEATURES_WITH_TOOLS } from './ai-features'
 import {
   AIEffort,
   AIModel,
@@ -86,30 +77,12 @@ function parseBaseUrl(value?: string): string {
 }
 
 // The models each workspace's AI features use. Its owners connect providers with their own keys and
-// choose a default, and a different one for a feature if they like. Until then, the OPENAI_*
-// variables of the server apply, if they're set.
+// choose a model for each feature. Until then, the feature is unavailable.
 @Injectable()
 export class AIModelService {
   private readonly lists = new Map<string, { expiresAt: number; list: Promise<AIProviderModels> }>()
 
   constructor(private readonly providers: AIProviderRepository) {}
-
-  get serverModelId(): string | null {
-    return helper.isEmpty(OPENAI_API_KEY) ? null : OPENAI_GPT_MODEL
-  }
-
-  get serverModelName(): string | null {
-    return this.serverModelId && modelNameFromId(this.serverModelId)
-  }
-
-  private serverModel(): LanguageModel {
-    const apiKey = OPENAI_API_KEY
-    return OPENAI_BASE_URL
-      ? createOpenAICompatible({ name: 'openai', apiKey, baseURL: OPENAI_BASE_URL })(
-          OPENAI_GPT_MODEL
-        )
-      : getProvider('openai').model({ apiKey }, OPENAI_GPT_MODEL)
-  }
 
   async findAll(teamId: string): Promise<AIProviderRecord[]> {
     // One that a later version added and this one doesn't know is left alone.
@@ -119,17 +92,13 @@ export class AIModelService {
   async findModels(teamId: string): Promise<AIModelChoice[]> {
     return (await this.providers.findModels(teamId)).filter(
       ({ feature, provider }) =>
-        AI_PROVIDERS.has(provider) && AI_MODEL_SLOTS.includes(feature as AIModelSlot)
+        AI_PROVIDERS.has(provider) && AI_FEATURES.includes(feature as AIFeature)
     )
   }
 
-  // The model chosen for the feature, or else the default
+  // The model chosen for the feature
   async choice(teamId: string, feature: AIFeature): Promise<AIModelChoice | undefined> {
-    const models = await this.findModels(teamId)
-    return (
-      models.find(row => row.feature === feature) ??
-      models.find(row => row.feature === DEFAULT_MODEL)
-    )
+    return (await this.findModels(teamId)).find(row => row.feature === feature)
   }
 
   // The model chosen in the workspace settings, or null
@@ -173,16 +142,13 @@ export class AIModelService {
   }
 
   async isConfigured(teamId: string, feature: AIFeature): Promise<boolean> {
-    return !!this.serverModelId || !!(await this.choice(teamId, feature))
+    return !!(await this.choice(teamId, feature))
   }
 
   async getModel(teamId: string, feature: AIFeature): Promise<LanguageModel> {
     const model = await this.selectedModel(teamId, feature)
-    if (model) return model
-    if (!this.serverModelId) {
-      throw new BadRequestException('Choose an AI model in the workspace settings first')
-    }
-    return this.serverModel()
+    if (!model) throw new BadRequestException('Choose an AI model in the workspace settings first')
+    return model
   }
 
   // Saves the key once the provider has accepted it
@@ -265,7 +231,7 @@ export class AIModelService {
   // support tools.
   async select(
     teamId: string,
-    feature: AIModelSlot,
+    feature: AIFeature,
     provider: string,
     modelId: string
   ): Promise<void> {
@@ -279,7 +245,7 @@ export class AIModelService {
       await generateText({
         model: getProvider(provider).model(credentials, modelId),
         prompt: 'Reply with OK.',
-        tools: SLOTS_WITH_TOOLS.has(feature)
+        tools: FEATURES_WITH_TOOLS.has(feature)
           ? { ping: tool({ description: 'Tests the connection.', inputSchema: z.object({}) }) }
           : undefined,
         maxRetries: 0,
@@ -293,7 +259,7 @@ export class AIModelService {
     await this.providers.selectModel(teamId, { feature, provider, modelId, modelName })
   }
 
-  // Goes back to the default model
+  // Leaves the feature without a model
   async reset(teamId: string, feature: AIFeature): Promise<boolean> {
     return this.providers.clearModel(teamId, feature)
   }

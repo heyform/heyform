@@ -88,8 +88,7 @@ export class AgentService {
     send: (stream: ReadableStream<UIMessageChunk>) => Promise<void>
   ): Promise<void> {
     const owner = { userId, teamId }
-    // The agent reads submissions, so it only runs on a provider the owners chose themselves,
-    // never on the one from the server's environment.
+    // The agent reads submissions, so it only runs on a provider the owners chose themselves.
     if (!(await this.models.choice(teamId, 'agent'))) {
       throw new BadRequestException('Choose an AI model in the workspace settings first')
     }

@@ -29,7 +29,7 @@ export function build(baseUrl: string) {
     const settings = await owner.gqlOk<any>('aiSettings', AI_SETTINGS_GQL, { input: { teamId } })
     assert.ok(settings.providers.length > 1)
     assert.ok(settings.providers.every((provider: any) => !provider.connected))
-    assert.strictEqual(settings.models[0].feature, 'default')
+    assert.strictEqual(settings.models[0].feature, 'agent')
     assert.ok(settings.models.length > 1)
     assert.ok(settings.models.every((row: any) => !row.provider && !row.modelId))
   })
@@ -65,7 +65,7 @@ export function build(baseUrl: string) {
       for (const [name, query, variables] of [
         ['aiSettings', AI_SETTINGS_GQL, { teamId }],
         ['connectAIProvider', CONNECT_AI_PROVIDER_GQL, { ...input, apiKey: 'x' }],
-        ['selectAIModel', SELECT_AI_MODEL_GQL, { ...input, feature: 'default', modelId: 'x' }],
+        ['selectAIModel', SELECT_AI_MODEL_GQL, { ...input, feature: 'agent', modelId: 'x' }],
         ['resetAIModel', RESET_AI_MODEL_GQL, { teamId, feature: 'forms' }],
         ['disconnectAIProvider', DISCONNECT_AI_PROVIDER_GQL, input]
       ] as const) {
