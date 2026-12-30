@@ -4,6 +4,7 @@ import { BadRequestException } from '@nestjs/common'
 import {
   FORM_TRANSLATION_ID,
   LIST_TRANSLATION_KEYS,
+  MAX_PLACEHOLDER_LENGTH,
   RICH_TRANSLATION_KEYS,
   TranslationSource,
   getFormTranslationSource,
@@ -124,7 +125,15 @@ export function toStoredTranslation(key: string, value: unknown): unknown {
     return nodes.length > 0 ? nodes : null
   }
 
-  return value.trim()
+  const text = value.trim()
+  if (key === 'placeholder' && text.length > MAX_PLACEHOLDER_LENGTH) {
+    // A model can return a longer placeholder. Avoid splitting a surrogate pair.
+    return text
+      .slice(0, MAX_PLACEHOLDER_LENGTH)
+      .replace(/[\uD800-\uDBFF]$/, '')
+      .trimEnd()
+  }
+  return text
 }
 
 // The text a string translates, or undefined when the form doesn't have it

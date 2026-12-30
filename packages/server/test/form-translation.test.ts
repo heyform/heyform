@@ -18,7 +18,7 @@ import {
   toStoredTranslation
 } from '../src/utils/translation'
 import { fakeModel, modelService } from './ai-model'
-import { getFormTranslationSource } from '@heyform-inc/answer-utils'
+import { MAX_PLACEHOLDER_LENGTH, getFormTranslationSource } from '@heyform-inc/answer-utils'
 
 import { TranslateFormQueue, chunkTranslations } from '../src/queue/translate-form.queue'
 import { formWrites } from './repository/form-fixture'
@@ -551,6 +551,59 @@ async function testHandTranslationsAreSavedWithTheirSource() {
   assert.strictEqual(updates.length, 2)
 }
 
+async function testPlaceholderTranslationLimit() {
+  const form: any = {
+    teamId: 'team',
+    settings: { languages: ['fr'] },
+    fields: [{ id: 'q', kind: FieldKindEnum.SHORT_TEXT, properties: { placeholder: 'Name' } }]
+  }
+  const atLimit = 'a'.repeat(MAX_PLACEHOLDER_LENGTH)
+  const tooLong = atLimit + 'b'
+  const prefix = 'c'.repeat(MAX_PLACEHOLDER_LENGTH - 1)
+  const models = modelService(
+    fakeModel({
+      text: () => JSON.stringify({ q: { placeholder: tooLong } }),
+      stream: () => [[JSON.stringify({ index: 0, value: prefix + '😀' }), 'stop']]
+    })
+  )
+  const saved: string[] = []
+  const service = new FormService(
+    {
+      findById: async () => form,
+      update: async (_, { translations }) => {
+        saved.push(translations[0].value)
+        return true
+      },
+      writeTranslations: async (_, _language, changes) => {
+        saved.push(changes[0].value)
+        return { acknowledged: true, matchedCount: 1 }
+      }
+    } as any,
+    null,
+    null,
+    { throttler: async () => undefined } as any,
+    models
+  )
+  const resolver = new FormTranslationsResolver(service, models)
+  const data = { formId: 'form', language: 'fr' }
+  const save = (value: string) =>
+    resolver.updateFormTranslations(form, {
+      ...data,
+      translations: [{ fieldId: 'q', key: 'placeholder', value }]
+    })
+  await save(atLimit)
+  await assert.rejects(save(tooLong), /q\.placeholder is too long/)
+  assert.deepStrictEqual(saved, [atLimit])
+
+  await new TranslateFormQueue(service, models).process({ data } as any)
+  assert.deepStrictEqual(saved, [atLimit, atLimit])
+
+  const stream = service.streamMissingTranslations('form', 'user', new AbortController().signal)
+  assert.strictEqual((await stream.next()).value.value, prefix)
+  assert.strictEqual((await stream.next()).done, true)
+  assert.deepStrictEqual(saved, [atLimit, atLimit, prefix])
+}
+
 // The job writes each string only while what it read is still there, so a translation saved
 // while it waited for its reply is kept
 function testJobWritesAreConditionalOnWhatItRead() {
@@ -791,6 +844,7 @@ async function run() {
   testStoredValues()
   testLongFormsAreSentInParts()
   await testHandTranslationsAreSavedWithTheirSource()
+  await testPlaceholderTranslationLimit()
   testClosedFormsSendOnlyTheClosedMessage()
   testJobWritesAreConditionalOnWhatItRead()
   testThePublicFormGetsOnlyTranslationsOfPublishedText()
