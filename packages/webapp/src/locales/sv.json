@@ -1802,6 +1802,12 @@
             "description": "Lämna tomt för obegränsat antal. När ett alternativ har nått sin gräns kan det inte längre väljas i nya svar.",
             "option": "Alternativ {{index}}"
           }
+        },
+        "groups": {
+          "general": "Allmänt",
+          "display": "Visning",
+          "media": "Media",
+          "advanced": "Avancerat"
         }
       },
       "design": {

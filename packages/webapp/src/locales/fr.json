@@ -1748,6 +1748,12 @@
             "description": "Laissez vide pour ne pas limiter. Quand une option atteint sa limite, les nouvelles réponses ne peuvent plus la choisir.",
             "option": "Option {{index}}"
           }
+        },
+        "groups": {
+          "general": "Général",
+          "display": "Affichage",
+          "media": "Média",
+          "advanced": "Avancé"
         }
       },
       "design": {

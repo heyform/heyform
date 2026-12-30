@@ -1811,6 +1811,12 @@
             "description": "Déjalo en blanco para que no haya límite. Cuando una opción alcance el límite, ya no se podrá elegir en nuevas respuestas.",
             "option": "Opción {{index}}"
           }
+        },
+        "groups": {
+          "general": "General",
+          "display": "Visualización",
+          "media": "Multimedia",
+          "advanced": "Avanzado"
         }
       },
       "design": {

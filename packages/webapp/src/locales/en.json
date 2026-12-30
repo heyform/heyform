@@ -1802,6 +1802,12 @@
             "description": "Leave empty for no limit. Once an option has reached its limit, new submissions can no longer choose it.",
             "option": "Option {{index}}"
           }
+        },
+        "groups": {
+          "general": "General",
+          "display": "Display",
+          "media": "Media",
+          "advanced": "Advanced"
         }
       },
       "design": {

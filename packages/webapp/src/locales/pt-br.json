@@ -1811,6 +1811,12 @@
             "description": "Deixe em branco para permitir respostas ilimitadas. Quando uma opção atingir o limite, ela deixará de estar disponível para novas respostas.",
             "option": "Opção {{index}}"
           }
+        },
+        "groups": {
+          "general": "Geral",
+          "display": "Exibição",
+          "media": "Mídia",
+          "advanced": "Avançado"
         }
       },
       "design": {

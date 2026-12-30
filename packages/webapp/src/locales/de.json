@@ -1738,6 +1738,12 @@
             "description": "Lassen Sie das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.",
             "option": "Option {{index}}"
           }
+        },
+        "groups": {
+          "general": "Allgemein",
+          "display": "Darstellung",
+          "media": "Medien",
+          "advanced": "Erweitert"
         }
       },
       "design": {

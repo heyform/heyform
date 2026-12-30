@@ -1802,6 +1802,12 @@
             "description": "留空表示不限次数。某个选项达到上限后，后续填写者将无法再选择该项。",
             "option": "选项 {{index}}"
           }
+        },
+        "groups": {
+          "general": "常规",
+          "display": "显示",
+          "media": "媒体",
+          "advanced": "高级设置"
         }
       },
       "design": {

@@ -1738,6 +1738,12 @@
             "description": "留空表示不限次數。某個選項達到上限後，後續填答者就無法再選取該項。",
             "option": "選項 {{index}}"
           }
+        },
+        "groups": {
+          "general": "一般",
+          "display": "顯示",
+          "media": "媒體",
+          "advanced": "進階設定"
         }
       },
       "design": {

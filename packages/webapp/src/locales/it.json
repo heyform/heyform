@@ -1811,6 +1811,12 @@
             "description": "Lascia vuoto il campo per consentire un numero illimitato di risposte. Una volta raggiunto il limite, chi compila il modulo non potrà più scegliere l'opzione.",
             "option": "Opzione {{index}}"
           }
+        },
+        "groups": {
+          "general": "Generale",
+          "display": "Aspetto",
+          "media": "Media",
+          "advanced": "Avanzate"
         }
       },
       "design": {

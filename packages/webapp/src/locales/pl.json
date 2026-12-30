@@ -1750,6 +1750,12 @@
             "description": "Pozostaw pole puste, aby nie ustawiać limitu. Gdy dana opcja osiągnie limit, nie będzie można jej wybrać w kolejnych zgłoszeniach.",
             "option": "Opcja {{index}}"
           }
+        },
+        "groups": {
+          "general": "Ogólne",
+          "display": "Wyświetlanie",
+          "media": "Media",
+          "advanced": "Zaawansowane"
         }
       },
       "design": {
