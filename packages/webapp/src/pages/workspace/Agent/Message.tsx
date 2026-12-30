@@ -13,8 +13,10 @@ import { useTranslation } from 'react-i18next'
 
 import { cn } from '@/utils'
 import { translateAIError } from '@/utils/ai-errors'
+import { htmlUtils } from '@heyform-inc/answer-utils'
 
 import { Button, CopyButton, Loader, Tooltip } from '@/components'
+import { ALL_FIELD_CONFIGS } from '@/consts'
 
 import { Markdown } from './Markdown'
 import { type AgentMessage, type AgentToolPart, formatDuration } from './chat'
@@ -80,8 +82,52 @@ const ToolStep: FC<ToolStepProps> = ({ part, isRunning }) => {
   )
 }
 
-// The server looks these up and names them in the approval
-const NAMED_INPUTS = ['workspaceId', 'projectId', 'targetProjectId', 'formId', 'userId']
+// The server looks these up and names them in the approval. The version only guards the save.
+const HIDDEN_INPUTS = ['workspaceId', 'projectId', 'targetProjectId', 'formId', 'userId', 'version']
+
+function plainText(value: unknown) {
+  const html = Array.isArray(value) ? htmlUtils.serialize(value as any) : String(value ?? '')
+  return htmlUtils.plain(html).trim()
+}
+
+// Questions as a list instead of the JSON the model sent
+const Questions: FC<{ fields: AnyMap[] }> = ({ fields }) => {
+  const { t } = useTranslation()
+
+  return (
+    <ol className="list-decimal space-y-2 ps-5">
+      {fields.map((field, index) => {
+        const config = ALL_FIELD_CONFIGS.find(c => c.kind === field.kind)
+        const choices: AnyMap[] = field.properties?.choices ?? []
+        const children: AnyMap[] = field.properties?.fields ?? []
+
+        return (
+          <li key={field.id ?? index}>
+            <bdi className="block break-words">{plainText(field.title) || '—'}</bdi>
+            <div className="text-secondary text-xs/5">
+              {config ? t(config.label) : field.kind}
+              {field.validations?.required && ` · ${t('form.builder.settings.required')}`}
+            </div>
+            {choices.length > 0 && (
+              <ul className="text-secondary mt-0.5 list-disc ps-4 text-xs/5">
+                {choices.map((choice, i) => (
+                  <li key={choice.id ?? i}>
+                    <bdi>{choice.label}</bdi>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {children.length > 0 && (
+              <div className="mt-2">
+                <Questions fields={children} />
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
 
 interface ApprovalProps {
   part: AgentToolPart
@@ -91,9 +137,8 @@ interface ApprovalProps {
 export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
   const { t } = useTranslation()
   const label = useToolLabel(part)
-  const inputs = Object.entries((part.input ?? {}) as AnyMap).filter(
-    ([key]) => !NAMED_INPUTS.includes(key)
-  )
+  const { drafts, logics, ...rest } = (part.input ?? {}) as AnyMap
+  const inputs = Object.entries(rest).filter(([key]) => !HIDDEN_INPUTS.includes(key))
 
   return (
     <li className="p-4">
@@ -101,6 +146,17 @@ export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
       <bdi className="text-secondary block break-words text-sm/6">
         {part.approval?.requestReason}
       </bdi>
+
+      {Array.isArray(drafts) && (
+        <div className="hf-card-muted scrollbar mt-2 max-h-80 p-3 text-sm/6">
+          <Questions fields={drafts} />
+          {Array.isArray(logics) && logics.length > 0 && (
+            <div className="text-secondary mt-3 text-xs/5">
+              {t('form.builder.logic.title')} · {logics.length}
+            </div>
+          )}
+        </div>
+      )}
 
       {inputs.length > 0 && (
         <dl className="hf-card-muted scrollbar mt-2 max-h-60 space-y-1 p-3 font-mono text-xs/5">
@@ -115,13 +171,13 @@ export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
         </dl>
       )}
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex justify-end gap-2">
+        <Button.Link size="sm" onClick={() => onAnswer(false)}>
+          {t('agent.decline')}
+        </Button.Link>
         <Button size="sm" onClick={() => onAnswer(true)}>
           {t('agent.approve')}
         </Button>
-        <Button.Ghost size="sm" onClick={() => onAnswer(false)}>
-          {t('agent.decline')}
-        </Button.Ghost>
       </div>
     </li>
   )

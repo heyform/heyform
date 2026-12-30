@@ -463,6 +463,43 @@ test('bulk approval leaves invitations and removals for individual decisions', a
   }
 })
 
+test('an approval to edit questions lists them instead of JSON', async () => {
+  history = [
+    question,
+    reply(opus, [
+      {
+        type: 'tool-update_form_drafts',
+        toolCallId: 'drafts',
+        input: {
+          formId: 'form',
+          version: 3,
+          drafts: [
+            {
+              id: 'q1',
+              kind: 'multiple_choice',
+              title: '<p>What is 1/2 + 1/4?</p>',
+              validations: { required: true },
+              properties: { choices: [{ id: 'a', label: '3/4' }] }
+            }
+          ],
+          logics: [{ fieldId: 'q1', payloads: [] }]
+        },
+        state: 'approval-requested',
+        approval: { id: 'drafts', requestReason: 'Project / Quiz' }
+      }
+    ])
+  ] as UIMessage[]
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Approve')).toBeTruthy())
+  const group = container.querySelector('[role="group"]')!
+  expect(group.textContent).toContain('What is 1/2 + 1/4?')
+  expect(group.textContent).toContain('3/4')
+  expect(group.textContent).toContain('Required')
+  expect(group.textContent).toContain('Logic · 1')
+  expect(group.textContent).not.toContain('"kind"')
+  expect(group.textContent).not.toContain('version')
+})
+
 test('an interrupted approval shows an uncertain outcome without execution controls', async () => {
   history = [
     question,
