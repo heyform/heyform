@@ -129,12 +129,19 @@ export class ContextLimitError extends Error {
 
 // There is no common error for this. These cover the providers in the settings, and vLLM,
 // llama.cpp, Ollama, LM Studio, Groq and the like.
-const TOO_LONG =
-  /context[ _](length|window|size|limit)|(prompt|input) is too long|input token count|reduce the length|max_new_tokens/i
+const TOO_LONG = [
+  /context[ _](length|window|size|limit)[ _](has been )?exceeded/i,
+  /max(imum)? context (length|window|size|limit)/i,
+  /(exceeds?|exceeded|longer than|greater than) (the )?(available )?context (length|window|size|limit)/i,
+  /(prompt|input) is too long|reduce the length/i,
+  /input token count.{0,80}exceeds?/i,
+  /inputs?`? tokens\s*\+\s*`?max_new_tokens`? must be <=/i
+]
 
 export function isTooLong(error: any): boolean {
   const body = String(error?.responseBody ?? '').slice(0, 1000)
-  return TOO_LONG.test(`${error?.message ?? error} ${error?.code} ${body}`)
+  const message = `${error?.message ?? error} ${error?.code} ${body}`
+  return TOO_LONG.some(pattern => pattern.test(message))
 }
 
 const BEFORE_REPLY = new Set(['stream-start', 'response-metadata', 'raw'])
