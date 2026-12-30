@@ -1,7 +1,11 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
-import { getTextRuleErrorMessage, validateTextRule } from '@heyform-inc/answer-utils'
+import {
+  getFieldPlaceholder,
+  getTextRuleErrorMessage,
+  validateTextRule
+} from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { FormField, Input } from '../components'
@@ -53,7 +57,7 @@ export const ShortText: FC<BlockProps> = ({ field, ...restProps }) => {
             }
           ]}
         >
-          <Input placeholder={t('Your answer goes here')} />
+          <Input placeholder={getFieldPlaceholder(field) ?? t('Your answer goes here')} />
         </FormField>
       </Form>
     </Block>

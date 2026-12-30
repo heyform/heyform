@@ -1746,6 +1746,7 @@
       "settings": {
         "title": "Impostazioni",
         "required": "Obbligatorio",
+        "placeholder": "Testo segnaposto",
         "dateFormat": "Formato data",
         "timeField": "Campo ora",
         "multipleSelection": "Selezione multipla",
@@ -1991,6 +1992,7 @@
           "leftLabel": "Etichetta sinistra",
           "centerLabel": "Etichetta centrale",
           "rightLabel": "Etichetta destra",
+          "placeholder": "Testo segnaposto",
           "choices": "Scelta",
           "matrixRows": "Riga",
           "matrixColumns": "Colonna",

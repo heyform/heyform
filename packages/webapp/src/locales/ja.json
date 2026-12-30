@@ -1673,6 +1673,7 @@
       "settings": {
         "title": "設定",
         "required": "必須",
+        "placeholder": "プレースホルダー",
         "dateFormat": "日付形式",
         "timeField": "時間フィールド",
         "multipleSelection": "複数選択",
@@ -1926,6 +1927,7 @@
           "leftLabel": "左のラベル",
           "centerLabel": "中央のラベル",
           "rightLabel": "右のラベル",
+          "placeholder": "プレースホルダー",
           "choices": "選択肢",
           "matrixRows": "行",
           "matrixColumns": "列",

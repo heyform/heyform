@@ -104,6 +104,9 @@ class PricePropertyInput {
 @InputType()
 class SharedPropertyInput {
   @Field({ nullable: true })
+  placeholder?: string
+
+  @Field({ nullable: true })
   showButton?: boolean
 
   @Field({ nullable: true })
@@ -858,8 +861,9 @@ export class FormTranslationValueInput {
   @Field()
   fieldId: string
 
-  // title, description, buttonText, leftLabel, centerLabel, rightLabel, choices, matrixRows,
-  // matrixColumns, tableColumns, closedFormTitle, closedFormDescription or submitButtonText
+  // title, description, buttonText, leftLabel, centerLabel, rightLabel, placeholder, choices,
+  // matrixRows, matrixColumns, tableColumns, closedFormTitle, closedFormDescription or
+  // submitButtonText
   @Field()
   key: string
 
@@ -977,6 +981,9 @@ export class ChoiceType {
 
 @ObjectType()
 export class PropertyType {
+  @Field({ nullable: true })
+  placeholder?: string
+
   @Field({ nullable: true })
   showButton?: boolean
 

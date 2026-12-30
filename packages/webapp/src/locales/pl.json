@@ -1685,6 +1685,7 @@
       "settings": {
         "title": "Ustawienia",
         "required": "Wymagane",
+        "placeholder": "Tekst zastępczy",
         "dateFormat": "Format daty",
         "timeField": "Pole czasu",
         "multipleSelection": "Wielokrotny wybór",
@@ -1942,6 +1943,7 @@
           "leftLabel": "Lewa etykieta",
           "centerLabel": "Środkowa etykieta",
           "rightLabel": "Prawa etykieta",
+          "placeholder": "Tekst zastępczy",
           "choices": "Opcja",
           "matrixRows": "Wiersz",
           "matrixColumns": "Kolumna",

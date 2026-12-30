@@ -1673,6 +1673,7 @@
       "settings": {
         "title": "設定",
         "required": "必填",
+        "placeholder": "預留位置文字",
         "dateFormat": "日期格式",
         "timeField": "時間字段",
         "multipleSelection": "多選",
@@ -1926,6 +1927,7 @@
           "leftLabel": "左側標籤",
           "centerLabel": "中間標籤",
           "rightLabel": "右側標籤",
+          "placeholder": "預留位置文字",
           "choices": "選項",
           "matrixRows": "列",
           "matrixColumns": "欄",

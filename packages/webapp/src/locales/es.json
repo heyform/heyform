@@ -1746,6 +1746,7 @@
       "settings": {
         "title": "Ajustes",
         "required": "Obligatorio",
+        "placeholder": "Texto de ejemplo",
         "dateFormat": "Formato de fecha",
         "timeField": "Campo de hora",
         "multipleSelection": "Selección múltiple",
@@ -1991,6 +1992,7 @@
           "leftLabel": "Etiqueta izquierda",
           "centerLabel": "Etiqueta central",
           "rightLabel": "Etiqueta derecha",
+          "placeholder": "Texto de ejemplo",
           "choices": "Opción",
           "matrixRows": "Fila",
           "matrixColumns": "Columna",

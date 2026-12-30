@@ -1737,6 +1737,7 @@
       "settings": {
         "title": "Inställningar",
         "required": "Obligatorisk",
+        "placeholder": "Platshållartext",
         "dateFormat": "Datumformat",
         "timeField": "Tidsfält",
         "multipleSelection": "Flera val",
@@ -1980,6 +1981,7 @@
           "leftLabel": "Vänsteretikett",
           "centerLabel": "Mittenetikett",
           "rightLabel": "Högeretikett",
+          "placeholder": "Platshållartext",
           "choices": "Alternativ",
           "matrixRows": "Rad",
           "matrixColumns": "Kolumn",
