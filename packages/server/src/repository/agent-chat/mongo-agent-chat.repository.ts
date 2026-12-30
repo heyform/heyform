@@ -60,4 +60,8 @@ export class MongoAgentChatRepository extends AgentChatRepository {
     const where = owned(owner, id)
     return where ? (await this.chats.deleteOne(where)).deletedCount > 0 : false
   }
+
+  async deleteAll({ userId, teamId }: AgentChatOwner) {
+    await this.chats.deleteMany({ userId, teamId })
+  }
 }

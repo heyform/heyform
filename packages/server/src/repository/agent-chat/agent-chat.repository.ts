@@ -24,4 +24,5 @@ export abstract class AgentChatRepository {
   abstract rename(owner: AgentChatOwner, id: string, title: string): Promise<boolean>
   abstract saveMessages(owner: AgentChatOwner, id: string, messages: UIMessage[]): Promise<boolean>
   abstract delete(owner: AgentChatOwner, id: string): Promise<boolean>
+  abstract deleteAll(owner: AgentChatOwner): Promise<void>
 }

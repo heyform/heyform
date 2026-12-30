@@ -10,6 +10,8 @@ import {
   CREATE_AGENT_CHAT_GQL,
   CREATE_TEAM_GQL,
   DELETE_AGENT_CHAT_GQL,
+  LEAVE_TEAM_GQL,
+  REMOVE_TEAM_MEMBER_GQL,
   RENAME_AGENT_CHAT_GQL
 } from './helpers/gql'
 import { uniqueName } from './helpers/random'
@@ -102,6 +104,24 @@ export function build(baseUrl: string) {
     )
     assert.strictEqual(sent.status, 400)
     assert.strictEqual(sent.body.message, 'Choose an AI model in the workspace settings first')
+  })
+
+  test('leaving or being removed clears only that member’s workspace chats', async () => {
+    const { client, id: memberId } = await signUpUser(baseUrl)
+    await seedTeamMember({ teamId, memberId, role: ROLE_ADMIN })
+    for (const leave of [true, false]) {
+      for (const title of ['First', 'Second']) {
+        await client.gqlOk('createAgentChat', CREATE_AGENT_CHAT_GQL, { input: { teamId, title } })
+      }
+      if (leave) await client.gqlOk('leaveTeam', LEAVE_TEAM_GQL, { input: { teamId } })
+      else
+        await owner.gqlOk('removeTeamMember', REMOVE_TEAM_MEMBER_GQL, {
+          input: { teamId, memberId }
+        })
+      await seedTeamMember({ teamId, memberId, role: ROLE_ADMIN })
+      assert.deepStrictEqual(await titles(client), [])
+      assert.deepStrictEqual(await titles(owner), ['Open forms'])
+    }
   })
 
   test('deletes a chat', async () => {
