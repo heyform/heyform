@@ -11,6 +11,10 @@ export class AgentChatModel extends Document {
   @Prop({ required: true, index: true })
   teamId: string
 
+  // Set for a chat in the builder, which is about this form
+  @Prop({ index: true })
+  formId?: string
+
   @Prop({ required: true })
   title: string
 

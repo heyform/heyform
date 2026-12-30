@@ -9,25 +9,11 @@ import { useParam, useWindow } from '@/utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Button, Input, Select, useAlert } from '@/components'
+import { CURRENCY_OPTIONS } from '@/consts'
 import { useFormStore } from '@/store'
 
 import { useStoreContext } from '../../store'
 import { RequiredSettingsProps } from './Required'
-
-const CURRENCY_OPTIONS = [
-  { value: 'EUR', label: 'form.builder.settings.payment.eur' },
-  { value: 'GBP', label: 'form.builder.settings.payment.gbp' },
-  { value: 'USD', label: 'form.builder.settings.payment.usd' },
-  { value: 'AUD', label: 'form.builder.settings.payment.aud' },
-  { value: 'CAD', label: 'form.builder.settings.payment.cad' },
-  { value: 'CHF', label: 'form.builder.settings.payment.chf' },
-  { value: 'NOK', label: 'form.builder.settings.payment.nok' },
-  { value: 'SEK', label: 'form.builder.settings.payment.sek' },
-  { value: 'DKK', label: 'form.builder.settings.payment.dkk' },
-  { value: 'MXN', label: 'form.builder.settings.payment.mxn' },
-  { value: 'NZD', label: 'form.builder.settings.payment.nzd' },
-  { value: 'BRL', label: 'form.builder.settings.payment.brl' }
-]
 
 const POPUP_WINDOW_SOURCE = 'heyform-connect-stripe'
 

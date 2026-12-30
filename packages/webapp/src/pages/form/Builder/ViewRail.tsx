@@ -3,7 +3,8 @@ import {
   IconListDetails,
   IconPalette,
   IconSettings,
-  IconSitemap
+  IconSitemap,
+  IconSparkles
 } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
@@ -18,6 +19,7 @@ const VIEWS: Array<{ value: BuilderView; label: string; icon: typeof IconLanguag
   { value: 'design', label: 'form.builder.design.title', icon: IconPalette },
   { value: 'logic', label: 'form.builder.views.logic', icon: IconSitemap },
   { value: 'translations', label: 'form.builder.views.translations', icon: IconLanguage },
+  { value: 'agent', label: 'agent.title', icon: IconSparkles },
   { value: 'settings', label: 'form.settings.title', icon: IconSettings }
 ]
 

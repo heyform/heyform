@@ -732,6 +732,19 @@
       "feedback": "Sammanfatta vad folk skrev i de senaste svaren",
       "completion": "Vilka formulär lämnar folk utan att slutföra?"
     },
+    "builder": {
+      "notSaved": "Dina senaste ändringar är inte sparade än. Försök igen om en stund.",
+      "headline": "Vad vill du ändra?",
+      "suggestions": {
+        "questions": "Lägg till frågor om namn och e-postadress",
+        "logic": "Hoppa över frågor som inte gäller personen",
+        "theme": "Ge formuläret ett lugnt, mörkt tema"
+      },
+      "changed": "Formuläret har ändrats",
+      "undone": "Ändringarna har ångrats",
+      "undo": "Ångra",
+      "redo": "Gör om"
+    },
     "rename": {
       "headline": "Byt namn på chatten",
       "label": "Chattens namn",
@@ -773,7 +786,17 @@
       "list_submissions": "Gå igenom svar",
       "get_submission": "Läs en svarsinlämning",
       "update_submission_category": "Flytta en svarsinlämning",
-      "update_submission_answer": "Redigera ett svar"
+      "update_submission_answer": "Redigera ett svar",
+      "read_form": "Läs formuläret",
+      "add_questions": "Lägg till frågor",
+      "update_questions": "Ändra frågor",
+      "move_questions": "Flytta frågor",
+      "delete_questions": "Ta bort frågor",
+      "set_logic": "Ändra logiken",
+      "update_variables": "Ändra variabler",
+      "update_hidden_fields": "Ändra dolda fält",
+      "update_theme": "Ändra temat",
+      "update_display_settings": "Ändra visningsinställningar"
     }
   },
   "members": {

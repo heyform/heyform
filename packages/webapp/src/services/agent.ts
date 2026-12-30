@@ -31,10 +31,11 @@ export class AgentService {
     })
   }
 
-  static chats(teamId: string) {
+  // Those about one form, which are in its builder, or those of the Agent page
+  static chats(teamId: string, formId?: string) {
     return apollo.query<AgentChatSummaryType[]>({
       query: AGENT_CHATS_GQL,
-      variables: { input: { teamId } },
+      variables: { input: { teamId, formId } },
       fetchPolicy: 'no-cache'
     })
   }
@@ -47,10 +48,10 @@ export class AgentService {
     })
   }
 
-  static create(teamId: string, title: string) {
+  static create(teamId: string, title: string, formId?: string) {
     return apollo.mutate<string>({
       mutation: CREATE_AGENT_CHAT_GQL,
-      variables: { input: { teamId, title } }
+      variables: { input: { teamId, title, formId } }
     })
   }
 

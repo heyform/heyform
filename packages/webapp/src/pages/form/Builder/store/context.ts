@@ -7,7 +7,7 @@ import { FormFieldType } from '@/types'
 
 import * as actions from './actions'
 
-export type BuilderView = 'question' | 'design' | 'logic' | 'translations' | 'settings'
+export type BuilderView = 'question' | 'design' | 'logic' | 'translations' | 'agent' | 'settings'
 
 export interface IState {
   formId: string
@@ -37,13 +37,27 @@ export interface IState {
   activeDesignTabName?: string
 
   isSyncing?: boolean
+  // The last save failed, and is tried again in a moment
+  hasSyncFailed?: boolean
   pendingSaves?: number
+
+  // Goes up when something other than its own editor changed the selected question, which then has
+  // to show the new version
+  fieldRevision?: number
 }
 
 export interface SetFieldsAction {
   type: 'setFields'
   payload: {
     fields: FormFieldType[]
+  }
+}
+
+// What an edit of the agent, or undoing one, changes at once. Lists that are left out stay.
+export interface ApplyEditAction {
+  type: 'applyEdit'
+  payload: Partial<Pick<IState, 'fields' | 'logics' | 'variables' | 'hiddenFields'>> & {
+    selectId?: string
   }
 }
 
@@ -192,6 +206,7 @@ export interface SetSyncingAction {
   type: 'setSyncing'
   payload: {
     isSyncing: boolean
+    hasFailed?: boolean
   }
 }
 
@@ -212,6 +227,7 @@ export const StoreContext = createContext<IContext>({
 
 export type IAction =
   | SetFieldsAction
+  | ApplyEditAction
   | SelectFieldAction
   | AddFieldAction
   | UpdateFieldAction
@@ -267,6 +283,7 @@ function handleAction(state: IState, action: IAction): IState {
 export const storeReducer = (state: IState, action: IAction) => {
   switch (action.type) {
     case 'setFields':
+    case 'applyEdit':
     case 'selectField':
     case 'addField':
     case 'updateField':

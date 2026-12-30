@@ -80,7 +80,10 @@ export default function BuilderSync() {
     const queue = new Queue()
     queueRef.current = queue
     queue.on(event => {
-      dispatch({ type: 'setSyncing', payload: { isSyncing: event === 'start' } })
+      dispatch({
+        type: 'setSyncing',
+        payload: { isSyncing: event === 'start', hasFailed: event === 'failed' }
+      })
     })
 
     return () => {
