@@ -1953,6 +1953,7 @@
           "matrixRows": "列",
           "matrixColumns": "欄",
           "tableColumns": "欄",
+          "errorMessage": "自訂錯誤提示",
           "closedFormTitle": "標題",
           "closedFormDescription": "描述",
           "submitButtonText": "提交按鈕"

@@ -1953,6 +1953,7 @@
           "matrixRows": "行",
           "matrixColumns": "列",
           "tableColumns": "列",
+          "errorMessage": "カスタムエラーメッセージ",
           "closedFormTitle": "タイトル",
           "closedFormDescription": "説明",
           "submitButtonText": "送信ボタン"
