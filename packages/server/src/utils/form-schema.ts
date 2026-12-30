@@ -3,6 +3,7 @@ import {
   Choice,
   FieldKindEnum,
   FormField,
+  INPUT_FIELD_KINDS,
   Logic,
   TextValidationTypeEnum
 } from '@heyform-inc/shared-types-enums'
@@ -10,6 +11,7 @@ import { BadRequestException, HttpStatus } from '@nestjs/common'
 
 import {
   MAX_ERROR_MESSAGE_LENGTH,
+  MAX_PLACEHOLDER_LENGTH,
   MAX_REGEX_PATTERN_LENGTH,
   createFieldNavigation,
   flattenFields,
@@ -19,6 +21,7 @@ import {
   isValidRegex,
   setChoiceLabelHTML
 } from '@heyform-inc/answer-utils'
+import { helper } from '@heyform-inc/utils'
 
 const ALLOWED_BLOCK_TAGS = ['div', 'h1', 'h2', 'h3', 'p', 'br']
 const ALLOWED_TAGS = [
@@ -237,6 +240,28 @@ function sanitizeValidations(kind: unknown, validations: unknown): Record<string
   return next
 }
 
+function sanitizePlaceholder(kind: FieldKindEnum, properties: Record<string, any>) {
+  const { placeholder, ...rest } = properties
+
+  if (!INPUT_FIELD_KINDS.includes(kind) || helper.isNil(placeholder)) {
+    return rest
+  }
+
+  if (typeof placeholder !== 'string') {
+    throw new BadRequestException('Placeholder must be a string')
+  }
+
+  const trimmed = placeholder.trim()
+
+  if (trimmed.length > MAX_PLACEHOLDER_LENGTH) {
+    throw new BadRequestException(
+      `Placeholder must be at most ${MAX_PLACEHOLDER_LENGTH} characters`
+    )
+  }
+
+  return trimmed ? { ...rest, placeholder: trimmed } : rest
+}
+
 function sanitizeField(field: Record<string, any>): Record<string, any> {
   const sanitized = {
     ...field
@@ -250,6 +275,10 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
 
   if (Object.prototype.hasOwnProperty.call(sanitized, 'validations')) {
     sanitized.validations = sanitizeValidations(sanitized.kind, sanitized.validations)
+  }
+
+  if (Object.prototype.hasOwnProperty.call(sanitized.properties ?? {}, 'placeholder')) {
+    sanitized.properties = sanitizePlaceholder(sanitized.kind, sanitized.properties)
   }
 
   if (Array.isArray(sanitized.properties?.choices)) {

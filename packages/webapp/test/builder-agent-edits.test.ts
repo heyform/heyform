@@ -310,3 +310,22 @@ test('undo keeps a payment the person added in place of the one that was deleted
   const undone = undoSteps(list, { ...after, fields: [...after.fields, group] })
   expect(ids(undone)).toEqual(['name', 'group', 'own'])
 })
+
+test('the model sets, reads and clears a placeholder', () => {
+  const set = edit(draft(), 'update_questions', {
+    questions: [
+      { id: 'walks', placeholder: 'e.g. 2' },
+      { id: 'pets', placeholder: 'e.g. Cat' }
+    ]
+  })
+  const read = (from: Draft) => (describeForm(from, {}, ['walks']) as Any).questions[0]
+
+  expect(read(set.draft).placeholder).toBe('e.g. 2')
+  expect(get(set.draft, 'pets').properties).not.toHaveProperty('placeholder')
+  expect(problems(set.output)).toEqual([expect.stringContaining('has no placeholder')])
+
+  const cleared = edit(set.draft, 'update_questions', {
+    questions: [{ id: 'walks', placeholder: '' }]
+  })
+  expect(read(cleared.draft).placeholder).toBeUndefined()
+})

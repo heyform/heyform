@@ -99,13 +99,9 @@ export class UpdateFormResolver {
       }
     }
 
-    if (input.metaTitle || input.metaDescription || input.metaOGImageUrl) {
-      updates = {
-        ...updates,
-        ...pickValidValues(input as any, ['metaTitle', 'metaDescription', 'metaOGImageUrl'])
-      }
-    } else if (helper.isNull(input.metaOGImageUrl)) {
-      updates.metaOGImageUrl = null
+    // Omitted fields stay unchanged; an explicit blank or null clears the override.
+    for (const key of ['metaTitle', 'metaDescription', 'metaOGImageUrl'] as const) {
+      if (input[key] !== undefined) updates[key] = input[key]?.trim() || null
     }
 
     const result = await this.formService.updateSettings(

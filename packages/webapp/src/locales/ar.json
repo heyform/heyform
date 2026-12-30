@@ -665,6 +665,7 @@
     "invalidApprovals": "الموافقات غير صالحة",
     "noPendingChange": "لا توجد تغييرات تنتظر الموافقة",
     "chatFull": "امتلأت هذه المحادثة. ابدأ محادثة جديدة.",
+    "tooLong": "هذا أكثر مما يستطيع النموذج قراءته دفعة واحدة. ابدأ محادثة جديدة أو اختر نموذجًا يمكنه قراءة المزيد.",
     "projectNotFound": "لم يتم العثور على المشروع",
     "providerStatus": "استجاب المزوّد برمز الحالة {{status}}",
     "messageLength": "يجب أن يتراوح طول الرسالة بين حرف واحد و{{max}} حرفًا",
@@ -1509,7 +1510,7 @@
         "description": "الوصف",
         "preview": {
           "headline": "المعاينة",
-          "subHeadline": "يُنشئ HeyForm تلقائيًا صورة <a>Open Graph</a> لك. يمكنك أيضًا <button>رفع صورة خاصة بك</button>.",
+          "subHeadline": "يمكنك <button>رفع صورة</button> لمعاينة <a>Open Graph</a>. بدون صورة، يشارك HeyForm العنوان والوصف فقط. تتوفر المعاينات المخصصة فقط للنماذج المنشورة والمفتوحة وغير المحمية بكلمة مرور.",
           "uploadTitle": "ارفع صورة Open Graph خاصة بك",
           "uploadDescription": "المقاس الموصى به: 1200x630 | بصيغة JPG أو PNG."
         }
@@ -1790,6 +1791,7 @@
       "settings": {
         "title": "الإعدادات",
         "required": "مطلوب",
+        "placeholder": "النص النائب",
         "dateFormat": "تنسيق التاريخ",
         "timeField": "حقل الوقت",
         "multipleSelection": "اختيار متعدد",
@@ -2043,10 +2045,12 @@
           "leftLabel": "التسمية اليسرى",
           "centerLabel": "التسمية الوسطى",
           "rightLabel": "التسمية اليمنى",
+          "placeholder": "النص النائب",
           "choices": "الخيار",
           "matrixRows": "الصف",
           "matrixColumns": "العمود",
           "tableColumns": "العمود",
+          "errorMessage": "رسالة خطأ مخصصة",
           "closedFormTitle": "العنوان",
           "closedFormDescription": "الوصف",
           "submitButtonText": "زر الإرسال"

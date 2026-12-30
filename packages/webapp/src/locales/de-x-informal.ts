@@ -103,6 +103,8 @@ export default {
     modelUnavailable: 'Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes aus.',
     connectProvider: 'Verbinde zuerst diesen KI-Anbieter',
     chatFull: 'Dieser Chat ist voll. Starte einen neuen Chat.',
+    tooLong:
+      'Das ist mehr, als das Modell auf einmal lesen kann. Starte einen neuen Chat oder wähle ein Modell, das mehr lesen kann.',
     retryModel:
       '{{model}} hat einen Fehler zurückgegeben. Versuche es erneut oder wähle ein anderes Modell.',
     settingsForbidden:
@@ -428,7 +430,7 @@ export default {
         preview: {
           ...de.form.share.settings.preview,
           subHeadline:
-            'HeyForm generiert automatisch ein <a>Open Graph</a>-Bild für dich. Du kannst auch <button>dein eigenes Bild hochladen</button>.',
+            'Du kannst für die <a>Open Graph</a>-Vorschau <button>ein Bild hochladen</button>. Andernfalls übermittelt HeyForm nur Titel und Beschreibung. Die angepasste Vorschau ist nur für veröffentlichte, offene Formulare ohne Passwortschutz verfügbar.',
           uploadTitle: 'Lade dein eigenes Open Graph-Bild hoch'
         }
       },

@@ -7,7 +7,7 @@ import {
   NumberPrice
 } from '@heyform-inc/shared-types-enums'
 
-import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
+import { OTHER_CHOICE_ID, getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormFieldType } from '@/types'
 
@@ -35,6 +35,7 @@ export function describeQuestion(field: FormFieldType): object {
     title: toModelText(title),
     description: toModelText(description) || undefined,
     required: validations.required || undefined,
+    placeholder: getFieldPlaceholder(field),
     choices:
       isChoice || kind === FieldKindEnum.YES_NO
         ? [

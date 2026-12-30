@@ -11,6 +11,7 @@ import { helper } from '@heyform-inc/utils'
 
 import { getChoiceLabelHTML, setChoiceLabelHTML } from './choice-label'
 import { flattenFields } from './flatten-fields'
+import { getFieldPlaceholder } from './placeholder'
 
 // The translation entry that holds the form's own texts rather than a field's. A field id never
 // contains "@".
@@ -21,7 +22,8 @@ export const TEXT_TRANSLATION_KEYS = [
   'buttonText',
   'leftLabel',
   'centerLabel',
-  'rightLabel'
+  'rightLabel',
+  'placeholder'
 ] as const
 export const VALIDATION_TRANSLATION_KEYS = ['errorMessage'] as const
 export const LIST_TRANSLATION_KEYS = [
@@ -118,7 +120,7 @@ export function getFieldTranslationSource(field: FormField): TranslationSource {
   })
 
   TEXT_TRANSLATION_KEYS.forEach(key => {
-    const value = text(field.properties?.[key])
+    const value = key === 'placeholder' ? getFieldPlaceholder(field) : text(field.properties?.[key])
 
     if (value) {
       source[key] = value

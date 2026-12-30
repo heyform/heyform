@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormField, Textarea } from '../components'
 import { useStore } from '../store'
@@ -34,7 +35,7 @@ export const LongText: FC<BlockProps> = ({ field, ...restProps }) => {
             }
           ]}
         >
-          <Textarea placeholder={t('Your answer goes here')} />
+          <Textarea placeholder={getFieldPlaceholder(field) ?? t('Your answer goes here')} />
         </FormField>
       </Form>
     </Block>
