@@ -73,6 +73,14 @@ async function mount(limit?: number) {
 const inputs = () =>
   Array.from(container.querySelectorAll('input[placeholder="Unlimited"]')) as HTMLInputElement[]
 const limitOf = (index: number) => latest.properties.choices[index].limit
+const advancedToggle = () =>
+  Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(button =>
+    button.textContent?.includes('Advanced')
+  )!
+
+async function openAdvanced() {
+  await act(async () => advancedToggle().click())
+}
 
 // Types like a user: the browser reports the new value of the field, then fires an input event
 async function type(input: HTMLInputElement, value: string) {
@@ -84,8 +92,19 @@ async function type(input: HTMLInputElement, value: string) {
   })
 }
 
+test('advanced settings are collapsed by default and show an active badge when limits exist', async () => {
+  await mount()
+  expect(advancedToggle().getAttribute('aria-expanded')).toBe('false')
+  expect(inputs()).toHaveLength(0)
+
+  await mount(3)
+  expect(advancedToggle().getAttribute('aria-expanded')).toBe('false')
+  expect(advancedToggle().textContent).toContain('1')
+})
+
 test('every choice gets a field showing the Unlimited placeholder, with a fallback label', async () => {
   await mount()
+  await openAdvanced()
 
   expect(inputs()).toHaveLength(2)
   expect(inputs().map(input => input.placeholder)).toEqual(['Unlimited', 'Unlimited'])
@@ -95,6 +114,7 @@ test('every choice gets a field showing the Unlimited placeholder, with a fallba
 
 test('typing a limit stores it, clearing it removes it and shows the placeholder again', async () => {
   await mount()
+  await openAdvanced()
 
   await type(inputs()[0], '5')
   expect(limitOf(0)).toBe(5)
@@ -108,6 +128,7 @@ test('typing a limit stores it, clearing it removes it and shows the placeholder
 
 test('the field is a plain number input and decimals are rounded down', async () => {
   await mount()
+  await openAdvanced()
 
   expect(inputs()[0].type).toBe('number')
 
@@ -122,6 +143,7 @@ test('the field is a plain number input and decimals are rounded down', async ()
 
 test('an existing limit is shown and the other choice stays untouched', async () => {
   await mount(3)
+  await openAdvanced()
 
   expect(inputs()[0].value).toBe('3')
   expect(inputs()[1].value).toBe('')

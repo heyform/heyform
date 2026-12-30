@@ -60,8 +60,8 @@ export default function CoverAndLayout() {
   }
 
   return (
-    <>
-      <div className="mb-4 flex items-center justify-between">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between">
         <label className="text-sm/6" htmlFor="#">
           {t('components.imagePicker.image')}
         </label>
@@ -87,7 +87,7 @@ export default function CoverAndLayout() {
       {helper.isURL(field.layout?.mediaUrl) && (
         <>
           {field.layout?.align !== FieldLayoutAlignEnum.INLINE && (
-            <div className="border-accent-light mt-4 border-t pt-4">
+            <div className="border-accent-light border-t pt-3">
               <ImageBrightness
                 imageURL={field.layout?.mediaUrl}
                 value={field.layout?.brightness}
@@ -96,19 +96,19 @@ export default function CoverAndLayout() {
             </div>
           )}
 
-          <div className="border-accent-light mt-4 space-y-1 border-t pt-4">
+          <div className="border-accent-light space-y-2 border-t pt-3">
             <label className="text-sm/6" htmlFor="#">
               {t('form.builder.settings.layout')}
             </label>
 
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-3 gap-2.5">
               {LAYOUT_OPTIONS.map(row => (
                 <div
                   key={row.value}
                   className={cn(
                     'border-input text-secondary hover:border-primary hover:text-primary cursor-pointer rounded-lg border ring-1 ring-transparent',
                     {
-                      'border-primary text-primary ring-input': field.layout?.align === row.value
+                      'border-brand text-primary ring-brand/20': field.layout?.align === row.value
                     }
                   )}
                   onClick={() => handleChange('align', row.value)}
@@ -120,6 +120,6 @@ export default function CoverAndLayout() {
           </div>
         </>
       )}
-    </>
+    </div>
   )
 }

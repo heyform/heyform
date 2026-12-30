@@ -64,14 +64,25 @@ test('only permits scopes available in every selected workspace', async () => {
       )
     )
     const dialog = document.querySelector('[role=dialog]')!
+    check(dialog, 'Owned workspace', true, false)
+    check(dialog, 'Member workspace', true, false)
     check(dialog, 'View workspaces', true, false)
     check(dialog, 'Edit workspace settings', false, true)
 
-    await click(dialog.querySelector('input[id$="-selected"]'))
-    check(dialog, 'View workspaces', false, true)
-    await click(dialog.querySelector('[aria-label="Owned workspace"]'))
-    check(dialog, 'Edit workspace settings', true, false)
     await click(dialog.querySelector('[aria-label="Member workspace"]'))
+    check(dialog, 'Edit workspace settings', false, false)
+    await click(dialog.querySelector('[aria-label="Edit workspace settings"]'))
+    check(dialog, 'Edit workspace settings', true, false)
+
+    await click(dialog.querySelector('[aria-label="Owned workspace"]'))
+    check(dialog, 'View workspaces', false, true)
+    check(dialog, 'Edit workspace settings', false, true)
+
+    await click(dialog.querySelector('[aria-label="Owned workspace"]'))
+    await click(dialog.querySelector('[aria-label="Member workspace"]'))
+    check(dialog, 'View workspaces', false, false)
+    await click(dialog.querySelector('[aria-label="View workspaces"]'))
+    await click(dialog.querySelector('[aria-label="View workspace members"]'))
     check(dialog, 'Edit workspace settings', false, true)
 
     await act(async () => {

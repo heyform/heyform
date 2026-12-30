@@ -1828,6 +1828,12 @@
             "option": "选项 {{index}}"
           }
         },
+        "groups": {
+          "general": "常规",
+          "display": "显示",
+          "media": "媒体",
+          "advanced": "高级设置"
+        },
         "shortText": {
           "validation": "格式校验",
           "pattern": "正则表达式",

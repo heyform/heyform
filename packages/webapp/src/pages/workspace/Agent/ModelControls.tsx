@@ -93,7 +93,7 @@ const ThinkingMenu: FC<Pick<AgentModel, 'efforts' | 'effort' | 'pick'>> = ({
           label: (
             <>
               <span className="flex-1">{t(`agent.efforts.${value}`)}</span>
-              {value === effort && <IconCheck className="h-4 w-4" />}
+              {value === effort && <IconCheck className="text-brand h-4 w-4" />}
             </>
           )
         }))

@@ -1858,6 +1858,12 @@
             "option": "الخيار {{index}}"
           }
         },
+        "groups": {
+          "general": "عام",
+          "display": "العرض",
+          "media": "الوسائط",
+          "advanced": "متقدم"
+        },
         "shortText": {
           "validation": "التحقق",
           "pattern": "نمط التعبير النمطي (Regex)",

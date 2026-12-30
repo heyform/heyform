@@ -1828,6 +1828,12 @@
             "option": "Alternativ {{index}}"
           }
         },
+        "groups": {
+          "general": "Allmänt",
+          "display": "Visning",
+          "media": "Media",
+          "advanced": "Avancerat"
+        },
         "shortText": {
           "validation": "Validering",
           "pattern": "Regex-mönster",

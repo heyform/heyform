@@ -50,7 +50,7 @@ export const AIModelItem: FC<{
       {isTrying ? (
         <Loader className="h-4 w-4 shrink-0" />
       ) : (
-        isSelected && <IconCheck className="text-primary h-4 w-4 shrink-0" />
+        isSelected && <IconCheck className="text-brand h-4 w-4 shrink-0" />
       )}
       {trailing}
     </div>
@@ -178,7 +178,7 @@ export const AIModelPicker: FC<AIModelPickerProps> = ({
             label: (
               <>
                 <span className="flex-1 truncate">{option.label}</span>
-                {option.value === view && <IconCheck className="h-4 w-4 shrink-0" />}
+                {option.value === view && <IconCheck className="text-brand h-4 w-4 shrink-0" />}
               </>
             )
           }))}

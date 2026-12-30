@@ -52,7 +52,14 @@ const firstEndingWarning = () =>
 test('the switch saves the setting without dropping other properties', async () => {
   const dispatch = await mount({ ...second, properties: { buttonText: 'Done' } })
 
-  await act(async () => container.querySelector<HTMLElement>('[role="switch"]')!.click())
+  const advanced = Array.from(container.querySelectorAll<HTMLButtonElement>('button')).find(
+    button => button.textContent?.includes('Advanced')
+  )!
+  await act(async () => advanced.click())
+  const discardSwitch = container.querySelector<HTMLElement>(
+    `[role="switch"][aria-label="${i18n.t('form.builder.settings.discardSubmission')}"]`
+  )!
+  await act(async () => discardSwitch.click())
 
   expect(dispatch).toHaveBeenCalledWith({
     type: 'updateField',

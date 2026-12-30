@@ -1764,6 +1764,12 @@
             "option": "選択肢 {{index}}"
           }
         },
+        "groups": {
+          "general": "一般",
+          "display": "表示",
+          "media": "メディア",
+          "advanced": "詳細設定"
+        },
         "shortText": {
           "validation": "バリデーション",
           "pattern": "正規表現パターン",

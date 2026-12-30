@@ -1828,6 +1828,12 @@
             "option": "Option {{index}}"
           }
         },
+        "groups": {
+          "general": "General",
+          "display": "Display",
+          "media": "Media",
+          "advanced": "Advanced"
+        },
         "shortText": {
           "validation": "Validation",
           "pattern": "Regex pattern",

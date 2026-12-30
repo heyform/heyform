@@ -1764,6 +1764,12 @@
             "option": "選項 {{index}}"
           }
         },
+        "groups": {
+          "general": "一般",
+          "display": "顯示",
+          "media": "媒體",
+          "advanced": "進階設定"
+        },
         "shortText": {
           "validation": "格式驗證",
           "pattern": "正規表示式",

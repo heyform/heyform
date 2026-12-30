@@ -1837,6 +1837,12 @@
             "option": "Opção {{index}}"
           }
         },
+        "groups": {
+          "general": "Geral",
+          "display": "Exibição",
+          "media": "Mídia",
+          "advanced": "Avançado"
+        },
         "shortText": {
           "validation": "Validação",
           "pattern": "Padrão regex",

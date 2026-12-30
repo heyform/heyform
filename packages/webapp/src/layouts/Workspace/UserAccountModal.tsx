@@ -135,8 +135,8 @@ const UserAccount = () => {
   }
 
   return (
-    <div className="hf-card divide-accent-light mt-6 divide-y">
-      <section className="flex flex-col gap-4 p-4 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
+    <div className="divide-accent-light mt-6 divide-y">
+      <section className="flex flex-col gap-4 py-4 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-8">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium leading-6">{t('user.avatar.headline')}</h4>
           <p data-slot="text" className="text-secondary mt-0.5 text-xs/5">
@@ -152,7 +152,7 @@ const UserAccount = () => {
         </div>
       </section>
 
-      <section className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+      <section className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium leading-6">{t('user.name')}</h4>
           {user?.isNameManaged && (
@@ -175,7 +175,7 @@ const UserAccount = () => {
         </div>
       </section>
 
-      <section className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+      <section className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium leading-6">{t('user.email.headline')}</h4>
           <p className="text-secondary mt-0.5 text-xs/5">{user?.email}</p>
@@ -187,7 +187,7 @@ const UserAccount = () => {
         )}
       </section>
 
-      <section className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+      <section className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium leading-6">{t('user.password.headline')}</h4>
         </div>
@@ -200,7 +200,7 @@ const UserAccount = () => {
         </Button.Ghost>
       </section>
 
-      <section className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
+      <section className="flex flex-col gap-3 py-4 last:pb-0 sm:flex-row sm:items-center sm:justify-between sm:gap-8">
         <div className="min-w-0 flex-1">
           <h4 className="text-sm font-medium leading-6">{t('user.deletion.headline')}</h4>
           <p className="text-secondary mt-0.5 text-xs/5">{t('user.deletion.subHeadline')}</p>

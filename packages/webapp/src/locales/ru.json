@@ -1840,6 +1840,12 @@
             "option": "Вариант {{index}}"
           }
         },
+        "groups": {
+          "general": "Основные",
+          "display": "Отображение",
+          "media": "Медиа",
+          "advanced": "Дополнительно"
+        },
         "shortText": {
           "validation": "Проверка",
           "pattern": "Шаблон regex",
