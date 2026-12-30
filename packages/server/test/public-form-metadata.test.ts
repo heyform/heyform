@@ -36,7 +36,9 @@ const forms = {
 
 @Module({
   controllers: [FormController, DashboardController],
-  providers: [{ provide: FormService, useValue: new FormService(forms as any, null, null, null) }]
+  providers: [
+    { provide: FormService, useValue: new FormService(forms as any, null, null, null, null) }
+  ]
 })
 class TestModule {}
 
