@@ -183,6 +183,41 @@ export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
   )
 }
 
+const ThinkingStep: FC<{ isRunning: boolean }> = ({ isRunning }) => {
+  const { t } = useTranslation()
+
+  return (
+    <li className="flex items-start gap-2">
+      <span className="flex h-6 w-4 shrink-0 items-center" aria-hidden="true">
+        {isRunning ? <Loader className="h-4 w-4" /> : <IconCheck className="h-4 w-4" />}
+      </span>
+      <span>{t('agent.thinkingLevel')}</span>
+    </li>
+  )
+}
+
+type StepPart = AgentMessage['parts'][number]
+
+// Reasoning parts only show as a single "Thinking" step, without the detailed chain of thought.
+function collapseSteps(parts: StepPart[]) {
+  const result: StepPart[] = []
+  for (const part of parts) {
+    if (isToolUIPart(part)) {
+      result.push(part)
+    } else if (part.type === 'text' && part.text.trim()) {
+      result.push(part)
+    } else if (part.type === 'reasoning' && (part.text.trim() || part.state === 'streaming')) {
+      const prev = result[result.length - 1]
+      if (prev?.type === 'reasoning') {
+        if (part.state === 'streaming') result[result.length - 1] = part
+      } else {
+        result.push(part)
+      }
+    }
+  }
+  return result
+}
+
 const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegenerate }) => {
   const { t, i18n } = useTranslation()
   const [isOpen, setOpen] = useState(false)
@@ -191,18 +226,11 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
   const isWaiting =
     isLast && message.parts.some(p => 'state' in p && p.state === 'approval-requested')
   // Everything up to the last tool or thought is on the way to the answer
-  const isStep = (part: AgentMessage['parts'][number]) =>
-    isToolUIPart(part) || part.type === 'reasoning'
+  const isStep = (part: StepPart) => isToolUIPart(part) || part.type === 'reasoning'
   const answerStart = message.parts.map(isStep).lastIndexOf(true) + 1
-  // Some models think without saying what, which leaves an empty thought
-  const steps = message.parts
-    .slice(0, answerStart)
-    .filter(
-      part =>
-        isToolUIPart(part) ||
-        ((part.type === 'text' || part.type === 'reasoning') && part.text.trim())
-    )
+  const steps = collapseSteps(message.parts.slice(0, answerStart))
   const hasTools = steps.some(isToolUIPart)
+  const hasDetails = steps.some(part => part.type !== 'reasoning')
   const answer = message.parts
     .slice(answerStart)
     .map(part => (part.type === 'text' ? part.text : ''))
@@ -216,7 +244,7 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
       part => isToolUIPart(part) && part.state === 'approval-responded' && part.approval.approved
     )
   const isWorking = isRunning && !answer
-  const areStepsShown = isWorking || isOpen
+  const areStepsShown = hasDetails && (isWorking || isOpen)
   const isThinking = isWorking && message.parts[message.parts.length - 1]?.type === 'reasoning'
   const { duration, modelName, effort, changed } = message.metadata ?? {}
 
@@ -224,39 +252,46 @@ const AssistantMessage: FC<MessageProps> = ({ message, isLast, isBusy, onRegener
     <div className="space-y-3">
       {(steps.length > 0 || isWorking) && (
         <div className="text-secondary text-sm/6">
-          <button
-            type="button"
-            className="hover:text-primary flex items-center gap-1.5 disabled:pointer-events-none"
-            aria-expanded={areStepsShown}
-            disabled={isWorking}
-            onClick={() => setOpen(!isOpen)}
-          >
-            {isWorking ? (
-              <>
-                <Loader className="h-4 w-4" />
-                {t(isThinking ? 'agent.thinking' : 'agent.working')}
-              </>
-            ) : (
-              <>
-                {duration
-                  ? t(hasTools ? 'agent.workedFor' : 'agent.thoughtFor', {
-                      duration: formatDuration(duration, i18n.language)
-                    })
-                  : t('agent.steps')}
-                <IconChevronRight
-                  className={cn('h-4 w-4 transition-transform rtl:-scale-x-100', {
-                    'rotate-90 rtl:rotate-90': areStepsShown
-                  })}
-                />
-              </>
-            )}
-          </button>
+          {hasDetails && !isWorking ? (
+            <button
+              type="button"
+              className="hover:text-primary flex items-center gap-1.5"
+              aria-expanded={areStepsShown}
+              onClick={() => setOpen(!isOpen)}
+            >
+              {duration
+                ? t(hasTools ? 'agent.workedFor' : 'agent.thoughtFor', {
+                    duration: formatDuration(duration, i18n.language)
+                  })
+                : t('agent.steps')}
+              <IconChevronRight
+                className={cn('h-4 w-4 transition-transform rtl:-scale-x-100', {
+                  'rotate-90 rtl:rotate-90': areStepsShown
+                })}
+              />
+            </button>
+          ) : (
+            <div className="flex items-center gap-1.5">
+              {isWorking ? (
+                <>
+                  <Loader className="h-4 w-4" />
+                  {t(isThinking ? 'agent.thinking' : 'agent.working')}
+                </>
+              ) : duration ? (
+                t('agent.thoughtFor', { duration: formatDuration(duration, i18n.language) })
+              ) : (
+                t('agent.thinkingLevel')
+              )}
+            </div>
+          )}
 
-          {areStepsShown && steps.length > 0 && (
+          {areStepsShown && (
             <ul className="border-accent-light ms-2 mt-2 space-y-1.5 border-s ps-4">
               {steps.map((part, index) =>
                 isToolUIPart(part) ? (
                   <ToolStep key={part.toolCallId} part={part} isRunning={isRunning || isWaiting} />
+                ) : part.type === 'reasoning' ? (
+                  <ThinkingStep key={index} isRunning={isRunning && part.state === 'streaming'} />
                 ) : (
                   <li key={index}>{'text' in part && <Markdown>{part.text}</Markdown>}</li>
                 )

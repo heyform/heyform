@@ -320,7 +320,7 @@ test('only owners get a link to the settings in the list of models', async () =>
   expect(container.textContent).toBe('AI Agent settings at /workspace/workspace/settings/ai-agent')
 })
 
-test('shows what the model thinks while it works, and folds it away after', async () => {
+test('shows a thinking status without exposing detailed reasoning text', async () => {
   let finish = () => {}
   const encode = (chunk: object) => new TextEncoder().encode(`data: ${JSON.stringify(chunk)}\n\n`)
   replies = [
@@ -343,14 +343,66 @@ test('shows what the model thinks while it works, and folds it away after', asyn
   ]
   await open('/workspace/workspace/agent')
   await type('How many?')
-  await waitFor(() => expect(container.textContent).toContain('Thinking…Counting the forms'))
+  await waitFor(() => expect(container.textContent).toContain('Thinking…'))
+  expect(container.textContent).not.toContain('Counting the forms')
   expect(getRunningChat('workspace', 'chat')).toBeTruthy()
   expect(getRunningChat('another-workspace', 'chat')).toBeUndefined()
   await act(async () => finish())
   await waitFor(() => expect(container.textContent).toContain('Thought for 4s'))
   expect(container.textContent).not.toContain('Counting the forms')
-  await click('Thought for 4s')
-  expect(container.textContent).toContain('Counting the forms')
+  expect(button('Thought for 4s')).toBeUndefined()
+})
+
+test('collapses consecutive reasoning parts into a single Thinking step among tools', async () => {
+  history = [
+    question,
+    reply({ ...opus, duration: 29_000 }, [
+      {
+        type: 'tool-list_projects',
+        toolCallId: 'c1',
+        state: 'output-available',
+        input: {},
+        output: []
+      },
+      {
+        type: 'reasoning',
+        text: '**Creating quiz questions**\n\nDetailed thoughts 1',
+        state: 'done'
+      },
+      { type: 'reasoning', text: '**Designing a quiz**\n\nDetailed thoughts 2', state: 'done' },
+      {
+        type: 'tool-create_form',
+        toolCallId: 'c2',
+        state: 'output-available',
+        input: {},
+        output: {}
+      },
+      {
+        type: 'tool-update_form_drafts',
+        toolCallId: 'c3',
+        state: 'output-available',
+        input: {},
+        output: {},
+        approval: { id: 'a1', requestReason: 'Get Started / Quiz', approved: true }
+      },
+      { type: 'reasoning', text: '', state: 'done' },
+      { type: 'text', text: 'Done.' }
+    ])
+  ] as UIMessage[]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Worked for 29s')).toBeTruthy())
+  await click('Worked for 29s')
+  const items = Array.from(container.querySelectorAll('[role="log"] ul li')).map(
+    li => li.textContent
+  )
+  expect(items).toEqual([
+    'List projects',
+    'Thinking',
+    'Create a form',
+    'Edit questions · Get Started / Quiz'
+  ])
+  expect(container.textContent).not.toContain('Detailed thoughts')
 })
 
 test('the last reply can be written again, unless it changed something', async () => {
