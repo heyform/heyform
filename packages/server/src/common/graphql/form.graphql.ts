@@ -227,15 +227,6 @@ class SharedPropertyInput {
 
   @Field({ nullable: true })
   embedUrlHeight?: number
-
-  @Field({ nullable: true })
-  enableEmbedHtml?: boolean
-
-  @Field({ nullable: true })
-  embedHtml?: string
-
-  @Field({ nullable: true })
-  embedHtmlHeight?: number
 }
 
 @InputType()

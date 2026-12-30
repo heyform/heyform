@@ -13,7 +13,7 @@ export function build(baseUrl: string) {
       const res = await fetch(baseUrl + path, { redirect: 'manual' })
 
       assert.strictEqual(res.headers.get('x-frame-options'), 'DENY', path)
-      assert.strictEqual(res.headers.get('content-security-policy'), "frame-ancestors 'none'", path)
+      assert.match(res.headers.get('content-security-policy') || '', /frame-ancestors 'none'/, path)
     }
   })
 

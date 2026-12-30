@@ -18,6 +18,8 @@ import {
   flattenFields,
   getChoiceBranchingErrors,
   getChoiceLabelHTML,
+  getEmbedHeight,
+  getEmbedUrl,
   htmlUtils,
   isValidRegex,
   setChoiceLabelHTML
@@ -50,10 +52,6 @@ const ALLOWED_ATTRIBUTES = [
   'contenteditable',
   'id'
 ]
-const EMBED_URL_MAX_LENGTH = 2048
-const EMBED_HTML_MAX_LENGTH = 100_000
-const EMBED_MIN_HEIGHT = 100
-const EMBED_MAX_HEIGHT = 2000
 // Links may only lead to web pages, email addresses and phone numbers: any other scheme, such
 // as javascript:, file: or one that opens an app, is dropped
 const SAFE_URL_PROTOCOLS = new Set(['http', 'https', 'mailto', 'tel'])
@@ -163,62 +161,26 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
-function isAppUrl(url: string): boolean {
-  try {
-    const { hostname } = new URL(/^https?:\/\//i.test(url) ? url : 'https://' + url)
-    return hostname === new URL(APP_HOMEPAGE_URL).hostname
-  } catch {
-    return false
-  }
-}
+// The renderer checks these values again, but saved ones stay within what it shows, whichever API
+// wrote them
+function sanitizeEmbed(properties: Record<string, any>): Record<string, any> {
+  const { enableEmbedUrl, embedUrl, embedUrlHeight, ...rest } = properties
+  const url = getEmbedUrl(embedUrl)
 
-// The renderer shows ending widgets in a sandboxed frame and checks these values again. Saved
-// values stay within what it shows, whichever API wrote them.
-function sanitizeEmbedProperties(properties: Record<string, any>): Record<string, any> {
-  const sanitized = { ...properties }
-
-  for (const key of ['enableEmbedUrl', 'enableEmbedHtml']) {
-    if (key in sanitized) {
-      sanitized[key] = sanitized[key] === true
-    }
+  if (!helper.isNil(enableEmbedUrl)) {
+    rest.enableEmbedUrl = enableEmbedUrl === true
   }
 
-  if (sanitized.embedUrl != null) {
-    const url = typeof sanitized.embedUrl === 'string' ? sanitized.embedUrl.trim() : ''
-
-    // A URL on HeyForm itself would show HeyForm's pages, signed in, inside the form
-    if (!url || url.length > EMBED_URL_MAX_LENGTH || isUnsafeUrlProtocol(url) || isAppUrl(url)) {
-      delete sanitized.embedUrl
-    } else {
-      sanitized.embedUrl = url
-    }
+  // A URL on HeyForm itself would show HeyForm's pages inside the form
+  if (url && new URL(url).hostname !== new URL(APP_HOMEPAGE_URL).hostname) {
+    rest.embedUrl = embedUrl.trim()
   }
 
-  if (sanitized.embedHtml != null) {
-    if (typeof sanitized.embedHtml !== 'string') {
-      delete sanitized.embedHtml
-    } else if (sanitized.embedHtml.length > EMBED_HTML_MAX_LENGTH) {
-      throw new BadRequestException(
-        `Embedded HTML must be at most ${EMBED_HTML_MAX_LENGTH} characters`
-      )
-    }
+  if (!helper.isNil(embedUrlHeight)) {
+    rest.embedUrlHeight = getEmbedHeight(embedUrlHeight)
   }
 
-  for (const key of ['embedUrlHeight', 'embedHtmlHeight']) {
-    if (sanitized[key] == null) {
-      continue
-    }
-
-    const height = Number(sanitized[key])
-
-    if (!Number.isFinite(height) || height <= 0) {
-      delete sanitized[key]
-    } else {
-      sanitized[key] = Math.min(Math.max(Math.ceil(height), EMBED_MIN_HEIGHT), EMBED_MAX_HEIGHT)
-    }
-  }
-
-  return sanitized
+  return rest
 }
 
 // Keeps an option's plain label in step with the one that has links. Only multiple and picture
@@ -337,7 +299,7 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
   }
 
   if (sanitized.kind === FieldKindEnum.THANK_YOU && sanitized.properties) {
-    sanitized.properties = sanitizeEmbedProperties(sanitized.properties)
+    sanitized.properties = sanitizeEmbed(sanitized.properties)
   }
 
   if (Object.prototype.hasOwnProperty.call(sanitized, 'validations')) {

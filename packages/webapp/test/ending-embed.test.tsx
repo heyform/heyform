@@ -43,11 +43,7 @@ async function mount(properties: Record<string, any>) {
 }
 
 function switchFor(label: string) {
-  const row = Array.from(container.querySelectorAll('label')).find(
-    el => el.textContent === i18n.t(label)
-  )!.parentElement!
-
-  return row.querySelector<HTMLElement>('[role="switch"]')!
+  return container.querySelector<HTMLElement>(`[role="switch"][aria-label="${i18n.t(label)}"]`)!
 }
 
 const savedProperties = (dispatch: ReturnType<typeof vi.fn>) =>
@@ -77,57 +73,47 @@ test('pasted embed code keeps only the page the iframe loads', () => {
   }
 })
 
-test('switching a widget on keeps the ending’s other settings', async () => {
+test('switching it on keeps the ending’s other settings', async () => {
   const dispatch = await mount({ redirectOnCompletion: true, redirectUrl: 'https://example.com' })
 
-  await act(async () => switchFor('form.builder.settings.embedHtml').click())
+  await act(async () => switchFor('form.builder.settings.embedUrl').click())
 
   expect(savedProperties(dispatch)).toEqual({
     redirectOnCompletion: true,
     redirectUrl: 'https://example.com',
-    enableEmbedHtml: true
+    enableEmbedUrl: true
   })
 })
 
-test('the widget fits its content until a fixed height is chosen', async () => {
-  const widget = { enableEmbedHtml: true, embedHtml: '<p>hi</p>' }
+test('the canvas loads a website only when asked, and asks again when its URL changes', async () => {
+  async function show(embedUrl: string) {
+    const properties = { enableEmbedUrl: true, embedUrl }
+    const field = { id: 'end', kind: FieldKindEnum.THANK_YOU, title: 'Thanks', properties }
 
-  let dispatch = await mount(widget)
-  expect(container.querySelector('[role="slider"]')).toBeNull()
-
-  await act(async () => switchFor('form.builder.settings.embedFitContent').click())
-  expect(savedProperties(dispatch)).toEqual({ ...widget, embedHtmlHeight: 400 })
-
-  dispatch = await mount({ ...widget, embedHtmlHeight: 640 })
-  expect(container.textContent).toContain('640px')
-
-  await act(async () => switchFor('form.builder.settings.embedFitContent').click())
-  expect(savedProperties(dispatch)).toEqual({ ...widget, embedHtmlHeight: undefined })
-})
-
-test("the builder loads an ending's embeds only when asked", async () => {
-  const field = {
-    id: 'end',
-    kind: FieldKindEnum.THANK_YOU,
-    title: 'Thanks',
-    properties: { enableEmbedHtml: true, embedHtml: '<script>track()</script>' }
+    await act(async () =>
+      root.render(
+        <StoreContext.Provider value={{ state: { fields: [field] } as any, dispatch: vi.fn() }}>
+          <CanvasThankYou field={field as any} locale="en" />
+        </StoreContext.Provider>
+      )
+    )
   }
 
-  await act(async () =>
-    root.render(
-      <StoreContext.Provider value={{ state: { fields: [field] } as any, dispatch: vi.fn() }}>
-        <CanvasThankYou field={field as any} locale="en" />
-      </StoreContext.Provider>
+  const loadButton = () =>
+    Array.from(container.querySelectorAll('button')).find(
+      button => button.textContent === i18n.t('form.builder.settings.embedLoadPreview')
     )
-  )
+
+  await show('https://example.com/game')
   expect(container.querySelector('iframe')).toBeNull()
 
-  const load = Array.from(container.querySelectorAll('button')).find(
-    button => button.textContent === i18n.t('form.builder.settings.embedLoadPreview')
-  )!
-  await act(async () => load.click())
+  await act(async () => loadButton()!.click())
+  expect(container.querySelector('iframe')?.getAttribute('src')).toBe('https://example.com/game')
 
-  expect(container.querySelector('iframe')?.getAttribute('srcdoc')).toContain(
-    '<script>track()</script>'
-  )
+  await show('https://example.com/game2')
+  expect(container.querySelector('iframe')).toBeNull()
+
+  // Nothing to load until the URL is one the form would show
+  await show('javascript:alert(1)')
+  expect(loadButton()).toBeUndefined()
 })

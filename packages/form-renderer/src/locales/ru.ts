@@ -53,6 +53,7 @@ export default {
   'End date is not valid': 'Неверная дата окончания',
   'End date must be after start date': 'Дата окончания должна быть позже даты начала',
   'Response ID': 'ID ответа',
+  'Embedded content': 'Встроенное содержимое',
   'Thank you!': 'Спасибо',
   'Thanks for completing this form. Now create your own form.':
     'Спасибо за заполнение. Теперь вы можете создать свою форму.',

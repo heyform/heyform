@@ -90,7 +90,7 @@ async function run() {
     ]) {
       const res = await fetch(baseUrl + path)
       assert.strictEqual(res.status, 200, path)
-      assert.strictEqual(res.headers.get('x-frame-options'), 'SAMEORIGIN', path)
+      assert.strictEqual(res.headers.get('x-frame-options'), 'DENY', path)
     }
     for (const path of ['/dashboards', '/workspaces/team']) {
       assert.strictEqual((await fetch(baseUrl + path)).status, 404, path)

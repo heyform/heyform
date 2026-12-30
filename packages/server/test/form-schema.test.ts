@@ -339,16 +339,27 @@ function testChoiceBranchingValidation() {
   )
 }
 
-// An ending widget must never be stored as a script URL, an oversized page or an unbounded frame
-function testSanitizesEndingEmbeds() {
-  const ending = (properties: Record<string, any>) =>
-    sanitizeFormDrafts([{ id: 'end', kind: FieldKindEnum.THANK_YOU, properties }])[0].properties
+// An ending must never be stored with a script URL, HeyForm's own pages or an unbounded frame
+function testSanitizesEndingEmbed() {
+  const properties = (kind: FieldKindEnum, value: Record<string, any>) =>
+    sanitizeFormDrafts([{ id: 'end', kind, properties: value }])[0].properties
+  const homepage = new URL(APP_HOMEPAGE_URL).hostname
 
   const cases: Array<[string, Record<string, any>, Record<string, any>]> = [
     [
-      'keeps a website and a fixed height',
-      { enableEmbedUrl: true, embedUrl: ' https://example.com/game ', embedUrlHeight: 480 },
-      { enableEmbedUrl: true, embedUrl: 'https://example.com/game', embedUrlHeight: 480 }
+      "keeps a website beside the ending's other settings",
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: ' example.com/game ',
+        embedUrlHeight: 480
+      },
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: 'example.com/game',
+        embedUrlHeight: 480
+      }
     ],
     [
       'drops a script URL',
@@ -356,38 +367,18 @@ function testSanitizesEndingEmbeds() {
       { enableEmbedUrl: true }
     ],
     [
-      'clamps heights into the range the builder offers',
-      { embedUrlHeight: 10, embedHtmlHeight: 99_999 },
-      { embedUrlHeight: 100, embedHtmlHeight: 2000 }
-    ],
-    ['drops a height that is not a positive number', { embedHtmlHeight: 'tall' }, {}],
-    [
       'drops a URL on HeyForm itself, whatever its scheme or port',
-      { embedUrl: `${new URL(APP_HOMEPAGE_URL).hostname}:8443/dashboard` },
+      { embedUrl: `${homepage}:8443/dashboard` },
       {}
     ],
-    [
-      'drops values of the wrong type',
-      { embedUrl: ['https://a.example'], embedHtml: { a: 1 } },
-      {}
-    ],
-    [
-      'only a real true switches a widget on',
-      { enableEmbedUrl: 'false', enableEmbedHtml: true },
-      { enableEmbedUrl: false, enableEmbedHtml: true }
-    ],
-    [
-      'keeps widget code as written',
-      { enableEmbedHtml: true, embedHtml: '<div id="game"></div><script>start()</script>' },
-      { enableEmbedHtml: true, embedHtml: '<div id="game"></div><script>start()</script>' }
-    ]
+    ['drops a URL of the wrong type', { embedUrl: ['https://example.com'] }, {}],
+    ['limits the height', { embedUrlHeight: 99_999 }, { embedUrlHeight: 1200 }],
+    ['only a real true switches it on', { enableEmbedUrl: 'true' }, { enableEmbedUrl: false }]
   ]
 
-  for (const [name, properties, expected] of cases) {
-    assert.deepStrictEqual(ending(properties), expected, name)
+  for (const [name, value, expected] of cases) {
+    assert.deepStrictEqual(properties(FieldKindEnum.THANK_YOU, value), expected, name)
   }
-
-  assert.throws(() => ending({ embedHtml: 'x'.repeat(100_001) }), /at most 100000 characters/)
 }
 
 function testSanitizesChoiceLinks() {
@@ -489,7 +480,7 @@ function run() {
   testDropsControlCharacterSplitUnsafeHrefProtocols()
   testCustomCssRejectsHtmlBreakingCharacters()
   testCssValueRejectsRuleBreakingCharacters()
-  testSanitizesEndingEmbeds()
+  testSanitizesEndingEmbed()
 }
 
 if (require.main === module) {

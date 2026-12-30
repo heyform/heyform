@@ -1,7 +1,9 @@
-import { EndingEmbeds } from '@heyform-inc/form-renderer'
+import { EndingEmbed } from '@heyform-inc/form-renderer'
 import type { FC } from 'react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+
+import { getEmbedUrl } from '@heyform-inc/answer-utils'
 
 import { Button } from '@/components'
 
@@ -10,12 +12,9 @@ import { Block } from './Block'
 
 export const ThankYou: FC<BlockProps> = ({ field, locale, ...restProps }) => {
   const { t } = useTranslation()
-  const [isPreviewing, setIsPreviewing] = useState(false)
-
-  const properties = field.properties
-  const hasEmbeds =
-    (properties?.enableEmbedUrl && !!properties.embedUrl) ||
-    (properties?.enableEmbedHtml && !!properties.embedHtml)
+  const { enableEmbedUrl, embedUrl } = field.properties || {}
+  // Each URL loads only when asked, so typing one doesn't open every half-typed address
+  const [previewUrl, setPreviewUrl] = useState<string>()
 
   return (
     <Block
@@ -24,16 +23,13 @@ export const ThankYou: FC<BlockProps> = ({ field, locale, ...restProps }) => {
       locale={locale}
       {...restProps}
     >
-      {/* Embeds run someone else's code, so they don't load in a teammate's dashboard unasked */}
-      {hasEmbeds &&
-        (isPreviewing ? (
-          <EndingEmbeds field={field} title={t('form.builder.settings.embedPreview')} />
+      {enableEmbedUrl &&
+        getEmbedUrl(embedUrl) &&
+        (previewUrl === embedUrl ? (
+          <EndingEmbed field={field} title={t('form.builder.settings.embedPreview')} />
         ) : (
-          <div className="border-input mt-6 flex flex-col items-center gap-2 rounded-lg border border-dashed p-6 text-center">
-            <p className="text-secondary text-sm">
-              {t('form.builder.settings.embedPreviewNotice')}
-            </p>
-            <Button.Ghost size="sm" onClick={() => setIsPreviewing(true)}>
+          <div className="border-input mt-6 flex justify-center rounded-lg border border-dashed p-6">
+            <Button.Ghost size="sm" onClick={() => setPreviewUrl(embedUrl)}>
               {t('form.builder.settings.embedLoadPreview')}
             </Button.Ghost>
           </div>
