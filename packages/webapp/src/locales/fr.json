@@ -1707,6 +1707,7 @@
       "settings": {
         "title": "Paramètres",
         "required": "Obligatoire",
+        "placeholder": "Texte indicatif",
         "dateFormat": "Format de date",
         "timeField": "Champ d'heure",
         "multipleSelection": "Sélection multiple",
@@ -1963,6 +1964,7 @@
           "leftLabel": "Libellé de gauche",
           "centerLabel": "Libellé du milieu",
           "rightLabel": "Libellé de droite",
+          "placeholder": "Texte indicatif",
           "choices": "Choix",
           "matrixRows": "Ligne",
           "matrixColumns": "Colonne",

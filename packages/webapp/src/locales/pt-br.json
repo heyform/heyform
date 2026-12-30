@@ -1770,6 +1770,7 @@
       "settings": {
         "title": "Configurações",
         "required": "Obrigatório",
+        "placeholder": "Texto de exemplo",
         "dateFormat": "Formato de data",
         "timeField": "Campo de hora",
         "multipleSelection": "Seleção múltipla",
@@ -2016,6 +2017,7 @@
           "leftLabel": "Rótulo esquerdo",
           "centerLabel": "Rótulo central",
           "rightLabel": "Rótulo direito",
+          "placeholder": "Texto de exemplo",
           "choices": "Opção",
           "matrixRows": "Linha",
           "matrixColumns": "Coluna",

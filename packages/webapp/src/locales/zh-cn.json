@@ -1761,6 +1761,7 @@
       "settings": {
         "title": "设置",
         "required": "必填",
+        "placeholder": "占位文本",
         "dateFormat": "日期格式",
         "timeField": "时间字段",
         "multipleSelection": "多选",
@@ -2004,6 +2005,7 @@
           "leftLabel": "左侧标签",
           "centerLabel": "中间标签",
           "rightLabel": "右侧标签",
+          "placeholder": "占位文本",
           "choices": "选项",
           "matrixRows": "行",
           "matrixColumns": "列",

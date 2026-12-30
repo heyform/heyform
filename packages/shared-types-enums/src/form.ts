@@ -130,6 +130,9 @@ export interface VariablePrice {
 }
 
 export interface Property {
+  // Short text, long text, number, email and website
+  placeholder?: string
+
   // Statement
   showButton?: boolean
   buttonText?: string

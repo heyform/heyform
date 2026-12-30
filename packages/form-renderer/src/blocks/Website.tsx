@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormField, Input } from '../components'
 import { useStore } from '../store'
@@ -38,7 +39,7 @@ export const Website: FC<BlockProps> = ({ field, ...restProps }) => {
             }
           ]}
         >
-          <Input placeholder="https://example.com" />
+          <Input placeholder={getFieldPlaceholder(field) ?? 'https://example.com'} />
         </FormField>
       </Form>
     </Block>

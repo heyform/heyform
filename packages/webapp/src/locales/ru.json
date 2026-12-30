@@ -1773,6 +1773,7 @@
       "settings": {
         "title": "Настройки",
         "required": "Обязательный",
+        "placeholder": "Текст-подсказка",
         "dateFormat": "Формат даты",
         "timeField": "Поле времени",
         "multipleSelection": "Множественный выбор",
@@ -2020,6 +2021,7 @@
           "leftLabel": "Подпись слева",
           "centerLabel": "Подпись по центру",
           "rightLabel": "Подпись справа",
+          "placeholder": "Текст-подсказка",
           "choices": "Вариант",
           "matrixRows": "Строка",
           "matrixColumns": "Столбец",

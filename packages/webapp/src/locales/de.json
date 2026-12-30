@@ -1697,6 +1697,7 @@
       "settings": {
         "title": "Einstellungen",
         "required": "Erforderlich",
+        "placeholder": "Platzhalter",
         "dateFormat": "Datumsformat",
         "timeField": "Zeitfeld",
         "multipleSelection": "Mehrfachauswahl",
@@ -1950,6 +1951,7 @@
           "leftLabel": "Linke Beschriftung",
           "centerLabel": "Mittlere Beschriftung",
           "rightLabel": "Rechte Beschriftung",
+          "placeholder": "Platzhalter",
           "choices": "Auswahl",
           "matrixRows": "Zeile",
           "matrixColumns": "Spalte",

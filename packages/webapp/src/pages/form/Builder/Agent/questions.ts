@@ -7,6 +7,7 @@ import {
   Choice,
   Column,
   FieldKindEnum,
+  INPUT_FIELD_KINDS,
   Property,
   QUESTION_FIELD_KINDS,
   RATING_FIELD_KINDS
@@ -31,6 +32,7 @@ const REQUIRED_KINDS = QUESTION_FIELD_KINDS.filter(kind => kind !== GROUP)
 // left out and reported instead of failing the whole edit.
 const KINDS: Partial<Record<keyof AgentQuestionInput, FieldKindEnum[]>> = {
   required: REQUIRED_KINDS,
+  placeholder: INPUT_FIELD_KINDS,
   choices: CHOICES_FIELD_KINDS,
   allowMultiple: CHOICES_FIELD_KINDS,
   minChoices: CHOICES_FIELD_KINDS,

@@ -1761,6 +1761,7 @@
       "settings": {
         "title": "Settings",
         "required": "Required",
+        "placeholder": "Placeholder",
         "dateFormat": "Date format",
         "timeField": "Time field",
         "multipleSelection": "Multiple selection",
@@ -2004,6 +2005,7 @@
           "leftLabel": "Left label",
           "centerLabel": "Middle label",
           "rightLabel": "Right label",
+          "placeholder": "Placeholder",
           "choices": "Choice",
           "matrixRows": "Row",
           "matrixColumns": "Column",

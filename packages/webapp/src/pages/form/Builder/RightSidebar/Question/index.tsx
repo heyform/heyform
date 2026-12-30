@@ -9,6 +9,7 @@ import MultipleChoiceSettings from './MultipleChoice'
 import OpinionScaleSettings from './OpinionScale'
 import PaymentSettings from './Payment'
 import PhoneNumberSettings from './PhoneNumber'
+import PlaceholderSettings from './Placeholder'
 import RatingSettings from './Rating'
 import RequiredSettings, { RequiredSettingsProps } from './Required'
 import ShortTextSettings from './ShortText'
@@ -58,6 +59,7 @@ const Settings = ({ field }: RequiredSettingsProps) => {
   return (
     <div className="mt-3 space-y-2">
       <RequiredSettings field={field} />
+      <PlaceholderSettings field={field} />
       {children}
     </div>
   )

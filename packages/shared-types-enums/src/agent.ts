@@ -10,6 +10,7 @@ export interface AgentQuestionInput {
   title?: string
   description?: string
   required?: boolean
+  placeholder?: string
   choices?: (AgentQuestionItem & { limit?: number | null })[]
   allowMultiple?: boolean
   minChoices?: number | null

@@ -1791,6 +1791,7 @@
       "settings": {
         "title": "الإعدادات",
         "required": "مطلوب",
+        "placeholder": "النص النائب",
         "dateFormat": "تنسيق التاريخ",
         "timeField": "حقل الوقت",
         "multipleSelection": "اختيار متعدد",
@@ -2044,6 +2045,7 @@
           "leftLabel": "التسمية اليسرى",
           "centerLabel": "التسمية الوسطى",
           "rightLabel": "التسمية اليمنى",
+          "placeholder": "النص النائب",
           "choices": "الخيار",
           "matrixRows": "الصف",
           "matrixColumns": "العمود",
