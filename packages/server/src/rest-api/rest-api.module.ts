@@ -236,7 +236,8 @@ export class RestApiModule {
       module: RestApiModule,
       imports: [serviceModule, ApiKeyModule],
       controllers: [RestApiController, AccountApiKeysController, McpController],
-      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard]
+      providers: [RestApiService, ApiKeyService, RestApiKeyGuard, AccountApiKeysGuard, AuthGuard],
+      exports: [RestApiService, ApiKeyService]
     }
   }
 }

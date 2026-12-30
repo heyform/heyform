@@ -1,6 +1,6 @@
 /**
- * Re-encrypts stored integration credentials (connection tokens, API keys)
- * that still use INTEGRATION_ENCRYPTION_KEY_PREVIOUS with the current
+ * Re-encrypts stored integration credentials (connection tokens, API keys) and
+ * AI provider keys that still use another key with the current
  * INTEGRATION_ENCRYPTION_KEY, so the previous key can be removed. Run it with
  * the same environment as the server, after restarting it with both keys:
  *
@@ -14,13 +14,17 @@ import { reencryptIntegrationSecrets } from '../service/integration-secrets'
 import { DATABASE_DIALECT } from '@environments'
 
 import { DatabaseModule } from '../database/database.module'
+import { AIProviderModule } from '../repository/ai-provider/ai-provider.module'
+import { AIProviderRepository } from '../repository/ai-provider/ai-provider.repository'
 import { IntegrationModule } from '../repository/integration/integration.module'
 import {
   ConnectionRepository,
   IntegrationRepository
 } from '../repository/integration/integration.repository'
 
-@Module({ imports: [DatabaseModule.register({ runMigrations: false }), IntegrationModule] })
+@Module({
+  imports: [DatabaseModule.register({ runMigrations: false }), IntegrationModule, AIProviderModule]
+})
 class ReencryptionModule {}
 
 async function main() {
@@ -36,7 +40,8 @@ async function main() {
   try {
     const result = await reencryptIntegrationSecrets({
       connections: context.get(ConnectionRepository),
-      integrations: context.get(IntegrationRepository)
+      integrations: context.get(IntegrationRepository),
+      aiProviders: context.get(AIProviderRepository)
     })
     process.stdout.write(
       `Re-encrypted ${result.reencrypted}, skipped ${result.skipped} that changed meanwhile, ` +

@@ -4,7 +4,7 @@ Based on the [local development guide](https://docs.heyform.net/open-source/loca
 
 ## Requirements
 
-- Node.js 22
+- Node.js 22.12 or later
 - pnpm 12
 - Docker and Docker Compose
 

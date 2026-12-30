@@ -17,6 +17,16 @@ if (fs.existsSync(SERVER_ROOT_PATH)) {
   loadEnv(NODE_ENV, SERVER_ROOT_PATH)
 }
 
+// The AI SDK reads these as it loads and refuses empty values, like the `OPENAI_BASE_URL=` that
+// older env files have. Treat an empty value as unset before reading the legacy settings.
+for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) {
+  if (!process.env[name]?.trim()) delete process.env[name]
+}
+
+export const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim()
+export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL?.trim()
+export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL?.trim() || 'gpt-6-luna'
+
 // App serve
 export const APP_LISTEN_PORT: number = +process.env.APP_LISTEN_PORT || 9157
 export const APP_LISTEN_HOSTNAME: string = process.env.APP_LISTEN_HOSTNAME || '0.0.0.0'
@@ -199,11 +209,6 @@ export const ACCOUNT_DELETION_SCHEDULE_INTERVAL: string =
 
 // Unsplash
 export const UNSPLASH_CLIENT_ID: string = process.env.UNSPLASH_CLIENT_ID
-
-// OpenAI
-export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL
-export const OPENAI_API_KEY = process.env.OPENAI_API_KEY
-export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL || 'gpt-3.5-turbo-0125'
 
 // S3
 export const S3_ENDPOINT = process.env.S3_ENDPOINT

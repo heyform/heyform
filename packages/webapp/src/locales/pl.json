@@ -571,7 +571,20 @@
       "title": "Wygląd",
       "system": "Preferencje systemowe",
       "light": "Jasny",
-      "dark": "Ciemny"
+      "dark": "Ciemny",
+      "description": "Dostosuj wygląd HeyForm na tym urządzeniu.",
+      "systemShort": "System",
+      "colorMode": "Tryb kolorów",
+      "colorModeDescription": "Użyj ustawień systemu lub wybierz tryb jasny albo ciemny",
+      "theme": "Motyw",
+      "themes": {
+        "plain": "Prosty",
+        "mist": "Mgła",
+        "meadow": "Łąka",
+        "peach": "Brzoskwinia",
+        "lavender": "Lawenda"
+      },
+      "languageDescription": "Wybierz język używany w HeyForm"
     },
     "sidebar": {
       "workspaces": "Miejsca pracy",
@@ -588,7 +601,11 @@
       "help": "Centrum pomocy",
       "template": "Szablon",
       "whatsNew": "Co nowego?",
-      "sendFeedback": "Wyślij opinię"
+      "sendFeedback": "Wyślij opinię",
+      "logoutConfirm": {
+        "headline": "Wylogować się?",
+        "description": "Aby ponownie uzyskać dostęp do obszarów roboczych, musisz się zalogować."
+      }
     },
     "creation": {
       "title": "Utwórz przestrzeń roboczą",
@@ -631,6 +648,132 @@
       "selectProject": "Utwórz formularz w projekcie",
       "placeholder": "Szukaj formularzy i dokumentów pomocy",
       "emptyState": "Nie znaleziono wyników."
+    }
+  },
+  "aiErrors": {
+    "unknownProvider": "Nieznany dostawca AI",
+    "unreadableKey": "Nie można odczytać zapisanego klucza dostawcy AI. Wprowadź go ponownie.",
+    "invalidBaseUrl": "Podaj prawidłowy bazowy adres URL",
+    "chooseModel": "Najpierw wybierz model AI w ustawieniach obszaru roboczego",
+    "modelUnavailable": "Ten model nie jest już dostępny. Wybierz inny.",
+    "noUsableModels": "Ten klucz nie zapewnia dostępu do żadnego modelu obsługiwanego przez HeyForm",
+    "connectProvider": "Najpierw połącz tego dostawcę AI",
+    "noModelList": "Pod tym adresem nie ma listy modeli",
+    "providerUnavailable": "Nie można teraz połączyć się z tym dostawcą",
+    "chatNotFound": "Nie znaleziono czatu",
+    "noReply": "Brak odpowiedzi do ponownego wygenerowania",
+    "replyChanged": "Ta odpowiedź wprowadziła zmiany, więc nie można jej wygenerować ponownie",
+    "invalidApprovals": "Nieprawidłowe zatwierdzenia",
+    "noPendingChange": "Żadna zmiana nie czeka na zatwierdzenie",
+    "chatFull": "Ten czat jest pełny. Rozpocznij nowy.",
+    "projectNotFound": "Nie znaleziono projektu",
+    "providerStatus": "Dostawca zwrócił kod stanu {{status}}",
+    "messageLength": "Wiadomości muszą mieć od 1 do {{max}} znaków",
+    "modelFailed": "Model nie zadziałał: {{reason}}",
+    "modelError": "Model {{model}} zwrócił błąd: {{reason}}",
+    "retryModel": "Model {{model}} zwrócił błąd. Spróbuj ponownie lub wybierz inny model.",
+    "settingsForbidden": "Nie masz uprawnień do zmiany ustawień obszaru roboczego",
+    "toolsUnsupported": "Ten model nie obsługuje wywołań narzędzi",
+    "outcomeUnknown": "Wynik jest nieznany. Nie powtarzaj tej zmiany.",
+    "replyLimit": "Ta odpowiedź osiągnęła limit. Wyślij nową wiadomość, aby kontynuować.",
+    "alreadyAttempted": "Podjęto już próbę wprowadzenia tej zmiany",
+    "additionLimit": "Osiągnięto limit 10 nowych elementów na odpowiedź. Nie dodawaj kolejnych elementów.",
+    "questionNotFound": "Nie znaleziono pytania",
+    "reenterKey": "Wpisz ponownie klucz API dla nowego adresu"
+  },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Nowy czat",
+    "chats": "Czaty",
+    "search": "Szukaj czatów",
+    "noChats": "Tutaj pojawią się Twoje czaty. Tylko Ty je widzisz.",
+    "menuTip": "Opcje czatu",
+    "today": "Dzisiaj",
+    "yesterday": "Wczoraj",
+    "previous7Days": "Ostatnie 7 dni",
+    "older": "Starsze",
+    "headline": "Czego chcesz się dowiedzieć?",
+    "placeholder": "Napisz do agenta…",
+    "stop": "Zatrzymaj",
+    "notice": "Twoje wiadomości i dane sprawdzane przez agenta są wysyłane do dostawcy wybranego modelu. Agent może się mylić.",
+    "model": "Model",
+    "manageModels": "Zarządzaj modelami",
+    "thinkingLevel": "Myślenie",
+    "efforts": {
+      "auto": "Automatyczne",
+      "low": "Niskie",
+      "medium": "Średnie",
+      "high": "Wysokie",
+      "xhigh": "Bardzo wysokie",
+      "max": "Maksymalne"
+    },
+    "noModel": {
+      "headline": "Agent potrzebuje modelu AI",
+      "owner": "Połącz dostawcę AI własnym kluczem i wybierz model w ustawieniach miejsca pracy.",
+      "member": "Poproś właściciela tego miejsca pracy o wybranie modelu w ustawieniach."
+    },
+    "working": "Pracuje…",
+    "workedFor": "Czas pracy: {{duration}}",
+    "thinking": "Myśli…",
+    "thoughtFor": "Czas myślenia: {{duration}}",
+    "steps": "Kroki",
+    "approval": "Zmiany do zatwierdzenia",
+    "approve": "Zatwierdź",
+    "approveAll": "Zatwierdź wszystko",
+    "decline": "Odrzuć",
+    "declined": "Odrzucono",
+    "changes": {
+      "added": "Dodano",
+      "edited": "Zmieniono",
+      "removed": "Usunięto"
+    },
+    "suggestions": {
+      "submissions": "Które formularze otrzymały w tym miesiącu najwięcej zgłoszeń?",
+      "feedback": "Podsumuj, co ludzie napisali w ostatnich zgłoszeniach",
+      "completion": "Których formularzy ludzie często nie kończą?"
+    },
+    "rename": {
+      "headline": "Zmień nazwę czatu",
+      "label": "Nazwa czatu",
+      "required": "Nazwa czatu jest wymagana"
+    },
+    "delete": {
+      "headline": "Usuń czat",
+      "description": "„{{title}}” zostanie trwale usunięty."
+    },
+    "tools": {
+      "get_current_user": "Sprawdź swoje konto",
+      "get_user": "Sprawdź członka",
+      "get_workspace": "Sprawdź przestrzeń roboczą",
+      "rename_workspace": "Zmień nazwę przestrzeni roboczej",
+      "list_projects": "Wyświetl projekty",
+      "create_project": "Utwórz projekt",
+      "rename_project": "Zmień nazwę projektu",
+      "list_members": "Wyświetl członków",
+      "invite_members": "Zaproś osoby",
+      "remove_member": "Usuń członka",
+      "list_forms": "Wyświetl formularze",
+      "get_form": "Odczytaj formularz",
+      "create_form": "Utwórz formularz",
+      "rename_form": "Zmień nazwę formularza",
+      "duplicate_form": "Zduplikuj formularz",
+      "move_form": "Przenieś formularz",
+      "update_form_drafts": "Edytuj pytania",
+      "publish_form": "Opublikuj formularz",
+      "unpublish_form": "Cofnij publikację formularza",
+      "set_form_availability": "Otwórz lub zamknij formularz",
+      "update_form_settings": "Zmień ustawienia formularza",
+      "update_form_theme": "Zmień motyw formularza",
+      "update_form_hidden_fields": "Zmień ukryte pola",
+      "update_form_variables": "Zmień zmienne",
+      "trash_form": "Przenieś formularz do kosza",
+      "restore_form": "Przywróć formularz",
+      "get_form_analytics": "Odczytaj analizę formularza",
+      "get_form_report": "Odczytaj raport formularza",
+      "list_submissions": "Przejrzyj zgłoszenia",
+      "get_submission": "Odczytaj zgłoszenie",
+      "update_submission_category": "Przenieś zgłoszenie",
+      "update_submission_answer": "Edytuj odpowiedź"
     }
   },
   "members": {
@@ -706,6 +849,65 @@
         "input": "Twoja odpowiedź tutaj",
         "next": "Dalej"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "Dopóki nie wybierzesz tutaj modelu do tłumaczeń, funkcja Tłumaczenia korzysta z klucza OpenAI serwera (OPENAI_API_KEY). Połącz dostawcę i wybierz model, aby korzystać z ustawień obszaru roboczego.",
+      "server": "Serwer",
+      "keepKey": "Pozostaw puste, aby zachować obecny klucz",
+      "removeKey": "Usuń klucz",
+      "title": "Agent AI",
+      "description": "Połącz dostawcę AI własnym kluczem, a następnie wybierz model dla funkcji AI w tym miejscu pracy. Dostawca otrzymuje treści, na których działają te funkcje.",
+      "defaultModels": "Domyślne modele",
+      "defaultModelsDescription": "Wybierz model dla każdej funkcji AI. Funkcja bez modelu pozostaje wyłączona.",
+      "chooseModels": "Wybierz modele",
+      "done": "Gotowe",
+      "default": "Domyślny",
+      "features": {
+        "agent": {
+          "title": "Agent",
+          "description": "Odpowiada na pytania o formularze i wyniki oraz wprowadza zmiany"
+        },
+        "translations": {
+          "title": "Tłumaczenia",
+          "description": "Tłumaczy formularze na inne języki"
+        }
+      },
+      "noProvider": "Najpierw połącz dostawcę, aby włączyć funkcje AI.",
+      "providers": "Dostawcy",
+      "addProvider": "Dodaj dostawcę",
+      "provider": "Dostawca",
+      "noProviders": "Brak dostawców",
+      "noModels": "Ten dostawca nie zgłosił żadnych modeli.",
+      "favorites": "Ulubione",
+      "noFavorites": "Brak ulubionych. Kliknij gwiazdkę przy modelu, aby go tu dodać.",
+      "favorite": "Dodaj {{model}} do ulubionych",
+      "unfavorite": "Usuń {{model}} z ulubionych",
+      "show": "Pokaż modele",
+      "edit": "Edytuj",
+      "disableAll": "Wyłącz wszystkie",
+      "enableAll": "Włącz wszystkie",
+      "refresh": "Odśwież",
+      "moveUp": "Przenieś {{model}} w górę",
+      "moveDown": "Przenieś {{model}} w dół",
+      "choose": "Wybierz model",
+      "search": "Szukaj modeli",
+      "noResults": "Nie znaleziono modeli",
+      "trying": "Sprawdzanie modelu…",
+      "connect": "Połącz",
+      "remove": "Usuń",
+      "options": "Opcje: {{provider}}",
+      "removeHeadline": "Usunąć {{provider}}?",
+      "removeDescription": "HeyForm usunie klucz. Funkcje korzystające z modeli tego dostawcy pozostaną wyłączone, dopóki nie wybierzesz innego modelu.",
+      "custom": "Inny (zgodny z OpenAI)",
+      "connectHeadline": "Połącz {{provider}}",
+      "keyNotice": "Klucz jest przechowywany w postaci zaszyfrowanej i nie zostanie ponownie wyświetlony.",
+      "apiKey": "Klucz API",
+      "apiKeyRequired": "Wpisz klucz API",
+      "apiKeyOptional": "Pozostaw puste, jeśli serwer nie wymaga klucza.",
+      "getKey": "Uzyskaj klucz od {{provider}}",
+      "baseUrl": "Bazowy adres URL",
+      "baseUrlDescription": "Adres API działającego tak jak API OpenAI, na przykład https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Wpisz bazowy adres URL"
     },
     "connectedAccounts": {
       "title": "Połączone konta",
@@ -868,19 +1070,7 @@
         "headline": "Wybierz szablon",
         "subHeadline": "Wybierz spośród ręcznie wykonanych szablonów, aby rozpocząć natychmiast"
       },
-      "ai": {
-        "headline": "Twórz za pomocą AI",
-        "subHeadline": "Generuj niestandardowe pytania za pomocą AI w kilka sekund"
-      },
       "defaultName": "Bez tytułu"
-    },
-    "chat": {
-      "title": "HeyForm Asystent AI",
-      "welcome": "Witamy w HeyForm Asystent AI! To innowacyjna funkcja zasilana najnowocześniejszą technologią AI, zaprojektowana, aby pomóc Ci tworzyć pytania i logikę formularzy.",
-      "compose": "Zapytaj mnie o cokolwiek...",
-      "fieldsUpdated": "Pytania w Twoim formularzu zostały zaktualizowane.",
-      "logicUpdated": "Logika Twojego formularza została zaktualizowana.",
-      "themeUpdated": "Motyw Twojego formularza został zaktualizowany."
     },
     "rename": {
       "headline": "Zmień nazwę tego formularza",
@@ -1368,7 +1558,7 @@
         },
         "translations": {
           "headline": "Tłumaczenia",
-          "subHeadline": "Automatycznie tłumacz pytania formularza na wybrane języki za pomocą <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Automatycznie tłumacz pytania formularza na wybrane języki za pomocą modelu AI wybranego dla tego obszaru roboczego.",
           "placeholder": "Wybierz języki"
         },
         "languageSwitcher": {
@@ -1792,24 +1982,6 @@
         "Inne"
       ],
       "use": "Użyj tego szablonu"
-    },
-    "ai": {
-      "topic": {
-        "label": "Co chcesz stworzyć?",
-        "description": "Podaj jak najwięcej szczegółów dotyczących formularza, który chcesz utworzyć.",
-        "ideasForYou": "Pomysły dla Ciebie",
-        "examples": [
-          "Stwórz formularz aplikacyjny do pracy, aby zbierać dane kandydatów i CV.",
-          "Ankieta satysfakcji klienta w celu oceny jakości produktu i obsługi klienta.",
-          "Daj mi formularz rejestracji na wydarzenie, aby zebrać informacje o uczestnikach."
-        ],
-        "required": "To pole nie może być puste"
-      },
-      "reference": {
-        "label": "Referencja (opcjonalnie)",
-        "description": "Po podaniu Referencji, AI wygeneruje pytania i opcje ściśle w zakresie określonym przez Referencję."
-      },
-      "submit": "Generuj pytania"
     },
     "customReport": {
       "title": "Raport niestandardowy",

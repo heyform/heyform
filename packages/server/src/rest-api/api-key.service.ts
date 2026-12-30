@@ -9,6 +9,7 @@ import { createHash } from 'crypto'
 
 import { API_KEY_SCOPES, ApiKey, ApiKeyScope } from '../model/api-key.model'
 import { ApiKeyStore } from '../service/api-key-store.service'
+import type { ApiPrincipal } from './rest-api-key.guard'
 import { nanoid } from '@heyform-inc/utils'
 import { isTeamOwner } from '@model'
 import { ProjectService, TeamService } from '@service'
@@ -246,6 +247,18 @@ export class ApiKeyService {
 
   findActive(token: string) {
     return this.keys.findActiveByHash(hashApiKey(token))
+  }
+
+  // What a signed-in person can reach in one workspace, for tools that act on their behalf.
+  async sessionPrincipal(userId: string, workspaceId: string): Promise<ApiPrincipal> {
+    const workspace = (await this.workspaceAccess(userId)).find(({ id }) => id === workspaceId)
+    if (!workspace) throw new ForbiddenException('Workspace access denied')
+    return {
+      apiKeyId: `session:${userId}`,
+      userId,
+      scopes: [...API_KEY_SCOPES],
+      workspaces: new Map([[workspace.id, workspace]])
+    }
   }
 
   async allowedWorkspaces(key: StoredApiKey): Promise<Map<string, WorkspaceApiAccess>> {

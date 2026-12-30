@@ -33,7 +33,8 @@ async function testTranslationJobsUseUserAndTeamBudgetsAndCanRetryAfterFailure()
       throttler: async (key: string, limit: number, ttl: string, amount: number) => {
         throttles.push({ key, limit, ttl, amount })
       }
-    } as any
+    } as any,
+    null
   )
 
   await service.addTranslateQueue('form_1', 'team_1', 'user_1', ['fr', 'ja', 'fr'])

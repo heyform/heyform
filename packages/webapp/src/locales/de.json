@@ -571,7 +571,20 @@
       "title": "Erscheinungsbild",
       "system": "Systemeinstellung",
       "light": "Hell",
-      "dark": "Dunkel"
+      "dark": "Dunkel",
+      "description": "Passen Sie das Erscheinungsbild von HeyForm auf diesem Gerät an.",
+      "systemShort": "System",
+      "colorMode": "Farbmodus",
+      "colorModeDescription": "Dem System folgen oder hellen bzw. dunklen Modus wählen",
+      "theme": "Design",
+      "themes": {
+        "plain": "Schlicht",
+        "mist": "Nebel",
+        "meadow": "Wiese",
+        "peach": "Pfirsich",
+        "lavender": "Lavendel"
+      },
+      "languageDescription": "Sprache für die gesamte HeyForm-Oberfläche wählen"
     },
     "sidebar": {
       "workspaces": "Arbeitsbereiche",
@@ -588,7 +601,11 @@
       "help": "Hilfezentrum",
       "template": "Vorlage",
       "whatsNew": "Neuigkeiten",
-      "sendFeedback": "Feedback senden"
+      "sendFeedback": "Feedback senden",
+      "logoutConfirm": {
+        "headline": "Abmelden?",
+        "description": "Sie müssen sich erneut anmelden, um auf Ihre Arbeitsbereiche zuzugreifen."
+      }
     },
     "creation": {
       "title": "Arbeitsbereich erstellen",
@@ -631,6 +648,132 @@
       "selectProject": "Erstellen Sie ein Formular im Projekt",
       "placeholder": "Nach Formularen und Hilfedokumenten suchen",
       "emptyState": "Keine Ergebnisse gefunden."
+    }
+  },
+  "aiErrors": {
+    "unknownProvider": "Unbekannter KI-Anbieter",
+    "unreadableKey": "Der gespeicherte Schlüssel des KI-Anbieters ist nicht lesbar. Geben Sie ihn erneut ein.",
+    "invalidBaseUrl": "Geben Sie eine gültige Basis-URL ein",
+    "chooseModel": "Wählen Sie zuerst ein KI-Modell in den Einstellungen des Arbeitsbereichs aus",
+    "modelUnavailable": "Dieses Modell ist nicht mehr verfügbar. Wählen Sie ein anderes aus.",
+    "noUsableModels": "Mit diesem Schlüssel sind keine für HeyForm geeigneten Modelle verfügbar",
+    "connectProvider": "Verbinden Sie zuerst diesen KI-Anbieter",
+    "noModelList": "Unter dieser Adresse ist keine Modellliste verfügbar",
+    "providerUnavailable": "Dieser Anbieter ist derzeit nicht erreichbar",
+    "chatNotFound": "Chat nicht gefunden",
+    "noReply": "Es gibt keine Antwort zum erneuten Generieren",
+    "replyChanged": "Diese Antwort hat Änderungen vorgenommen und kann daher nicht erneut generiert werden",
+    "invalidApprovals": "Ungültige Genehmigungen",
+    "noPendingChange": "Keine Änderung wartet auf Genehmigung",
+    "chatFull": "Dieser Chat ist voll. Starten Sie einen neuen Chat.",
+    "projectNotFound": "Projekt nicht gefunden",
+    "providerStatus": "Der Anbieter hat den Statuscode {{status}} zurückgegeben",
+    "messageLength": "Nachrichten müssen zwischen 1 und {{max}} Zeichen lang sein",
+    "modelFailed": "Modelltest fehlgeschlagen: {{reason}}",
+    "modelError": "{{model}} hat einen Fehler zurückgegeben: {{reason}}",
+    "retryModel": "{{model}} hat einen Fehler zurückgegeben. Versuchen Sie es erneut oder wählen Sie ein anderes Modell.",
+    "settingsForbidden": "Sie haben keine Berechtigung, die Einstellungen des Arbeitsbereichs zu ändern",
+    "toolsUnsupported": "Dieses Modell unterstützt keine Werkzeugaufrufe",
+    "outcomeUnknown": "Ergebnis unbekannt. Diese Änderung nicht wiederholen.",
+    "replyLimit": "Diese Antwort hat ihr Limit erreicht. Senden Sie eine neue Nachricht, um fortzufahren.",
+    "alreadyAttempted": "Diese Änderung wurde bereits versucht",
+    "additionLimit": "Das Limit von 10 neuen Einträgen pro Antwort ist erreicht. Es können keine weiteren hinzugefügt werden.",
+    "questionNotFound": "Frage nicht gefunden",
+    "reenterKey": "Für die neue Adresse muss der API-Schlüssel erneut eingegeben werden"
+  },
+  "agent": {
+    "title": "Agent",
+    "newChat": "Neuer Chat",
+    "chats": "Chats",
+    "search": "Chats suchen",
+    "noChats": "Hier erscheinen Ihre Chats. Nur Sie können sie sehen.",
+    "menuTip": "Chat-Optionen",
+    "today": "Heute",
+    "yesterday": "Gestern",
+    "previous7Days": "Letzte 7 Tage",
+    "older": "Älter",
+    "headline": "Was möchten Sie wissen?",
+    "placeholder": "Nachricht an den Agenten…",
+    "stop": "Stoppen",
+    "notice": "Ihre Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das Sie auswählen. Der Agent kann Fehler machen.",
+    "model": "Modell",
+    "manageModels": "Modelle verwalten",
+    "thinkingLevel": "Nachdenken",
+    "efforts": {
+      "auto": "Automatisch",
+      "low": "Niedrig",
+      "medium": "Mittel",
+      "high": "Hoch",
+      "xhigh": "Sehr hoch",
+      "max": "Maximal"
+    },
+    "noModel": {
+      "headline": "Der Agent benötigt ein KI-Modell",
+      "owner": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie in den Einstellungen des Arbeitsbereichs ein Modell.",
+      "member": "Bitten Sie den Eigentümer dieses Arbeitsbereichs, in den Einstellungen eines auszuwählen."
+    },
+    "working": "Arbeitet…",
+    "workedFor": "Hat {{duration}} gearbeitet",
+    "thinking": "Denkt nach…",
+    "thoughtFor": "Hat {{duration}} nachgedacht",
+    "steps": "Schritte",
+    "approval": "Zu genehmigende Änderungen",
+    "approve": "Genehmigen",
+    "approveAll": "Alle genehmigen",
+    "decline": "Ablehnen",
+    "declined": "Abgelehnt",
+    "changes": {
+      "added": "Hinzugefügt",
+      "edited": "Geändert",
+      "removed": "Entfernt"
+    },
+    "suggestions": {
+      "submissions": "Welche Formulare haben diesen Monat die meisten Einsendungen erhalten?",
+      "feedback": "Fasse zusammen, was in den neuesten Einsendungen geschrieben wurde",
+      "completion": "Welche Formulare werden oft nicht abgeschlossen?"
+    },
+    "rename": {
+      "headline": "Chat umbenennen",
+      "label": "Name des Chats",
+      "required": "Der Name des Chats ist erforderlich"
+    },
+    "delete": {
+      "headline": "Chat löschen",
+      "description": "„{{title}}“ wird endgültig gelöscht."
+    },
+    "tools": {
+      "get_current_user": "Konto abrufen",
+      "get_user": "Mitglied abrufen",
+      "get_workspace": "Arbeitsbereich abrufen",
+      "rename_workspace": "Arbeitsbereich umbenennen",
+      "list_projects": "Projekte auflisten",
+      "create_project": "Projekt erstellen",
+      "rename_project": "Projekt umbenennen",
+      "list_members": "Mitglieder auflisten",
+      "invite_members": "Personen einladen",
+      "remove_member": "Mitglied entfernen",
+      "list_forms": "Formulare auflisten",
+      "get_form": "Formular lesen",
+      "create_form": "Formular erstellen",
+      "rename_form": "Formular umbenennen",
+      "duplicate_form": "Formular duplizieren",
+      "move_form": "Formular verschieben",
+      "update_form_drafts": "Fragen bearbeiten",
+      "publish_form": "Formular veröffentlichen",
+      "unpublish_form": "Veröffentlichung eines Formulars aufheben",
+      "set_form_availability": "Formular öffnen oder schließen",
+      "update_form_settings": "Formulareinstellungen ändern",
+      "update_form_theme": "Formulardesign ändern",
+      "update_form_hidden_fields": "Versteckte Felder ändern",
+      "update_form_variables": "Variablen ändern",
+      "trash_form": "Formular in den Papierkorb verschieben",
+      "restore_form": "Formular wiederherstellen",
+      "get_form_analytics": "Formularanalyse lesen",
+      "get_form_report": "Formularbericht lesen",
+      "list_submissions": "Einsendungen durchsuchen",
+      "get_submission": "Einsendung lesen",
+      "update_submission_category": "Einsendung verschieben",
+      "update_submission_answer": "Antwort bearbeiten"
     }
   },
   "members": {
@@ -704,6 +847,65 @@
         "input": "Ihre Antwort kommt hier hin",
         "next": "Weiter"
       }
+    },
+    "aiModels": {
+      "legacyNotice": "Bis Sie hier ein Modell für Übersetzungen auswählen, verwenden diese den OpenAI-Schlüssel des Servers (OPENAI_API_KEY). Verbinden Sie einen Anbieter und wählen Sie ein Modell aus, um die Einstellungen des Arbeitsbereichs zu verwenden.",
+      "server": "Server",
+      "keepKey": "Leer lassen, um den aktuellen Schlüssel zu behalten",
+      "removeKey": "Schlüssel entfernen",
+      "title": "KI-Agent",
+      "description": "Verbinden Sie einen KI-Anbieter mit Ihrem eigenen Schlüssel und wählen Sie dann das Modell für die KI-Funktionen in diesem Arbeitsbereich. Der Anbieter erhält die Inhalte, mit denen diese Funktionen arbeiten.",
+      "defaultModels": "Standardmodelle",
+      "defaultModelsDescription": "Für jede KI-Funktion wird hier das Modell festgelegt. Eine Funktion ohne Modell bleibt deaktiviert.",
+      "chooseModels": "Modelle auswählen",
+      "done": "Fertig",
+      "default": "Standard",
+      "features": {
+        "agent": {
+          "title": "Agent",
+          "description": "Beantwortet Fragen zu Formularen und Ergebnissen und nimmt Änderungen vor"
+        },
+        "translations": {
+          "title": "Übersetzungen",
+          "description": "Übersetzt Formulare in andere Sprachen"
+        }
+      },
+      "noProvider": "Verbinden Sie zuerst einen Anbieter, um die KI-Funktionen zu aktivieren.",
+      "providers": "Anbieter",
+      "addProvider": "Anbieter hinzufügen",
+      "provider": "Anbieter",
+      "noProviders": "Noch keine Anbieter",
+      "noModels": "Dieser Anbieter hat keine Modelle gemeldet.",
+      "favorites": "Favoriten",
+      "noFavorites": "Noch keine Favoriten. Ein Stern neben einem Modell fügt es hier hinzu.",
+      "favorite": "{{model}} zu Favoriten hinzufügen",
+      "unfavorite": "{{model}} aus Favoriten entfernen",
+      "show": "Modelle anzeigen",
+      "edit": "Bearbeiten",
+      "disableAll": "Alle deaktivieren",
+      "enableAll": "Alle aktivieren",
+      "refresh": "Aktualisieren",
+      "moveUp": "{{model}} nach oben",
+      "moveDown": "{{model}} nach unten",
+      "choose": "Modell wählen",
+      "search": "Modelle suchen",
+      "noResults": "Keine Modelle gefunden",
+      "trying": "Modell wird getestet…",
+      "connect": "Verbinden",
+      "remove": "Entfernen",
+      "options": "Optionen für {{provider}}",
+      "removeHeadline": "{{provider}} entfernen?",
+      "removeDescription": "HeyForm löscht den Schlüssel. Funktionen, die ein Modell dieses Anbieters verwenden, bleiben deaktiviert, bis ein anderes Modell ausgewählt wird.",
+      "custom": "Andere (OpenAI-kompatibel)",
+      "connectHeadline": "{{provider}} verbinden",
+      "keyNotice": "Der Schlüssel wird verschlüsselt gespeichert und nie wieder angezeigt.",
+      "apiKey": "API-Schlüssel",
+      "apiKeyRequired": "Geben Sie einen API-Schlüssel ein",
+      "apiKeyOptional": "Lassen Sie das Feld leer, wenn der Server keinen Schlüssel benötigt.",
+      "getKey": "Schlüssel bei {{provider}} erstellen",
+      "baseUrl": "Basis-URL",
+      "baseUrlDescription": "Die Adresse einer API, die wie die von OpenAI funktioniert, zum Beispiel https://api.groq.com/openai/v1",
+      "baseUrlRequired": "Geben Sie die Basis-URL ein"
     },
     "connectedAccounts": {
       "title": "Verbundene Konten",
@@ -862,19 +1064,7 @@
         "headline": "Wählen Sie eine Vorlage aus",
         "subHeadline": "Wählen Sie aus handgefertigten Vorlagen, um sofort loszulegen"
       },
-      "ai": {
-        "headline": "Mit KI erstellen",
-        "subHeadline": "Generieren Sie benutzerdefinierte Fragen mit KI in Sekunden"
-      },
       "defaultName": "Unbenannt"
-    },
-    "chat": {
-      "title": "HeyForm KI-Assistent",
-      "welcome": "Willkommen beim HeyForm KI-Assistenten! Dies ist eine innovative Funktion, die von modernster KI-Technologie unterstützt wird und Ihnen hilft, Formularfragen und -logiken zu erstellen.",
-      "compose": "Fragen Sie mich alles...",
-      "fieldsUpdated": "Die Fragen Ihres Formulars wurden aktualisiert.",
-      "logicUpdated": "Die Logik Ihres Formulars wurde aktualisiert.",
-      "themeUpdated": "Das Thema Ihres Formulars wurde aktualisiert."
     },
     "rename": {
       "headline": "Dieses Formular umbenennen",
@@ -1356,7 +1546,7 @@
         },
         "translations": {
           "headline": "Übersetzungen",
-          "subHeadline": "Übersetzen Sie automatisch die Fragen des Formulars in Ihre gewählten Sprachen mit <a>OpenAI ChatGPT</a>.",
+          "subHeadline": "Die Formularfragen werden mit dem für diesen Arbeitsbereich ausgewählten KI-Modell automatisch in die gewünschten Sprachen übersetzt.",
           "placeholder": "Sprachen auswählen"
         },
         "languageSwitcher": {
@@ -1772,24 +1962,6 @@
         "Sonstiges"
       ],
       "use": "Diese Vorlage verwenden"
-    },
-    "ai": {
-      "topic": {
-        "label": "Was möchten Sie erstellen?",
-        "description": "Bitte geben Sie so viele Details wie möglich zu dem Formular an, das Sie erstellen möchten.",
-        "ideasForYou": "Ideen für Sie",
-        "examples": [
-          "Erstellen Sie ein Bewerbungsformular, um Kandidatendetails und Lebensläufe zu sammeln.",
-          "Kundenzufriedenheitsumfrage zur Bewertung der Produktqualität und des Kundenservice.",
-          "Geben Sie mir ein Anmeldeformular für Veranstaltungen, um Teilnehmerinformationen zu sammeln."
-        ],
-        "required": "Dieses Feld darf nicht leer sein"
-      },
-      "reference": {
-        "label": "Referenz (optional)",
-        "description": "Nach Angabe der Referenz wird die KI Fragen und Optionen ausschließlich im durch die Referenz festgelegten Rahmen generieren."
-      },
-      "submit": "Fragen generieren"
     },
     "customReport": {
       "chart": "Diagramm",

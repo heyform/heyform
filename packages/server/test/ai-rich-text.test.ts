@@ -1,6 +1,5 @@
 import assert from 'assert'
 
-import { normalizeAIFields } from '../src/utils/ai-fields'
 import { normalizeAIRichText } from '../src/utils/ai-rich-text'
 import { sanitizeFormDrafts } from '../src/utils/form-schema'
 import { htmlUtils } from '@heyform-inc/answer-utils'
@@ -51,9 +50,7 @@ const validCases: Array<[string, unknown, unknown[]]> = [
 ]
 
 function assertConsumersAccept(value: unknown[]) {
-  const drafts = normalizeAIFields([
-    { id: 'field-1', kind: 'short_text', title: value, description: value }
-  ])
+  const drafts = [{ id: 'field-1', kind: 'short_text', title: value, description: value }]
   assert.doesNotThrow(() => JSON.stringify(drafts))
   for (const field of [drafts[0], sanitizeFormDrafts(drafts)[0]]) {
     assert.doesNotThrow(() => htmlUtils.serialize(field.title as any[]))
@@ -96,13 +93,6 @@ const invalidCases: Array<[string, unknown]> = [
 
 for (const [name, input] of invalidCases) {
   assert.throws(() => normalizeAIRichText(input), /AI rich[- ]text/, name)
-  for (const property of ['title', 'description']) {
-    assert.throws(
-      () => normalizeAIFields([{ kind: 'short_text', [property]: input }]),
-      /AI rich[- ]text/,
-      name
-    )
-  }
 }
 
 for (const protocol of [
@@ -177,28 +167,3 @@ const original = Object.freeze([
 ])
 assert.doesNotThrow(() => htmlUtils.serialize(normalizeAIRichText(original)))
 assert.deepStrictEqual(original, [['a', ['Link'], { href: 'https://example.com' }]])
-
-const nestedGroup = normalizeAIFields([
-  {
-    id: 'group-1',
-    kind: 'group',
-    properties: {
-      fields: [
-        { id: 'legal-1', kind: 'legal_terms', properties: { html: '<p>Agree <b>now</b></p>' } }
-      ]
-    }
-  }
-])
-const child = (nestedGroup[0].properties as any).fields[0]
-assert.strictEqual(htmlUtils.serialize(child.description), '<p>Agree <b>now</b></p>')
-assert.doesNotThrow(() => sanitizeFormDrafts(nestedGroup))
-assert.throws(
-  () =>
-    normalizeAIFields([
-      {
-        kind: 'group',
-        properties: { fields: [{ kind: 'short_text', title: [['a', ['Text'], 'url']] }] }
-      }
-    ]),
-  /attributes/
-)

@@ -523,3 +523,63 @@ export const apiKeyWorkspaces = mysqlTable(
     index('api_key_workspaces_workspace_id_idx').on(t.workspaceId)
   ]
 )
+
+export const aiProviders = mysqlTable(
+  'ai_providers',
+  {
+    id: id(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    provider: varchar('provider', { length: 64 }).notNull(),
+    baseUrl: text('base_url'),
+    apiKey: text('api_key'),
+    ...timestamps()
+  },
+  t => [uniqueIndex('ai_providers_team_id_provider_uq').on(t.teamId, t.provider)]
+)
+
+export const aiModels = mysqlTable(
+  'ai_models',
+  {
+    id: id(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    feature: varchar('feature', { length: 64 }).notNull(),
+    providerId: ref('provider_id')
+      .references(() => aiProviders.id, { onDelete: 'cascade' })
+      .notNull(),
+    modelId: text('model_id').notNull(),
+    modelName: text('model_name').notNull(),
+    ...timestamps()
+  },
+  t => [
+    uniqueIndex('ai_models_team_id_feature_uq').on(t.teamId, t.feature),
+    index('ai_models_provider_id_idx').on(t.providerId)
+  ]
+)
+
+export const agentChats = mysqlTable(
+  'agent_chats',
+  {
+    id: id(),
+    userId: ref('user_id')
+      .references(() => users.id, { onDelete: 'cascade' })
+      .notNull(),
+    teamId: ref('team_id')
+      .references(() => teams.id, { onDelete: 'cascade' })
+      .notNull(),
+    title: varchar('title', { length: 255 }).notNull(),
+    // JSON as text: MySQL's json reorders keys, which breaks the prompt cache of AI providers.
+    messages: longtext('messages')
+      .notNull()
+      .$defaultFn(() => '[]'),
+    createdAt: timestamp('created_at').notNull().default(now),
+    updatedAt: timestamp('updated_at').notNull().default(now)
+  },
+  t => [
+    index('agent_chats_user_id_team_id_updated_at_idx').on(t.userId, t.teamId, t.updatedAt),
+    index('agent_chats_team_id_idx').on(t.teamId)
+  ]
+)

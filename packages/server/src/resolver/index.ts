@@ -21,6 +21,7 @@ export { TeamRecentFormsResolver } from './team/team-recent-forms.resolver'
 export { CreateBrandKitResolver } from './team/create-brand-kit.resolver'
 export { UpdateBrandKitResolver } from './team/update-brand-kit.resolver'
 export { SearchTeamResolver } from './team/search-team.resolver'
+export { AISettingsResolver } from './team/ai-settings.resolver'
 
 export { ProjectsResolver } from './project/projects.resolver'
 export { DeleteProjectCodeResolver } from './project/delete-project-code.resolver'
@@ -67,7 +68,6 @@ export { UpdateFormHiddenFieldsResolver } from './form/update-form-hidden-fields
 export { PublishFormResolver } from './form/publish-form.resolver'
 export { MoveFormResolver } from './form/move-form.resolver'
 export { FormIntegrationsResolver } from './form/form-integrations.resolver'
-export { AIResolver } from './form/ai.resolver'
 
 export { OpenFormResolver } from './endpoint/open-form.resolver'
 export { CompleteSubmissionResolver } from './endpoint/complete-submission.resolver'

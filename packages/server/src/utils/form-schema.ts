@@ -105,11 +105,16 @@ function sanitizeRichTextNode(node: unknown): any[] | string | undefined {
     return
   }
 
-  const [tag, body, attributes] = node
+  const [tag, second, third] = node
 
   if (!ALLOWED_TAGS.includes(tag)) {
     return
   }
+
+  // htmlUtils.parse omits the body array for empty tags with attributes, e.g. ['variable', { id }]
+  const hasBody = Array.isArray(second)
+  const body = hasBody ? second : undefined
+  const attributes = hasBody ? third : second && typeof second === 'object' ? second : undefined
 
   const sanitizedBody = Array.isArray(body) ? body.map(sanitizeRichTextNode).filter(Boolean) : []
   const sanitizedAttributes = sanitizeAttributes(attributes)

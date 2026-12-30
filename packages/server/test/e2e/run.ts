@@ -4,6 +4,8 @@ import { build as buildGraphqlContract } from './graphql-contract.e2e.test'
 import { report } from './helpers/graphql-report'
 import '@environments'
 
+import { build as buildAgent } from './agent.e2e.test'
+import { build as buildAISettings } from './ai-settings.e2e.test'
 import { build as buildAuthFlows } from './auth-flows.e2e.test'
 import { build as buildAuth } from './auth.e2e.test'
 import { build as buildCatalog } from './catalog.e2e.test'
@@ -69,6 +71,8 @@ async function main() {
     buildPaymentWebhook(baseUrl),
     buildRestApi(baseUrl),
     buildMcp(baseUrl),
+    buildAISettings(baseUrl),
+    buildAgent(baseUrl),
     // Rate-limit suite intentionally last — it burns per-user attempt counters.
     buildRateLimit(baseUrl)
   ]

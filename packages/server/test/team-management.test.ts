@@ -18,6 +18,7 @@ import { TransferTeamResolver } from '../src/resolver/team/transfer-team.resolve
 import { UpdateBrandKitResolver } from '../src/resolver/team/update-brand-kit.resolver'
 import { UpdateTeamResolver } from '../src/resolver/team/update-team.resolver'
 import { TeamMemberService } from '../src/service/team-member.service'
+import { TeamService } from '../src/service/team.service'
 
 import { WorkspaceStore, createWorkspaceStore } from './helpers/workspace'
 
@@ -311,6 +312,24 @@ async function testDeletingAnOwnerAccountPreservesSharedWorkspace() {
   assert.ok(!store.teamMemberIds(teamId).includes(owner.id))
   assert.strictEqual((await store.inForm(bystander, formId)).team.isOwner, true)
   await assert.rejects(store.inForm(owner, formId), /permission/)
+}
+
+async function testMembershipRemovalClearsPrivateChats() {
+  const deleted: object[] = []
+  const service = new TeamService(
+    { findByIds: async () => [{ ownerId: 'owner' }], deleteMembers: async () => true } as any,
+    {} as any,
+    { withLock: async (_key: string, _ttl: string, run: () => Promise<boolean>) => run() } as any,
+    { deleteAll: async (owner: object) => deleted.push(owner) } as any
+  )
+  await assert.rejects(service.deleteMember('team', 'owner'), /Cannot remove/)
+  await assert.rejects(service.deleteMember('team', 'member', 'other'), /not allowed/)
+  await service.deleteMember('team', 'removed', 'owner')
+  await service.deleteMember('team', 'left')
+  assert.deepStrictEqual(deleted, [
+    { teamId: 'team', userId: 'removed' },
+    { teamId: 'team', userId: 'left' }
+  ])
 }
 
 async function testRemovedMemberLosesTheWorkspaceAndItsProjects() {
@@ -940,6 +959,7 @@ async function run() {
   await testOwnersShareWorkspaceAndProjectAccess()
   await testConcurrentOwnerRevocationKeepsAnOwner()
   await testDeletingAnOwnerAccountPreservesSharedWorkspace()
+  await testMembershipRemovalClearsPrivateChats()
   await testRemovedMemberLosesTheWorkspaceAndItsProjects()
   await testOnlyTheOwnerRemovesMembersAndNeverThemself()
   await testMemberLeavesTheWorkspaceAndItsProjects()
