@@ -1954,6 +1954,7 @@
           "matrixRows": "Zeile",
           "matrixColumns": "Spalte",
           "tableColumns": "Spalte",
+          "errorMessage": "Benutzerdefinierte Fehlermeldung",
           "closedFormTitle": "Titel",
           "closedFormDescription": "Beschreibung",
           "submitButtonText": "Einreichen-Schaltfläche"

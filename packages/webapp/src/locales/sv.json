@@ -2008,6 +2008,7 @@
           "matrixRows": "Rad",
           "matrixColumns": "Kolumn",
           "tableColumns": "Kolumn",
+          "errorMessage": "Anpassat felmeddelande",
           "closedFormTitle": "Titel",
           "closedFormDescription": "Beskrivning",
           "submitButtonText": "Skicka-knapp"

@@ -2008,6 +2008,7 @@
           "matrixRows": "Row",
           "matrixColumns": "Column",
           "tableColumns": "Column",
+          "errorMessage": "Custom error message",
           "closedFormTitle": "Title",
           "closedFormDescription": "Description",
           "submitButtonText": "Submit button"

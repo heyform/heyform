@@ -2019,6 +2019,7 @@
           "matrixRows": "Fila",
           "matrixColumns": "Columna",
           "tableColumns": "Columna",
+          "errorMessage": "Mensaje de error personalizado",
           "closedFormTitle": "Título",
           "closedFormDescription": "Descripción",
           "submitButtonText": "Botón de envío"

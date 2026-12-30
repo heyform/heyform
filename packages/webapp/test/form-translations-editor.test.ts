@@ -6,6 +6,15 @@ import {
   getTranslationSections,
   setTranslationValue
 } from '../src/pages/form/Builder/Translations/utils'
+import {
+  FORM_TRANSLATION_KEYS,
+  LIST_TRANSLATION_KEYS,
+  RICH_TRANSLATION_KEYS,
+  TEXT_TRANSLATION_KEYS,
+  VALIDATION_TRANSLATION_KEYS
+} from '@heyform-inc/answer-utils'
+
+import en from '../src/locales/en.json'
 
 const fields: FormField[] = [
   {
@@ -121,4 +130,17 @@ test('a saved string is stored with the text it translates, like the server stor
   // A shown translation now reads as current
   const [, saved] = getTranslationSections(fields, undefined, entries)
   expect(saved.rows.map(r => r.status)).toEqual(['current', 'current', 'current', 'missing'])
+})
+
+// locale-coverage.test.ts holds the other languages to the English strings
+test('every text that can be translated has a label', () => {
+  const keys = [
+    ...RICH_TRANSLATION_KEYS,
+    ...TEXT_TRANSLATION_KEYS,
+    ...VALIDATION_TRANSLATION_KEYS,
+    ...LIST_TRANSLATION_KEYS,
+    ...FORM_TRANSLATION_KEYS
+  ]
+
+  expect(Object.keys(en.form.builder.translations.keys).sort()).toEqual([...keys].sort())
 })

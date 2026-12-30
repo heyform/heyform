@@ -2008,6 +2008,7 @@
           "matrixRows": "行",
           "matrixColumns": "列",
           "tableColumns": "列",
+          "errorMessage": "自定义错误提示",
           "closedFormTitle": "标题",
           "closedFormDescription": "描述",
           "submitButtonText": "提交按钮"

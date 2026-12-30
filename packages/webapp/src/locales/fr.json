@@ -1967,6 +1967,7 @@
           "matrixRows": "Ligne",
           "matrixColumns": "Colonne",
           "tableColumns": "Colonne",
+          "errorMessage": "Message d'erreur personnalisé",
           "closedFormTitle": "Titre",
           "closedFormDescription": "Description",
           "submitButtonText": "Bouton d'envoi"
