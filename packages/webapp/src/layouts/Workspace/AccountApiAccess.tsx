@@ -303,7 +303,6 @@ function ApiKeyForm({
                     >
                       {label}
                       <Checkbox
-                        className="data-[state=checked]:border-blue-600 data-[state=checked]:bg-blue-600 [&_[data-slot=icon]]:text-white"
                         aria-label={label}
                         value={selectedPermissions.includes(scope)}
                         disabled={disabled}

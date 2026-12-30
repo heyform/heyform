@@ -1475,28 +1475,21 @@ button.connect-stripe {
 .heyform-report {
   @apply text-sm;
 
-  --heyform-report-heading: rgb(9, 9, 11);
-  --heyform-report-heading-a60: rgba(9, 9, 11, 0.6);
-  --heyform-report-question: rgb(9, 9, 11);
-  --heyform-report-question-a60: rgba(9, 9, 11, 0.6);
-  --heyform-report-question-a05: rgba(9, 9, 11, 0.05);
-  --heyform-report-chart: rgb(18, 107, 243);
-  --heyform-report-chart-a15: rgba(18, 107, 243, 0.15);
-  --heyform-report-chart-a025: rgba(18, 107, 243, 0.025);
-  --heyform-report-button-text: rgb(255, 255, 255);
+  --heyform-report-heading: rgb(var(--hf-primary));
+  --heyform-report-heading-a60: rgba(var(--hf-primary), 0.6);
+  --heyform-report-question: rgb(var(--hf-primary));
+  --heyform-report-question-a60: rgba(var(--hf-primary), 0.6);
+  --heyform-report-question-a05: rgba(var(--hf-primary), 0.05);
+  --heyform-report-chart: rgb(var(--hf-brand));
+  --heyform-report-chart-a15: rgba(var(--hf-brand), 0.14);
+  --heyform-report-chart-a025: rgba(var(--hf-brand), 0.03);
+  --heyform-report-button-text: rgb(var(--hf-primary-light));
 }
 
 .dark {
   .heyform-report {
-    --heyform-report-heading: rgb(255, 255, 255);
-    --heyform-report-heading-a60: rgba(255, 255, 255, 0.6);
-    --heyform-report-question: rgb(255, 255, 255);
-    --heyform-report-question-a60: rgba(255, 255, 255, 0.6);
-    --heyform-report-question-a05: rgba(255, 255, 255, 0.05);
-    --heyform-report-chart: rgb(37, 99, 235);
-    --heyform-report-chart-a15: rgba(37, 99, 235, 0.15);
-    --heyform-report-chart-a025: rgba(37, 99, 235, 0.025);
-    --heyform-report-button-text: rgb(9, 9, 11);
+    --heyform-report-chart-a15: rgba(var(--hf-brand), 0.22);
+    --heyform-report-chart-a025: rgba(var(--hf-brand), 0.06);
   }
 }
 

@@ -275,7 +275,7 @@ body {
   .hf-sidebar-link-active::before {
     @apply absolute inset-y-2 -start-4 w-0.5 rounded-full;
     content: '';
-    background: rgba(var(--hf-primary));
+    background: rgba(var(--hf-brand));
   }
 
   .hf-sidebar-link-icon {
