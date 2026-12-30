@@ -65,6 +65,17 @@ async function run() {
     assert.ok(html.includes('name="twitter:card" content="summary_large_image"'))
     assert.doesNotMatch(html, /email=private/)
 
+    const env = require('@environments')
+    const homepage = env.APP_HOMEPAGE_URL
+    try {
+      env.APP_HOMEPAGE_URL = 'missing-scheme.example'
+      const invalidBase = await page('/form/custom')
+      assert.match(invalidBase, /property="og:title"/)
+      assert.doesNotMatch(invalidBase, /og:url|og:image/)
+    } finally {
+      env.APP_HOMEPAGE_URL = homepage
+    }
+
     const plain = await page('/form/plain')
     assert.match(plain, /property="og:title" content="Survey"/)
     assert.doesNotMatch(plain, /og:image|og:description|summary_large_image/)

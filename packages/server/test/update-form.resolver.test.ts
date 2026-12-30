@@ -51,6 +51,25 @@ function createResolver() {
 
 const TEST_USER = { id: 'user_1' }
 
+async function testClearsShareSettings() {
+  const { resolver, getUpdates } = createResolver()
+  const form = { settings: { metaTitle: 'Old title', metaDescription: 'Old text' } } as any
+  await resolver.updateForm(form, TEST_USER as any, { formId: 'form_1', metaTitle: '' })
+  assert.strictEqual(getUpdates()['settings.metaTitle'], null)
+  assert.ok(!('settings.metaDescription' in getUpdates()))
+  assert.ok(!('settings.metaOGImageUrl' in getUpdates()))
+
+  await resolver.updateForm(form, TEST_USER as any, {
+    formId: 'form_1',
+    metaTitle: ' New title ',
+    metaDescription: '  ',
+    metaOGImageUrl: null
+  })
+  assert.strictEqual(getUpdates()['settings.metaTitle'], 'New title')
+  assert.strictEqual(getUpdates()['settings.metaDescription'], null)
+  assert.strictEqual(getUpdates()['settings.metaOGImageUrl'], null)
+}
+
 async function testPersistsEmptyLanguagesArray() {
   const { resolver, getUpdates, getTranslateQueueArgs } = createResolver()
 
@@ -488,6 +507,7 @@ async function testRestApiSetsSourceLanguage() {
 }
 
 async function run() {
+  await testClearsShareSettings()
   await testRestApiSetsSourceLanguage()
   await testUpdatesSourceAndTargetLanguagesWithoutTranslating()
   await testPersistsEmptyLanguagesArray()

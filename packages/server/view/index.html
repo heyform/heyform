@@ -5,7 +5,9 @@
   <title>{{#if metadata}}{{metadata.title}}{{else}}HeyForm{{/if}}</title>
   {{#if metadata}}
   <meta property="og:type" content="website" />
+  {{#if metadata.url}}
   <meta property="og:url" content="{{metadata.url}}" />
+  {{/if}}
   <meta property="og:title" content="{{metadata.title}}" />
   <meta name="twitter:title" content="{{metadata.title}}" />
   {{#if metadata.description}}

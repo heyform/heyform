@@ -10,9 +10,9 @@ import {
 } from '@environments'
 import { FormService } from '@service'
 
-function imageUrl(image?: string) {
-  if (!image || !URL.canParse(image, APP_HOMEPAGE_URL)) return
-  const url = new URL(image, APP_HOMEPAGE_URL)
+function previewUrl(value?: string) {
+  if (!value || !URL.canParse(value, APP_HOMEPAGE_URL)) return
+  const url = new URL(value, APP_HOMEPAGE_URL)
   if (url.protocol === 'https:' || url.protocol === 'http:') return url.href
 }
 
@@ -30,8 +30,8 @@ export class FormController {
     return res.render('index', {
       metadata: metadata && {
         ...metadata,
-        image: imageUrl(metadata.image),
-        url: new URL(`/form/${encodeURIComponent(formId)}`, APP_HOMEPAGE_URL).href
+        image: previewUrl(metadata.image),
+        url: previewUrl(`/form/${encodeURIComponent(formId)}`)
       },
       heyform: {
         homepageURL: APP_HOMEPAGE_URL,
