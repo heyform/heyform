@@ -64,8 +64,10 @@ export class FormTranslationsController {
       if (signal.aborted) return
       if (!res.headersSent) throw error
       // The exception filter can't see errors after the stream opens, so log them here.
-      this.logger.error(error, (error as Error)?.stack)
-      const message = toClientException(error).message
+      const exception = toClientException(error)
+      // Not the raw error, which can carry the provider's request with form content
+      this.logger.error({ statusCode: exception.getStatus(), message: exception.message })
+      const message = exception.message
       res.end(`event: error\ndata: ${JSON.stringify({ message })}\n\n`)
     } finally {
       clearInterval(heartbeat)

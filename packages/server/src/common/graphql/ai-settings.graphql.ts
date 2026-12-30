@@ -1,4 +1,4 @@
-import { IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
+import { IsBoolean, IsIn, IsOptional, IsString, MaxLength } from 'class-validator'
 
 import { AIFeature, AI_FEATURES } from '../../service/ai-features'
 import { TeamDetailInput } from './team.graphql'
@@ -21,6 +21,11 @@ export class ConnectAIProviderInput extends AIProviderInput {
 
   @Field({ nullable: true })
   @IsOptional()
+  @IsBoolean()
+  clearApiKey?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
   @IsString()
   @MaxLength(1000)
   baseUrl?: string
@@ -36,13 +41,6 @@ export class SelectAIModelInput extends AIProviderInput {
   @IsString()
   @MaxLength(200)
   modelId: string
-}
-
-@InputType()
-export class ResetAIModelInput extends TeamDetailInput {
-  @Field(type => String)
-  @IsIn(AI_FEATURES)
-  feature: AIFeature
 }
 
 @ObjectType()
@@ -62,6 +60,9 @@ export class AIProviderType {
 
   @Field()
   connected: boolean
+
+  @Field()
+  hasApiKey: boolean
 
   @Field({ nullable: true })
   baseUrl?: string
@@ -84,7 +85,19 @@ export class AIModelChoiceType {
 }
 
 @ObjectType()
+export class AILegacyModelType {
+  @Field()
+  name: string
+
+  @Field(type => [String])
+  features: string[]
+}
+
+@ObjectType()
 export class AISettingsType {
+  @Field(type => AILegacyModelType, { nullable: true })
+  legacyModel?: AILegacyModelType
+
   @Field(type => [AIProviderType])
   providers: AIProviderType[]
 

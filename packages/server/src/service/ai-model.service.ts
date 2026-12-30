@@ -1,21 +1,28 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { type LanguageModel, generateText, tool } from 'ai'
+import { type LanguageModel, ToolChoiceViolationError, generateText, tool } from 'ai'
+import { createHash } from 'crypto'
 import { z } from 'zod'
 
 import { modelNameFromId } from './ai-model-name'
+import { TeamService } from './team.service'
+import { OPENAI_API_KEY } from '@environments'
+import { isTeamOwner } from '@model'
+import { assertProviderProtocol } from '@utils'
 
 import {
   AIModelChoice,
   AIProviderRecord,
   AIProviderRepository
 } from '../repository/ai-provider/ai-provider.repository'
-import { AIFeature, AI_FEATURES, FEATURES_WITH_TOOLS } from './ai-features'
+import { AIFeature, AI_FEATURES, FEATURES_WITH_TOOLS, LEGACY_AI_FEATURES } from './ai-features'
 import {
   AIEffort,
   AIModel,
   AIProviderAccess,
   AIProviderOptions,
-  AI_PROVIDERS
+  AI_PROVIDERS,
+  legacyOpenAIModel,
+  openAIEfforts
 } from './ai-providers'
 import { aiProviderSecrets } from './integration-secrets'
 
@@ -25,6 +32,11 @@ const MAX_ERROR_LENGTH = 300
 // Reading a list takes a second or so, and it rarely changes
 const LIST_TTL = 10 * 60_000
 const FAILED_LIST_TTL = 30_000
+const MAX_LISTS = 500
+
+function usesLegacyModel(feature: AIFeature) {
+  return !!OPENAI_API_KEY && LEGACY_AI_FEATURES.includes(feature)
+}
 
 export interface AIProviderModels {
   provider: string
@@ -70,19 +82,34 @@ function parseBaseUrl(value?: string): string {
   } catch {
     throw new BadRequestException('Enter a valid base URL')
   }
-  if (!/^https?:$/.test(url.protocol) || url.username || url.password || url.search || url.hash) {
+  assertProviderProtocol(url)
+  if (url.username || url.password || url.search || url.hash) {
     throw new BadRequestException('Enter a valid base URL')
   }
   return url.href.replace(/\/+$/, '')
 }
 
 // The models each workspace's AI features use. Its owners connect providers with their own keys and
-// choose a model for each feature. Until then, the feature is unavailable.
+// choose a model for each feature.
 @Injectable()
 export class AIModelService {
   private readonly lists = new Map<string, { expiresAt: number; list: Promise<AIProviderModels> }>()
 
-  constructor(private readonly providers: AIProviderRepository) {}
+  constructor(
+    private readonly providers: AIProviderRepository,
+    private readonly teams: TeamService
+  ) {}
+
+  // Remote checks run outside the lock. Ownership may have changed in the meantime.
+  private writeAsOwner<T>(teamId: string, userId: string, write: () => Promise<T>): Promise<T> {
+    return this.teams.withMembershipLock(teamId, async () => {
+      const team = await this.teams.findById(teamId)
+      if (!team || !isTeamOwner(team, userId)) {
+        throw new BadRequestException("You don't have permission to change the workspace settings")
+      }
+      return write()
+    })
+  }
 
   async findAll(teamId: string): Promise<AIProviderRecord[]> {
     // One that a later version added and this one doesn't know is left alone.
@@ -101,10 +128,11 @@ export class AIModelService {
     return (await this.findModels(teamId)).find(row => row.feature === feature)
   }
 
-  // The model chosen in the workspace settings, or null
+  // Only translations can fall back to the server key.
   async selectedModel(teamId: string, feature: AIFeature): Promise<LanguageModel | null> {
     const choice = await this.choice(teamId, feature)
-    const row = choice && (await this.findAll(teamId)).find(row => row.provider === choice.provider)
+    if (!choice) return usesLegacyModel(feature) ? legacyOpenAIModel() : null
+    const row = (await this.findAll(teamId)).find(row => row.provider === choice.provider)
     return row ? getProvider(row.provider).model(access(row), choice.modelId) : null
   }
 
@@ -115,34 +143,42 @@ export class AIModelService {
     picked?: { provider: string; modelId: string }
   ): Promise<AIChatModel> {
     const choice = await this.choice(teamId, feature)
-    const { provider, modelId } = picked ?? choice ?? {}
+    if (!choice) {
+      throw new BadRequestException('Choose an AI model in the workspace settings first')
+    }
+    const { provider, modelId } = picked ?? choice
     const row = (await this.findAll(teamId)).find(row => row.provider === provider)
-    if (!choice || (!picked && !row)) {
+    if (!picked && !row) {
       throw new BadRequestException('Choose an AI model in the workspace settings first')
     }
 
-    const info = row && (await this.recentList(teamId, row)).models.find(({ id }) => id === modelId)
+    const list = row && (await this.recentList(teamId, row))
+    const info = list?.models.find(({ id }) => id === modelId)
     const isChoice = provider === choice.provider && modelId === choice.modelId
-    // Only what the picker offers. The ID ends up in a request made with the workspace's key.
-    if (!row || (!info && !isChoice)) {
+    // A continued chat supplies its previous model too. Some SDKs put the ID in the URL.
+    const canResume =
+      list?.error && (isChoice || /^[\w-][\w.:@-]*(\/[\w-][\w.:@-]*)*$/.test(modelId))
+    if (!row || (!info && !canResume)) {
       throw new BadRequestException("This model isn't available anymore. Choose another one.")
     }
 
     const credentials = access(row)
     const { model, thoughts } = getProvider(row.provider)
+    const efforts = info?.efforts ?? (provider === 'openai' ? openAIEfforts(modelId) : [])
+    const showThoughts = provider === 'openai' ? efforts.length > 0 : info?.thoughts
     return {
       provider: row.provider,
-      modelId: modelId!,
-      modelName: info?.name ?? choice.modelName,
-      model: model(credentials, modelId!),
-      efforts: info?.efforts ?? [],
-      providerOptions: (info?.thoughts ?? row.provider === 'openai') ? (thoughts ?? {}) : {},
+      modelId,
+      modelName: info?.name ?? (isChoice ? choice.modelName : modelNameFromId(modelId)),
+      model: model(credentials, modelId),
+      efforts,
+      providerOptions: showThoughts ? (thoughts ?? {}) : {},
       explain: error => reason(error, credentials)
     }
   }
 
   async isConfigured(teamId: string, feature: AIFeature): Promise<boolean> {
-    return !!(await this.choice(teamId, feature))
+    return usesLegacyModel(feature) || !!(await this.choice(teamId, feature))
   }
 
   async getModel(teamId: string, feature: AIFeature): Promise<LanguageModel> {
@@ -152,44 +188,69 @@ export class AIModelService {
   }
 
   // Saves the key once the provider has accepted it
-  async connect(teamId: string, id: string, input: AIProviderAccess): Promise<void> {
+  async connect(
+    teamId: string,
+    id: string,
+    input: AIProviderAccess & { clearApiKey?: boolean },
+    userId: string
+  ): Promise<void> {
     const provider = getProvider(id)
-    const apiKey = input.apiKey?.trim() || undefined
     const baseUrl = provider.needsBaseUrl ? parseBaseUrl(input.baseUrl) : undefined
+    const newKey = input.clearApiKey ? undefined : input.apiKey?.trim()
+    const saved =
+      !newKey && !input.clearApiKey
+        ? (await this.findAll(teamId)).find(row => row.provider === id)
+        : undefined
+    // A saved key only goes to the address it was entered for
+    if (saved?.apiKey && (saved.baseUrl ?? undefined) !== baseUrl) {
+      throw new BadRequestException('Enter the API key again for the new address')
+    }
+    const apiKey = newKey || (saved && access(saved).apiKey)
     if (!apiKey && !provider.needsBaseUrl) throw new BadRequestException('Enter an API key')
 
     const { models, error } = await this.list(id, { apiKey, baseUrl })
     if (error) throw new BadRequestException(error)
     if (!models.length) throw new BadRequestException('This key has no models that HeyForm can use')
 
-    await this.providers.save(teamId, {
-      provider: id,
-      baseUrl: baseUrl ?? null,
-      apiKey: apiKey ? aiProviderSecrets.encrypt(apiKey) : null
-    })
-    // The new key may not be able to use what was chosen with the old one.
-    for (const { feature, provider, modelId } of await this.findModels(teamId)) {
-      if (provider === id && !models.some(model => model.id === modelId)) {
-        await this.providers.clearModel(teamId, feature)
+    await this.writeAsOwner(teamId, userId, async () => {
+      if (saved) await this.assertStillConnected(teamId, saved)
+      await this.providers.save(teamId, {
+        provider: id,
+        baseUrl: baseUrl ?? null,
+        apiKey: newKey ? aiProviderSecrets.encrypt(newKey) : (saved?.apiKey ?? null)
+      })
+      this.clearLists(teamId)
+      // The new key may not be able to use what was chosen with the old one.
+      for (const { feature, provider, modelId } of await this.findModels(teamId)) {
+        if (provider === id && !models.some(model => model.id === modelId)) {
+          await this.providers.clearModel(teamId, feature)
+        }
       }
+    })
+  }
+
+  private async assertStillConnected(teamId: string, row: AIProviderRecord) {
+    const current = (await this.findAll(teamId)).find(item => item.provider === row.provider)
+    if (!current || current.apiKey !== row.apiKey || current.baseUrl !== row.baseUrl) {
+      throw new BadRequestException('Connect this AI provider first')
     }
   }
 
-  async disconnect(teamId: string, provider: string): Promise<boolean> {
-    return this.providers.delete(teamId, provider)
+  async disconnect(teamId: string, provider: string, userId: string): Promise<boolean> {
+    return this.writeAsOwner(teamId, userId, async () => {
+      const deleted = await this.providers.delete(teamId, provider)
+      this.clearLists(teamId)
+      return deleted
+    })
+  }
+
+  private clearLists(teamId: string) {
+    for (const key of this.lists.keys()) if (key.startsWith(`${teamId} `)) this.lists.delete(key)
   }
 
   // What can be chosen, from every connected provider
   async listModels(teamId: string): Promise<AIProviderModels[]> {
-    return Promise.all(
-      (await this.findAll(teamId)).map(async row => {
-        try {
-          return await this.list(row.provider, access(row))
-        } catch (error: any) {
-          return { provider: row.provider, models: [], error: error.message }
-        }
-      })
-    )
+    return Promise.all((await this.findAll(teamId)).map(row => this.recentList(teamId, row, true)))
   }
 
   // The same for everyone in the workspace, so it doesn't ask the providers each time
@@ -197,14 +258,19 @@ export class AIModelService {
     return Promise.all((await this.findAll(teamId)).map(row => this.recentList(teamId, row)))
   }
 
-  private recentList(teamId: string, row: AIProviderRecord): Promise<AIProviderModels> {
-    // A new key is encrypted differently, so it gets a new list.
-    const key = [teamId, row.provider, row.apiKey, row.baseUrl].join(' ')
+  private recentList(
+    teamId: string,
+    row: AIProviderRecord,
+    refresh = false
+  ): Promise<AIProviderModels> {
+    // A key changed on another server gets a new list too.
+    const fingerprint = createHash('sha256').update(JSON.stringify(row)).digest('hex')
+    const key = `${teamId} ${row.provider} ${fingerprint}`
     const now = Date.now()
     for (const [key, { expiresAt }] of this.lists) if (expiresAt <= now) this.lists.delete(key)
 
     const recent = this.lists.get(key)
-    if (recent) return recent.list
+    if (recent && !refresh) return recent.list
 
     const entry = {
       expiresAt: now + LIST_TTL,
@@ -212,6 +278,8 @@ export class AIModelService {
         .then(() => this.list(row.provider, access(row)))
         .catch(error => ({ provider: row.provider, models: [], error: error.message }))
     }
+    this.lists.delete(key)
+    if (this.lists.size >= MAX_LISTS) this.lists.delete(this.lists.keys().next().value!)
     this.lists.set(key, entry)
     entry.list.then(({ error }) => {
       if (error) entry.expiresAt = Date.now() + FAILED_LIST_TTL
@@ -233,7 +301,8 @@ export class AIModelService {
     teamId: string,
     feature: AIFeature,
     provider: string,
-    modelId: string
+    modelId: string,
+    userId: string
   ): Promise<void> {
     const row = (await this.findAll(teamId)).find(row => row.provider === provider)
     if (!row) throw new BadRequestException('Connect this AI provider first')
@@ -241,26 +310,33 @@ export class AIModelService {
     const credentials = access(row)
     // For its name, in case the provider has one
     const list = this.list(provider, credentials)
+    const needsTools = FEATURES_WITH_TOOLS.has(feature)
+    let calledPing = false
     try {
-      await generateText({
+      const result = await generateText({
         model: getProvider(provider).model(credentials, modelId),
-        prompt: 'Reply with OK.',
-        tools: FEATURES_WITH_TOOLS.has(feature)
+        prompt: needsTools ? 'Call the ping tool.' : 'Reply with OK.',
+        tools: needsTools
           ? { ping: tool({ description: 'Tests the connection.', inputSchema: z.object({}) }) }
           : undefined,
+        toolChoice: needsTools ? { type: 'tool', toolName: 'ping' } : undefined,
         maxRetries: 0,
         abortSignal: AbortSignal.timeout(TEST_TIMEOUT)
       })
+      calledPing = result.toolCalls.some(call => call.toolName === 'ping' && !call.invalid)
     } catch (error) {
-      throw new BadRequestException(`This model didn't work: ${reason(error, credentials)}`)
+      if (!needsTools || !ToolChoiceViolationError.isInstance(error)) {
+        throw new BadRequestException(`This model didn't work: ${reason(error, credentials)}`)
+      }
+    }
+    if (needsTools && !calledPing) {
+      throw new BadRequestException("This model doesn't support tool calls")
     }
     const { models } = await list
     const modelName = models.find(({ id }) => id === modelId)?.name ?? modelNameFromId(modelId)
-    await this.providers.selectModel(teamId, { feature, provider, modelId, modelName })
-  }
-
-  // Leaves the feature without a model
-  async reset(teamId: string, feature: AIFeature): Promise<boolean> {
-    return this.providers.clearModel(teamId, feature)
+    await this.writeAsOwner(teamId, userId, async () => {
+      await this.assertStillConnected(teamId, row)
+      await this.providers.selectModel(teamId, { feature, provider, modelId, modelName })
+    })
   }
 }

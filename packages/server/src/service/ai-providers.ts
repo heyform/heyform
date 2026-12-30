@@ -1,3 +1,6 @@
+// sort-imports-ignore
+// Remove empty base URLs before the SDK creates its default providers.
+import { OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_GPT_MODEL } from '@environments'
 import { createAnthropic } from '@ai-sdk/anthropic'
 import { createGoogleGenerativeAI } from '@ai-sdk/google'
 import { createMistral } from '@ai-sdk/mistral'
@@ -60,6 +63,15 @@ const GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta'
 const MISTRAL_URL = 'https://api.mistral.ai/v1'
 const OPENROUTER_URL = 'https://openrouter.ai/api/v1'
 
+// Only the server's own key may be sent to its configured OpenAI endpoint.
+export function legacyOpenAIModel(): LanguageModel {
+  return createOpenAICompatible({
+    name: 'legacy',
+    apiKey: OPENAI_API_KEY,
+    baseURL: OPENAI_BASE_URL || OPENAI_URL
+  })(OPENAI_GPT_MODEL)
+}
+
 const bearer = (apiKey?: string): Record<string, string> =>
   apiKey ? { Authorization: `Bearer ${apiKey}` } : {}
 
@@ -107,6 +119,22 @@ export function openAIEfforts(id: string): AIEffort[] {
   return AI_EFFORTS.slice(/-pro/.test(name) ? 1 : 0, AI_EFFORTS.indexOf(highest) + 1)
 }
 
+export function jsonTemperature(model: LanguageModel): number | undefined {
+  const id = typeof model === 'string' ? model : model.modelId
+  return openAIEfforts(id.slice(id.lastIndexOf('/') + 1)).length ? undefined : 0
+}
+
+// SDK errors can include the request body, and parse errors can quote the response.
+export function aiErrorDetails(model: LanguageModel, error: unknown, message: string) {
+  const statusCode = (error as { statusCode?: unknown })?.statusCode
+  return {
+    provider: typeof model === 'string' ? undefined : model.provider,
+    modelId: typeof model === 'string' ? model : model.modelId,
+    statusCode: typeof statusCode === 'number' ? statusCode : undefined,
+    message
+  }
+}
+
 function openAIModels(rows: any[]): AIModel[] {
   const ids = newestFirst(rows)
     .map(({ id }) => String(id))
@@ -114,7 +142,10 @@ function openAIModels(rows: any[]): AIModel[] {
   // A dated version of a model that is listed anyway only makes the list longer.
   return ids
     .filter(id => !DATED.test(id) || !ids.includes(id.replace(DATED, '')))
-    .map(id => ({ id, name: modelNameFromId(id), efforts: openAIEfforts(id) }))
+    .map(id => {
+      const efforts = openAIEfforts(id)
+      return { id, name: modelNameFromId(id), efforts, thoughts: efforts.length > 0 }
+    })
 }
 
 // OpenAI only summarizes the thinking of some models for organizations it has verified, and
@@ -177,7 +208,7 @@ const providers: Record<string, AIProvider> = {
       }),
     thoughts: { openai: { reasoningSummary: 'auto' } },
     listModels: async ({ apiKey }) =>
-      openAIModels((await getJson(`${OPENAI_URL}/models`, bearer(apiKey))).data)
+      openAIModels((await getJson(`${OPENAI_URL}/models`, bearer(apiKey)))?.data ?? [])
   },
   anthropic: {
     name: 'Anthropic',
@@ -189,11 +220,11 @@ const providers: Record<string, AIProvider> = {
       }),
     thoughts: { anthropic: { thinking: { type: 'adaptive', display: 'summarized' } } },
     listModels: async ({ apiKey }) => {
-      const { data } = await getJson(`${ANTHROPIC_URL}/models?limit=1000`, {
+      const body = await getJson(`${ANTHROPIC_URL}/models?limit=1000`, {
         'x-api-key': apiKey!,
         'anthropic-version': '2023-06-01'
       })
-      return data.map((row: any) => ({
+      return (body?.data ?? []).map((row: any) => ({
         id: row.id,
         name: row.display_name || modelNameFromId(row.id),
         efforts: AI_EFFORTS.filter(effort => row.capabilities?.effort?.[effort]?.supported),
@@ -207,10 +238,10 @@ const providers: Record<string, AIProvider> = {
     model: ({ apiKey }, id) => createGoogleGenerativeAI({ apiKey, baseURL: GOOGLE_URL })(id),
     thoughts: { google: { thinkingConfig: { includeThoughts: true } } },
     listModels: async ({ apiKey }) => {
-      const { models } = await getJson(`${GOOGLE_URL}/models?pageSize=1000`, {
+      const body = await getJson(`${GOOGLE_URL}/models?pageSize=1000`, {
         'x-goog-api-key': apiKey!
       })
-      return models
+      return (body?.models ?? [])
         .filter(
           (row: any) =>
             row.supportedGenerationMethods?.includes('generateContent') &&
@@ -234,8 +265,8 @@ const providers: Record<string, AIProvider> = {
         middleware: toolCallIds(/^[a-zA-Z0-9]{9}$/)
       }),
     listModels: async ({ apiKey }) => {
-      const { data } = await getJson(`${MISTRAL_URL}/models`, bearer(apiKey))
-      const rows = newestFirst(data).filter(
+      const body = await getJson(`${MISTRAL_URL}/models`, bearer(apiKey))
+      const rows = newestFirst(body?.data ?? []).filter(
         row => row.capabilities?.completion_chat && row.capabilities?.function_calling
       )
       // Every alias of a model is listed too. The one that stays up to date is enough.
@@ -256,10 +287,12 @@ const providers: Record<string, AIProvider> = {
       createOpenAICompatible({ name: 'openrouter', apiKey, baseURL: OPENROUTER_URL })(id),
     listModels: async ({ apiKey }) => {
       // The list is public, so the key needs a check of its own.
-      await getJson(`${OPENROUTER_URL}/key`, bearer(apiKey))
-      const { data } = await getJson(`${OPENROUTER_URL}/models`, bearer(apiKey))
+      const [, body] = await Promise.all([
+        getJson(`${OPENROUTER_URL}/key`, bearer(apiKey)),
+        getJson(`${OPENROUTER_URL}/models`, bearer(apiKey))
+      ])
       return (
-        newestFirst(data)
+        newestFirst(body?.data ?? [])
           // Batch variants are priced for bulk jobs, not for someone waiting.
           .filter(row => row.supported_parameters?.includes('tools') && !/:batch$/.test(row.id))
           .map(row => {

@@ -2,6 +2,7 @@ import { Process, Processor } from '@nestjs/bull'
 import { generateText } from 'ai'
 import { Job } from 'bull'
 
+import { aiErrorDetails, jsonTemperature } from '../service/ai-providers'
 import { TranslationSource, getFormTranslationSource } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 import { AIModelService, FormService } from '@service'
@@ -115,6 +116,7 @@ export class TranslateFormQueue extends BaseQueue {
       try {
         const { text } = await generateText({
           model,
+          temperature: jsonTemperature(model),
           instructions: `Translate the string values of this JSON to ${TRANSLATION_LANGUAGE_NAMES[language as keyof typeof TRANSLATION_LANGUAGE_NAMES]}.${getTranslationToneInstruction(language)} Return only the same JSON with the same keys, and keep all HTML tags and their attributes!`,
           prompt: JSON.stringify(chunk)
         })
@@ -136,7 +138,7 @@ export class TranslateFormQueue extends BaseQueue {
         })
       } catch (err) {
         // Keep the strings of the other requests
-        this.logger.error(`Translating part of the form with ID ${formId} failed: ${err}`)
+        this.logger.error(aiErrorDetails(model, err, 'Translating part of the form failed'))
       }
     }
 

@@ -7,7 +7,6 @@ import {
   CONNECT_AI_PROVIDER_GQL,
   CREATE_TEAM_GQL,
   DISCONNECT_AI_PROVIDER_GQL,
-  RESET_AI_MODEL_GQL,
   SELECT_AI_MODEL_GQL
 } from './helpers/gql'
 import { uniqueName } from './helpers/random'
@@ -29,8 +28,11 @@ export function build(baseUrl: string) {
     const settings = await owner.gqlOk<any>('aiSettings', AI_SETTINGS_GQL, { input: { teamId } })
     assert.ok(settings.providers.length > 1)
     assert.ok(settings.providers.every((provider: any) => !provider.connected))
-    assert.strictEqual(settings.models[0].feature, 'agent')
-    assert.ok(settings.models.length > 1)
+    assert.ok(settings.providers.every((provider: any) => provider.hasApiKey === false))
+    assert.deepStrictEqual(
+      settings.models.map((row: any) => row.feature),
+      ['agent', 'translations']
+    )
     assert.ok(settings.models.every((row: any) => !row.provider && !row.modelId))
   })
 
@@ -66,7 +68,6 @@ export function build(baseUrl: string) {
         ['aiSettings', AI_SETTINGS_GQL, { teamId }],
         ['connectAIProvider', CONNECT_AI_PROVIDER_GQL, { ...input, apiKey: 'x' }],
         ['selectAIModel', SELECT_AI_MODEL_GQL, { ...input, feature: 'agent', modelId: 'x' }],
-        ['resetAIModel', RESET_AI_MODEL_GQL, { teamId, feature: 'forms' }],
         ['disconnectAIProvider', DISCONNECT_AI_PROVIDER_GQL, input]
       ] as const) {
         const { errors } = await client.gql(name, query, { input: variables })

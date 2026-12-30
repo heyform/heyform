@@ -18,10 +18,14 @@ if (fs.existsSync(SERVER_ROOT_PATH)) {
 }
 
 // The AI SDK reads these as it loads and refuses empty values, like the `OPENAI_BASE_URL=` that
-// older env files have. HeyForm doesn't use them, so an empty one counts as not set.
+// older env files have. Treat an empty value as unset before reading the legacy settings.
 for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) {
   if (!process.env[name]?.trim()) delete process.env[name]
 }
+
+export const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim()
+export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL?.trim()
+export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL?.trim() || 'gpt-3.5-turbo-0125'
 
 // App serve
 export const APP_LISTEN_PORT: number = +process.env.APP_LISTEN_PORT || 9157
