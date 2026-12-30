@@ -29,7 +29,10 @@ export default function FormRender() {
 
   useEffect(() => {
     if (form) {
-      return setFormMetadata(form.name, (form.themeSettings as FormThemeSettings)?.favicon)
+      return setFormMetadata(
+        form.settings?.metaTitle?.trim() || form.name,
+        (form.themeSettings as FormThemeSettings)?.favicon
+      )
     }
   }, [form])
 

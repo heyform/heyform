@@ -31,7 +31,13 @@ async function setup() {
     hiddenFields: [{ id: 'h1', name: 'Private value' }],
     logics: [{ fieldId: 'q1', payloads: [] }],
     variables: [{ id: 'v1', name: 'score', kind: 'number', value: 0 }],
-    settings: { active: true, requirePassword: true, password: hash, locale: 'en' },
+    settings: {
+      active: true,
+      requirePassword: true,
+      password: hash,
+      locale: 'en',
+      metaTitle: 'Private'
+    },
     translations: { 'zh-cn': { q1: { title: ['私密问题'] } } },
     themeSettings: { theme: { fontFamily: 'Inter' } }
   }

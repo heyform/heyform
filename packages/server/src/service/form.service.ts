@@ -367,6 +367,7 @@ export class FormService {
     //!!! Do not disclose form password to the front end
     masked.settings = pickObject(form.settings, [
       'active',
+      'metaTitle',
       'enableTimeLimit',
       'timeLimit',
       'captchaKind',
