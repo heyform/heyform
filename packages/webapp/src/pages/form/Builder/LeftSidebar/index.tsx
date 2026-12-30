@@ -1,12 +1,12 @@
 import { Content, Description, Overlay, Portal, Root, Title } from '@radix-ui/react-dialog'
 import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
-import { IconSettings } from '@tabler/icons-react'
+import { IconSettings, IconSparkles } from '@tabler/icons-react'
 import { useTranslation } from 'react-i18next'
 
 import { Button } from '@/components'
 import { useModal } from '@/store'
 
-import { useStoreContext } from '../store'
+import { type BuilderView, useStoreContext } from '../store'
 import QuestionList from './QuestionList'
 import SidebarHeader from './SidebarHeader'
 
@@ -23,6 +23,11 @@ export const BuilderLeftSidebarModal = () => {
   const { t } = useTranslation()
   const { dispatch } = useStoreContext()
   const { isOpen, onOpenChange } = useModal('BuilderLeftSidebarModal')
+
+  function openView(activeTabName: BuilderView) {
+    onOpenChange(false)
+    dispatch({ type: 'setActiveTabName', payload: { activeTabName } })
+  }
 
   return (
     <Root open={isOpen} onOpenChange={onOpenChange}>
@@ -43,16 +48,16 @@ export const BuilderLeftSidebarModal = () => {
             <VisuallyHidden />
           </Description>
           <BuilderLeftSidebarComponent />
-          <Button.Link
-            className="m-2 shrink-0"
-            onClick={() => {
-              onOpenChange(false)
-              dispatch({ type: 'setActiveTabName', payload: { activeTabName: 'settings' } })
-            }}
-          >
-            <IconSettings className="size-5" />
-            {t('form.settings.title')}
-          </Button.Link>
+          <div className="flex shrink-0 flex-wrap p-2 [&>button]:grow">
+            <Button.Link onClick={() => openView('agent')}>
+              <IconSparkles className="size-5" />
+              {t('agent.title')}
+            </Button.Link>
+            <Button.Link onClick={() => openView('settings')}>
+              <IconSettings className="size-5" />
+              {t('form.settings.title')}
+            </Button.Link>
+          </div>
         </Content>
       </Portal>
     </Root>

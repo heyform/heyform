@@ -570,6 +570,8 @@ export const agentChats = mysqlTable(
     teamId: ref('team_id')
       .references(() => teams.id, { onDelete: 'cascade' })
       .notNull(),
+    // Set for a chat in the builder, which is about this form
+    formId: ref('form_id').references(() => forms.id, { onDelete: 'cascade' }),
     title: varchar('title', { length: 255 }).notNull(),
     // JSON as text: MySQL's json reorders keys, which breaks the prompt cache of AI providers.
     messages: longtext('messages')
@@ -580,6 +582,7 @@ export const agentChats = mysqlTable(
   },
   t => [
     index('agent_chats_user_id_team_id_updated_at_idx').on(t.userId, t.teamId, t.updatedAt),
-    index('agent_chats_team_id_idx').on(t.teamId)
+    index('agent_chats_team_id_idx').on(t.teamId),
+    index('agent_chats_form_id_idx').on(t.formId)
   ]
 )

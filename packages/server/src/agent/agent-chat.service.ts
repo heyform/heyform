@@ -23,8 +23,8 @@ function chatTitle(value: string): string {
 export class AgentChatService {
   constructor(private readonly chats: AgentChatRepository) {}
 
-  findAll(owner: AgentChatOwner) {
-    return this.chats.findAll(owner, MAX_CHATS_LISTED)
+  findAll(owner: AgentChatOwner, formId?: string) {
+    return this.chats.findAll(owner, MAX_CHATS_LISTED, formId)
   }
 
   async findById(owner: AgentChatOwner, id: string) {
@@ -33,8 +33,8 @@ export class AgentChatService {
     return chat
   }
 
-  create(owner: AgentChatOwner, title: string) {
-    return this.chats.create(owner, chatTitle(title))
+  create(owner: AgentChatOwner, title: string, formId?: string) {
+    return this.chats.create(owner, chatTitle(title), formId)
   }
 
   rename(owner: AgentChatOwner, id: string, title: string) {

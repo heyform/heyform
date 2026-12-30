@@ -113,6 +113,12 @@ export default {
     ...de.agent,
     noChats: 'Hier erscheinen deine Chats. Nur du kannst sie sehen.',
     headline: 'Was möchtest du wissen?',
+    builder: {
+      ...de.agent.builder,
+      headline: 'Was möchtest du ändern?',
+      notSaved:
+        'Deine letzten Änderungen sind noch nicht gespeichert. Versuche es gleich noch einmal.'
+    },
     notice:
       'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
     noModel: {

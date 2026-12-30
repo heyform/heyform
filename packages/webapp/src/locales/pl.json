@@ -732,6 +732,19 @@
       "feedback": "Podsumuj, co ludzie napisali w ostatnich zgłoszeniach",
       "completion": "Których formularzy ludzie często nie kończą?"
     },
+    "builder": {
+      "notSaved": "Ostatnie zmiany nie zostały jeszcze zapisane. Spróbuj ponownie za chwilę.",
+      "headline": "Co chcesz zmienić?",
+      "suggestions": {
+        "questions": "Dodaj pytania o imię i nazwisko oraz adres e-mail",
+        "logic": "Pomijaj pytania, które kogoś nie dotyczą",
+        "theme": "Nadaj formularzowi spokojny, ciemny motyw"
+      },
+      "changed": "Zmieniono formularz",
+      "undone": "Cofnięto zmiany",
+      "undo": "Cofnij",
+      "redo": "Ponów"
+    },
     "rename": {
       "headline": "Zmień nazwę czatu",
       "label": "Nazwa czatu",
@@ -773,7 +786,17 @@
       "list_submissions": "Przejrzyj zgłoszenia",
       "get_submission": "Odczytaj zgłoszenie",
       "update_submission_category": "Przenieś zgłoszenie",
-      "update_submission_answer": "Edytuj odpowiedź"
+      "update_submission_answer": "Edytuj odpowiedź",
+      "read_form": "Odczytaj formularz",
+      "add_questions": "Dodaj pytania",
+      "update_questions": "Zmień pytania",
+      "move_questions": "Przenieś pytania",
+      "delete_questions": "Usuń pytania",
+      "set_logic": "Zmień logikę",
+      "update_variables": "Zmień zmienne",
+      "update_hidden_fields": "Zmień ukryte pola",
+      "update_theme": "Zmień motyw",
+      "update_display_settings": "Zmień ustawienia wyświetlania"
     }
   },
   "members": {

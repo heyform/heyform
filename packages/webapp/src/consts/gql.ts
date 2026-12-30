@@ -1689,7 +1689,7 @@ export const AGENT_MODELS_GQL = gql`
 `
 
 export const AGENT_CHATS_GQL = gql`
-  query agentChats($input: TeamDetailInput!) {
+  query agentChats($input: AgentChatsInput!) {
     agentChats(input: $input) {
       id
       title

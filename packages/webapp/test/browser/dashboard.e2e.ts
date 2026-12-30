@@ -261,7 +261,7 @@ test(
   }
 )
 
-for (const view of ['Design', 'Logic', 'Translations', 'Form settings']) {
+for (const view of ['Design', 'Logic', 'Translations', 'Agent', 'Form settings']) {
   test(
     'builder opens ' + view + ' and returns to the same question',
     { tag: '@route:FormBuilder' },
@@ -291,6 +291,11 @@ for (const view of ['Design', 'Logic', 'Translations', 'Form settings']) {
         await expect(page.locator('.logic-flow')).toContainText('Your feedback')
       } else if (view === 'Translations') {
         await expect(page.getByRole('button', { name: 'Add language' })).toBeEnabled()
+      } else if (view === 'Agent') {
+        await expect(
+          page.getByRole('heading', { name: 'The agent needs an AI model' })
+        ).toBeVisible()
+        await expect(title).toBeVisible()
       } else {
         await expect(page.getByText('Submit button text', { exact: true })).toBeVisible()
       }

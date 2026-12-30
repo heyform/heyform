@@ -141,6 +141,7 @@ async function postgres(name: string) {
         assert.equal((await pool.query('SELECT scope FROM third_party_oauths')).rows[0].scope, '')
         await pool.query(migration('0003_ai_providers'))
         await pool.query(migration('0004_agent_chats'))
+        await pool.query(migration('0005_builder_agent_chats'))
         await pgUserContract(db)
         const uids = new UidResolver(db)
         assert.equal(await uids.resolve('teams', 'invalid!'), null)
