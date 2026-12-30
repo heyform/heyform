@@ -278,7 +278,7 @@ export class FormService {
 
   async findPublicFormMetadata(formId: string) {
     const form = await this.findById(formId)
-    if (!form || isPublicFormClosed(form) || form.settings.requirePassword) return
+    if (!form?.publishedAt || isPublicFormClosed(form) || form.settings.requirePassword) return
 
     const { metaTitle, metaDescription, metaOGImageUrl } = form.settings
     return {

@@ -16,6 +16,7 @@ const forms = {
     return {
       id,
       name: 'Survey',
+      publishedAt: id === 'unpublished' ? undefined : 1,
       suspended: id === 'suspended',
       settings: {
         active: id !== 'inactive',
@@ -88,6 +89,7 @@ async function run() {
 
     for (const path of [
       '/',
+      '/form/unpublished',
       '/form/inactive',
       '/form/locked',
       '/form/suspended',
