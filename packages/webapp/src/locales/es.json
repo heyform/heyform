@@ -704,6 +704,11 @@
     "approveAll": "Aprobar todo",
     "decline": "Rechazar",
     "declined": "Rechazado",
+    "changes": {
+      "added": "Añadido",
+      "edited": "Editado",
+      "removed": "Eliminado"
+    },
     "suggestions": {
       "submissions": "¿Qué formularios recibieron más respuestas este mes?",
       "feedback": "Resume lo que escribió la gente en los últimas respuestas",

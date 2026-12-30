@@ -90,6 +90,105 @@ function plainText(value: unknown) {
   return htmlUtils.plain(html).trim()
 }
 
+function normalizeRichText(value: unknown): string {
+  if (!value) return ''
+  const html = Array.isArray(value)
+    ? htmlUtils.serialize(value as any)
+    : htmlUtils.purge(String(value))
+  return html.trim()
+}
+
+function normalizeValue(value: unknown): unknown {
+  if (Array.isArray(value)) return value.map(normalizeValue)
+  if (value && typeof value === 'object') {
+    const entries = Object.entries(value as AnyMap)
+      .filter(
+        ([, v]) =>
+          v !== undefined && v !== null && v !== false && !(Array.isArray(v) && v.length === 0)
+      )
+      .map(([k, v]) => [k, normalizeValue(v)] as const)
+      .filter(
+        ([, v]) => !(v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length === 0)
+      )
+      .sort(([a], [b]) => a.localeCompare(b))
+    return Object.fromEntries(entries)
+  }
+  return value
+}
+
+function normalizeField(field: AnyMap): unknown {
+  const { title, description, properties, ...rest } = field
+  const normalizedProperties = properties
+    ? {
+        ...properties,
+        ...(Array.isArray(properties.fields)
+          ? { fields: properties.fields.map(normalizeField) }
+          : {})
+      }
+    : undefined
+  return normalizeValue({
+    ...rest,
+    title: normalizeRichText(title),
+    description: normalizeRichText(description),
+    properties: normalizedProperties
+  })
+}
+
+function fieldSignature(field: AnyMap): string {
+  return JSON.stringify(normalizeField(field))
+}
+
+function isBlankPlaceholder(field: AnyMap): boolean {
+  return (
+    !plainText(field.title) &&
+    !plainText(field.description) &&
+    !(field.properties?.choices?.length > 0) &&
+    !(field.properties?.fields?.length > 0)
+  )
+}
+
+type DraftChange =
+  | { kind: 'added'; number: number; field: AnyMap }
+  | { kind: 'edited'; number: number; field: AnyMap; previous: AnyMap }
+  | { kind: 'removed'; number: number; field: AnyMap }
+
+function diffDrafts(previous: AnyMap[], next: AnyMap[]) {
+  const prevById = new Map<string, { field: AnyMap; number: number }>()
+  previous.forEach((field, index) => {
+    if (typeof field?.id === 'string') prevById.set(field.id, { field, number: index + 1 })
+  })
+
+  const nextIds = new Set<string>()
+  const changes: DraftChange[] = []
+
+  next.forEach((field, index) => {
+    const number = index + 1
+    const id = typeof field?.id === 'string' ? field.id : undefined
+    if (id) nextIds.add(id)
+
+    const prev = id ? prevById.get(id) : undefined
+    if (!prev) {
+      changes.push({ kind: 'added', number, field })
+    } else if (fieldSignature(prev.field) !== fieldSignature(field)) {
+      changes.push({ kind: 'edited', number, field, previous: prev.field })
+    }
+  })
+
+  previous.forEach((field, index) => {
+    const id = typeof field?.id === 'string' ? field.id : undefined
+    if (id && !nextIds.has(id) && !isBlankPlaceholder(field)) {
+      changes.push({ kind: 'removed', number: index + 1, field })
+    }
+  })
+
+  const reordered =
+    changes.length === 0 &&
+    previous.length === next.length &&
+    previous.some((field, index) => field?.id !== next[index]?.id)
+
+  return { changes, reordered }
+}
+
 // Questions as a list instead of the JSON the model sent
 const Questions: FC<{ fields: AnyMap[] }> = ({ fields }) => {
   const { t } = useTranslation()
@@ -129,16 +228,115 @@ const Questions: FC<{ fields: AnyMap[] }> = ({ fields }) => {
   )
 }
 
+const QuestionChanges: FC<{ changes: DraftChange[] }> = ({ changes }) => {
+  const { t } = useTranslation()
+  const kindLabel = (kind: string) => {
+    const config = ALL_FIELD_CONFIGS.find(c => c.kind === kind)
+    return config ? t(config.label) : kind
+  }
+
+  return (
+    <ul className="space-y-2">
+      {changes.map(change => {
+        const { field, number } = change
+        const title = plainText(field.title)
+        const choices: AnyMap[] = field.properties?.choices ?? []
+        const children: AnyMap[] = field.properties?.fields ?? []
+
+        if (change.kind === 'removed') {
+          return (
+            <li key={`removed-${field.id ?? number}`}>
+              <div className="flex items-baseline gap-1.5">
+                <span className="text-secondary shrink-0 text-xs">{number}.</span>
+                <bdi className="text-secondary min-w-0 break-words line-through">
+                  {title || '—'}
+                </bdi>
+              </div>
+              <div className="text-secondary ps-4 text-xs/5">
+                <span className="text-error">{t('agent.changes.removed')}</span>
+                {' · '}
+                {kindLabel(field.kind)}
+              </div>
+            </li>
+          )
+        }
+
+        const prevTitle = change.kind === 'edited' ? plainText(change.previous.title) : ''
+        const titleChanged = change.kind === 'edited' && prevTitle !== title
+        const kindChanged = change.kind === 'edited' && change.previous.kind !== field.kind
+        const childDiff =
+          change.kind === 'edited' && children.length > 0
+            ? diffDrafts(change.previous.properties?.fields ?? [], children)
+            : undefined
+
+        return (
+          <li key={`${change.kind}-${field.id ?? number}`}>
+            <div className="flex items-baseline gap-1.5">
+              <span className="text-secondary shrink-0 text-xs">{number}.</span>
+              <div className="min-w-0">
+                {titleChanged && prevTitle && (
+                  <bdi className="text-secondary block break-words line-through">{prevTitle}</bdi>
+                )}
+                <bdi className="block break-words">{title || '—'}</bdi>
+              </div>
+            </div>
+            <div className="text-secondary ps-4 text-xs/5">
+              <span
+                className={
+                  change.kind === 'added'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-amber-600 dark:text-amber-400'
+                }
+              >
+                {t(`agent.changes.${change.kind}`)}
+              </span>
+              {' · '}
+              {kindChanged
+                ? `${kindLabel(change.previous.kind)} → ${kindLabel(field.kind)}`
+                : kindLabel(field.kind)}
+              {field.validations?.required && ` · ${t('form.builder.settings.required')}`}
+            </div>
+            {choices.length > 0 && (
+              <ul className="text-secondary mt-0.5 list-disc ps-8 text-xs/5">
+                {choices.map((choice, i) => (
+                  <li key={choice.id ?? i}>
+                    <bdi>{choice.label}</bdi>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {children.length > 0 && (
+              <div className="mt-2 ps-4">
+                {childDiff && childDiff.changes.length > 0 ? (
+                  <QuestionChanges changes={childDiff.changes} />
+                ) : (
+                  <Questions fields={children} />
+                )}
+              </div>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
 interface ApprovalProps {
   part: AgentToolPart
+  previousDrafts?: AnyMap[]
   onAnswer: (approved: boolean) => void
 }
 
-export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
+export const Approval: FC<ApprovalProps> = ({ part, previousDrafts, onAnswer }) => {
   const { t } = useTranslation()
   const label = useToolLabel(part)
   const { drafts, logics, ...rest } = (part.input ?? {}) as AnyMap
   const inputs = Object.entries(rest).filter(([key]) => !HIDDEN_INPUTS.includes(key))
+  const diff = Array.isArray(drafts) && previousDrafts ? diffDrafts(previousDrafts, drafts) : null
+  const hasLogics = Array.isArray(logics) && logics.length > 0
+  const showDraftsBox =
+    Array.isArray(drafts) &&
+    (!diff || diff.changes.length > 0 || diff.reordered || hasLogics || drafts.length > 0)
 
   return (
     <li className="p-4">
@@ -147,11 +345,24 @@ export const Approval: FC<ApprovalProps> = ({ part, onAnswer }) => {
         {part.approval?.requestReason}
       </bdi>
 
-      {Array.isArray(drafts) && (
+      {showDraftsBox && (
         <div className="hf-card-muted scrollbar mt-2 max-h-80 p-3 text-sm/6">
-          <Questions fields={drafts} />
-          {Array.isArray(logics) && logics.length > 0 && (
-            <div className="text-secondary mt-3 text-xs/5">
+          {diff ? (
+            diff.changes.length > 0 ? (
+              <QuestionChanges changes={diff.changes} />
+            ) : diff.reordered || !hasLogics ? (
+              <Questions fields={drafts} />
+            ) : null
+          ) : (
+            <Questions fields={drafts} />
+          )}
+          {hasLogics && (
+            <div
+              className={cn(
+                'text-secondary text-xs/5',
+                (!diff || diff.changes.length > 0 || diff.reordered) && 'mt-3'
+              )}
+            >
               {t('form.builder.logic.title')} · {logics.length}
             </div>
           )}

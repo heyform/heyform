@@ -705,6 +705,11 @@
     "approveAll": "Zatwierdź wszystko",
     "decline": "Odrzuć",
     "declined": "Odrzucono",
+    "changes": {
+      "added": "Dodano",
+      "edited": "Zmieniono",
+      "removed": "Usunięto"
+    },
     "suggestions": {
       "submissions": "Które formularze otrzymały w tym miesiącu najwięcej zgłoszeń?",
       "feedback": "Podsumuj, co ludzie napisali w ostatnich zgłoszeniach",

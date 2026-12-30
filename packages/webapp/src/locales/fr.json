@@ -705,6 +705,11 @@
     "approveAll": "Tout approuver",
     "decline": "Refuser",
     "declined": "Refusé",
+    "changes": {
+      "added": "Ajouté",
+      "edited": "Modifié",
+      "removed": "Supprimé"
+    },
     "suggestions": {
       "submissions": "Quels formulaires ont reçu le plus de soumissions ce mois-ci ?",
       "feedback": "Résume ce que les gens ont écrit dans les dernières soumissions",

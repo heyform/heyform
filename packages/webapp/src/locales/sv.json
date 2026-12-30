@@ -704,6 +704,11 @@
     "approveAll": "Godkänn alla",
     "decline": "Neka",
     "declined": "Nekad",
+    "changes": {
+      "added": "Tillagd",
+      "edited": "Ändrad",
+      "removed": "Borttagen"
+    },
     "suggestions": {
       "submissions": "Vilka formulär fick flest svar den här månaden?",
       "feedback": "Sammanfatta vad folk skrev i de senaste svaren",

@@ -704,6 +704,11 @@
     "approveAll": "Approve all",
     "decline": "Decline",
     "declined": "Declined",
+    "changes": {
+      "added": "Added",
+      "edited": "Edited",
+      "removed": "Removed"
+    },
     "suggestions": {
       "submissions": "Which forms got the most submissions this month?",
       "feedback": "Summarize what people wrote in the latest submissions",

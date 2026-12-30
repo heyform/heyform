@@ -704,6 +704,11 @@
     "approveAll": "全部批准",
     "decline": "拒绝",
     "declined": "已拒绝",
+    "changes": {
+      "added": "新增",
+      "edited": "已修改",
+      "removed": "已删除"
+    },
     "suggestions": {
       "submissions": "本月哪些表单收到的提交记录最多？",
       "feedback": "总结一下最近的提交记录中大家写了什么",

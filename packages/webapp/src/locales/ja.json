@@ -705,6 +705,11 @@
     "approveAll": "すべて承認",
     "decline": "拒否",
     "declined": "拒否済み",
+    "changes": {
+      "added": "追加",
+      "edited": "変更",
+      "removed": "削除"
+    },
     "suggestions": {
       "submissions": "今月、提出数が最も多かったフォームはどれですか？",
       "feedback": "最近の提出に書かれた内容を要約して",

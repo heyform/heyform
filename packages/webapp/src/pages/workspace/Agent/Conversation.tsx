@@ -11,7 +11,59 @@ import { Button } from '@/components'
 
 import { Composer } from './Composer'
 import { Approval, Message } from './Message'
-import { type AgentChat, canRetry, getErrorMessage, isBusy, retry } from './chat'
+import {
+  type AgentChat,
+  type AgentMessage,
+  type AgentToolPart,
+  canRetry,
+  getErrorMessage,
+  isBusy,
+  retry
+} from './chat'
+
+// Finds the last known snapshot of this form's questions in the chat so approval cards only show changes.
+function findPreviousDrafts(messages: AgentMessage[], target: AgentToolPart): AnyMap[] | undefined {
+  const toolName = getToolName(target)
+  if (toolName !== 'update_form_drafts' && toolName !== 'publish_form') return undefined
+  const formId = (target.input as AnyMap | undefined)?.formId
+  if (typeof formId !== 'string') return undefined
+
+  let seenTarget = false
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const parts = messages[i].parts
+    for (let j = parts.length - 1; j >= 0; j--) {
+      const part = parts[j]
+      if (!isToolUIPart(part)) continue
+      if (part.toolCallId === target.toolCallId) {
+        seenTarget = true
+        continue
+      }
+      if (!seenTarget || part.state !== 'output-available') continue
+
+      const name = getToolName(part)
+      const output = part.output as AnyMap | undefined
+      const input = part.input as AnyMap | undefined
+
+      if (toolName === 'update_form_drafts') {
+        if (
+          (name === 'update_form_drafts' || name === 'get_form') &&
+          output?.id === formId &&
+          Array.isArray(output?.drafts)
+        ) {
+          return output.drafts
+        }
+      } else {
+        if (name === 'publish_form' && input?.formId === formId && Array.isArray(input?.drafts)) {
+          return input.drafts
+        }
+        if (name === 'get_form' && output?.id === formId && Array.isArray(output?.fields)) {
+          return output.fields
+        }
+      }
+    }
+  }
+  return undefined
+}
 
 interface ConversationProps {
   chat: AgentChat
@@ -104,6 +156,7 @@ export const Conversation: FC<ConversationProps> = ({ chat, onReplied }) => {
                   <Approval
                     key={part.toolCallId}
                     part={part}
+                    previousDrafts={findPreviousDrafts(messages, part)}
                     onAnswer={approved =>
                       addToolApprovalResponse({ id: part.approval.id, approved })
                     }

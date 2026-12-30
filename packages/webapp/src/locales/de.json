@@ -705,6 +705,11 @@
     "approveAll": "Alle genehmigen",
     "decline": "Ablehnen",
     "declined": "Abgelehnt",
+    "changes": {
+      "added": "Hinzugefügt",
+      "edited": "Geändert",
+      "removed": "Entfernt"
+    },
     "suggestions": {
       "submissions": "Welche Formulare haben diesen Monat die meisten Einsendungen erhalten?",
       "feedback": "Fasse zusammen, was in den neuesten Einsendungen geschrieben wurde",

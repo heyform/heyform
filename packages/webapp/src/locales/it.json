@@ -704,6 +704,11 @@
     "approveAll": "Approva tutto",
     "decline": "Rifiuta",
     "declined": "Rifiutato",
+    "changes": {
+      "added": "Aggiunto",
+      "edited": "Modificato",
+      "removed": "Rimosso"
+    },
     "suggestions": {
       "submissions": "Quali moduli hanno ricevuto più invii questo mese?",
       "feedback": "Riassumi ciò che le persone hanno scritto negli ultimi invii",

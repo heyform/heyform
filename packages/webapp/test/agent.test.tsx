@@ -550,6 +550,134 @@ test('an approval to edit questions lists them instead of JSON', async () => {
   expect(group.textContent).not.toContain('version')
 })
 
+test('an approval to edit questions only shows changed questions when previous drafts are known', async () => {
+  history = [
+    question,
+    reply(opus, [
+      {
+        type: 'tool-get_form',
+        toolCallId: 'read',
+        input: { formId: 'form' },
+        state: 'output-available',
+        output: {
+          id: 'form',
+          drafts: [
+            {
+              id: 'q1',
+              kind: 'multiple_choice',
+              title: ['Unchanged question'],
+              validations: { required: true },
+              properties: { choices: [{ id: 'a', label: 'Yes' }] }
+            },
+            {
+              id: 'q2',
+              kind: 'multiple_choice',
+              title: ['Fill in the blank'],
+              validations: { required: true },
+              properties: { choices: [{ id: 'b', label: 'Option' }] }
+            },
+            {
+              id: 'q3',
+              kind: 'short_text',
+              title: ['Deleted question'],
+              validations: { required: false }
+            }
+          ]
+        }
+      },
+      {
+        type: 'tool-update_form_drafts',
+        toolCallId: 'edit',
+        input: {
+          formId: 'form',
+          version: 3,
+          drafts: [
+            {
+              id: 'q1',
+              kind: 'multiple_choice',
+              title: 'Unchanged question',
+              validations: { required: true },
+              properties: { choices: [{ id: 'a', label: 'Yes' }] }
+            },
+            {
+              id: 'q2',
+              kind: 'short_text',
+              title: 'Fill in the blank',
+              validations: { required: true }
+            },
+            {
+              id: 'q4',
+              kind: 'number',
+              title: 'Added question'
+            }
+          ]
+        },
+        state: 'approval-requested',
+        approval: { id: 'edit', requestReason: 'Project / Quiz' }
+      }
+    ])
+  ] as UIMessage[]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Approve')).toBeTruthy())
+  const group = container.querySelector('[role="group"]')!.textContent!
+  expect(group).not.toContain('Unchanged question')
+  expect(group).toContain('Fill in the blank')
+  expect(group).toContain('Edited · Multiple choice → Short text · Required')
+  expect(group).toContain('Added question')
+  expect(group).toContain('Added · Number')
+  expect(group).toContain('Deleted question')
+  expect(group).toContain('Removed · Short text')
+})
+
+test('an approval that only updates logics hides unchanged questions', async () => {
+  const existing = [
+    {
+      id: 'q1',
+      kind: 'multiple_choice',
+      title: ['Unchanged question'],
+      properties: { choices: [{ id: 'a', label: 'Yes' }] }
+    }
+  ]
+  history = [
+    question,
+    reply(opus, [
+      {
+        type: 'tool-get_form',
+        toolCallId: 'read',
+        input: { formId: 'form' },
+        state: 'output-available',
+        output: { id: 'form', drafts: existing }
+      },
+      {
+        type: 'tool-update_form_drafts',
+        toolCallId: 'edit',
+        input: {
+          formId: 'form',
+          version: 3,
+          drafts: [
+            {
+              id: 'q1',
+              kind: 'multiple_choice',
+              title: 'Unchanged question',
+              properties: { choices: [{ id: 'a', label: 'Yes' }] }
+            }
+          ],
+          logics: [{ fieldId: 'q1', payloads: [] }]
+        },
+        state: 'approval-requested',
+        approval: { id: 'edit', requestReason: 'Project / Quiz' }
+      }
+    ])
+  ] as UIMessage[]
+
+  await open('/workspace/workspace/agent/chat')
+  await waitFor(() => expect(button('Approve')).toBeTruthy())
+  const group = container.querySelector('[role="group"]')!.textContent!
+  expect(group).not.toContain('Unchanged question')
+  expect(group).toContain('Logic · 1')
+})
+
 test('an interrupted approval shows an uncertain outcome without execution controls', async () => {
   history = [
     question,
