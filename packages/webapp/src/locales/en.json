@@ -665,6 +665,7 @@
     "invalidApprovals": "Invalid approvals",
     "noPendingChange": "There is no change waiting for approval",
     "chatFull": "This chat is full. Please start a new one.",
+    "tooLong": "This is more than the model can read at once. Start a new chat or choose a model that can read more.",
     "projectNotFound": "Project not found",
     "providerStatus": "The provider answered with status {{status}}",
     "messageLength": "Messages must be 1-{{max}} characters",

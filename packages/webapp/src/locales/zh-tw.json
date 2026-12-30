@@ -666,6 +666,7 @@
     "invalidApprovals": "核准資訊無效",
     "noPendingChange": "沒有待核准的變更",
     "chatFull": "此對話已滿，請建立新對話。",
+    "tooLong": "內容超出了模型一次可讀取的長度。請建立新對話，或選擇可讀取更多內容的模型。",
     "projectNotFound": "找不到專案",
     "providerStatus": "服務商回傳了狀態碼 {{status}}",
     "messageLength": "訊息長度須為 1 至 {{max}} 個字元",

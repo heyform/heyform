@@ -665,6 +665,7 @@
     "invalidApprovals": "Approvazioni non valide",
     "noPendingChange": "Nessuna modifica in attesa di approvazione",
     "chatFull": "Questa chat è piena. Avviane una nuova.",
+    "tooLong": "È più di quanto il modello possa leggere in una volta. Avvia una nuova chat o scegli un modello che possa leggere di più.",
     "projectNotFound": "Progetto non trovato",
     "providerStatus": "Il fornitore ha risposto con il codice di stato {{status}}",
     "messageLength": "I messaggi devono contenere da 1 a {{max}} caratteri",

@@ -467,6 +467,11 @@ test('known AI errors are localized without losing provider details', async () =
   expect(translateAIError('This chat is full. Please start a new one.')).toBe(
     '此对话已满，请新建对话。'
   )
+  expect(
+    translateAIError(
+      'This is more than the model can read at once. Start a new chat or choose a model that can read more.'
+    )
+  ).toBe('内容超出了模型一次可读取的长度。请新建对话，或选择可读取更多内容的模型。')
   expect(translateAIError("This model didn't work: The provider answered with status 429")).toBe(
     '模型测试失败：服务商返回了状态码 429'
   )

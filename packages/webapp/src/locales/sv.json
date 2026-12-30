@@ -665,6 +665,7 @@
     "invalidApprovals": "Ogiltiga godkännanden",
     "noPendingChange": "Inga ändringar väntar på godkännande",
     "chatFull": "Chatten är full. Starta en ny.",
+    "tooLong": "Det här är mer än modellen kan läsa på en gång. Starta en ny chatt eller välj en modell som kan läsa mer.",
     "projectNotFound": "Projektet hittades inte",
     "providerStatus": "Leverantören svarade med statuskod {{status}}",
     "messageLength": "Meddelanden måste innehålla mellan 1 och {{max}} tecken",
