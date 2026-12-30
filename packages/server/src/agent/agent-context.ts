@@ -132,7 +132,9 @@ export class ContextLimitError extends Error {
 const TOO_LONG = [
   /context[ _](length|window|size|limit)[ _](has been )?exceeded/i,
   /max(imum)? context (length|window|size|limit)/i,
-  /(exceeds?|exceeded|longer than|greater than) (the )?(available )?context (length|window|size|limit)/i,
+  /(exceeds?|exceeded|longer than|greater than|more than) (the )?(available )?context (length|window|size|limit)/i,
+  // LM Studio
+  /context (the )?overflows?/i,
   /(prompt|input) is too long|reduce the length/i,
   /input token count.{0,80}exceeds?/i,
   /inputs?`? tokens\s*\+\s*`?max_new_tokens`? must be <=/i

@@ -1093,7 +1093,8 @@ function knowsWhenAMessageIsTooLong() {
     'Please reduce the length of the messages or completion.',
     'request (9000 tokens) exceeds the available context size (8192 tokens), try increasing it',
     'The number of tokens to keep from the initial prompt is greater than the context length.',
-    'the prompt is longer than the context length currently available to the model'
+    'the prompt is longer than the context length currently available to the model',
+    'Trying to keep the first 5000 tokens when context the overflows. However, the model is loaded with context length of only 4096 tokens, which is not enough.'
   ])
     assert.ok(isTooLong(new Error(message)), message)
   assert.ok(
