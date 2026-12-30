@@ -14,7 +14,7 @@ import {
   isSafeCustomCSS,
   sanitizeFormDrafts
 } from '../src/utils/form-schema'
-import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
+import { OTHER_CHOICE_ID, htmlUtils } from '@heyform-inc/answer-utils'
 
 function testDefaultNavigationValidation() {
   const fields: FormField[] = [
@@ -394,9 +394,41 @@ function testDropsChoiceLinksOutsideChoiceQuestions() {
   ])
 }
 
+function testPreservesEmptyVariableAndMentionSpans() {
+  const [field] = sanitizeFormDrafts([
+    {
+      id: 'end',
+      kind: FieldKindEnum.THANK_YOU,
+      title: 'Your score: <span data-variable="score"></span>',
+      description:
+        'Answer: <span data-mention="q1"></span> (<span data-variable="score">Score</span>)'
+    }
+  ])
+
+  assert.deepStrictEqual(field.title, ['Your score: ', ['variable', [], { id: 'score' }]])
+  assert.strictEqual(
+    htmlUtils.serialize(field.title),
+    'Your score: <span class="variable" contenteditable="false" data-variable="score"></span>'
+  )
+  assert.deepStrictEqual(field.description, [
+    'Answer: ',
+    ['mention', [], { id: 'q1' }],
+    ' (',
+    ['variable', ['Score'], { id: 'score' }],
+    ')'
+  ])
+  assert.strictEqual(
+    htmlUtils.serialize(field.description),
+    'Answer: <span class="mention" contenteditable="false" data-mention="q1"></span> (<span class="variable" contenteditable="false" data-variable="score">Score</span>)'
+  )
+  // Idempotent on subsequent saves/publishes
+  assert.deepStrictEqual(sanitizeFormDrafts([field])[0], field)
+}
+
 function run() {
   testSanitizesChoiceLinks()
   testDropsChoiceLinksOutsideChoiceQuestions()
+  testPreservesEmptyVariableAndMentionSpans()
   testDefaultNavigationValidation()
   testChoiceBranchingValidation()
   testSanitizesDraftRichText()

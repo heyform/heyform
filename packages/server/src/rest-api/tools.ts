@@ -21,6 +21,18 @@ const projectId = z.string().describe('Project ID')
 const formId = z.string().describe('Form ID')
 const submissionId = z.string().describe('Submission ID')
 const name = z.string().describe('Name (1-100 characters)')
+const logics = z
+  .array(z.record(z.string(), z.any()))
+  .optional()
+  .describe(
+    'Logic rules per question: { fieldId, payloads: [{ id, condition: { comparison, expected }, action }] }. ' +
+      'For choice fields, expected is the choice id (comparisons: is, is_not, contains, does_not_contain; ' +
+      'number/rating: equal, not_equal, greater_than, less_than, greater_or_equal_than, less_or_equal_than; ' +
+      'text: is, is_not, contains, does_not_contain, starts_with, ends_with; ' +
+      'date: is, is_not, is_before, is_after; any: is_empty, is_not_empty). ' +
+      'Actions: { kind: "calculate", variable: "<variableId>", operator: "addition"|"subtraction"|"multiplication"|"division"|"assignment", value } ' +
+      'or { kind: "navigate", fieldId: "<targetFieldId>" }.'
+  )
 
 export const API_TOOLS: ApiTool[] = [
   {
@@ -149,7 +161,7 @@ export const API_TOOLS: ApiTool[] = [
       drafts: z
         .array(z.record(z.string(), z.any()))
         .describe('Draft fields, same shape as get_form drafts'),
-      logics: z.array(z.record(z.string(), z.any())).optional().describe('Draft logics')
+      logics
     },
     run: (api, principal, { formId, ...body }) => api.updateDrafts(principal, formId, body)
   },
@@ -163,7 +175,7 @@ export const API_TOOLS: ApiTool[] = [
       drafts: z
         .array(z.record(z.string(), z.any()))
         .describe('Fields to publish, same shape as get_form drafts'),
-      logics: z.array(z.record(z.string(), z.any())).optional().describe('Logics to publish')
+      logics
     },
     run: (api, principal, { formId, ...body }) => api.publishForm(principal, formId, body)
   },
@@ -211,7 +223,8 @@ export const API_TOOLS: ApiTool[] = [
   },
   {
     name: 'update_form_variables',
-    description: 'Replace the variables of a form.',
+    description:
+      'Replace the variables of a form (e.g. a number variable for quiz scores, updated by logics and shown in titles or descriptions with <span data-variable="id">name</span>).',
     input: {
       formId,
       variables: z.array(
