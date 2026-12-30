@@ -301,6 +301,9 @@ importers:
       libphonenumber-js:
         specifier: ^1.10.7
         version: 1.12.38
+      re2js:
+        specifier: ^2.13.1
+        version: 2.13.1
       validator:
         specifier: ^13.7.0
         version: 13.15.26
@@ -8515,6 +8518,10 @@ packages:
     peerDependencies:
       react: ^19.0.0
       react-dom: ^19.0.0
+
+  re2js@2.13.1:
+    resolution: {integrity: sha512-fNHfWn57KsnPeIoILk3krO9vp+ss+F4m75yrX6YjvnFfaDGFmwge3Sup78oFDNZxAL/w7BDdKuEQavwm/A3VwQ==}
+    engines: {node: '>=20.0.0'}
 
   react-colorful@5.6.1:
     resolution: {integrity: sha512-1exovf0uGTGyq5mXQT0zgQ80uvj2PCwvF8zY1RN9/vbJVSjSo3fsB/4L3ObbF7u70NduSiK4xu4Y6q1MHoUGEw==}
@@ -18140,6 +18147,8 @@ snapshots:
       react: 19.2.4
       react-dom: 19.2.4(react@19.2.4)
       react-is: 18.3.1
+
+  re2js@2.13.1: {}
 
   react-colorful@5.6.1(react-dom@19.2.4(react@19.2.4))(react@19.2.4):
     dependencies:

@@ -1761,6 +1761,28 @@
             "description": "Lassen Sie das Feld leer, wenn es kein Limit geben soll. Sobald das Limit einer Option erreicht ist, kann sie bei neuen Einsendungen nicht mehr ausgewählt werden.",
             "option": "Option {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validierung",
+          "pattern": "Regex-Muster",
+          "patternPlaceholder": "z. B. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2-Syntax (ohne Lookarounds oder Rückverweise), ohne umschließende Schrägstriche; ^ und $ für den gesamten Wert verwenden",
+          "invalidRegex": "Ungültiger regulärer Ausdruck",
+          "publishInvalidRegex": "Bitte geben Sie vor dem Veröffentlichen ein gültiges Regex-Muster für \"{{title}}\" ein",
+          "errorMessage": "Benutzerdefinierte Fehlermeldung",
+          "errorMessagePlaceholder": "Optionale Fehlermeldung",
+          "rules": {
+            "none": "Keine",
+            "numeric": "Nur Ziffern",
+            "alpha": "Nur Buchstaben (A–Z)",
+            "alphanumeric": "Buchstaben und Ziffern (A–Z, 0–9)",
+            "ip": "IP-Adresse",
+            "ipv4": "IPv4-Adresse",
+            "ipv6": "IPv6-Adresse",
+            "fqdn": "Domainname",
+            "uuid": "UUID",
+            "regex": "Benutzerdefiniertes Regex"
+          }
         }
       },
       "design": {

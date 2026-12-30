@@ -1773,6 +1773,28 @@
             "description": "Pozostaw pole puste, aby nie ustawiać limitu. Gdy dana opcja osiągnie limit, nie będzie można jej wybrać w kolejnych zgłoszeniach.",
             "option": "Opcja {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Walidacja",
+          "pattern": "Wzorzec regex",
+          "patternPlaceholder": "np. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Składnia RE2 (bez lookaround i odwołań wstecznych), bez ukośników; użyj ^ i $, aby dopasować całą wartość",
+          "invalidRegex": "Nieprawidłowe wyrażenie regularne",
+          "publishInvalidRegex": "Podaj prawidłowy wzorzec regex dla \"{{title}}\" przed publikacją",
+          "errorMessage": "Własny komunikat błędu",
+          "errorMessagePlaceholder": "Opcjonalny komunikat błędu",
+          "rules": {
+            "none": "Brak",
+            "numeric": "Tylko cyfry",
+            "alpha": "Tylko litery (A–Z)",
+            "alphanumeric": "Litery i cyfry (A–Z, 0–9)",
+            "ip": "Adres IP",
+            "ipv4": "Adres IPv4",
+            "ipv6": "Adres IPv6",
+            "fqdn": "Nazwa domeny",
+            "uuid": "UUID",
+            "regex": "Własny regex"
+          }
         }
       },
       "design": {

@@ -1834,6 +1834,28 @@
             "description": "Deixe em branco para permitir respostas ilimitadas. Quando uma opção atingir o limite, ela deixará de estar disponível para novas respostas.",
             "option": "Opção {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validação",
+          "pattern": "Padrão regex",
+          "patternPlaceholder": "ex. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "Sintaxe RE2 (sem lookarounds ou retrovisores), sem barras ao redor; use ^ e $ para corresponder ao valor inteiro",
+          "invalidRegex": "Expressão regular inválida",
+          "publishInvalidRegex": "Insira um padrão regex válido para \"{{title}}\" antes de publicar",
+          "errorMessage": "Mensagem de erro personalizada",
+          "errorMessagePlaceholder": "Mensagem de erro opcional",
+          "rules": {
+            "none": "Nenhuma",
+            "numeric": "Apenas números",
+            "alpha": "Apenas letras (A–Z)",
+            "alphanumeric": "Letras e números (A–Z, 0–9)",
+            "ip": "Endereço IP",
+            "ipv4": "Endereço IPv4",
+            "ipv6": "Endereço IPv6",
+            "fqdn": "Nome de domínio",
+            "uuid": "UUID",
+            "regex": "Regex personalizado"
+          }
         }
       },
       "design": {

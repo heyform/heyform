@@ -332,5 +332,15 @@ export default {
   Zimbabwe: 'Zimbabue',
 
   // Language switcher
-  Language: 'Idioma'
+  Language: 'Idioma',
+  'Please enter numbers only': 'Por favor, introduce solo números',
+  'Please enter letters only (A–Z)': 'Por favor, introduce solo letras (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Por favor, introduce solo letras y números (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Por favor, introduce una dirección IP válida',
+  'Please enter a valid IPv4 address': 'Por favor, introduce una dirección IPv4 válida',
+  'Please enter a valid IPv6 address': 'Por favor, introduce una dirección IPv6 válida',
+  'Please enter a valid domain name': 'Por favor, introduce un nombre de dominio válido',
+  'Please enter a valid UUID': 'Por favor, introduce un UUID válido',
+  'The value does not match the required format': 'El valor no coincide con el formato requerido'
 }

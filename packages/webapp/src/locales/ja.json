@@ -1761,6 +1761,28 @@
             "description": "空欄にすると上限はありません。上限に達した選択肢は、以降の提出では選べなくなります。",
             "option": "選択肢 {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "バリデーション",
+          "pattern": "正規表現パターン",
+          "patternPlaceholder": "例: ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 構文（先読み・後読み・後方参照は非対応）、前後のスラッシュ不要。値全体に一致させるには ^ と $ を使用します",
+          "invalidRegex": "無効な正規表現です",
+          "publishInvalidRegex": "公開する前に「{{title}}」の有効な正規表現パターンを入力してください",
+          "errorMessage": "カスタムエラーメッセージ",
+          "errorMessagePlaceholder": "任意のエラーメッセージ",
+          "rules": {
+            "none": "なし",
+            "numeric": "数字のみ",
+            "alpha": "英字のみ (A–Z)",
+            "alphanumeric": "英数字 (A–Z, 0–9)",
+            "ip": "IP アドレス",
+            "ipv4": "IPv4 アドレス",
+            "ipv6": "IPv6 アドレス",
+            "fqdn": "ドメイン名",
+            "uuid": "UUID",
+            "regex": "カスタム正規表現"
+          }
         }
       },
       "design": {

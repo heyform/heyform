@@ -133,3 +133,16 @@ export enum ActionEnum {
   NAVIGATE = 'navigate',
   CALCULATE = 'calculate'
 }
+
+export enum TextValidationTypeEnum {
+  NONE = 'none',
+  NUMERIC = 'numeric',
+  ALPHA = 'alpha',
+  ALPHANUMERIC = 'alphanumeric',
+  IP = 'ip',
+  IPV4 = 'ipv4',
+  IPV6 = 'ipv6',
+  FQDN = 'fqdn',
+  UUID = 'uuid',
+  REGEX = 'regex'
+}

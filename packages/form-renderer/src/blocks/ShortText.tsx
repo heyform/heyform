@@ -1,6 +1,8 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getTextRuleErrorMessage, validateTextRule } from '@heyform-inc/answer-utils'
+import { helper } from '@heyform-inc/utils'
 
 import { FormField, Input } from '../components'
 import { useStore } from '../store'
@@ -31,6 +33,23 @@ export const ShortText: FC<BlockProps> = ({ field, ...restProps }) => {
             {
               required: field.validations?.required,
               message: t('This field is required')
+            },
+            {
+              validator(_, value) {
+                if (helper.isEmpty(value)) {
+                  return Promise.resolve()
+                }
+
+                const { rule, pattern, errorMessage } = field.validations || {}
+
+                if (validateTextRule(value, rule, pattern)) {
+                  return Promise.resolve()
+                }
+
+                const defaultMessage = getTextRuleErrorMessage(rule)
+                const customMessage = typeof errorMessage === 'string' ? errorMessage.trim() : ''
+                return Promise.reject(customMessage || t(defaultMessage))
+              }
             }
           ]}
         >

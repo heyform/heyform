@@ -1825,6 +1825,28 @@
             "description": "Leave empty for no limit. Once an option has reached its limit, new submissions can no longer choose it.",
             "option": "Option {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "Validation",
+          "pattern": "Regex pattern",
+          "patternPlaceholder": "e.g. ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 syntax (no lookarounds or backreferences), without surrounding slashes; use ^ and $ to match the whole value",
+          "invalidRegex": "Invalid regular expression",
+          "publishInvalidRegex": "Please enter a valid regex pattern for \"{{title}}\" before publishing",
+          "errorMessage": "Custom error message",
+          "errorMessagePlaceholder": "Optional error message",
+          "rules": {
+            "none": "None",
+            "numeric": "Numbers only",
+            "alpha": "Letters only (A–Z)",
+            "alphanumeric": "Letters and numbers (A–Z, 0–9)",
+            "ip": "IP address",
+            "ipv4": "IPv4 address",
+            "ipv6": "IPv6 address",
+            "fqdn": "Domain name",
+            "uuid": "UUID",
+            "regex": "Custom regex"
+          }
         }
       },
       "design": {

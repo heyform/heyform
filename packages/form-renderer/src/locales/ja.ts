@@ -328,5 +328,14 @@ export default {
   Zimbabwe: 'ジンバブエ',
 
   // Language switcher
-  Language: '言語'
+  Language: '言語',
+  'Please enter numbers only': '数字のみを入力してください',
+  'Please enter letters only (A–Z)': '英字のみを入力してください (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)': '英数字のみを入力してください (A–Z, 0–9)',
+  'Please enter a valid IP address': '有効なIPアドレスを入力してください',
+  'Please enter a valid IPv4 address': '有効なIPv4アドレスを入力してください',
+  'Please enter a valid IPv6 address': '有効なIPv6アドレスを入力してください',
+  'Please enter a valid domain name': '有効なドメイン名を入力してください',
+  'Please enter a valid UUID': '有効なUUIDを入力してください',
+  'The value does not match the required format': '値が指定の形式と一致しません'
 }

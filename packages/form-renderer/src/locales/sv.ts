@@ -325,5 +325,15 @@ export default {
   Yemen: 'Jemen',
   Zambia: 'Zambia',
   Zimbabwe: 'Zimbabwe',
-  Language: 'Språk'
+  Language: 'Språk',
+  'Please enter numbers only': 'Ange endast siffror',
+  'Please enter letters only (A–Z)': 'Ange endast bokstäver (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Ange endast bokstäver och siffror (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Ange en giltig IP-adress',
+  'Please enter a valid IPv4 address': 'Ange en giltig IPv4-adress',
+  'Please enter a valid IPv6 address': 'Ange en giltig IPv6-adress',
+  'Please enter a valid domain name': 'Ange ett giltigt domännamn',
+  'Please enter a valid UUID': 'Ange ett giltigt UUID',
+  'The value does not match the required format': 'Värdet matchar inte det format som krävs'
 }

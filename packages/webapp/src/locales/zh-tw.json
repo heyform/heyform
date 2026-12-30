@@ -1761,6 +1761,28 @@
             "description": "留空表示不限次數。某個選項達到上限後，後續填答者就無法再選取該項。",
             "option": "選項 {{index}}"
           }
+        },
+        "shortText": {
+          "validation": "格式驗證",
+          "pattern": "正規表示式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 語法（不支援環視與反向引用），無需前後斜線；使用 ^ 和 $ 匹配完整輸入值",
+          "invalidRegex": "正規表示式無效",
+          "publishInvalidRegex": "發布前請為「{{title}}」填寫有效的正規表示式",
+          "errorMessage": "自訂錯誤提示",
+          "errorMessagePlaceholder": "可選錯誤提示",
+          "rules": {
+            "none": "無",
+            "numeric": "僅數字",
+            "alpha": "僅字母 (A–Z)",
+            "alphanumeric": "字母和數字 (A–Z, 0–9)",
+            "ip": "IP 位址",
+            "ipv4": "IPv4 位址",
+            "ipv6": "IPv6 位址",
+            "fqdn": "網域名稱",
+            "uuid": "UUID",
+            "regex": "自訂正規表示式"
+          }
         }
       },
       "design": {
