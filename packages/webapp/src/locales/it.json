@@ -600,7 +600,11 @@
       "help": "Centro assistenza",
       "template": "Modelli",
       "whatsNew": "Novità",
-      "sendFeedback": "Invia feedback"
+      "sendFeedback": "Invia feedback",
+      "logoutConfirm": {
+        "headline": "Uscire?",
+        "description": "Dovrai accedere nuovamente per visualizzare i tuoi workspace."
+      }
     },
     "creation": {
       "title": "Crea Workspace",

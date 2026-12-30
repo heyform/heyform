@@ -601,7 +601,11 @@
       "help": "Hilfezentrum",
       "template": "Vorlage",
       "whatsNew": "Neuigkeiten",
-      "sendFeedback": "Feedback senden"
+      "sendFeedback": "Feedback senden",
+      "logoutConfirm": {
+        "headline": "Abmelden?",
+        "description": "Sie müssen sich erneut anmelden, um auf Ihre Arbeitsbereiche zuzugreifen."
+      }
     },
     "creation": {
       "title": "Arbeitsbereich erstellen",

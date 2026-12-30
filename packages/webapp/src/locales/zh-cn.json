@@ -600,7 +600,11 @@
       "help": "帮助中心",
       "template": "模板",
       "whatsNew": "新功能",
-      "sendFeedback": "发送反馈"
+      "sendFeedback": "发送反馈",
+      "logoutConfirm": {
+        "headline": "确定要退出登录吗？",
+        "description": "退出后需要重新登录才能访问你的工作空间。"
+      }
     },
     "creation": {
       "title": "创建工作空间",

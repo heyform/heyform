@@ -600,7 +600,11 @@
       "help": "Hjälpcenter",
       "template": "Mallar",
       "whatsNew": "Nyheter",
-      "sendFeedback": "Skicka feedback"
+      "sendFeedback": "Skicka feedback",
+      "logoutConfirm": {
+        "headline": "Logga ut?",
+        "description": "Du behöver logga in igen för att komma åt dina arbetsytor."
+      }
     },
     "creation": {
       "title": "Skapa arbetsyta",

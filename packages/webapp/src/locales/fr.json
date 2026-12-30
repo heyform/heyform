@@ -601,7 +601,11 @@
       "help": "Centre d'aide",
       "template": "Modèle",
       "whatsNew": "Nouveautés",
-      "sendFeedback": "Envoyer des commentaires"
+      "sendFeedback": "Envoyer des commentaires",
+      "logoutConfirm": {
+        "headline": "Se déconnecter ?",
+        "description": "Vous devrez vous reconnecter pour accéder à vos espaces de travail."
+      }
     },
     "creation": {
       "title": "Créer un espace de travail",

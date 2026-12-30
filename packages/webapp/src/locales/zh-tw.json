@@ -601,7 +601,11 @@
       "help": "幫助中心",
       "template": "模板",
       "whatsNew": "新功能",
-      "sendFeedback": "傳送意見回饋"
+      "sendFeedback": "傳送意見回饋",
+      "logoutConfirm": {
+        "headline": "確定要登出嗎？",
+        "description": "登出後需要重新登入才能存取你的工作空間。"
+      }
     },
     "creation": {
       "title": "建立工作空間",

@@ -601,7 +601,11 @@
       "help": "ヘルプセンター",
       "template": "テンプレート",
       "whatsNew": "新機能",
-      "sendFeedback": "フィードバックを送信"
+      "sendFeedback": "フィードバックを送信",
+      "logoutConfirm": {
+        "headline": "ログアウトしますか？",
+        "description": "ワークスペースにアクセスするには再度ログインする必要があります。"
+      }
     },
     "creation": {
       "title": "ワークスペースの作成",

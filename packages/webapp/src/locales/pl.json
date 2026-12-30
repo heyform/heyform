@@ -601,7 +601,11 @@
       "help": "Centrum pomocy",
       "template": "Szablon",
       "whatsNew": "Co nowego?",
-      "sendFeedback": "Wyślij opinię"
+      "sendFeedback": "Wyślij opinię",
+      "logoutConfirm": {
+        "headline": "Wylogować się?",
+        "description": "Aby ponownie uzyskać dostęp do obszarów roboczych, musisz się zalogować."
+      }
     },
     "creation": {
       "title": "Utwórz przestrzeń roboczą",

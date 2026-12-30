@@ -600,7 +600,11 @@
       "help": "Help center",
       "template": "Template",
       "whatsNew": "Whats new",
-      "sendFeedback": "Send feedback"
+      "sendFeedback": "Send feedback",
+      "logoutConfirm": {
+        "headline": "Log out?",
+        "description": "You will need to sign in again to access your workspaces."
+      }
     },
     "creation": {
       "title": "Create Workspace",

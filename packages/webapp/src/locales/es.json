@@ -600,7 +600,11 @@
       "help": "Centro de ayuda",
       "template": "Plantillas",
       "whatsNew": "Novedades",
-      "sendFeedback": "Enviar comentarios"
+      "sendFeedback": "Enviar comentarios",
+      "logoutConfirm": {
+        "headline": "¿Cerrar sesión?",
+        "description": "Tendrás que iniciar sesión de nuevo para acceder a tus espacios de trabajo."
+      }
     },
     "creation": {
       "title": "Crear espacio de trabajo",
