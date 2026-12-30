@@ -570,7 +570,20 @@
       "title": "Utseende",
       "system": "Systeminställning",
       "light": "Ljust",
-      "dark": "Mörkt"
+      "dark": "Mörkt",
+      "description": "Anpassa hur HeyForm ser ut på din enhet.",
+      "systemShort": "System",
+      "colorMode": "Färgläge",
+      "colorModeDescription": "Följ systemet eller välj ljust eller mörkt läge",
+      "theme": "Tema",
+      "themes": {
+        "plain": "Enkel",
+        "mist": "Dimma",
+        "meadow": "Äng",
+        "peach": "Persika",
+        "lavender": "Lavendel"
+      },
+      "languageDescription": "Välj vilket språk som används i HeyForm"
     },
     "sidebar": {
       "workspaces": "Arbetsytor",

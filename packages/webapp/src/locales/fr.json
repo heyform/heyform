@@ -571,7 +571,20 @@
       "title": "Apparence",
       "system": "Préférence du système",
       "light": "Clair",
-      "dark": "Sombre"
+      "dark": "Sombre",
+      "description": "Personnalisez l’apparence de HeyForm sur cet appareil.",
+      "systemShort": "Système",
+      "colorMode": "Mode de couleur",
+      "colorModeDescription": "Suivre le système ou choisir le mode clair ou sombre",
+      "theme": "Thème",
+      "themes": {
+        "plain": "Sobre",
+        "mist": "Brume",
+        "meadow": "Prairie",
+        "peach": "Pêche",
+        "lavender": "Lavande"
+      },
+      "languageDescription": "Choisissez la langue utilisée dans HeyForm"
     },
     "sidebar": {
       "workspaces": "Espaces de travail",

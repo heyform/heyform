@@ -387,7 +387,7 @@ export default function AccountApiAccess() {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="space-y-1">
-          <h3 className="text-base font-semibold">{t('apiAccess.keys')}</h3>
+          <h3 className="text-xl font-semibold">{t('apiAccess.keys')}</h3>
           <p className="text-secondary text-sm">
             <Trans
               i18nKey="apiAccess.description"

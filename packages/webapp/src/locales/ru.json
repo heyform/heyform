@@ -570,7 +570,20 @@
       "title": "Оформление",
       "system": "Как в системе",
       "light": "Светлая",
-      "dark": "Тёмная"
+      "dark": "Тёмная",
+      "description": "Настройте внешний вид HeyForm на этом устройстве.",
+      "systemShort": "Система",
+      "colorMode": "Цветовой режим",
+      "colorModeDescription": "Следовать системе или выбрать светлую или тёмную тему",
+      "theme": "Тема",
+      "themes": {
+        "plain": "Базовая",
+        "mist": "Туман",
+        "meadow": "Луг",
+        "peach": "Персик",
+        "lavender": "Лаванда"
+      },
+      "languageDescription": "Выберите язык интерфейса HeyForm"
     },
     "sidebar": {
       "workspaces": "Рабочие пространства",

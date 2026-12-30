@@ -571,7 +571,20 @@
       "title": "Erscheinungsbild",
       "system": "Systemeinstellung",
       "light": "Hell",
-      "dark": "Dunkel"
+      "dark": "Dunkel",
+      "description": "Passen Sie das Erscheinungsbild von HeyForm auf diesem Gerät an.",
+      "systemShort": "System",
+      "colorMode": "Farbmodus",
+      "colorModeDescription": "Dem System folgen oder hellen bzw. dunklen Modus wählen",
+      "theme": "Design",
+      "themes": {
+        "plain": "Schlicht",
+        "mist": "Nebel",
+        "meadow": "Wiese",
+        "peach": "Pfirsich",
+        "lavender": "Lavendel"
+      },
+      "languageDescription": "Sprache für die gesamte HeyForm-Oberfläche wählen"
     },
     "sidebar": {
       "workspaces": "Arbeitsbereiche",

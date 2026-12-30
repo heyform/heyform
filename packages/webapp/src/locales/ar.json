@@ -570,7 +570,20 @@
       "title": "المظهر",
       "system": "حسب النظام",
       "light": "الوضع الفاتح",
-      "dark": "الوضع الداكن"
+      "dark": "الوضع الداكن",
+      "description": "خصّص مظهر HeyForm على جهازك.",
+      "systemShort": "النظام",
+      "colorMode": "وضع الألوان",
+      "colorModeDescription": "اتبع النظام أو اختر الوضع الفاتح أو الداكن",
+      "theme": "المظهر",
+      "themes": {
+        "plain": "بسيط",
+        "mist": "ضبابي",
+        "meadow": "مرج",
+        "peach": "خوخي",
+        "lavender": "خزامى"
+      },
+      "languageDescription": "اختر اللغة المستخدمة في HeyForm"
     },
     "sidebar": {
       "workspaces": "مساحات العمل",

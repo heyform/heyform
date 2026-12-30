@@ -1,19 +1,13 @@
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { IconCheck, IconChevronRight } from '@tabler/icons-react'
-import { useLocalStorageState } from 'ahooks'
-import { PointerEvent, useCallback, useEffect, useRef, useState } from 'react'
+import { PointerEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { UserService } from '@/services'
 import { clearAuthState, cn, useRouter } from '@/utils'
 
 import { Avatar, Button } from '@/components'
-import {
-  APPEARANCE_OPTIONS,
-  APPEARANCE_STORAGE_KEY,
-  LOCALE_OPTIONS,
-  PACKAGE_VERSION
-} from '@/consts'
+import { LOCALE_OPTIONS, PACKAGE_VERSION } from '@/consts'
 import { useAppStore, useUserStore } from '@/store'
 
 interface WorkspaceAccountProps extends ComponentProps {
@@ -31,11 +25,6 @@ export default function WorkspaceAccount({
   const router = useRouter()
   const { user, updateUser } = useUserStore()
   const { openModal } = useAppStore()
-
-  const [appearance, setAppearance] = useLocalStorageState(APPEARANCE_STORAGE_KEY, {
-    defaultValue: 'system',
-    listenStorageChange: true
-  })
 
   // The open submenu, so moving the pointer up or down the menu can switch it at once
   const [openSub, setOpenSub] = useState<string>()
@@ -88,39 +77,6 @@ export default function WorkspaceAccount({
       UserService.update({ lang })
     }
   }
-
-  const handleChange = useCallback(
-    ({ matches }: any) => {
-      let value = appearance
-
-      if (appearance === 'system') {
-        value = matches ? 'dark' : 'light'
-      }
-
-      if (value === 'dark') {
-        document.documentElement.classList.add('dark')
-      } else {
-        document.documentElement.classList.remove('dark')
-      }
-    },
-    [appearance]
-  )
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)')
-
-    mediaQuery.addEventListener('change', handleChange)
-
-    return () => {
-      mediaQuery.removeEventListener('change', handleChange)
-    }
-  }, [handleChange])
-
-  useEffect(() => {
-    handleChange({
-      matches: appearance === 'dark' || window.matchMedia('(prefers-color-scheme: dark)').matches
-    })
-  }, [appearance])
 
   return (
     <div className={cn('border-accent-light border-t px-2.5 py-2.5 sm:py-2.5', containerClassName)}>
@@ -215,52 +171,6 @@ export default function WorkspaceAccount({
                         <div className="text-secondary text-xs" data-slot="translated">
                           {t(l.translated)}
                         </div>
-                      </div>
-                    </DropdownMenu.Item>
-                  ))}
-                </DropdownMenu.SubContent>
-              </DropdownMenu.Portal>
-            </DropdownMenu.Sub>
-
-            {/* Appearance switcher */}
-            <DropdownMenu.Sub
-              open={openSub === 'appearance'}
-              onOpenChange={handleSubOpenChange('appearance')}
-            >
-              <DropdownMenu.SubTrigger
-                asChild
-                onPointerMove={handleItemPointerMove('appearance')}
-                onPointerLeave={handleTriggerPointerLeave}
-              >
-                <Button.Link
-                  className="data-[highlighted]:bg-accent-light data-[state=open]:bg-accent-light hidden w-full sm:block [&_[data-slot=button]]:justify-between"
-                  size="md"
-                >
-                  {t('workspace.appearance.title')}
-                  <IconChevronRight className="text-secondary h-[1.125rem] w-[1.125rem] rtl:rotate-180" />
-                </Button.Link>
-              </DropdownMenu.SubTrigger>
-
-              <DropdownMenu.Portal>
-                <DropdownMenu.SubContent
-                  className="bg-foreground ring-accent-light isolate z-10 min-w-80 rounded-xl p-1.5 shadow-lg outline outline-1 outline-transparent ring-1 focus:outline-none lg:min-w-64"
-                  sideOffset={8}
-                  alignOffset={-8}
-                >
-                  {APPEARANCE_OPTIONS.map(l => (
-                    <DropdownMenu.Item
-                      key={l.value}
-                      className="text-primary data-[highlighted]:bg-accent-light grid cursor-pointer grid-cols-[theme(spacing.5),1fr] items-center gap-x-2.5 rounded-lg px-3 py-2.5 text-base/6 outline-none focus-visible:outline-none data-[disabled]:pointer-events-none data-[disabled]:opacity-50 sm:grid-cols-[theme(spacing.4),1fr] sm:px-2 sm:py-1.5 sm:text-sm/6"
-                      onClick={() => setAppearance(l.value)}
-                    >
-                      {appearance === l.value ? (
-                        <IconCheck className="text-secondary h-[1.125rem] w-[1.125rem]" />
-                      ) : (
-                        <i />
-                      )}
-
-                      <div className="text-primary text-sm/[1.4rem] font-medium" data-slot="label">
-                        {t(l.label)}
                       </div>
                     </DropdownMenu.Item>
                   ))}

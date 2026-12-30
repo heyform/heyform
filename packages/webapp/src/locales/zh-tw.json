@@ -571,7 +571,20 @@
       "title": "外觀",
       "system": "系統偏好",
       "light": "明亮模式",
-      "dark": "黑暗模式"
+      "dark": "黑暗模式",
+      "description": "自訂 HeyForm 在此裝置上的外觀。",
+      "systemShort": "系統",
+      "colorMode": "色彩模式",
+      "colorModeDescription": "跟隨系統或手動選擇淺色、深色模式",
+      "theme": "主題",
+      "themes": {
+        "plain": "簡約",
+        "mist": "薄霧",
+        "meadow": "草甸",
+        "peach": "蜜桃",
+        "lavender": "薰衣草"
+      },
+      "languageDescription": "選擇 HeyForm 介面使用的語言"
     },
     "sidebar": {
       "workspaces": "工作空間",

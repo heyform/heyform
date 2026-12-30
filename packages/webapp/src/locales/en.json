@@ -570,7 +570,20 @@
       "title": "Appearance",
       "system": "System preference",
       "light": "Light",
-      "dark": "Dark"
+      "dark": "Dark",
+      "description": "Customize how HeyForm looks on your device.",
+      "systemShort": "System",
+      "colorMode": "Color mode",
+      "colorModeDescription": "Follow the system or choose light or dark mode",
+      "theme": "Theme",
+      "themes": {
+        "plain": "Plain",
+        "mist": "Mist",
+        "meadow": "Meadow",
+        "peach": "Peach",
+        "lavender": "Lavender"
+      },
+      "languageDescription": "Choose the language used throughout HeyForm"
     },
     "sidebar": {
       "workspaces": "Workspaces",
