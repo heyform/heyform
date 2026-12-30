@@ -22,7 +22,7 @@ export interface AIModelPreferences {
   order: Record<string, string[] | undefined>
 }
 
-type AIModelListKind = 'settings' | 'agent'
+type AIModelListKind = 'settings' | 'agent' | 'images'
 
 interface AIModelsStoreType {
   lists: Record<string, { groups: AIProviderModelsType[]; expiresAt: number }>

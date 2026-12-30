@@ -1,5 +1,5 @@
 // What a workspace chooses a model for. The ids are stored.
-export const AI_FEATURES = ['agent', 'translations'] as const
+export const AI_FEATURES = ['agent', 'images', 'translations'] as const
 
 export type AIFeature = (typeof AI_FEATURES)[number]
 

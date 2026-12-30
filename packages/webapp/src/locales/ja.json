@@ -661,6 +661,10 @@
     "noModelList": "このアドレスにはモデル一覧がありません",
     "providerUnavailable": "現在このプロバイダーに接続できません",
     "photosUnavailable": "現在、Unsplash を検索できません。しばらくしてからもう一度お試しください。",
+    "imageRefused": "{{model}} がこの画像の生成を拒否しました。別の表現で説明してください。",
+    "imageFailed": "{{model}} がエラーを返しました。しばらくしてからもう一度お試しください。",
+    "imageLimit": "1 回の返信で生成できる画像は {{max}} 枚までです。続きは新しいメッセージで依頼してください。",
+    "imageNotSaved": "画像を保存できません。しばらくしてからもう一度お試しください。",
     "chatNotFound": "チャットが見つかりません",
     "noReply": "再生成する返信がありません",
     "replyChanged": "この返信では変更が行われたため、再生成できません",
@@ -823,7 +827,8 @@
       "update_hidden_fields": "非表示フィールドを変更",
       "update_theme": "テーマを変更",
       "update_display_settings": "表示設定を変更",
-      "search_photos": "写真を検索"
+      "search_photos": "写真を検索",
+      "generate_images": "画像を生成"
     }
   },
   "members": {
@@ -915,6 +920,10 @@
           "title": "エージェント",
           "description": "フォームや結果に関する質問に答え、変更も行います"
         },
+        "images": {
+          "title": "画像",
+          "description": "エージェントに依頼すると、フォームビルダーで画像を生成します。画像ごとにプロバイダーの料金がかかります。"
+        },
         "translations": {
           "title": "翻訳",
           "description": "フォームを他の言語に翻訳します"
@@ -938,6 +947,8 @@
       "moveUp": "{{model}} を上へ移動",
       "moveDown": "{{model}} を下へ移動",
       "choose": "モデルを選択",
+      "turnOff": "オフにする",
+      "noImageModels": "接続中のプロバイダーには、画像を生成できるモデルがありません。OpenAI、Google Gemini、OpenRouter にはあります。",
       "search": "モデルを検索",
       "noResults": "モデルが見つかりません",
       "trying": "モデルを確認しています…",

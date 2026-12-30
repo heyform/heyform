@@ -12,11 +12,12 @@ import type { Request } from 'express'
 import {
   COOKIE_DEVICE_ID_NAME,
   getMulterStorage,
+  getUploadUrl,
   isUploadFileContentValid,
   saveUploadedFile,
   uploadFileFilter
 } from '@config'
-import { APP_HOMEPAGE_URL, UPLOAD_FILE_SIZE } from '@environments'
+import { UPLOAD_FILE_SIZE } from '@environments'
 import { isEmailVerificationPending } from '@guard'
 import { helper, timestamp } from '@heyform-inc/utils'
 import { AuthService, EndpointService, FormService, RedisService, UserService } from '@service'
@@ -69,18 +70,10 @@ export class UploadController {
 
     const savedFile = await saveUploadedFile(file)
 
-    let url: string =
-      APP_HOMEPAGE_URL.replace(/\/+$/, '') +
-      `/static/upload/${encodeURIComponent(savedFile.filename)}`
-
-    if (savedFile.location) {
-      url = savedFile.location
-    }
-
     return {
       filename: savedFile.originalname,
       size: savedFile.size,
-      url
+      url: getUploadUrl(savedFile)
     }
   }
 

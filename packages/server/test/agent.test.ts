@@ -1,9 +1,12 @@
 import { BadRequestException, ForbiddenException, NotFoundException } from '@nestjs/common'
-import type { UIMessage, UIMessageChunk } from 'ai'
+import { APICallError, type UIMessage, type UIMessageChunk } from 'ai'
 import { MockLanguageModelV4 } from 'ai/test'
 import assert from 'node:assert/strict'
+import { readFile, rm } from 'node:fs/promises'
+import { basename, resolve } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import 'reflect-metadata'
+import sharp from 'sharp'
 
 import { AgentService } from '../src/agent/agent.service'
 import * as environments from '../src/environments'
@@ -89,6 +92,8 @@ function setup(
   const context = { size: Infinity, listed: undefined as number | undefined, inStream: false }
   // Which attachments it can read, by model
   const reads: Record<string, { images?: boolean; pdfs?: boolean }> = {}
+  // What makes images, when an owner chose a model for that
+  const images: { generate?: (prompt: string, shape: string) => Promise<Uint8Array> } = {}
 
   const api = new Proxy(overrides as Record<string, unknown>, {
     get:
@@ -181,13 +186,18 @@ function setup(
       }
     }
   }
+  const imageMaker = async (id: string) => {
+    assert.equal(id, owner.teamId)
+    const explain = (error: Error) => error.message.replace('sk-secret', '•••')
+    return images.generate && { modelName: 'GPT Image 2', generate: images.generate, explain }
+  }
   const removeModel = () => (chosen = undefined)
   const service = new AgentService(
     chats as any,
     api as any,
     keys as any,
     redis as any,
-    models as any
+    { ...models, imageMaker } as any
   )
   const errors: unknown[] = []
   ;(service as any).logger = { error: (error: unknown) => errors.push(error) }
@@ -238,6 +248,7 @@ function setup(
     store,
     context,
     reads,
+    images,
     lastParts,
     metadata,
     errors
@@ -756,7 +767,7 @@ async function searchesPhotos() {
   const without = builder([{ text: "I can't." }])
   await without.send({ text: 'Add a photo' })
   assert.ok(!without.settings[0].tools.some((tool: any) => tool.name === 'search_photos'))
-  assert.match(JSON.stringify(without.prompts[0]), /isn't set up to search for photos/)
+  assert.match(JSON.stringify(without.prompts[0]), /isn't set up to search for stock photos/)
 
   Object.assign(environments, { UNSPLASH_CLIENT_ID: 'unsplash-key' })
   try {
@@ -805,6 +816,130 @@ async function searchesPhotos() {
     assert.equal(failed.errorText, "Unsplash can't be searched right now. Try again later.")
   } finally {
     Object.assign(environments, { UNSPLASH_CLIENT_ID: undefined })
+  }
+}
+
+async function generatesImages() {
+  const generate = (prompts: string[], input: object = {}) => ({
+    tools: [{ name: 'generate_images', input: { prompts, ...input } }]
+  })
+  const result = (agent: ReturnType<typeof setup>) =>
+    agent
+      .lastParts()
+      .reverse()
+      .find(part => part.type === 'tool-generate_images')
+  const names = (agent: ReturnType<typeof setup>) =>
+    agent.settings[0].tools.map((tool: any) => tool.name)
+  // With a transparent corner, and larger than a form needs
+  const picture = await sharp({
+    create: { width: 2000, height: 1000, channels: 4, background: '#ff000000' }
+  })
+    .png()
+    .toBuffer()
+
+  // Without a model for images there is nothing to generate with, and the model says so.
+  const without = builder([{ text: "I can't." }])
+  await without.send({ text: 'Draw a cup' })
+  assert.ok(!names(without).includes('generate_images'))
+  assert.match(JSON.stringify(without.prompts[0]), /an owner can choose a model for images/)
+
+  // Only in the builder, where an image can be placed
+  const page = setup([{ text: 'Hi.' }])
+  page.images.generate = async () => picture
+  await page.send({ text: 'Hi' })
+  assert.ok(!names(page).includes('generate_images'))
+
+  const agent = builder([
+    generate(['A cup', 'A plate'], { style: 'Flat, in green', shape: 'landscape' }),
+    { text: 'Which one?' },
+    { text: 'Fine.' }
+  ])
+  const asked: string[][] = []
+  agent.images.generate = async (...request) => {
+    asked.push(request.slice(0, 2))
+    return picture
+  }
+  await agent.send({ text: 'Draw them' })
+  // All of them get the same style.
+  assert.deepEqual(asked, [
+    ['A cup\n\nStyle: Flat, in green', 'landscape'],
+    ['A plate\n\nStyle: Flat, in green', 'landscape']
+  ])
+  assert.deepEqual(agent.throttled.slice(2), [
+    'agent:images:user:user',
+    'agent:images:team:workspace'
+  ])
+  // Making them again would cost money again.
+  assert.equal(agent.metadata().changed, true)
+
+  const { images } = result(agent).output
+  assert.deepEqual(
+    images.map(({ prompt }: any) => prompt),
+    ['A cup', 'A plate']
+  )
+  for (const { url } of images) {
+    const file = resolve(environments.UPLOAD_DIR, basename(url))
+    assert.equal(url, `${environments.APP_HOMEPAGE_URL}/static/upload/${basename(file)}`)
+    const saved = sharp(await readFile(file))
+    const { format, width, height } = await saved.metadata()
+    assert.deepEqual([format, width, height], ['jpeg', 1600, 800])
+    assert.deepEqual([...(await saved.raw().toBuffer()).subarray(0, 3)], [255, 255, 255])
+    await rm(file)
+  }
+
+  // The builder gets the addresses. The model doesn't, also not when the chat goes on.
+  await agent.send({ text: 'The cup' })
+  for (const prompt of agent.prompts.slice(1)) {
+    assert.ok(JSON.stringify(prompt).includes(images[0].id))
+    assert.doesNotMatch(JSON.stringify(prompt), /static\/upload/)
+  }
+
+  // Eight in one reply, also when it takes several requests. The ones that failed don't count.
+  const made = {
+    type: 'tool-generate_images',
+    toolCallId: 'made',
+    state: 'output-available',
+    input: { prompts: Array(8).fill('A cup') },
+    output: {
+      images: Array(7).fill({ id: 'i', url: 'https://example.com/i.jpg', prompt: 'A cup' })
+    }
+  }
+  const many = builder([generate(['One', 'Two']), { text: 'Too many.' }], edited([step, made]))
+  many.images.generate = async () => assert.fail('It would cost money')
+  await many.send({ results: [] })
+  assert.match(result(many).errorText, /up to 8 images, and this one made 7/)
+
+  // One that failed doesn't take the others with it.
+  const refusal = new APICallError({
+    message: 'Your request was rejected',
+    url: '',
+    requestBodyValues: {},
+    statusCode: 400,
+    responseBody: '{"error":{"code":"moderation_blocked"}}'
+  })
+  const broken = new Error('Billing limit of sk-secret reached')
+  const part = builder([generate(['Good', 'Bad']), { text: 'One is missing.' }])
+  part.images.generate = async prompt => {
+    if (prompt === 'Bad') throw refusal
+    return picture
+  }
+  await part.send({ text: 'Draw them' })
+  const { output } = result(part)
+  assert.equal(output.images.length, 1)
+  await rm(resolve(environments.UPLOAD_DIR, basename(output.images[0].url)))
+  assert.deepEqual(output.failed, [
+    { prompt: 'Bad', error: 'GPT Image 2 refused this image. Describe it differently.' }
+  ])
+
+  // Only owners can do something about the account, so only they see what is wrong with it.
+  for (const [isOwner, message] of [
+    [true, 'GPT Image 2 returned an error: Billing limit of ••• reached'],
+    [false, 'GPT Image 2 returned an error. Try again later.']
+  ] as const) {
+    const failing = builder([generate(['A cup']), { text: 'No luck.' }])
+    failing.images.generate = async () => Promise.reject(broken)
+    await failing.send({ text: 'Draw it' }, undefined, undefined, isOwner)
+    assert.equal(result(failing).errorText, message)
   }
 }
 
@@ -1464,6 +1599,7 @@ async function run() {
   await publishesTheSavedDraft()
   await runsTheRestOnTheServer()
   await searchesPhotos()
+  await generatesImages()
   await stopsAfterTooManySteps()
 }
 

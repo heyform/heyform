@@ -661,6 +661,10 @@
     "noModelList": "此位址未提供模型清單",
     "providerUnavailable": "暫時無法連接此服務商",
     "photosUnavailable": "暫時無法搜尋 Unsplash，請稍後再試。",
+    "imageRefused": "{{model}} 拒絕產生這張圖片，請換一種描述。",
+    "imageFailed": "{{model}} 回傳錯誤，請稍後再試。",
+    "imageLimit": "每次回覆最多可產生 {{max}} 張圖片。如需更多，請傳送新訊息。",
+    "imageNotSaved": "無法儲存圖片，請稍後再試。",
     "chatNotFound": "找不到對話",
     "noReply": "沒有可重新產生的回覆",
     "replyChanged": "此回覆已執行變更，無法重新產生",
@@ -823,7 +827,8 @@
       "update_hidden_fields": "變更隱藏欄位",
       "update_theme": "變更主題",
       "update_display_settings": "變更顯示設定",
-      "search_photos": "搜尋照片"
+      "search_photos": "搜尋照片",
+      "generate_images": "產生圖片"
     }
   },
   "members": {
@@ -915,6 +920,10 @@
           "title": "智慧代理",
           "description": "回答有關表單和結果的問題，並進行變更"
         },
+        "images": {
+          "title": "圖片",
+          "description": "有人向智慧代理提出要求時，在表單編輯器中產生圖片。服務商會按每張圖片收費。"
+        },
         "translations": {
           "title": "翻譯",
           "description": "將表單翻譯成其他語言"
@@ -938,6 +947,8 @@
       "moveUp": "上移 {{model}}",
       "moveDown": "下移 {{model}}",
       "choose": "選擇模型",
+      "turnOff": "關閉",
+      "noImageModels": "已連接的服務商都沒有可產生圖片的模型。OpenAI、Google Gemini 和 OpenRouter 提供此類模型。",
       "search": "搜尋模型",
       "noResults": "找不到模型",
       "trying": "正在測試模型…",

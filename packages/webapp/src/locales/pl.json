@@ -661,6 +661,10 @@
     "noModelList": "Pod tym adresem nie ma listy modeli",
     "providerUnavailable": "Nie można teraz połączyć się z tym dostawcą",
     "photosUnavailable": "Nie można teraz przeszukać Unsplash. Spróbuj ponownie później.",
+    "imageRefused": "Model {{model}} odmówił utworzenia tego obrazu. Opisz go inaczej.",
+    "imageFailed": "Model {{model}} zwrócił błąd. Spróbuj ponownie później.",
+    "imageLimit": "Jedna odpowiedź może utworzyć maksymalnie {{max}} obrazów. Poproś o więcej w nowej wiadomości.",
+    "imageNotSaved": "Nie można zapisać obrazu. Spróbuj ponownie później.",
     "chatNotFound": "Nie znaleziono czatu",
     "noReply": "Brak odpowiedzi do ponownego wygenerowania",
     "replyChanged": "Ta odpowiedź wprowadziła zmiany, więc nie można jej wygenerować ponownie",
@@ -823,7 +827,8 @@
       "update_hidden_fields": "Zmień ukryte pola",
       "update_theme": "Zmień motyw",
       "update_display_settings": "Zmień ustawienia wyświetlania",
-      "search_photos": "Wyszukaj zdjęcia"
+      "search_photos": "Wyszukaj zdjęcia",
+      "generate_images": "Wygeneruj obrazy"
     }
   },
   "members": {
@@ -917,6 +922,10 @@
           "title": "Agent",
           "description": "Odpowiada na pytania o formularze i wyniki oraz wprowadza zmiany"
         },
+        "images": {
+          "title": "Obrazy",
+          "description": "Generuje obrazy w edytorze formularzy, gdy ktoś poprosi o to agenta. Dostawca pobiera opłatę za każdy obraz."
+        },
         "translations": {
           "title": "Tłumaczenia",
           "description": "Tłumaczy formularze na inne języki"
@@ -940,6 +949,8 @@
       "moveUp": "Przenieś {{model}} w górę",
       "moveDown": "Przenieś {{model}} w dół",
       "choose": "Wybierz model",
+      "turnOff": "Wyłącz",
+      "noImageModels": "Żaden z połączonych dostawców nie ma modelu, który generuje obrazy. Mają je OpenAI, Google Gemini i OpenRouter.",
       "search": "Szukaj modeli",
       "noResults": "Nie znaleziono modeli",
       "trying": "Sprawdzanie modelu…",

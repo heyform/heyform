@@ -103,6 +103,11 @@ export default {
     modelUnavailable: 'Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes aus.',
     connectProvider: 'Verbinde zuerst diesen KI-Anbieter',
     photosUnavailable: 'Unsplash kann gerade nicht durchsucht werden. Versuche es später erneut.',
+    imageRefused: '{{model}} hat dieses Bild abgelehnt. Beschreibe es anders.',
+    imageFailed: '{{model}} hat einen Fehler zurückgegeben. Versuche es später erneut.',
+    imageLimit:
+      'Pro Antwort sind bis zu {{max}} Bilder möglich. Bitte in einer neuen Nachricht um weitere.',
+    imageNotSaved: 'Das Bild kann nicht gespeichert werden. Versuche es später erneut.',
     chatFull: 'Dieser Chat ist voll. Starte einen neuen Chat.',
     tooLong:
       'Das ist mehr, als das Modell auf einmal lesen kann. Starte einen neuen Chat oder wähle ein Modell, das mehr lesen kann.',

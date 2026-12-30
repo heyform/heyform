@@ -33,6 +33,7 @@ import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions, builderInstructions } from './agent-prompt'
 import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
 import { BROWSER_TOOLS, READ_ONLY_TOOLS, builderTools, formTools } from './builder-tools'
+import { imageTools } from './image-tools'
 import { photoTools } from './photo-tools'
 
 const USER_HOURLY_LIMIT = 60
@@ -154,6 +155,7 @@ export class AgentService {
         const form = formId && (await this.api.getForm(current, formId))
         const tools = formId ? formTools(formId) : AGENT_TOOLS
         const context = { principal, provider: chosen.provider, modelId: chosen.modelId }
+        const imageMaker = form ? await this.models.imageMaker(teamId) : undefined
         const loaded = await chatFiles.load(messages, chosen.reads)
         // Results can be sent again when the model failed, which the step limit doesn't count
         if (!continued || hasOnlyResults) {
@@ -178,11 +180,16 @@ export class AgentService {
         }
         const finished = () => ({ ...metadata, duration: duration + Date.now() - startedAt })
 
-        const photos = form ? photoTools(this.redis, userId, context) : {}
+        const pictures: ToolSet = form
+          ? {
+              ...photoTools(this.redis, userId, context),
+              ...imageTools(this.redis, imageMaker, { ...owner, isOwner }, last.parts, context)
+            }
+          : {}
         const toolSet: ToolSet = {
           ...agentTools(this.api, context, last.parts, tools),
           ...(form && builderTools),
-          ...photos
+          ...pictures
         }
 
         const result = streamText({
@@ -192,7 +199,10 @@ export class AgentService {
           }),
           reasoning: effort,
           instructions: form
-            ? builderInstructions(form.name, 'search_photos' in photos)
+            ? builderInstructions(form.name, {
+                searchPhotos: 'search_photos' in pictures,
+                generateImages: 'generate_images' in pictures
+              })
             : agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
           messages: pruned(
             await convertToModelMessages(loaded, {

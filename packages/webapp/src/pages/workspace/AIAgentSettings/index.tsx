@@ -5,6 +5,8 @@ import {
   IconCpu,
   IconDots,
   IconLanguage,
+  IconPhoto,
+  IconPhotoOff,
   IconPlugConnected,
   IconPlus,
   IconSearch,
@@ -24,6 +26,7 @@ import { rethrowAIError, translateAIError } from '@/utils/ai-errors'
 
 import {
   AIModelIcon,
+  AIModelItem,
   AIModelPicker,
   AIProviderIcon,
   Button,
@@ -45,6 +48,7 @@ import { WorkspaceSettingsShell } from '../Settings'
 
 const FEATURE_ICONS: Record<string, typeof IconCpu> = {
   agent: IconSparkles,
+  images: IconPhoto,
   translations: IconLanguage
 }
 
@@ -139,21 +143,26 @@ const ModelPicker: FC<{
   const providerName = useProviderName()
   const [trying, setTrying] = useState<string>()
   const [failure, setFailure] = useState<string>()
+  const isImages = choice.feature === 'images'
 
   const {
-    data: groups = [],
+    data: allGroups = [],
     loading,
     error,
     refresh
-  } = useCachedAIModels(workspaceId, 'settings', () => AISettingsService.models(workspaceId))
+  } = useCachedAIModels(workspaceId, isImages ? 'images' : 'settings', () =>
+    isImages ? AISettingsService.imageModels(workspaceId) : AISettingsService.models(workspaceId)
+  )
+  // Many providers only have models for text
+  const groups = isImages ? allGroups.filter(row => row.models.length || row.error) : allGroups
 
-  async function handleSelect(provider: string, modelId: string) {
+  async function choose(value: string, save: () => Promise<unknown>) {
     if (trying) return
-    setTrying(`${provider}:${modelId}`)
+    setTrying(value)
     setFailure(undefined)
     onLoadingChange(true)
     try {
-      await AISettingsService.select(workspaceId, choice.feature, provider, modelId)
+      await save()
       await onSelect()
     } catch (err: any) {
       setFailure(err.message)
@@ -161,6 +170,14 @@ const ModelPicker: FC<{
       setTrying(undefined)
       onLoadingChange(false)
     }
+  }
+
+  if (isImages && !loading && !error && !groups.length && !choice.modelId) {
+    return (
+      <p className="text-secondary p-5 text-base/5 sm:text-sm/5">
+        {t('settings.aiModels.noImageModels')}
+      </p>
+    )
   }
 
   return (
@@ -172,7 +189,7 @@ const ModelPicker: FC<{
       })}
       loading={loading}
       status={
-        (trying || failure || error) && (
+        ((trying && !isImages) || failure || error) && (
           <p
             role="status"
             className={`px-5 pt-3 text-sm/6 ${trying ? 'text-secondary' : 'text-error break-words'}`}
@@ -190,8 +207,26 @@ const ModelPicker: FC<{
       }
       selected={choice}
       trying={trying}
-      onSelect={handleSelect}
-    />
+      showAll={isImages}
+      onSelect={(provider, modelId) =>
+        choose(`${provider}:${modelId}`, () =>
+          AISettingsService.select(workspaceId, choice.feature, provider, modelId)
+        )
+      }
+    >
+      {isImages && choice.modelId && (
+        <AIModelItem
+          value="off"
+          label={t('settings.aiModels.turnOff')}
+          icon={<IconPhotoOff className="text-secondary h-5 w-5 shrink-0" />}
+          keywords={[t('settings.aiModels.turnOff')]}
+          isSelected={false}
+          isTrying={trying === 'off'}
+          disabled={!!trying && trying !== 'off'}
+          onSelect={() => choose('off', () => AISettingsService.clear(workspaceId, choice.feature))}
+        />
+      )}
+    </AIModelPicker>
   )
 }
 
@@ -442,8 +477,9 @@ const ProviderDetail: FC<{
   )
 }
 
-// Every feature needs a model of its own
-const isMissingModel = (models: AIModelChoiceType[]) => models.some(choice => !choice.modelId)
+// Every feature needs a model of its own. Images cost extra, so those only come up in the list.
+const isMissingModel = (models: AIModelChoiceType[]) =>
+  models.some(({ feature, modelId }) => feature !== 'images' && !modelId)
 
 export type AIAgentPage = 'providers' | 'default-models'
 
@@ -628,6 +664,7 @@ export default function AIAgentSettings({ page }: { page: AIAgentPage }) {
                 }}
                 onRefresh={() => {
                   clearLists(workspaceId, 'agent')
+                  clearLists(workspaceId, 'images')
                   refreshModels()
                 }}
                 onRemove={() => handleDisconnect(selected)}

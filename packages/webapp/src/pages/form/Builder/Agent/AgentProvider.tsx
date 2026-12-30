@@ -1,5 +1,10 @@
 import { getTheme } from '@heyform-inc/form-renderer'
-import { AgentBuilderTools, AgentPhoto, FormTheme } from '@heyform-inc/shared-types-enums'
+import {
+  AgentBuilderTools,
+  AgentImage,
+  AgentPhoto,
+  FormTheme
+} from '@heyform-inc/shared-types-enums'
 import { useMemoizedFn, useUnmount } from 'ahooks'
 import { getToolName, isToolUIPart } from 'ai'
 import { FC, ReactNode, createContext, useContext, useRef, useState } from 'react'
@@ -186,18 +191,21 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
       )
     }
 
-    const photos = foundImages(messages)
-    const placed = new Set<AgentPhoto>()
+    const images = foundImages(messages)
+    const placed = new Set<AgentPhoto | AgentImage>()
     const { draft, output, selectId } = applyEdit(before, name, input, id => {
-      const photo = photos.get(id)
-      if (!photo) throw new Error(`There is no image "${id}". Use the ID of one you searched for.`)
-      placed.add(photo)
-      return photo.url
+      const image = images.get(id)
+      if (!image)
+        throw new Error(`There is no image "${id}". Use the ID of one you found or generated.`)
+      placed.add(image)
+      return image.url
     })
     // Someone who is working in another view keeps the question they were at
     write(before, draft, state.activeTabName === 'agent' ? selectId : undefined)
     // Unsplash wants to know which photos are used
-    placed.forEach(photo => UnsplashService.trackDownload(photo.downloadUrl).catch(() => {}))
+    placed.forEach(image => {
+      if ('downloadUrl' in image) UnsplashService.trackDownload(image.downloadUrl).catch(() => {})
+    })
     const step = { before, after: readDraft() }
     const messageId = messages[messages.length - 1].id
 

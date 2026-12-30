@@ -9,6 +9,7 @@ import {
   AIProviderInput,
   AIProviderModelsType,
   AISettingsType,
+  ClearAIModelInput,
   ConnectAIProviderInput,
   SelectAIModelInput,
   TeamDetailInput
@@ -74,6 +75,16 @@ export class AISettingsResolver {
     return this.aiModelService.listModels(team.id)
   }
 
+  @Query(returns => [AIProviderModelsType])
+  @TeamGuard()
+  async aiImageModels(
+    @Team() team: TeamModel,
+    @Args('input') _input: TeamDetailInput
+  ): Promise<AIProviderModelsType[]> {
+    await this.assertCanCallProviders(team)
+    return this.aiModelService.listImageModels(team.id)
+  }
+
   @Mutation(returns => Boolean)
   @TeamGuard()
   async connectAIProvider(
@@ -96,6 +107,17 @@ export class AISettingsResolver {
     await this.assertCanCallProviders(team)
     await this.aiModelService.select(team.id, feature, provider, modelId, user.id)
     return true
+  }
+
+  @Mutation(returns => Boolean)
+  @TeamGuard()
+  async clearAIModel(
+    @Team() team: TeamModel,
+    @Args('input') { feature }: ClearAIModelInput,
+    @User() user: UserModel
+  ): Promise<boolean> {
+    assertOwner(team)
+    return this.aiModelService.clear(team.id, feature, user.id)
   }
 
   @Mutation(returns => Boolean)

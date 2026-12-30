@@ -660,6 +660,10 @@
     "noModelList": "Esta dirección no ofrece una lista de modelos",
     "providerUnavailable": "No se puede contactar con este proveedor en este momento",
     "photosUnavailable": "No se puede buscar en Unsplash en este momento. Inténtalo más tarde.",
+    "imageRefused": "{{model}} rechazó esta imagen. Descríbela de otra forma.",
+    "imageFailed": "{{model}} devolvió un error. Inténtalo más tarde.",
+    "imageLimit": "Una respuesta puede crear hasta {{max}} imágenes. Pide más en un mensaje nuevo.",
+    "imageNotSaved": "No se puede guardar la imagen. Inténtalo más tarde.",
     "chatNotFound": "No se encontró el chat",
     "noReply": "No hay ninguna respuesta que volver a generar",
     "replyChanged": "Esta respuesta ya realizó cambios, por lo que no se puede volver a generar",
@@ -822,7 +826,8 @@
       "update_hidden_fields": "Cambiar campos ocultos",
       "update_theme": "Cambiar el tema",
       "update_display_settings": "Cambiar ajustes de visualización",
-      "search_photos": "Buscar fotos"
+      "search_photos": "Buscar fotos",
+      "generate_images": "Generar imágenes"
     }
   },
   "members": {
@@ -921,6 +926,10 @@
           "title": "Agente",
           "description": "Responde preguntas sobre tus formularios y resultados, y hace cambios por ti"
         },
+        "images": {
+          "title": "Imágenes",
+          "description": "Genera imágenes en el editor de formularios cuando alguien se lo pide al agente. Tu proveedor cobra por cada imagen."
+        },
         "translations": {
           "title": "Traducciones",
           "description": "Traduce formularios a otros idiomas"
@@ -944,6 +953,8 @@
       "moveUp": "Subir {{model}}",
       "moveDown": "Bajar {{model}}",
       "choose": "Elegir modelo",
+      "turnOff": "Desactivar",
+      "noImageModels": "Ninguno de tus proveedores tiene un modelo que genere imágenes. OpenAI, Google Gemini y OpenRouter sí tienen.",
       "search": "Buscar modelos",
       "noResults": "No se encontraron modelos",
       "trying": "Probando el modelo…",

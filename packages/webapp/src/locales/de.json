@@ -661,6 +661,10 @@
     "noModelList": "Unter dieser Adresse ist keine Modellliste verfügbar",
     "providerUnavailable": "Dieser Anbieter ist derzeit nicht erreichbar",
     "photosUnavailable": "Unsplash kann gerade nicht durchsucht werden. Versuchen Sie es später erneut.",
+    "imageRefused": "{{model}} hat dieses Bild abgelehnt. Beschreiben Sie es anders.",
+    "imageFailed": "{{model}} hat einen Fehler zurückgegeben. Versuchen Sie es später erneut.",
+    "imageLimit": "Pro Antwort sind bis zu {{max}} Bilder möglich. Bitten Sie in einer neuen Nachricht um weitere.",
+    "imageNotSaved": "Das Bild kann nicht gespeichert werden. Versuchen Sie es später erneut.",
     "chatNotFound": "Chat nicht gefunden",
     "noReply": "Es gibt keine Antwort zum erneuten Generieren",
     "replyChanged": "Diese Antwort hat Änderungen vorgenommen und kann daher nicht erneut generiert werden",
@@ -823,7 +827,8 @@
       "update_hidden_fields": "Versteckte Felder ändern",
       "update_theme": "Design ändern",
       "update_display_settings": "Anzeigeeinstellungen ändern",
-      "search_photos": "Fotos suchen"
+      "search_photos": "Fotos suchen",
+      "generate_images": "Bilder erstellen"
     }
   },
   "members": {
@@ -915,6 +920,10 @@
           "title": "Agent",
           "description": "Beantwortet Fragen zu Formularen und Ergebnissen und nimmt Änderungen vor"
         },
+        "images": {
+          "title": "Bilder",
+          "description": "Erstellt im Formular-Editor Bilder, wenn jemand den Agenten darum bittet. Der Anbieter berechnet jedes Bild."
+        },
         "translations": {
           "title": "Übersetzungen",
           "description": "Übersetzt Formulare in andere Sprachen"
@@ -938,6 +947,8 @@
       "moveUp": "{{model}} nach oben",
       "moveDown": "{{model}} nach unten",
       "choose": "Modell wählen",
+      "turnOff": "Ausschalten",
+      "noImageModels": "Keiner der verbundenen Anbieter hat ein Modell, das Bilder erstellt. Bei OpenAI, Google Gemini und OpenRouter gibt es welche.",
       "search": "Modelle suchen",
       "noResults": "Keine Modelle gefunden",
       "trying": "Modell wird getestet…",
