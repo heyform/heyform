@@ -1,8 +1,8 @@
 import type { FullConfig, FullResult, Reporter, Suite, TestCase } from '@playwright/test/reporter'
-import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
-const output = resolve(__dirname, '../../../../coverage-e2e/ui-matrix')
+import { evidenceDir, evidenceEnabled, evidencePaths, output } from './evidence'
 
 // Keep the coverage denominator independent of the tests Playwright selected.
 function inventory() {
@@ -36,6 +36,7 @@ function observation(test: TestCase) {
   const last = test.results.at(-1)
   const status = !last ? 'notRun' : test.outcome() === 'flaky' ? 'flaky' : last.status
   return {
+    id: test.id,
     browser: test.parent.project()!.name,
     scenario: test.titlePath().slice(2).join(' › '),
     tags: test.tags,
@@ -77,8 +78,12 @@ function summarize(browser: string, rows: Observation[], expected: ReturnType<ty
 
 export default class MatrixReporter implements Reporter {
   private tests: TestCase[] = []
+  private projects: string[] = []
 
-  onBegin(_config: FullConfig, suite: Suite) {
+  onBegin(config: FullConfig, suite: Suite) {
+    // Stable test IDs must not let evidence from a previous run satisfy this one.
+    if (evidenceEnabled) rmSync(evidenceDir, { recursive: true, force: true })
+    this.projects = config.projects.map(project => project.name)
     this.tests = suite.allTests()
   }
 
@@ -87,7 +92,7 @@ export default class MatrixReporter implements Reporter {
       const required = process.env.UI_REQUIRE_FULL === '1'
       const expected = inventory()
       const rows = this.tests.map(observation)
-      const browsers = [...new Set(rows.map(row => row.browser))]
+      const browsers = required ? this.projects : [...new Set(rows.map(row => row.browser))]
       const summary = browsers.map(browser =>
         summarize(
           browser,
@@ -129,9 +134,24 @@ export default class MatrixReporter implements Reporter {
       }
       const incomplete =
         summary.length === 0 ||
-        summary.some(s => s.passed !== s.total || s.coverage.some(c => c.missing.length > 0))
-      const blocked = required && incomplete
-      if (blocked) lines.push('', '**Full UI matrix is incomplete.**')
+        summary.some(
+          s => !s.total || s.passed !== s.total || s.coverage.some(c => c.missing.length > 0)
+        )
+      if (required && incomplete) lines.push('', '**Full UI matrix is incomplete.**')
+      const missing = evidenceEnabled
+        ? rows.filter(
+            row =>
+              row.status === 'passed' &&
+              Object.values(evidencePaths(row.id)).some(
+                path => !statSync(path, { throwIfNoEntry: false })?.size
+              )
+          )
+        : []
+      if (missing.length) {
+        lines.push('', '**Missing UI evidence for passing scenarios**', '')
+        for (const row of missing) lines.push(`- ${row.browser} — ${row.scenario} (\`${row.id}\`)`)
+      }
+      const blocked = (required && incomplete) || missing.length > 0
       lines.push(
         '',
         '<details><summary>Scenario results</summary>',

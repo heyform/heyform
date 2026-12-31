@@ -72,6 +72,9 @@ shared-library, renderer, webapp and server unit tests, server type-checking,
 the production build, and HTTP/GraphQL E2E tests. Server logs are printed on failure.
 There are no path filters, so documentation-only PRs also produce the check.
 
+The [Chromium smoke suite](../../webapp/test/browser/README.md) runs in parallel.
+The daily workflow runs the full browser matrix and compares UI evidence.
+
 `formal-verify.yml` runs the **TLA+ model checks** job for the same events.
 On pushes and PRs it runs TLC when the covered code, models, runners, or workflow change.
 Merge groups and manual runs check all three models. Any model failure fails the job.
