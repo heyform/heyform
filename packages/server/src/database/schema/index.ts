@@ -185,6 +185,9 @@ export const projects = pgTable(
     icon: text('icon'),
     ownerId: bigint('owner_id', { mode: 'bigint' }).references(() => users.id),
     avatar: text('avatar'),
+    // The project the workspace was created with, which a joiner lands in. Null on projects from
+    // before this column, so it has no database default that would fill them in.
+    isDefault: boolean('is_default').$defaultFn(() => false),
     ...timestamps()
   },
   t => [index('projects_team_id_idx').on(t.teamId), index('projects_owner_id_idx').on(t.ownerId)]

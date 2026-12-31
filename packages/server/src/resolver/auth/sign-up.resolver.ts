@@ -117,7 +117,7 @@ export class SignUpResolver {
       }
 
       // After the rollback above, so a failure here can't leave a workspace member with no user
-      await this.projectService.addMemberToDefaultProject(team.id, userId)
+      await this.projectService.addMemberToDefaultProject(team, userId)
 
       const teamOwner = await this.userService.findById(team.ownerId)
 

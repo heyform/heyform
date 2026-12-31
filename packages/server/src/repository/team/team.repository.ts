@@ -21,6 +21,7 @@ export interface Team extends NewTeam {
   inviteCode: string
   inviteCodeExpireAt: number
   allowJoinByInviteLink: boolean
+  createdAt?: Date
   projects?: Project[]
   memberCount?: number
   brandKits?: BrandKit[]

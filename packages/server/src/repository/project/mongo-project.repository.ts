@@ -35,8 +35,16 @@ export class MongoProjectRepository extends ProjectRepository {
         .sort({ createdAt: -1 })
     ).map(domain)
   }
-  async findDefaultInTeam(teamId: string) {
-    const row = await this.projects.findOne({ teamId }).sort({ createdAt: 1 })
+  async findDefaultInTeam(teamId: string, legacyCreatedBy: Date) {
+    const row = await this.projects
+      .findOne({
+        teamId,
+        $or: [
+          { isDefault: true },
+          { isDefault: { $exists: false }, createdAt: { $lte: legacyCreatedBy } }
+        ]
+      })
+      .sort({ createdAt: 1 })
     return row ? domain(row) : null
   }
   async findAccessible(ownedTeams: string[], joinedTeams: string[], projectIds: string[]) {

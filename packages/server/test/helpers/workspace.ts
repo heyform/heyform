@@ -238,8 +238,8 @@ export function createWorkspaceStore() {
         .filter(row => row.teamId === teamId)
         .reverse()
         .map(toDocument),
-    findDefaultInTeam: async (teamId: string) =>
-      toDocument(projects.find(row => row.teamId === teamId)),
+    findDefaultInTeam: async (team: Row) =>
+      toDocument(projects.find(row => row.teamId === team.id && row.isDefault)),
     findInTeam: async (id: string, teamId: string) =>
       toDocument(projects.find(row => row.id === id && row.teamId === teamId)),
     findById: async (id: string) => toDocument(projects.find(row => row.id === id)),
@@ -467,7 +467,12 @@ export function createWorkspaceStore() {
 
       await teamService.createMember({ teamId, memberId: owner.id, role: TeamRoleEnum.ADMIN })
 
-      const projectId = await projectService.create({ teamId, name: 'General', ownerId: owner.id })
+      const projectId = await projectService.create({
+        teamId,
+        name: 'General',
+        ownerId: owner.id,
+        isDefault: true
+      })
 
       await projectService.createMember({ projectId, memberId: owner.id })
       return { teamId, projectId }

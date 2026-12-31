@@ -31,6 +31,7 @@ import {
   apiKeys,
   brandKits,
   integrationConnections,
+  projects,
   users
 } from '../../src/database/schema'
 import { MongoProjectRepository } from '../../src/repository/project/mongo-project.repository'
@@ -55,7 +56,9 @@ export async function teamProjectContract(
   teams: TeamRepository,
   projects: ProjectRepository,
   owner: string,
-  guest: string
+  guest: string,
+  // Makes a project look as it did before `isDefault` existed
+  makeLegacy: (projectId: string, createdAt: Date) => Promise<unknown>
 ) {
   const id = await teams.create({
     name: 'Zebra',
@@ -121,12 +124,14 @@ export async function teamProjectContract(
   await assert.rejects(teams.createInvitations(id, [invite.email], 100), DuplicateKeyError)
   assert.equal(await teams.deleteInvitation('invalid'), false)
   assert.equal(await teams.deleteInvitation(invite.id), true)
-  const a = await projects.create({ teamId: id, name: 'a', ownerId: owner })
+  const start = new Date('2026-01-01T00:00:00Z')
+  const later = (seconds: number) => new Date(start.getTime() + seconds * 1000)
+  const a = await projects.create({ teamId: id, name: 'a', ownerId: owner, isDefault: true })
   // Mongo's createdAt has millisecond precision. Exercise newest-first with distinct times.
   await delay(2)
   const b = await projects.create({ teamId: id, name: 'b', ownerId: guest })
-  assert.equal((await projects.findDefaultInTeam(id))?.id, a)
-  assert.equal(await projects.findDefaultInTeam('missing'), null)
+  assert.equal((await projects.findDefaultInTeam(id, start))?.id, a)
+  assert.equal(await projects.findDefaultInTeam('missing', start), null)
   assert.deepEqual(
     (await projects.findInTeams([id])).map(p => p.id),
     [b, a]
@@ -156,6 +161,23 @@ export async function teamProjectContract(
   assert.equal(await projects.delete(b), false)
   assert.deepEqual(await projects.members([b]), [])
   await projects.delete(a)
+
+  // Once the default is gone, no other project takes its place, however old
+  const kept = await projects.create({ teamId: id, name: 'kept', ownerId: owner })
+  const now = new Date(Date.now() + 60 * 1000)
+  assert.equal(await projects.findDefaultInTeam(id, now), null)
+  await projects.delete(kept)
+
+  // Projects from before `isDefault`: the oldest counts only if it was created with the team
+  const legacyFirst = await projects.create({ teamId: id, name: 'first', ownerId: owner })
+  const legacyNext = await projects.create({ teamId: id, name: 'next', ownerId: owner })
+  await makeLegacy(legacyFirst, later(1))
+  await makeLegacy(legacyNext, later(30))
+  assert.equal((await projects.findDefaultInTeam(id, later(2)))?.id, legacyFirst)
+  await projects.delete(legacyFirst)
+  assert.equal(await projects.findDefaultInTeam(id, later(2)), null)
+  await projects.delete(legacyNext)
+
   assert.equal(await teams.delete(id), true)
   assert.equal(await teams.delete(id), false)
   assert.deepEqual(await teams.findInvitations(id), [])
@@ -191,7 +213,12 @@ export async function runTeamProjectRepositoryTests() {
       teamRepo,
       new MongoProjectRepository(project, relation),
       String(new mongoose.Types.ObjectId()),
-      String(new mongoose.Types.ObjectId())
+      String(new mongoose.Types.ObjectId()),
+      (_id, createdAt) =>
+        project.collection.updateOne({ _id } as any, {
+          $set: { createdAt },
+          $unset: { isDefault: 1 }
+        })
     )
   } finally {
     try {
@@ -266,7 +293,14 @@ export async function runTeamProjectRepositoryTests() {
         for (const table of [brandKits, integrationConnections, apiKeyWorkspaces])
           assert.deepEqual(await db.select().from(table), [])
         assert.equal((await db.select().from(apiKeys))[0].workspaceAccess, 'selected')
-        await teamProjectContract(teamRepo, projectRepo, String(a.id), String(b.id))
+        await teamProjectContract(
+          teamRepo,
+          projectRepo,
+          String(a.id),
+          String(b.id),
+          (uid, createdAt) =>
+            db.update(projects).set({ isDefault: null, createdAt }).where(eq(projects.uid, uid))
+        )
       } finally {
         await pool.end()
       }
@@ -397,7 +431,9 @@ export async function runTeamProjectRepositoryTests() {
       assert.deepEqual(await db.select().from(table), [])
     assert.equal((await db.select().from(my.apiKeys))[0].workspaceAccess, 'selected')
 
-    await teamProjectContract(teamRepo, projectRepo, owner, guest)
+    await teamProjectContract(teamRepo, projectRepo, owner, guest, (uid, createdAt) =>
+      db.update(my.projects).set({ isDefault: null, createdAt }).where(eq(my.projects.uid, uid))
+    )
   })
 }
 if (require.main === module)

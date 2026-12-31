@@ -1,5 +1,5 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common'
-import { SQL, and, asc, count, desc, eq, inArray, or, sql } from 'drizzle-orm'
+import { SQL, and, asc, count, desc, eq, inArray, isNull, lte, or, sql } from 'drizzle-orm'
 
 import { UidResolver } from '../../database/uid-resolver'
 
@@ -48,8 +48,12 @@ export class PgProjectRepository extends ProjectRepository {
       and(inArray(teams.uid, teamIds), projectIds && inArray(projects.uid, projectIds))
     )
   }
-  async findDefaultInTeam(teamId: string) {
-    return (await this.rows(eq(teams.uid, teamId), true).limit(1))[0] ?? null
+  async findDefaultInTeam(teamId: string, legacyCreatedBy: Date) {
+    const isDefault = or(
+      eq(projects.isDefault, true),
+      and(isNull(projects.isDefault), lte(projects.createdAt, legacyCreatedBy))
+    )
+    return (await this.rows(and(eq(teams.uid, teamId), isDefault), true).limit(1))[0] ?? null
   }
   async findAccessible(ownedTeams: string[], joinedTeams: string[], projectIds: string[]) {
     return this.rows(

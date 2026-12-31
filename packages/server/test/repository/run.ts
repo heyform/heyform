@@ -112,10 +112,15 @@ async function postgres(name: string) {
           .insert(teams)
           .values({ ownerId: legacyOwner.id, name: 'Legacy' })
           .returning()
+        // Raw, because the schema has columns that a later migration adds
+        await pool.query(
+          "INSERT INTO projects (uid, team_id, name) VALUES ('legacy', $1, 'Legacy')",
+          [legacyTeam.id]
+        )
         const [legacyProject] = await db
-          .insert(projects)
-          .values({ teamId: legacyTeam.id, name: 'Legacy' })
-          .returning()
+          .select({ id: projects.id })
+          .from(projects)
+          .where(eq(projects.uid, 'legacy'))
         const [legacyForm] = await db
           .insert(forms)
           .values({ projectId: legacyProject.id, teamId: legacyTeam.id })
@@ -142,6 +147,8 @@ async function postgres(name: string) {
         await pool.query(migration('0003_ai_providers'))
         await pool.query(migration('0004_agent_chats'))
         await pool.query(migration('0005_builder_agent_chats'))
+        await pool.query(migration('0006_submission_edits'))
+        await pool.query(migration('0007_default_project'))
         await pgUserContract(db)
         const uids = new UidResolver(db)
         assert.equal(await uids.resolve('teams', 'invalid!'), null)

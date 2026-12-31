@@ -7,6 +7,7 @@ export interface NewProject extends ProjectSettings {
   teamId: string
   name: string
   ownerId: string
+  isDefault?: boolean
 }
 export interface Project extends NewProject {
   id: string
@@ -24,7 +25,9 @@ export interface ProjectMember extends NewProjectMember {
 export abstract class ProjectRepository {
   abstract findById(id: string): Promise<Project | null>
   abstract findInTeams(teamIds: string[], projectIds?: string[]): Promise<Project[]>
-  abstract findDefaultInTeam(teamId: string): Promise<Project | null>
+  // The project marked `isDefault`. Projects from before the mark existed have no value for it, and
+  // the oldest of those counts if it was created by `legacyCreatedBy`.
+  abstract findDefaultInTeam(teamId: string, legacyCreatedBy: Date): Promise<Project | null>
   abstract findAccessible(
     ownedTeams: string[],
     joinedTeams: string[],
