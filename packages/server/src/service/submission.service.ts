@@ -1,10 +1,11 @@
-import { Answer } from '@heyform-inc/shared-types-enums'
+import { Answer, SubmissionEditSource } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common'
+import { isDeepStrictEqual } from 'node:util'
 
 import { answerToText } from './export-file.service'
 import { FormService } from './form.service'
 import { RedisService } from './redis.service'
-import { date, nanoidCustomAlphabet } from '@heyform-inc/utils'
+import { date, nanoidCustomAlphabet, timestamp } from '@heyform-inc/utils'
 import { clearFormAnalyticCache } from '@model'
 import { ChoiceLimit } from '@utils'
 
@@ -159,8 +160,27 @@ export class SubmissionService {
     return this.repository.findByIds(formId, submissionIds)
   }
 
-  async createAnswer(submissionId: string, answer: Answer) {
-    return this.repository.createAnswer(submissionId, answer)
+  // For every change to an answer after it was submitted. It keeps the old answer and who changed
+  // it, so nobody can alter the results without a trace.
+  async editAnswer(
+    submission: Pick<Submission, 'id' | 'answers'>,
+    answer: Answer,
+    editedBy: string,
+    source: SubmissionEditSource
+  ) {
+    const current = submission.answers.find(row => row.id === answer.id)
+    if (isDeepStrictEqual(current?.value ?? null, answer.value ?? null)) {
+      return true
+    }
+    return this.repository.editAnswer(submission.id, answer, {
+      editedBy,
+      source,
+      editedAt: timestamp()
+    })
+  }
+
+  async countEdited(formId: string) {
+    return this.repository.countEdited(formId)
   }
 
   async updateAnswer(submissionId: string, answer: Answer) {

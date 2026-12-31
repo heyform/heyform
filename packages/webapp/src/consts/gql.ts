@@ -512,6 +512,8 @@ export const FORM_REPORT_GQL = gql`
           endAt
         }
       }
+      total
+      edited
     }
   }
 `
@@ -883,6 +885,13 @@ export const SUBMISSIONS_GQL = gql`
         category
         title
         answers
+        edits {
+          from
+          to
+          editorName
+          editedAt
+          source
+        }
         hiddenFields {
           id
           name

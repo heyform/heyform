@@ -53,6 +53,7 @@ export default {
   'End date is not valid': 'تاريخ النهاية غير صالح',
   'End date must be after start date': 'يجب أن يكون تاريخ النهاية بعد تاريخ البداية',
   'Response ID': 'معرّف الرد',
+  'Embedded content': 'محتوى مضمّن',
   'Thank you!': 'شكرًا لك!',
   'Thanks for completing this form. Now create your own form.':
     'شكرًا لإكمالك هذا النموذج. الآن، أنشئ نموذجك الخاص.',

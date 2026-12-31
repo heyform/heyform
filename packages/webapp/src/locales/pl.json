@@ -1168,7 +1168,8 @@
         "submission2_few": "{{count}} zgłoszenia · Średnia: {{average}}",
         "submission2_many": "{{count}} zgłoszeń · Średnia: {{average}}",
         "submission2_other": "{{count}} zgłoszenia · Średnia: {{average}}",
-        "noOtherText": "Wszyscy, którzy wybrali opcję „Inne”, pozostawili pole tekstowe puste."
+        "noOtherText": "Wszyscy, którzy wybrali opcję „Inne”, pozostawili pole tekstowe puste.",
+        "edited": "Zmienione zgłoszenia: {{edited}} z {{total}}"
       }
     },
     "submissions": {
@@ -1188,6 +1189,14 @@
       "detail": {
         "headline": "Szczegóły zgłoszenia",
         "menuTip": "Drukuj i więcej..."
+      },
+      "edits": {
+        "edited": "Zmieniono",
+        "history": "Historia zmian",
+        "before": "Przed zmianą",
+        "noAnswer": "Brak odpowiedzi",
+        "deletedAccount": "Usunięte konto",
+        "note": "Poprzednia odpowiedź pozostaje w historii zmian."
       }
     },
     "integrations": {
@@ -1764,6 +1773,11 @@
         "discardSubmission": "Nie zapisuj odpowiedzi",
         "discardSubmissionDescription": "Odpowiedzi kończące się tutaj nie są zapisywane. Powiadomienia, webhooki i integracje nie są uruchamiane, a odpowiedzi nie wliczają się do limitu.",
         "discardSubmissionFirstEnding": "To pierwsze zakończenie, więc każda ścieżka, która nie przechodzi do innego zakończenia, również kończy się tutaj i nie jest zapisywana.",
+        "embedUrl": "Osadź stronę internetową",
+        "embedUrlDescription": "Wyświetlana pod tekstem zakończenia. Niektóre strony nie pozwalają na osadzanie i pozostają puste.",
+        "embedHeight": "Wysokość",
+        "embedPreview": "Podgląd osadzonej treści",
+        "embedLoadPreview": "Wczytaj podgląd",
         "shape": "Kształt",
         "star": "Gwiazda",
         "heart": "Serce",

@@ -44,11 +44,19 @@ export function timeToNow(timestamp: number, locale: string) {
   return dayjs.unix(timestamp).locale(locale.toLowerCase()).toNow(true)
 }
 
-export function formatDay(date: Dayjs, locale: string) {
+function formatLocalDate(date: Dayjs, locale: string, format: 'day' | 'date') {
   const lowerLocale = locale.toLowerCase() as keyof typeof DATE_FORMATS
   const formats = DATE_FORMATS[lowerLocale] || DATE_FORMATS.en
 
-  return date.locale(lowerLocale).format(formats.day)
+  return date.locale(lowerLocale).format(formats[format])
+}
+
+export function formatDay(date: Dayjs, locale: string) {
+  return formatLocalDate(date, locale, 'day')
+}
+
+export function formatDateTime(date: Dayjs, locale: string) {
+  return formatLocalDate(date, locale, 'date')
 }
 
 export function parseDuration(duration: number) {

@@ -53,7 +53,11 @@ export class SubmissionService {
     })
   }
 
-  static updateAnswer(input: { formId: string; submissionId: string; answer: Answer }) {
+  static updateAnswer(input: {
+    formId: string
+    submissionId: string
+    answer: Pick<Answer, 'id' | 'value'>
+  }) {
     return apollo.mutate({
       mutation: UPDATE_SUBMISSION_ANSWER_GQL,
       variables: {

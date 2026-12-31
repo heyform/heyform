@@ -8,6 +8,7 @@ import { useStore } from '../store'
 import { WelcomeBranding } from '../views/Branding'
 import type { BlockProps } from './Block'
 import { Block } from './Block'
+import { EndingEmbed } from './EndingEmbed'
 
 export const ThankYou: FC<BlockProps> = ({ field, className, children, ...restProps }) => {
   const { state } = useStore()
@@ -46,6 +47,7 @@ export const ThankYou: FC<BlockProps> = ({ field, className, children, ...restPr
             <strong>{state.pseudonymId}</strong>
           </div>
         )}
+        <EndingEmbed field={field} title={t('Embedded content')} />
         {children}
       </Block>
       <WelcomeBranding />

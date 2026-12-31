@@ -1158,7 +1158,8 @@
         "submission2_zero": "提出はありません · 平均 {{average}}",
         "submission2_one": "{{count}} 回の提出 · 平均 {{average}}",
         "submission2_other": "{{count}} 回の提出 · 平均 {{average}}",
-        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。"
+        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。",
+        "edited": "変更された提出: {{total}} 件中 {{edited}} 件"
       }
     },
     "submissions": {
@@ -1178,6 +1179,14 @@
       "detail": {
         "headline": "提出の詳細",
         "menuTip": "印刷など..."
+      },
+      "edits": {
+        "edited": "変更済み",
+        "history": "変更履歴",
+        "before": "変更前",
+        "noAnswer": "回答なし",
+        "deletedAccount": "削除されたアカウント",
+        "note": "以前の回答は変更履歴に残ります。"
       }
     },
     "integrations": {
@@ -1752,6 +1761,11 @@
         "discardSubmission": "回答を保存しない",
         "discardSubmissionDescription": "ここで終了した回答は保存されません。通知、Webhook、連携は実行されず、回答数の上限にも含まれません。",
         "discardSubmissionFirstEnding": "これは最初のエンディングです。他のエンディングにジャンプしない経路もここで終了し、保存されません。",
+        "embedUrl": "ウェブサイトを埋め込む",
+        "embedUrlDescription": "終了画面のテキストの下に表示されます。埋め込みを許可していないサイトは空白になります。",
+        "embedHeight": "高さ",
+        "embedPreview": "埋め込みコンテンツのプレビュー",
+        "embedLoadPreview": "プレビューを読み込む",
         "shape": "形状",
         "star": "星",
         "heart": "ハート",

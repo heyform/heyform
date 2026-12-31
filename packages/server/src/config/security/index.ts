@@ -5,12 +5,16 @@ export function configureSecurityHeaders(server: HttpServer) {
   server.use(
     helmet({
       referrerPolicy: { policy: 'strict-origin-when-cross-origin' },
+      // Nothing frames HeyForm's own pages. Refusing its own origin too stops a website shown on
+      // a form's ending from redirecting to the dashboard and laying a signed-in respondent's
+      // session invisibly under the form.
+      frameguard: { action: 'deny' },
       contentSecurityPolicy: {
         directives: {
           defaultSrc: ["'self'"],
           baseUri: ["'none'"],
           objectSrc: ["'none'"],
-          frameAncestors: ["'self'"],
+          frameAncestors: ["'none'"],
           formAction: ["'self'"],
           // The dashboard and Stripe callback bootstrap inline. The share preview
           // inherits this policy in srcdoc and loads the embed script from unpkg.

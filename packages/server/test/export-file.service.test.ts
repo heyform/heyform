@@ -229,6 +229,24 @@ async function testKeepsNegativeNumbers() {
   }
 }
 
+async function testNamesTheEditedQuestions() {
+  const fields: any[] = ['name', 'email'].map(id => ({
+    id,
+    kind: FieldKindEnum.SHORT_TEXT,
+    title: id.toUpperCase()
+  }))
+  const edits = ['email', 'removed', 'email'].map(id => ({ to: { id, title: `=${id}` } }))
+  const row = (id: string, edits: any[]): any => ({ id, answers: [], hiddenFields: [], edits })
+  const exportRows = async (...rows: any[]) =>
+    (await new ExportFileService().csv(fields, [], rows)).split('\n').map(parseCsvRow)
+
+  assert.ok(!(await exportRows(row('s1', [])))[0].includes('Edited Answers'))
+  const [header, untouched, edited] = await exportRows(row('s1', []), row('s2', edits))
+  assert.strictEqual(header.at(-1), 'Edited Answers')
+  assert.strictEqual(untouched.at(-1), '')
+  assert.strictEqual(edited.at(-1), 'EMAIL; =removed')
+}
+
 async function testNeutralizesSpreadsheetFormulas() {
   const csv = await new ExportFileService().csv(
     [
@@ -356,6 +374,7 @@ async function run() {
   await testExportsBlankOtherAsOther()
   await testExportsLegacyFileUploadUrls()
   await testNeutralizesSpreadsheetFormulas()
+  await testNamesTheEditedQuestions()
   await testKeepsNegativeNumbers()
   await testMalformedLegacyInputTableDoesNotBreakExport()
 }

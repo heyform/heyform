@@ -196,12 +196,17 @@ export function build(baseUrl: string) {
     }
     assert.deepStrictEqual(report, {
       total: 1,
+      edited: 0,
       questions: [{ id: fieldId, kind: 'short_text', title: 'Name?', answered: 1 }]
     })
     const submissionId = list.submissions[0].id
     await ok('update_submission_answer', { formId, submissionId, fieldId, value: 'Grace' })
     const submission = await ok('get_submission', { formId, submissionId })
     assert.strictEqual(submission.answers.find((a: any) => a.id === fieldId)?.value, 'Grace')
+    assert.deepStrictEqual(
+      submission.edits.map((edit: any) => [edit.from.value, edit.to.value, edit.source]),
+      [['Ada', 'Grace', 'api']]
+    )
 
     const target = await ok('create_project', { workspaceId: wsId, name: uniqueName('Target') })
     const moved = await ok('move_form', { formId, targetProjectId: target.id })

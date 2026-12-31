@@ -1158,7 +1158,8 @@
         "submission2_zero": "暫無提交紀錄 · 平均 {{average}}",
         "submission2_one": "{{count}} 筆提交紀錄 · 平均 {{average}}",
         "submission2_other": "{{count}} 筆提交紀錄 · 平均 {{average}}",
-        "noOtherText": "選擇「其他」的人都沒有填寫說明。"
+        "noOtherText": "選擇「其他」的人都沒有填寫說明。",
+        "edited": "已修改的提交紀錄：{{edited}} / {{total}}"
       }
     },
     "submissions": {
@@ -1178,6 +1179,14 @@
       "detail": {
         "headline": "提交紀錄詳情",
         "menuTip": "列印及更多..."
+      },
+      "edits": {
+        "edited": "已修改",
+        "history": "修改紀錄",
+        "before": "修改前",
+        "noAnswer": "無回答",
+        "deletedAccount": "已刪除的帳號",
+        "note": "先前的回答會保留在修改紀錄中。"
       }
     },
     "integrations": {
@@ -1752,6 +1761,11 @@
         "discardSubmission": "不儲存回覆",
         "discardSubmissionDescription": "在此結束的回覆不會被儲存。通知、Webhook 和整合不會執行，也不計入回覆數量限制。",
         "discardSubmissionFirstEnding": "這是第一個結束頁，因此任何未跳轉到其他結束頁的路徑也會在此結束，且不會被儲存。",
+        "embedUrl": "嵌入網站",
+        "embedUrlDescription": "顯示在結束頁文字下方。部分網站不允許被嵌入，會顯示為空白。",
+        "embedHeight": "高度",
+        "embedPreview": "嵌入內容預覽",
+        "embedLoadPreview": "載入預覽",
         "shape": "形狀",
         "star": "星星",
         "heart": "心形",

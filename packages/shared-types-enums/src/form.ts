@@ -200,6 +200,10 @@ export interface Property {
   redirectDelay?: number
   // Responses that reach this ending are not saved
   discardSubmission?: boolean
+  // A website shown below the ending's text, in a sandboxed frame
+  enableEmbedUrl?: boolean
+  embedUrl?: string
+  embedUrlHeight?: number
 }
 
 export interface Validation {

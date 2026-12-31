@@ -1204,7 +1204,8 @@
         "submission2_one": "{{count}} respuesta · {{average}} de media",
         "submission2_many": "{{count}} respuestas · {{average}} de media",
         "submission2_other": "{{count}} respuestas · {{average}} de media",
-        "noOtherText": "Todos los que eligieron “Otro” lo dejaron en blanco."
+        "noOtherText": "Todos los que eligieron “Otro” lo dejaron en blanco.",
+        "edited": "Respuestas editadas: {{edited}} de {{total}}"
       }
     },
     "customReport": {
@@ -1240,6 +1241,14 @@
       "detail": {
         "headline": "Detalle de la respuesta",
         "menuTip": "Imprimir y más..."
+      },
+      "edits": {
+        "edited": "Editado",
+        "history": "Historial de cambios",
+        "before": "Antes",
+        "noAnswer": "Sin respuesta",
+        "deletedAccount": "Cuenta eliminada",
+        "note": "La respuesta anterior se conserva en el historial de cambios."
       }
     },
     "integrations": {
@@ -1825,6 +1834,11 @@
         "discardSubmission": "No guardar las respuestas",
         "discardSubmissionDescription": "Las respuestas que terminan aquí no se guardan. No se ejecutan notificaciones, webhooks ni integraciones, y no cuentan para el límite de respuestas.",
         "discardSubmissionFirstEnding": "Este es el primer final, así que cualquier ruta que no salte a otro final también termina aquí y no se guarda.",
+        "embedUrl": "Insertar un sitio web",
+        "embedUrlDescription": "Se muestra debajo del texto del final. Algunos sitios web no permiten insertarse y se quedan en blanco.",
+        "embedHeight": "Altura",
+        "embedPreview": "Vista previa del contenido insertado",
+        "embedLoadPreview": "Cargar vista previa",
         "shape": "Forma",
         "star": "Estrella",
         "heart": "Corazón",

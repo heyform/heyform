@@ -201,7 +201,13 @@ function routeThroughPreviewField(
   if (index <= 0) return logics
 
   const before = fields.slice(0, index)
-  const afterIds = new Set(fields.slice(index + 1).map(field => field.id))
+  // A jump into a group's question shows the group first, so it doesn't skip the group.
+  const afterIds = new Set(
+    fields
+      .slice(index + 1)
+      .filter(field => field.parent?.id !== fieldId)
+      .map(field => field.id)
+  )
   const beforeIds = new Set(before.map(field => field.id))
   for (const field of before) {
     if (field.nextFieldId && afterIds.has(field.nextFieldId)) field.nextFieldId = fieldId
@@ -217,6 +223,14 @@ function routeThroughPreviewField(
     })
     return { ...logic, payloads }
   })
+}
+
+// Logic can only apply once there is an answer, so the first answer can drop questions before
+// the one on screen, as when a preview opens partway through. Keep the question on screen.
+function getActiveIndex(state: IState, fields: IFormField[]) {
+  const fieldId = state.fields[state.scrollIndex!]?.id
+  const index = fieldId ? fields.findIndex(field => field.id === fieldId) : -1
+  return index < 0 ? state.scrollIndex : index
 }
 
 export function getFieldRoute(
@@ -289,7 +303,8 @@ const actions: any = {
   setLocale: (state: IState, { locale }: { locale: string }) => {
     if (locale === state.locale) return state
 
-    return { ...state, locale, ...getFieldRoute({ ...state, locale }) }
+    const route = getFieldRoute({ ...state, locale })
+    return { ...state, locale, ...route, scrollIndex: getActiveIndex(state, route.fields) }
   },
 
   setValues: (state: IState, { values }: any) => {
@@ -321,12 +336,14 @@ const actions: any = {
 
     const { questionCount, percentage } = calculateProgress(fields, newValues, state.passedFieldIds)
 
-    const isTouched = validateLogicField(fields[state.scrollIndex!], state.jumpFieldIds, values)
-    const isScrollNextDisabled = !isTouched || state.scrollIndex! >= fields.length - 1
+    const scrollIndex = getActiveIndex(state, fields)
+    const isTouched = validateLogicField(fields[scrollIndex!], state.jumpFieldIds, values)
+    const isScrollNextDisabled = !isTouched || scrollIndex! >= fields.length - 1
 
     return {
       ...state,
       fields,
+      scrollIndex,
       values: newValues,
       variables,
       percentage,

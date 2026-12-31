@@ -19,6 +19,20 @@ export interface HiddenFieldAnswer extends HiddenField {
   value: string
 }
 
+export type SubmissionEditSource = 'dashboard' | 'api' | 'agent'
+
+// One change made to an answer after it was submitted
+export interface SubmissionEdit {
+  // Null if the question had no answer
+  from: Answer | null
+  to: Answer
+  // User ID
+  editedBy: string
+  // Unix seconds
+  editedAt: number
+  source: SubmissionEditSource
+}
+
 export interface SubmissionModel {
   id: string
   formId: string
@@ -27,6 +41,8 @@ export interface SubmissionModel {
   title: string
   contact?: ContactModel
   answers: Answer[]
+  // Oldest first
+  edits?: SubmissionEdit[]
   hiddenFields: HiddenFieldAnswer[]
   columns?: SharedColumns[]
   variables?: Variable[]

@@ -2,6 +2,7 @@ import {
   Answer,
   HiddenFieldAnswer,
   SubmissionCategoryEnum,
+  SubmissionEdit,
   SubmissionStatusEnum,
   Variable
 } from '@heyform-inc/shared-types-enums'
@@ -39,6 +40,10 @@ export class SubmissionModel extends Document {
 
   @Prop({ type: [Object], default: [] })
   answers: Answer[]
+
+  // Only SubmissionRepository.editAnswer adds to this, and nothing changes or removes an entry
+  @Prop({ type: [Object], default: undefined })
+  edits?: SubmissionEdit[]
 
   @Prop({ type: [Object], default: [] })
   hiddenFields?: HiddenFieldAnswer[]

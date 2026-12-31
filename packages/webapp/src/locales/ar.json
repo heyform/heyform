@@ -1220,7 +1220,8 @@
         "submission2_few": "{{count}} ردود · متوسط {{average}}",
         "submission2_many": "{{count}} ردًا · متوسط {{average}}",
         "submission2_other": "{{count}} رد · متوسط {{average}}",
-        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا."
+        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا.",
+        "edited": "الردود المعدّلة: {{edited}} من {{total}}"
       }
     },
     "customReport": {
@@ -1258,6 +1259,14 @@
       "detail": {
         "headline": "تفاصيل الرد",
         "menuTip": "الطباعة والمزيد..."
+      },
+      "edits": {
+        "edited": "تم التعديل",
+        "history": "سجل التعديلات",
+        "before": "قبل التعديل",
+        "noAnswer": "لا توجد إجابة",
+        "deletedAccount": "حساب محذوف",
+        "note": "تبقى الإجابة السابقة في سجل التعديلات."
       }
     },
     "integrations": {
@@ -1846,6 +1855,11 @@
         "discardSubmission": "عدم حفظ الردود",
         "discardSubmissionDescription": "الردود التي تنتهي عند هذه النقطة لا تُحفظ. لا تعمل الإشعارات و Webhooks والتكاملات، ولا تُحسب ضمن حد الردود.",
         "discardSubmissionFirstEnding": "هذه هي النهاية الأولى، لذا فأي مسار لا ينتقل إلى نهاية أخرى سينتهي هنا أيضًا، ولن يُحفظ.",
+        "embedUrl": "تضمين موقع ويب",
+        "embedUrlDescription": "يظهر أسفل نص النهاية. بعض المواقع لا تسمح بالتضمين وتبقى فارغة.",
+        "embedHeight": "الارتفاع",
+        "embedPreview": "معاينة المحتوى المضمّن",
+        "embedLoadPreview": "تحميل المعاينة",
         "shape": "الشكل",
         "star": "نجمة",
         "heart": "قلب",
