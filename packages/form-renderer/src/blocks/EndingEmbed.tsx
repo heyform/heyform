@@ -9,19 +9,11 @@ import { getEmbedHeight, getEmbedUrl } from '@heyform-inc/answer-utils'
 const ALLOW = 'autoplay; encrypted-media; fullscreen; picture-in-picture; web-share'
 
 // Without allow-top-navigation the website can't replace the form, and without allow-modals it
-// can't open alert() or prompt() boxes that look like the form's
-const SANDBOX = 'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox'
-
-// A website on another origin keeps its own origin so its sign-ins and storage work. One on
-// the form's origin doesn't, or its scripts could reach the respondent's HeyForm session. A
-// website that redirects to the form's origin keeps these flags, so HeyForm's own pages also
-// refuse to be framed (see configureSecurityHeaders).
-function getSandbox(url: string): string {
-  const isSameOrigin =
-    typeof window !== 'undefined' && new URL(url).origin === window.location.origin
-
-  return isSameOrigin ? SANDBOX : `${SANDBOX} allow-same-origin`
-}
+// can't open alert() or prompt() boxes that look like the form's.
+// Embedded sites keep their origin for sign-ins. HeyForm pages refuse framing even after
+// redirects (see configureSecurityHeaders).
+const SANDBOX =
+  'allow-scripts allow-forms allow-popups allow-popups-to-escape-sandbox allow-same-origin'
 
 interface EndingEmbedProps {
   field: FormField
@@ -32,7 +24,7 @@ interface EndingEmbedProps {
 // Styled inline so the builder canvas, which doesn't load the renderer's stylesheet, matches
 export const EndingEmbed: FC<EndingEmbedProps> = ({ field, title }) => {
   const { enableEmbedUrl, embedUrl, embedUrlHeight } = field.properties || {}
-  const url = enableEmbedUrl ? getEmbedUrl(embedUrl) : undefined
+  const url = enableEmbedUrl ? getEmbedUrl(embedUrl, globalThis.location?.hostname) : undefined
 
   if (!url) {
     return null
@@ -43,7 +35,7 @@ export const EndingEmbed: FC<EndingEmbedProps> = ({ field, title }) => {
       className="heyform-ending-embed"
       title={title}
       src={url}
-      sandbox={getSandbox(url)}
+      sandbox={SANDBOX}
       allow={ALLOW}
       allowFullScreen
       referrerPolicy="strict-origin-when-cross-origin"

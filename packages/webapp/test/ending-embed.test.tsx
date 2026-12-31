@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://forms.example.test/"}
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { act } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
@@ -60,6 +61,12 @@ test('pasted embed code keeps only the page the iframe loads', () => {
       "<IFRAME\n  title='game'\n  src='https://games.example.com/play'></IFRAME>",
       'https://games.example.com/play'
     ],
+    [
+      `<iframe title="Example src='https://one.test'" src="https://two.test"></iframe>`,
+      'https://two.test'
+    ],
+    // A > inside a quoted value doesn't end the tag
+    [`<iframe title="a > b" src="https://three.test"></iframe>`, 'https://three.test'],
     ['https://example.com/page', 'https://example.com/page'],
     // data-src isn't the frame's source
     [
@@ -114,6 +121,9 @@ test('the canvas loads a website only when asked, and asks again when its URL ch
   expect(container.querySelector('iframe')).toBeNull()
 
   // Nothing to load until the URL is one the form would show
+  await show(`${window.location.origin}/dashboard`)
+  expect(loadButton()).toBeUndefined()
+
   await show('javascript:alert(1)')
   expect(loadButton()).toBeUndefined()
 })

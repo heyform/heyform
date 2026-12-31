@@ -10,11 +10,43 @@ import { useStoreContext } from '../../store'
 import { RequiredSettingsProps } from './Required'
 import { AdvancedSection } from './Section'
 
-// Sites hand out embed code rather than a URL, so a pasted <iframe> keeps only the page it loads
+// Sites hand out embed code rather than a URL, so a pasted <iframe> keeps only the page it loads.
+// Reads the start tag's attributes, skipping quoted values, without parsing the paste as HTML.
 export function getPastedEmbedUrl(value: string): string {
-  const src = value.match(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is)?.[2]
+  const start = value.search(/<iframe\b/i)
+  if (start < 0) return value
 
-  return src ? src.replace(/&amp;/g, '&').trim() : value
+  const isSpace = (char?: string) => char !== undefined && /\s/.test(char)
+  let i = start + '<iframe'.length
+
+  while (i < value.length && value[i] !== '>') {
+    const from = i
+    while (isSpace(value[i]) || value[i] === '/') i++
+
+    let name = ''
+    while (i < value.length && !/[\s/>=]/.test(value[i])) name += value[i++]
+    while (isSpace(value[i])) i++
+
+    let attribute = ''
+    if (value[i] === '=') {
+      i++
+      while (isSpace(value[i])) i++
+      const quote = value[i]
+      if (quote === '"' || quote === "'") {
+        const end = value.indexOf(quote, i + 1)
+        if (end < 0) return value
+        attribute = value.slice(i + 1, end)
+        i = end + 1
+      } else {
+        while (i < value.length && !/[\s>]/.test(value[i])) attribute += value[i++]
+      }
+    }
+
+    if (name.toLowerCase() === 'src') return attribute.replace(/&amp;/g, '&').trim() || value
+    if (i === from) i++
+  }
+
+  return value
 }
 
 function useThankYouUpdater(field: RequiredSettingsProps['field']) {

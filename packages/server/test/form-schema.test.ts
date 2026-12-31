@@ -7,15 +7,19 @@ import {
 } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
-import {
+import { OTHER_CHOICE_ID, htmlUtils } from '@heyform-inc/answer-utils'
+
+// URL strips a trailing dot from IPv4 addresses. Set a domain before loading the server.
+const homepage = 'forms.example.test'
+process.env.APP_HOMEPAGE_URL = `https://${homepage}`
+
+const {
   assertValidChoiceBranching,
   assertValidFormNavigation,
   isSafeCSSValue,
   isSafeCustomCSS,
   sanitizeFormDrafts
-} from '../src/utils/form-schema'
-import { APP_HOMEPAGE_URL } from '@environments'
-import { OTHER_CHOICE_ID, htmlUtils } from '@heyform-inc/answer-utils'
+}: typeof import('../src/utils/form-schema') = require('../src/utils/form-schema')
 
 function testDefaultNavigationValidation() {
   const fields: FormField[] = [
@@ -343,7 +347,6 @@ function testChoiceBranchingValidation() {
 function testSanitizesEndingEmbed() {
   const properties = (kind: FieldKindEnum, value: Record<string, any>) =>
     sanitizeFormDrafts([{ id: 'end', kind, properties: value }])[0].properties
-  const homepage = new URL(APP_HOMEPAGE_URL).hostname
 
   const cases: Array<[string, Record<string, any>, Record<string, any>]> = [
     [
@@ -369,6 +372,11 @@ function testSanitizesEndingEmbed() {
     [
       'drops a URL on HeyForm itself, whatever its scheme or port',
       { embedUrl: `${homepage}:8443/dashboard` },
+      {}
+    ],
+    [
+      'drops a URL on HeyForm with a trailing dot',
+      { embedUrl: `https://${homepage}./dashboard` },
       {}
     ],
     ['drops a URL of the wrong type', { embedUrl: ['https://example.com'] }, {}],
