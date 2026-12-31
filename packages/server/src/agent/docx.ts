@@ -35,7 +35,7 @@ function unzipped(zip: Buffer, name: RegExp): Buffer | undefined {
 }
 
 // The inside of a tag (between < and >) that adds to the text
-const TAG = /^(\/?)w:(t|tab|br|cr|p|tc|tr|numPr)(\s.*?)?\/?$/s
+const TAG = /^(\/?)w:(t|tab|br|cr|p|tc|tr|numPr)(\s[^]*?)?\/?$/
 const FALLBACK = '<mc:Fallback>'
 const FALLBACK_END = '</mc:Fallback>'
 
