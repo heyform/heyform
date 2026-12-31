@@ -801,9 +801,10 @@ const alerts = () => [...composer().querySelectorAll('[role="alert"]')].map(a =>
 const refusal = (status: number, message: string) => Response.json({ message }, { status })
 
 test('files are uploaded to a new chat and sent with the message', async () => {
-  // Not before the chat is open
-  const slow = new Promise<UIMessageChunk[]>(done => setTimeout(done, 50, text('Done.')))
-  replies = [slow, text('Done again.')]
+  // Held until the chat is open: a chat that is done by then loads from the server instead
+  let reply!: () => void
+  const held = new Promise<UIMessageChunk[]>(done => (reply = () => done(text('Done.'))))
+  replies = [held, text('Done again.')]
   await open('/workspace/workspace/agent')
   await attach(file('form.pdf'), file('questions.txt'))
   expect(composer().textContent).toContain('form.pdf')
@@ -812,8 +813,8 @@ test('files are uploaded to a new chat and sent with the message', async () => {
 
   // A message can be only a file, which then names the chat
   await click('Send')
-  // What arrives inside "act" only shows after it
-  await act(() => slow.then(() => new Promise(done => setTimeout(done, 100))))
+  await waitFor(() => expect(log().textContent).toContain('form.pdf'))
+  await act(async () => reply())
   await waitFor(() => expect(log().textContent).toContain('Done.'))
   expect(AgentService.create).toHaveBeenCalledWith('workspace', 'form.pdf', undefined)
   expect(uploads.map(({ name }) => name)).toEqual(['form.pdf'])
