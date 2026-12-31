@@ -348,8 +348,11 @@ export function build(baseUrl: string) {
     const published = await rest('POST', `${path}/publish`, workspaceKey, 201, { drafts, version })
     assert.strictEqual(published.id, formId)
     assert.strictEqual(published.active, true)
-    assert.strictEqual(published.version, version)
+    assert.strictEqual(published.version, version + 1)
     assert.ok(Number.isInteger(published.publishedAt) && published.publishedAt > 0)
+    await rest('PATCH', `${path}/drafts`, workspaceKey, 409, { drafts, version })
+    await rest('POST', `${path}/publish`, workspaceKey, 409, { drafts, version })
+    version = published.version
 
     const respondent = new E2EClient({ baseUrl })
     const publicForm = await respondent.gqlOk<any>('publicForm', PUBLIC_FORM_GQL, {

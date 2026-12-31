@@ -7,13 +7,14 @@ import {
   PUBLISH_FORM_GQL,
   TEAMS_GQL
 } from '../../../server/test/e2e/helpers/gql'
+import { captureEvidence, evidenceEnabled } from './evidence'
 
 export { expect }
 
 export const serverURL = process.env.E2E_BASE_URL || 'http://127.0.0.1:9157'
 
 export async function createSurvey(published = true) {
-  const { client, email, password } = await signUpUser(serverURL)
+  const { client, email, password } = await signUpUser(serverURL, { name: 'Survey owner' })
   const workspaceId = await client.gqlOk<string>('createTeam', CREATE_TEAM_GQL, {
     input: { name: 'Studio', projectName: 'Research' }
   })
@@ -133,6 +134,15 @@ export const test = base.extend<
     const verify = await monitor(context, baseURL)
     await provide(context)
     await verify()
+  },
+
+  page: async ({ page }, provide, testInfo) => {
+    await provide(page)
+    if (evidenceEnabled) {
+      await captureEvidence(page, testInfo.testId).catch(error =>
+        console.warn('Cannot capture UI evidence for ' + testInfo.testId, error)
+      )
+    }
   },
 
   respondent: async ({ browser, baseURL }, provide) => {
