@@ -533,7 +533,8 @@ test('publishing waits for the person and then for the latest edit to be saved',
           (finishSave = () => resolve({ drafts: input.drafts, version: 2, canPublish: true }))
       )
   )
-  const published = { name: 'Survey', settings: { active: true }, canPublish: false }
+  // Publishing advances the version past the saved draft's
+  const published = { name: 'Survey', settings: { active: true }, canPublish: false, version: 3 }
   vi.spyOn(FormService, 'detail').mockResolvedValue(published as Any)
   replies = addAndPublish()
   await open()
@@ -548,6 +549,8 @@ test('publishing waits for the person and then for the latest edit to be saved',
   await waitFor(() => expect(panel().textContent).toContain('It is live.'))
   expect(bodies[1].approvals).toEqual([{ id: 'ok', approved: true }])
   await waitFor(() => expect(useFormStore.getState().form!.canPublish).toBe(false))
+  // Later saves send the published version, so the server doesn't reject them as stale
+  expect(useFormStore.getState().form!.version).toBe(3)
 })
 
 test('nothing is published when the latest edit could not be saved', async () => {

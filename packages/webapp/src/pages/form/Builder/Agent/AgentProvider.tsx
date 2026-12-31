@@ -232,8 +232,9 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
 
     try {
       await pending.current
-      const { name, settings, canPublish } = await FormService.detail(getState().formId)
-      if (getForm()) useFormStore.getState().updateForm({ name, settings, canPublish })
+      // Publishing advances the version, so later saves must send the new one
+      const { name, settings, canPublish, version } = await FormService.detail(getState().formId)
+      if (getForm()) useFormStore.getState().updateForm({ name, settings, canPublish, version })
     } catch {
       // The change is saved. It shows when the form is opened again.
     }
