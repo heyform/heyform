@@ -33,8 +33,8 @@ async function run() {
   ]) {
     const res = await request(path)
     const csp = String(res.getHeader('Content-Security-Policy'))
-    assert.strictEqual(res.getHeader('X-Frame-Options'), 'SAMEORIGIN', path)
-    assert.match(csp, /frame-ancestors 'self'/, path)
+    assert.strictEqual(res.getHeader('X-Frame-Options'), 'DENY', path)
+    assert.match(csp, /frame-ancestors 'none'/, path)
     assert.match(csp, /object-src 'none'/, path)
     const scriptSrc = csp
       .split(';')
@@ -65,7 +65,7 @@ async function run() {
   }
 
   const post = await request('/form/id', 'POST')
-  assert.strictEqual(post.getHeader('X-Frame-Options'), 'SAMEORIGIN')
+  assert.strictEqual(post.getHeader('X-Frame-Options'), 'DENY')
 }
 
 if (require.main === module) {
