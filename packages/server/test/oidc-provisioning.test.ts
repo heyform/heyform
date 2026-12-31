@@ -13,9 +13,12 @@ let environment = {
   APP_DISABLE_REGISTRATION: false,
   DISABLE_LOGIN_WITH_OIDC: false,
   OIDC_ALLOW_PROVISIONING: false,
+  OIDC_SYNC_EMAIL: false,
   OIDC_SYNC_NAME: false,
   VERIFY_USER_EMAIL: true
 }
+
+const warnings: string[] = []
 
 class TestBadRequestException extends Error {}
 
@@ -62,6 +65,9 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
   }
   if (request === '@utils') {
     return {
+      Logger: class {
+        warn = (message: string) => warnings.push(message)
+      },
       OIDC_LOGIN_KIND: 'oidc',
       OidcSocialLogin: class {},
       appleLoginUrl: () => '',
@@ -82,6 +88,7 @@ interface HarnessOptions {
   appDisableRegistration?: boolean
   disableLoginWithOidc?: boolean
   oidcAllowProvisioning?: boolean
+  oidcSyncEmail?: boolean
   oidcSyncName?: boolean
   verifyUserEmail?: boolean
   existingSocialUserId?: string
@@ -90,6 +97,7 @@ interface HarnessOptions {
   // A user that another request creates with the same email between the check and the create
   racingUser?: Record<string, any>
   createError?: unknown
+  updateError?: unknown
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -97,6 +105,7 @@ function createHarness(options: HarnessOptions = {}) {
     APP_DISABLE_REGISTRATION: options.appDisableRegistration ?? false,
     DISABLE_LOGIN_WITH_OIDC: options.disableLoginWithOidc ?? false,
     OIDC_ALLOW_PROVISIONING: options.oidcAllowProvisioning ?? false,
+    OIDC_SYNC_EMAIL: options.oidcSyncEmail ?? false,
     OIDC_SYNC_NAME: options.oidcSyncName ?? false,
     VERIFY_USER_EMAIL: options.verifyUserEmail ?? true
   }
@@ -129,6 +138,9 @@ function createHarness(options: HarnessOptions = {}) {
         ? (users.find(user => user.email === email) ?? null)
         : (options.existingUser ?? null),
     update: async (id: string, updates: Record<string, unknown>) => {
+      if (options.updateError) {
+        throw options.updateError
+      }
       userUpdates.push({ id, updates: { ...updates } })
       return true
     },
@@ -455,6 +467,125 @@ async function testNameIsManagedOnlyForOidcAccountsWhileSyncIsOn() {
   assert.deepStrictEqual(on.socialQueries, [{ kind: 'oidc', userId: 'linked_user_1' }])
 }
 
+async function testEmailIsNotSyncedByDefault() {
+  const { service, userUpdates } = createHarness({
+    oidcSyncName: true,
+    existingSocialUserId: 'linked_user_1',
+    users: [linkedUser()]
+  })
+  service.userInfo = async () => oidcUserInfo('new@example.com', true)
+
+  assert.strictEqual(await service.authCallback('oidc', 'code'), 'linked_user_1')
+  assert.deepStrictEqual(userUpdates, [])
+}
+
+async function testSyncRefreshesTheEmailAtEachLogin() {
+  const { service, userUpdates } = createHarness({
+    oidcSyncEmail: true,
+    existingSocialUserId: 'linked_user_1',
+    users: [linkedUser()]
+  })
+  service.userInfo = async () => oidcUserInfo('new@example.com', true, 'New Name')
+
+  assert.strictEqual(await service.authCallback('oidc', 'code'), 'linked_user_1')
+  // Only the email: the name has its own setting
+  assert.deepStrictEqual(userUpdates, [
+    { id: 'linked_user_1', updates: { email: 'new@example.com', isEmailVerified: true } }
+  ])
+}
+
+async function testSyncKeepsTheEmailWithoutANewVerifiedAddress() {
+  for (const userInfo of [
+    oidcUserInfo('new@example.com', false),
+    oidcUserInfo(undefined, true),
+    oidcUserInfo('old@example.com', true)
+  ]) {
+    for (const email of ['old@example.com', 'Old@Example.com']) {
+      const { service, userUpdates } = createHarness({
+        oidcSyncEmail: true,
+        existingSocialUserId: 'linked_user_1',
+        users: [{ ...linkedUser(), email }]
+      })
+      service.userInfo = async () => userInfo
+
+      assert.strictEqual(await service.authCallback('oidc', 'code'), 'linked_user_1')
+      assert.deepStrictEqual(userUpdates, [])
+    }
+  }
+}
+
+// The user still signs in, with the address they had
+async function testSyncLeavesAnEmailThatAnotherAccountUses() {
+  const taken = { id: 'other_user_1', name: 'Other', email: 'new@example.com' }
+
+  for (const options of [
+    { users: [linkedUser(), taken] },
+    // Taken between the check and the update
+    {
+      users: [linkedUser()],
+      updateError: { code: 11000, keyPattern: { email: 1 }, keyValue: { email: taken.email } }
+    }
+  ]) {
+    warnings.length = 0
+    const { service, userUpdates } = createHarness({
+      oidcSyncEmail: true,
+      existingSocialUserId: 'linked_user_1',
+      ...options
+    })
+    service.userInfo = async () => oidcUserInfo('new@example.com', true)
+
+    assert.strictEqual(await service.authCallback('oidc', 'code'), 'linked_user_1')
+    assert.deepStrictEqual(userUpdates, [])
+    assert.strictEqual(warnings.length, 1)
+    assert.match(warnings[0], /linked_user_1/)
+    assert.doesNotMatch(warnings[0], /@/)
+  }
+}
+
+async function testOtherEmailSyncErrorsAreNotTreatedAsATakenEmail() {
+  const { service } = createHarness({
+    oidcSyncEmail: true,
+    existingSocialUserId: 'linked_user_1',
+    users: [linkedUser()],
+    updateError: new Error('Database unavailable')
+  })
+  service.userInfo = async () => oidcUserInfo('new@example.com', true)
+
+  await assert.rejects(async () => service.authCallback('oidc', 'code'), /Database unavailable/)
+}
+
+async function testEmailSyncIsOnlyForOidcLogins() {
+  const { service, userUpdates } = createHarness({
+    oidcSyncEmail: true,
+    existingSocialUserId: 'linked_user_1',
+    users: [linkedUser()]
+  })
+  service.userInfo = async () => ({
+    openId: 'google_subject_1',
+    emailVerified: true,
+    user: { email: 'new@example.com', name: 'New Name', avatar: '' }
+  })
+
+  await service.authCallback(SocialLoginTypeEnum.GOOGLE, 'code')
+  assert.deepStrictEqual(userUpdates, [])
+}
+
+async function testEmailIsManagedOnlyForOidcAccountsWhileSyncIsOn() {
+  const existingSocialUserId = 'linked_user_1'
+
+  for (const [options, isManaged] of [
+    [{ existingSocialUserId, oidcSyncName: true }, false],
+    [{ existingSocialUserId, oidcSyncEmail: true, disableLoginWithOidc: true }, false],
+    [{ oidcSyncEmail: true }, false],
+    [{ existingSocialUserId, oidcSyncEmail: true }, true]
+  ] as Array<[HarnessOptions, boolean]>) {
+    assert.strictEqual(
+      await createHarness(options).service.isEmailManaged(existingSocialUserId),
+      isManaged
+    )
+  }
+}
+
 async function run() {
   await testNewOidcBindingRequiresVerifiedEmail()
   await testUnverifiedPasswordAccountCannotBeLinked()
@@ -472,6 +603,13 @@ async function run() {
   await testSyncAppliesWhenLinkingAnExistingUserButNotToNewOnes()
   await testSyncIsOnlyForOidcLogins()
   await testNameIsManagedOnlyForOidcAccountsWhileSyncIsOn()
+  await testEmailIsNotSyncedByDefault()
+  await testSyncRefreshesTheEmailAtEachLogin()
+  await testSyncKeepsTheEmailWithoutANewVerifiedAddress()
+  await testSyncLeavesAnEmailThatAnotherAccountUses()
+  await testOtherEmailSyncErrorsAreNotTreatedAsATakenEmail()
+  await testEmailSyncIsOnlyForOidcLogins()
+  await testEmailIsManagedOnlyForOidcAccountsWhileSyncIsOn()
 }
 
 if (require.main === module) {

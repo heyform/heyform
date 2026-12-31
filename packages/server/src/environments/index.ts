@@ -163,6 +163,8 @@ export const OIDC_ALLOW_PROVISIONING: boolean = helper.isTrue(process.env.OIDC_A
 // Let the identity provider own the name of users who sign in with OIDC: it's refreshed from
 // the `name` claim at each OIDC sign-in, and those users can't edit it in HeyForm.
 export const OIDC_SYNC_NAME: boolean = helper.isTrue(process.env.OIDC_SYNC_NAME)
+// The same for the email address. Only an address the provider marks as verified is used.
+export const OIDC_SYNC_EMAIL: boolean = helper.isTrue(process.env.OIDC_SYNC_EMAIL)
 export const DISABLE_LOGIN_WITH_OIDC =
   helper.isEmpty(OIDC_CLIENT_ID) ||
   helper.isEmpty(OIDC_CLIENT_SECRET) ||

@@ -5,7 +5,7 @@ import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { ChangeEmailCodeInput } from '@graphql'
 import { UserModel } from '@model'
 import { Args, Query, Resolver } from '@nestjs/graphql'
-import { AuthService, MailService, TeamService, UserService } from '@service'
+import { AuthService, MailService, SocialLoginService, TeamService, UserService } from '@service'
 import { isDisposableEmail } from '@utils'
 
 @Resolver()
@@ -16,7 +16,8 @@ export class ChangeEmailCodeResolver {
     private readonly mailService: MailService,
     private readonly authService: AuthService,
     private readonly userService: UserService,
-    private readonly teamService: TeamService
+    private readonly teamService: TeamService,
+    private readonly socialLoginService: SocialLoginService
   ) {}
 
   @Query(returns => Boolean)
@@ -24,7 +25,7 @@ export class ChangeEmailCodeResolver {
     @User() user: UserModel,
     @Args('input') input: ChangeEmailCodeInput
   ): Promise<boolean> {
-    await assertEmailChangeAllowed(user, this.teamService)
+    await assertEmailChangeAllowed(user, this.teamService, this.socialLoginService)
 
     if (isDisposableEmail(input.email)) {
       throw new BadRequestException(
