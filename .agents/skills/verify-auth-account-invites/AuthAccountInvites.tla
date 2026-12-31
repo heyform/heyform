@@ -62,7 +62,7 @@ Init ==
 (* --------------------------------------------------------------------------
  * Personal invitation consumption (SignUpResolver / JoinTeamResolver)
  * Atomic deleteInvitation(id) ensures at most one request claims the invite.
- * Line: resolver/auth/sign-up.resolver.ts:101, resolver/team/join-team.resolver.ts:46
+ * Line: resolver/auth/sign-up.resolver.ts:102-106, resolver/team/join-team.resolver.ts:47
  * -------------------------------------------------------------------------- *)
 
 Invitee1ClaimsPersonalInvite ==
@@ -90,7 +90,7 @@ Invitee2ClaimsPersonalInvite ==
 (* --------------------------------------------------------------------------
  * Email verification code consumption (VerifyEmailResolver -> checkVerificationCode)
  * Atomic Redis Lua hgetdel ensures a code succeeds at most once.
- * Line: resolver/user/verify-email.resolver.ts:23, service/auth.service.ts:411
+ * Line: resolver/user/verify-email.resolver.ts:25, service/auth.service.ts:411
  * -------------------------------------------------------------------------- *)
 
 Verify1ConsumesCode ==
@@ -149,7 +149,7 @@ UpdateEmailInvalidatesSessions ==
  * Step 1: checks isExpired() (sessExists == TRUE) and loads user.
  * Step 2: calls authService.renew() -> atomic Redis Lua hsetIfExists
  *         (only renews if HEXISTS sess:{userId} device1 == 1; rejects otherwise).
- * Line: common/guard/auth.guard.ts:47-69, service/auth.service.ts:288-297
+ * Line: common/guard/auth.guard.ts:46-72, service/auth.service.ts:286-296
  * -------------------------------------------------------------------------- *)
 
 AuthGuardChecksSession ==

@@ -592,7 +592,9 @@ async function cmdExec(flags) {
       const locUrl = loc.url || ''
       const isExternalAborted = locUrl && !allowedOrigins.has(new URL(locUrl).origin)
       const isImageProxy4xx = locUrl.startsWith(`${state.webUrl}/api/image`)
-      if (isExternalAborted || isImageProxy4xx) {
+      // The form renderer logs the validation error it has already shown next to the field
+      const isHandledValidation = text.startsWith('ValidateError: ')
+      if (isExternalAborted || isImageProxy4xx || isHandledValidation) {
         ignoredConsoleErrors.push(`console.error (${locUrl}:${loc.lineNumber || 0}): ${text}`)
         return
       }
