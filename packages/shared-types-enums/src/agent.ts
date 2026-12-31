@@ -1,5 +1,30 @@
-import { ActionEnum, CalculateEnum, ComparisonEnum, FieldKindEnum } from './enums/form'
+import {
+  ActionEnum,
+  CalculateEnum,
+  ComparisonEnum,
+  FieldKindEnum,
+  FieldLayoutAlignEnum
+} from './enums/form'
 import { FormSettings, FormTheme, Variable } from './form'
+import { UnsplashImage } from './unsplash'
+
+// What the agent finds when it searches for photos. The model only gets to see what is on them. It
+// places one by its ID, and the builder looks up the address here, so a model can't be talked into
+// putting some other address in the form.
+export interface AgentPhoto extends Omit<UnsplashImage, 'thumbUrl'> {
+  description: string
+}
+
+export interface AgentPhotoSearch {
+  searches: { query: string; photos: AgentPhoto[] }[]
+}
+
+export interface AgentQuestionImage {
+  // Left out to change how the one that is there looks
+  id?: string
+  layout?: FieldLayoutAlignEnum
+  brightness?: number
+}
 
 export interface AgentQuestionItem {
   id?: string
@@ -11,7 +36,8 @@ export interface AgentQuestionInput {
   description?: string
   required?: boolean
   placeholder?: string
-  choices?: (AgentQuestionItem & { limit?: number | null })[]
+  image?: AgentQuestionImage | null
+  choices?: (AgentQuestionItem & { limit?: number | null; image?: string | null })[]
   allowMultiple?: boolean
   minChoices?: number | null
   maxChoices?: number | null
@@ -85,7 +111,10 @@ export interface AgentBuilderTools {
     | 'buttonTextColor'
     | 'backgroundColor'
     | 'backgroundBrightness'
-  > & { backgroundGradient?: { angle: number; colors: string[] } | null }
+  > & {
+    backgroundGradient?: { angle: number; colors: string[] } | null
+    backgroundImage?: string
+  }
   update_display_settings: Pick<
     FormSettings,
     | 'enableProgress'
@@ -95,7 +124,7 @@ export interface AgentBuilderTools {
     | 'enableLanguageSwitcher'
     | 'enableSubmitButtonText'
     | 'submitButtonText'
-  >
+  > & { linkPreviewImage?: string | null }
 }
 
 // What people can attach to a message for the agent. The web app checks this before sending, and

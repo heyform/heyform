@@ -102,6 +102,7 @@ export default {
     chooseModel: 'Wähle zuerst ein KI-Modell in den Einstellungen des Arbeitsbereichs aus',
     modelUnavailable: 'Dieses Modell ist nicht mehr verfügbar. Wähle ein anderes aus.',
     connectProvider: 'Verbinde zuerst diesen KI-Anbieter',
+    photosUnavailable: 'Unsplash kann gerade nicht durchsucht werden. Versuche es später erneut.',
     chatFull: 'Dieser Chat ist voll. Starte einen neuen Chat.',
     tooLong:
       'Das ist mehr, als das Modell auf einmal lesen kann. Starte einen neuen Chat oder wähle ein Modell, das mehr lesen kann.',

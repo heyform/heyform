@@ -44,7 +44,11 @@ function draft(more: Partial<Draft> = {}): Draft {
 
 const ids = ({ fields }: Draft) => allFields(fields).map(({ id }) => id)
 const get = ({ fields }: Draft, id: string) => allFields(fields).find(f => f.id === id)!
-const edit = (from: Draft, name: EditName, input: object) => applyEdit(from, name, input)
+const imageURL = (id: string) => {
+  if (id === 'made-up') throw new Error('There is no image "made-up"')
+  return `https://images.unsplash.com/${id}`
+}
+const edit = (from: Draft, name: EditName, input: object) => applyEdit(from, name, input, imageURL)
 const problems = (output: unknown) => (output as { problems?: string[] }).problems ?? []
 
 const skipWalks = {
@@ -328,4 +332,81 @@ test('the model sets, reads and clears a placeholder', () => {
     questions: [{ id: 'walks', placeholder: '' }]
   })
   expect(read(cleared.draft).placeholder).toBeUndefined()
+})
+
+test('photos go with questions, on choices, behind the form and in its link preview', () => {
+  const first = edit(draft(), 'add_questions', {
+    questions: [
+      {
+        kind: 'picture_choice',
+        title: 'Which cup?',
+        image: { id: 'cafe', layout: 'cover', brightness: -40 },
+        choices: [{ label: 'Red', image: 'red' }, { label: 'Blue' }]
+      }
+    ]
+  })
+  const cup = first.selectId!
+  const url = 'https://images.unsplash.com'
+  expect(get(first.draft, cup)).toMatchObject({
+    layout: { mediaType: 'image', mediaUrl: `${url}/cafe`, align: 'cover', brightness: -40 },
+    properties: { choices: [{ label: 'Red', image: `${url}/red` }, { label: 'Blue' }] }
+  })
+  // The model hears that there is one, without the address
+  const [described] = (first.output as Any).added
+  expect(described.image).toEqual({ layout: 'cover', brightness: -40 })
+  expect(described.choices.map((choice: Any) => choice.hasImage)).toEqual([true, undefined])
+
+  // Another layout keeps the photo, and other words keep the photos of the choices
+  const { choices } = get(first.draft, cup).properties!
+  const [red, blue] = choices!
+  const second = edit(first.draft, 'update_questions', {
+    questions: [
+      {
+        id: cup,
+        image: { layout: 'split_left' },
+        choices: [
+          { id: red.id, label: 'Dark red' },
+          { id: blue.id, label: 'Blue', image: 'blue' }
+        ]
+      }
+    ]
+  }).draft
+  expect(get(second, cup)).toMatchObject({
+    layout: { mediaUrl: `${url}/cafe`, align: 'split_left', brightness: -40 },
+    properties: { choices: [{ label: 'Dark red', image: `${url}/red` }, { image: `${url}/blue` }] }
+  })
+  const third = edit(second, 'update_questions', {
+    questions: [{ id: cup, image: null, choices: [{ id: red.id, label: 'Red', image: null }] }]
+  }).draft
+  expect(get(third, cup).layout).toEqual({})
+  expect(get(third, cup).properties!.choices).toEqual([{ id: red.id, label: 'Red' }])
+
+  const theme = edit(draft(), 'update_theme', { backgroundImage: 'sea', backgroundBrightness: -20 })
+  expect(theme.draft.theme).toMatchObject({
+    backgroundImage: `${url}/sea`,
+    backgroundBrightness: -20
+  })
+  const preview = edit(draft(), 'update_display_settings', { linkPreviewImage: 'sea' })
+  expect(preview.draft.settings.metaOGImageUrl).toBe(`${url}/sea`)
+  expect(JSON.stringify(preview.output)).not.toContain(url)
+  const cleared = edit(preview.draft, 'update_display_settings', { linkPreviewImage: null })
+  expect(cleared.draft.settings.metaOGImageUrl).toBe('')
+})
+
+test('a photo that does not fit is refused or left out', () => {
+  const update = (question: object) => edit(draft(), 'update_questions', { questions: [question] })
+  expect(() => update({ id: 'name', image: { id: 'made-up' } })).toThrow('There is no image')
+  expect(() => update({ id: 'name', image: { layout: 'cover' } })).toThrow('has no image')
+  const both = {
+    backgroundImage: 'sea',
+    backgroundGradient: { angle: 0, colors: ['#fff', '#000'] }
+  }
+  expect(() => edit(draft(), 'update_theme', both)).toThrow('Give either')
+
+  const { draft: next, output } = update({
+    id: 'pets',
+    choices: [{ id: 'cat', label: 'Cat', image: 'cat' }]
+  })
+  expect(get(next, 'pets').properties!.choices).toEqual([{ id: 'cat', label: 'Cat' }])
+  expect(problems(output)).toEqual([expect.stringContaining('no images on its choices')])
 })

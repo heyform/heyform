@@ -13,6 +13,7 @@ const messages = new Map([
   ['Connect this AI provider first', 'aiErrors.connectProvider'],
   ['This address has no list of models', 'aiErrors.noModelList'],
   ["This provider can't be reached right now", 'aiErrors.providerUnavailable'],
+  ["Unsplash can't be searched right now. Try again later.", 'aiErrors.photosUnavailable'],
   ['A chat needs a title', 'agent.rename.required'],
   ['Chat not found', 'aiErrors.chatNotFound'],
   ['There is no reply to write again', 'aiErrors.noReply'],

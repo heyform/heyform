@@ -100,6 +100,12 @@ function randomEdit(draft: Draft, { below, pick }: Random): [EditName, object] {
     () => ['update_variables', { delete: [pick(draft.variables)?.id] }],
     () => ['update_hidden_fields', { set: [{ id: pick(draft.hiddenFields)?.id, name: text }] }],
     () => ['update_theme', { buttonBackground: `#00000${below(10)}` }],
+    () => ['update_theme', { backgroundImage: text }],
+    () => [
+      'update_questions',
+      { questions: [{ id: id(), image: pick([null, { id: text }, { layout: 'cover' }]) }] }
+    ],
+    () => ['update_display_settings', { linkPreviewImage: pick([null, text]) }],
     () => ['update_display_settings', { enableProgress: !!below(2), submitButtonText: text }]
   ])()
 }
@@ -110,7 +116,10 @@ function randomSteps(from: Draft, length: number, random: Random): Step[] {
     const before = steps[steps.length - 1]?.after ?? from
     try {
       const [name, input] = randomEdit(before, random)
-      steps.push({ before, after: applyEdit(before, name, input).draft })
+      steps.push({
+        before,
+        after: applyEdit(before, name, input, id => `https://photos.test/${id}`).draft
+      })
     } catch {
       // Refused, as the model would hear
     }

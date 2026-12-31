@@ -659,6 +659,7 @@
     "connectProvider": "اربط مزوّد الذكاء الاصطناعي هذا أولًا",
     "noModelList": "لا تتوفر قائمة نماذج على هذا العنوان",
     "providerUnavailable": "يتعذّر الاتصال بهذا المزوّد حاليًا",
+    "photosUnavailable": "يتعذّر البحث في Unsplash حاليًا. حاول مرة أخرى لاحقًا.",
     "chatNotFound": "لم يتم العثور على المحادثة",
     "noReply": "لا يوجد رد لإعادة إنشائه",
     "replyChanged": "أجرى هذا الرد تغييرات، لذا لا يمكن إعادة إنشائه",
@@ -820,7 +821,8 @@
       "update_variables": "تغيير المتغيرات",
       "update_hidden_fields": "تغيير الحقول المخفية",
       "update_theme": "تغيير السمة",
-      "update_display_settings": "تغيير إعدادات العرض"
+      "update_display_settings": "تغيير إعدادات العرض",
+      "search_photos": "البحث عن صور"
     }
   },
   "members": {

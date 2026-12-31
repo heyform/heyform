@@ -54,11 +54,17 @@ export interface UN_Photo {
   blur_hash: string
   likes: number
   liked_by_user: boolean
-  description: string
+  description: string | null
+  alt_description: string | null
   user: User
   current_user_collections: any[]
   urls: Urls
   links: PhotoLinks
+}
+
+export interface UN_SearchFilters {
+  orientation?: 'landscape' | 'portrait' | 'squarish'
+  content_filter?: 'low' | 'high'
 }
 
 export interface UN_PhotoResult {
@@ -86,13 +92,19 @@ export class Unsplash {
     return new Unsplash(config)
   }
 
-  async search(query: string, page = 1, limit = 24): Promise<UN_PhotoResult> {
+  async search(
+    query: string,
+    page = 1,
+    limit = 24,
+    filters?: UN_SearchFilters
+  ): Promise<UN_PhotoResult> {
     return this.request(SEARCH_PHOTO_API_URL, {
       // see https://unsplash.com/documentation#parameters-16
       searchParams: {
         query,
         page,
-        per_page: limit
+        per_page: limit,
+        ...filters
       }
     })
   }

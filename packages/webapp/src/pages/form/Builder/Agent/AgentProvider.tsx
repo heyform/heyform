@@ -1,11 +1,11 @@
 import { getTheme } from '@heyform-inc/form-renderer'
-import { AgentBuilderTools, FormTheme } from '@heyform-inc/shared-types-enums'
+import { AgentBuilderTools, AgentPhoto, FormTheme } from '@heyform-inc/shared-types-enums'
 import { useMemoizedFn, useUnmount } from 'ahooks'
 import { getToolName, isToolUIPart } from 'ai'
 import { FC, ReactNode, createContext, useContext, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { FormService } from '@/services'
+import { FormService, UnsplashService } from '@/services'
 import { useParam } from '@/utils'
 import { deepEqual } from '@heyform-inc/utils'
 
@@ -23,6 +23,7 @@ import { type ApplyEditAction, type IState, useStoreContext, useTrackBuilderSave
 import { describeForm } from './describe'
 import { type DisplaySettings, type Draft, displaySettings } from './draft'
 import { applyEdit, isEdit } from './edits'
+import { foundImages } from './images'
 import { type Step, redoSteps, undoSteps } from './undo'
 
 // What a reply changed in the form
@@ -165,7 +166,7 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
     if (!deepEqual(from.settings, to.settings)) saveSettings(from.settings, to.settings)
   }
 
-  const run = useMemoizedFn((name: string, input: unknown, messageId: string) => {
+  const run = useMemoizedFn((name: string, input: unknown, messages: AgentMessage[]) => {
     const before = readDraft()
     const state = getState()
 
@@ -185,10 +186,20 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
       )
     }
 
-    const { draft, output, selectId } = applyEdit(before, name, input)
+    const photos = foundImages(messages)
+    const placed = new Set<AgentPhoto>()
+    const { draft, output, selectId } = applyEdit(before, name, input, id => {
+      const photo = photos.get(id)
+      if (!photo) throw new Error(`There is no image "${id}". Use the ID of one you searched for.`)
+      placed.add(photo)
+      return photo.url
+    })
     // Someone who is working in another view keeps the question they were at
     write(before, draft, state.activeTabName === 'agent' ? selectId : undefined)
+    // Unsplash wants to know which photos are used
+    placed.forEach(photo => UnsplashService.trackDownload(photo.downloadUrl).catch(() => {}))
     const step = { before, after: readDraft() }
+    const messageId = messages[messages.length - 1].id
 
     if (!deepEqual(step.before, step.after)) {
       setChanges(all => ({

@@ -1,5 +1,4 @@
 import {
-  AgentBuilderTools,
   FieldKindEnum,
   FormSettings,
   FormTheme,
@@ -34,16 +33,22 @@ export const DISPLAY_SETTINGS = [
   'submitButtonText'
 ] as const
 
-export type DisplaySettings = AgentBuilderTools['update_display_settings']
+export type DisplaySettings = Pick<
+  FormSettings,
+  (typeof DISPLAY_SETTINGS)[number] | 'metaOGImageUrl'
+>
 
 // Settings nobody has touched are missing. Undoing the first change has to save what that means.
 export function displaySettings(settings: FormSettings = {}): DisplaySettings {
-  return Object.fromEntries(
-    DISPLAY_SETTINGS.map(key => [
-      key,
-      settings[key] ?? (key === 'submitButtonText' ? '' : key === 'enableNavigationArrows')
-    ])
-  )
+  return {
+    ...Object.fromEntries(
+      DISPLAY_SETTINGS.map(key => [
+        key,
+        settings[key] ?? (key === 'submitButtonText' ? '' : key === 'enableNavigationArrows')
+      ])
+    ),
+    metaOGImageUrl: settings.metaOGImageUrl ?? ''
+  }
 }
 
 // Groups included, in the order people see them

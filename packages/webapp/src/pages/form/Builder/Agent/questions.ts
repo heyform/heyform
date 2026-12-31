@@ -2,12 +2,15 @@ import { COUNTRIES } from '@heyform-inc/form-renderer'
 import {
   AgentNewQuestion,
   AgentQuestionChange,
+  AgentQuestionImage,
   AgentQuestionInput,
   CHOICES_FIELD_KINDS,
   Choice,
   Column,
   FieldKindEnum,
+  FieldLayoutAlignEnum,
   INPUT_FIELD_KINDS,
+  Layout,
   Property,
   QUESTION_FIELD_KINDS,
   RATING_FIELD_KINDS
@@ -20,11 +23,12 @@ import { CURRENCY_OPTIONS, DATE_FORMAT_OPTIONS } from '@/consts'
 import { FormFieldType } from '@/types'
 
 import { Draft, isEnding, isGroup, isWelcome, nameOf } from './draft'
+import type { ImageURL } from './images'
 import { fromModelText } from './richText'
 
 const { RATING, OPINION_SCALE, DATE, DATE_RANGE, PHONE_NUMBER, STATEMENT, GROUP, WELCOME } =
   FieldKindEnum
-const { CHOICE_MATRIX, INPUT_TABLE, PAYMENT, THANK_YOU } = FieldKindEnum
+const { CHOICE_MATRIX, INPUT_TABLE, PAYMENT, PICTURE_CHOICE, THANK_YOU } = FieldKindEnum
 
 const REQUIRED_KINDS = QUESTION_FIELD_KINDS.filter(kind => kind !== GROUP)
 
@@ -63,14 +67,15 @@ function mergeItems<T extends Choice | Column>(
   name: string,
   items: NonNullable<AgentQuestionInput['choices']>,
   current: T[] | null | undefined,
-  minimum: number
+  minimum: number,
+  imageURL?: ImageURL
 ): T[] {
   const labels = items.map(({ label }) => label.trim())
   if (items.length < minimum) throw new Error(`${name} needs at least ${minimum}`)
   if (labels.some(label => !label)) throw new Error(`${name} can't have an empty label`)
   const used = new Set<string>()
 
-  return items.map(({ id, limit }, index) => {
+  return items.map(({ id, limit, image }, index) => {
     const known = current?.find(item => item.id === id && !used.has(item.id))
     const label = labels[index]
     const item = { ...known, id: known?.id ?? nanoid(12), label } as T & Choice
@@ -79,6 +84,8 @@ function mergeItems<T extends Choice | Column>(
     if (known?.label !== label) delete item.labelHTML
     if (limit === null) delete item.limit
     else if (limit !== undefined) item.limit = limit
+    if (image === null) delete item.image
+    else if (image && imageURL) item.image = imageURL(image)
     return item
   })
 }
@@ -107,11 +114,29 @@ function changeKind(field: FormFieldType, kind: FieldKindEnum): FormFieldType {
   return { ...field, kind, properties: getPropertiesFromKind(field.properties!, kind) }
 }
 
+function changeImage(
+  field: FormFieldType,
+  image: AgentQuestionImage | null,
+  imageURL: ImageURL
+): Layout {
+  if (image === null) return {}
+  const { layout } = field
+  const { id, brightness = layout?.brightness ?? 0 } = image
+  if (!id && !layout?.mediaUrl) throw new Error(`${nameOf(field)} has no image. Give an image ID.`)
+  return {
+    ...layout,
+    ...(id && { mediaType: 'image', mediaUrl: imageURL(id) }),
+    brightness,
+    align: image.layout ?? layout?.align ?? FieldLayoutAlignEnum.INLINE
+  }
+}
+
 export function changeQuestion(
   original: FormFieldType,
-  { kind, title, description, ...input }: Omit<AgentQuestionChange, 'id'>,
+  { kind, title, description, image, ...input }: Omit<AgentQuestionChange, 'id'>,
   draft: Draft,
-  problems: string[]
+  problems: string[],
+  imageURL: ImageURL
 ): FormFieldType {
   const field = kind && kind !== original.kind ? changeKind(original, kind) : { ...original }
   const validations = { ...field.validations }
@@ -119,6 +144,7 @@ export function changeQuestion(
 
   if (title !== undefined) field.title = fromModelText(title, draft)
   if (description !== undefined) field.description = fromModelText(description, draft)
+  if (image !== undefined) field.layout = changeImage(field, image, imageURL)
 
   const ignored = (Object.keys(input) as (keyof typeof input)[]).filter(
     key => input[key] !== undefined && KINDS[key] && !KINDS[key]!.includes(field.kind)
@@ -136,7 +162,15 @@ export function changeQuestion(
         validations.required = input.required
         break
       case 'choices':
-        properties.choices = mergeItems('choices', input.choices!, properties.choices, 1)
+        if (field.kind !== PICTURE_CHOICE && input.choices!.some(({ image }) => image))
+          problems.push(`${nameOf(field)} is a ${field.kind}, which has no images on its choices`)
+        properties.choices = mergeItems(
+          'choices',
+          input.choices!,
+          properties.choices,
+          1,
+          field.kind === PICTURE_CHOICE ? imageURL : undefined
+        )
         break
       case 'allowMultiple':
         properties.allowMultiple = input.allowMultiple
@@ -210,12 +244,13 @@ export function changeQuestion(
 export function newQuestion(
   { kind, questions, ...input }: AgentNewQuestion,
   draft: Draft,
-  problems: string[]
+  problems: string[],
+  imageURL: ImageURL
 ): FormFieldType {
   const empty = getFieldFromKind(kind)
   // The example options, rows and columns are there for a person to type over
   if (input.choices) empty.properties!.choices = []
-  const field = changeQuestion(empty, input, draft, problems)
+  const field = changeQuestion(empty, input, draft, problems, imageURL)
 
   if (CHOICES_FIELD_KINDS.includes(kind) && !input.choices)
     throw new Error('A new choice question needs choices')
@@ -230,7 +265,7 @@ export function newQuestion(
       fields: questions.map(question => {
         if ([GROUP, WELCOME, THANK_YOU].includes(question.kind!))
           throw new Error(`A group can't have a ${question.kind} in it`)
-        return newQuestion(question, draft, problems)
+        return newQuestion(question, draft, problems, imageURL)
       })
     }
   }
