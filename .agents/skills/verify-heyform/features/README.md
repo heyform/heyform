@@ -39,6 +39,8 @@ Keep implementation details out of the map. Name only user paths, stable handles
 ## Features
 
 - [Auth and workspace](./auth-and-workspace.md) covers account signup, password login, validation errors, workspace creation, and anonymous route redirects.
-- [Form builder](./form-builder.md) covers creating a form in a project, adding and configuring questions, switching builder views, preview validation, and publishing.
-- [Public form and submissions](./public-form-and-submissions.md) covers anonymous respondent submission, required-field validation, Thank You confirmation, and owner readback in Submissions and Analytics.
-- [Form share and settings](./form-share-and-settings.md) covers public share links, Open Graph title updates, embed code generation, and form settings persistence.
+- [Form builder](./form-builder.md) covers creating a form in a project, adding and configuring questions, placeholders, an ending's embedded website, switching builder views, preview validation, and publishing.
+- [Public form and submissions](./public-form-and-submissions.md) covers anonymous respondent submission, required-field validation, Thank You confirmation with an embedded website, owner readback in Submissions and Analytics, and editing answers with their edit history.
+- [Form share and settings](./form-share-and-settings.md) covers public share links, Open Graph title updates, embed code generation, framing headers, and form settings persistence.
+
+Not covered yet: the workspace and builder AI Agent and AI settings, integrations, members and invitations, and project trash. Driving the Agent needs an AI provider; a local OpenAI-compatible fake also needs private outbound requests allowed on the disposable server (`ALLOW_PRIVATE_OUTBOUND`, see `packages/server/src/utils/outbound-url.ts`), which `launch` doesn't set.
