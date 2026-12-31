@@ -55,7 +55,10 @@ export class AuthGuard implements CanActivate {
           const expire = hs(SESSION_MAX_AGE)
 
           if (now - Number(user.loginAt) > expire / 2) {
-            await this.authService.renew(user.id, user.deviceId)
+            const renewed = await this.authService.renew(user.id, user.deviceId)
+            if (!renewed) {
+              throw new UnauthorizedException('Unauthorized')
+            }
             this.authService.setSession(req.res, {
               ...user,
               loginAt: now
