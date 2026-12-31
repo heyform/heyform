@@ -208,7 +208,7 @@ export class AIModelService {
           prompt,
           ...provider.options(shape),
           // Each try can cost money
-          maxRetries: 1,
+          maxRetries: 0,
           abortSignal
         })
         return image.uint8Array

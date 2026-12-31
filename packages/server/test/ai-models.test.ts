@@ -437,6 +437,13 @@ async function testMakesImages() {
   assert.deepEqual(Buffer.from(await maker.generate('A cup', 'square')).toString('base64'), PNG)
   assert.equal(requests[0].body.size, '1024x1024')
 
+  requests = mockFetch(() => [503, { error: { message: 'Unavailable' } }])
+  await assert.rejects(maker.generate('A cup', 'square'))
+  assert.deepEqual(
+    requests.map(request => request.url),
+    [openai.url]
+  )
+
   // A new key keeps the model while it can still use it, or while nobody knows.
   mockFetch(() => [200, both])
   await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
