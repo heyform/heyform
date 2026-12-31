@@ -1,4 +1,4 @@
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { UserDetailType } from '@graphql'
 import { helper } from '@heyform-inc/utils'
 import { UserModel } from '@model'
@@ -9,6 +9,7 @@ const { isValid } = helper
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class UserDetailResolver {
   constructor(private readonly socialLoginService: SocialLoginService) {}
 

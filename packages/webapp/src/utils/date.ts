@@ -1,4 +1,5 @@
 import dayjs, { Dayjs } from 'dayjs'
+import 'dayjs/locale/ar'
 import 'dayjs/locale/de'
 import 'dayjs/locale/en'
 import 'dayjs/locale/es'
@@ -6,6 +7,8 @@ import 'dayjs/locale/fr'
 import 'dayjs/locale/ja'
 import 'dayjs/locale/pl'
 import 'dayjs/locale/pt-br'
+import 'dayjs/locale/ru'
+import 'dayjs/locale/sv'
 import 'dayjs/locale/zh-cn'
 import 'dayjs/locale/zh-hk'
 import 'dayjs/locale/zh-tw'
@@ -21,6 +24,8 @@ import weekday from 'dayjs/plugin/weekday'
 import { helper } from '@heyform-inc/utils'
 
 import { DATE_FORMATS } from '@/consts'
+
+import './german-date-locale'
 
 dayjs.extend(utc)
 dayjs.extend(isSameOrBefore)
@@ -39,11 +44,19 @@ export function timeToNow(timestamp: number, locale: string) {
   return dayjs.unix(timestamp).locale(locale.toLowerCase()).toNow(true)
 }
 
-export function formatDay(date: Dayjs, locale: string) {
+function formatLocalDate(date: Dayjs, locale: string, format: 'day' | 'date') {
   const lowerLocale = locale.toLowerCase() as keyof typeof DATE_FORMATS
   const formats = DATE_FORMATS[lowerLocale] || DATE_FORMATS.en
 
-  return date.locale(lowerLocale).format(formats.day)
+  return date.locale(lowerLocale).format(formats[format])
+}
+
+export function formatDay(date: Dayjs, locale: string) {
+  return formatLocalDate(date, locale, 'day')
+}
+
+export function formatDateTime(date: Dayjs, locale: string) {
+  return formatLocalDate(date, locale, 'date')
 }
 
 export function parseDuration(duration: number) {

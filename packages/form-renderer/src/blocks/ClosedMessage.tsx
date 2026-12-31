@@ -1,18 +1,24 @@
-import { FormModel } from '@heyform-inc/shared-types-enums'
+import type { FormModel } from '@heyform-inc/shared-types-enums'
 import { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getLocaleTranslation } from '../utils/language'
+import { FORM_TRANSLATION_ID, applyFormTranslation } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { ThankYou } from './ThankYou'
 
 interface ClosedMessageProps {
   form: FormModel
+  locale?: string
 }
 
-export const ClosedMessage: FC<ClosedMessageProps> = ({ form }) => {
+export const ClosedMessage: FC<ClosedMessageProps> = ({ form, locale }) => {
   const { t } = useTranslation()
-  const { settings } = form
+  const settings = applyFormTranslation(
+    form.settings,
+    getLocaleTranslation(form, locale)?.[FORM_TRANSLATION_ID]
+  )
 
   const field: any = {
     title: t('Form unavailable'),

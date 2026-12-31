@@ -73,7 +73,7 @@ export const UnsplashPicker: FC<UnsplashPickerProps> = ({ onChange, ...restProps
   return (
     <div {...restProps}>
       <Input
-        className="[&_[data-slot=input]]:pl-10"
+        className="[&_[data-slot=input]]:ps-10"
         placeholder={t('components.imagePicker.unsplash.search')}
         leading={<IconSearch className="text-secondary h-5 w-5" />}
         onEnter={setKeyword}

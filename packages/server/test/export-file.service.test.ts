@@ -1,7 +1,7 @@
 import { FieldKindEnum, FormField } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
-import { ExportFileService } from '../src/service/export-file.service'
+import { ExportFileService, answerToText } from '../src/service/export-file.service'
 
 function parseCsvRow(value: string): string[] {
   const cells: string[] = []
@@ -201,6 +201,52 @@ async function testExportsLegacyFileUploadUrls() {
   ])
 }
 
+async function testKeepsNegativeNumbers() {
+  const cells: [FieldKindEnum, unknown, string][] = [
+    [FieldKindEnum.NUMBER, -5, '-5'],
+    [FieldKindEnum.NUMBER, -0.75, '-0.75'],
+    [FieldKindEnum.SHORT_TEXT, '-12.5', '-12.5'],
+    [FieldKindEnum.SHORT_TEXT, '-1+1', `'-1+1`],
+    [FieldKindEnum.SHORT_TEXT, '-5\n=1+1', `'-5\n=1+1`],
+    [FieldKindEnum.PHONE_NUMBER, '+14155550100', `'+14155550100`]
+  ]
+
+  for (const [kind, value, expected] of cells) {
+    const csv = await new ExportFileService().csv(
+      [{ id: 'answer', kind, title: 'Answer' }],
+      [{ id: 'hidden', name: 'Hidden' }],
+      [
+        {
+          id: 'submission-1',
+          answers: [{ id: 'answer', kind, title: 'Answer', value }],
+          hiddenFields: [{ id: 'hidden', name: 'Hidden', value: String(value) }]
+        } as any
+      ]
+    )
+    const row = csv.slice(csv.indexOf('\n') + 1)
+
+    assert.deepStrictEqual(parseCsvRow(row), ['submission-1', expected, expected, '', ''])
+  }
+}
+
+async function testNamesTheEditedQuestions() {
+  const fields: any[] = ['name', 'email'].map(id => ({
+    id,
+    kind: FieldKindEnum.SHORT_TEXT,
+    title: id.toUpperCase()
+  }))
+  const edits = ['email', 'removed', 'email'].map(id => ({ to: { id, title: `=${id}` } }))
+  const row = (id: string, edits: any[]): any => ({ id, answers: [], hiddenFields: [], edits })
+  const exportRows = async (...rows: any[]) =>
+    (await new ExportFileService().csv(fields, [], rows)).split('\n').map(parseCsvRow)
+
+  assert.ok(!(await exportRows(row('s1', [])))[0].includes('Edited Answers'))
+  const [header, untouched, edited] = await exportRows(row('s1', []), row('s2', edits))
+  assert.strictEqual(header.at(-1), 'Edited Answers')
+  assert.strictEqual(untouched.at(-1), '')
+  assert.strictEqual(edited.at(-1), 'EMAIL; =removed')
+}
+
 async function testNeutralizesSpreadsheetFormulas() {
   const csv = await new ExportFileService().csv(
     [
@@ -314,12 +360,22 @@ async function testMalformedLegacyInputTableDoesNotBreakExport() {
   assert.deepStrictEqual(parseCsvRow(row), ['submission-1', '', '', ''])
 }
 
+function testScaleAnswersBecomeText() {
+  for (const kind of [FieldKindEnum.OPINION_SCALE, FieldKindEnum.RATING]) {
+    assert.strictEqual(answerToText({ id: 'score', kind, title: 'Score', value: 7 } as any), '7')
+    assert.strictEqual(answerToText({ id: 'score', kind, title: 'Score', value: 0 } as any), '0')
+  }
+}
+
 async function run() {
+  testScaleAnswersBecomeText()
   await testExportsRepeatedQuestionTitlesByFieldId()
   await testExportsMultipleChoiceOtherText()
   await testExportsBlankOtherAsOther()
   await testExportsLegacyFileUploadUrls()
   await testNeutralizesSpreadsheetFormulas()
+  await testNamesTheEditedQuestions()
+  await testKeepsNegativeNumbers()
   await testMalformedLegacyInputTableDoesNotBreakExport()
 }
 

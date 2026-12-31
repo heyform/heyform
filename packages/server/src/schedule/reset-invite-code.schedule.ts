@@ -1,6 +1,5 @@
 import { Process, Processor } from '@nestjs/bull'
 
-import { timestamp } from '@heyform-inc/utils'
 import { TeamService } from '@service'
 
 import { BaseQueue } from '../queue/base.queue'
@@ -14,21 +13,7 @@ export class ResetInviteCodeSchedule extends BaseQueue {
   @Process()
   async resetInviteCode(): Promise<void> {
     try {
-      const teams = await this.teamService.findAllBy({
-        $or: [
-          {
-            inviteCodeExpireAt: {
-              $lte: timestamp(),
-              $gte: 0
-            }
-          },
-          {
-            inviteCodeExpireAt: {
-              $exists: false
-            }
-          }
-        ]
-      })
+      const teams = await this.teamService.findWithExpiredInviteCodes()
       const teamIds = teams.map(team => team.id)
       for (const team of teams) {
         await this.teamService.resetInviteCode(team.id)

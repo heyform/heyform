@@ -26,7 +26,7 @@ export const FullName: FC<BlockProps> = ({ field, ...restProps }) => {
         field={field}
         getValues={getValues}
       >
-        <div className="flex w-full items-start justify-items-stretch space-x-4">
+        <div className="heyform-full-name-fields">
           <FormField
             className="flex-1"
             name="firstName"

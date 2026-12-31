@@ -1,7 +1,5 @@
 import { SocialLoginTypeEnum } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { UserService } from './user.service'
 import {
@@ -18,11 +16,12 @@ import {
   OIDC_CLIENT_AUTH_METHOD,
   OIDC_CLIENT_ID,
   OIDC_CLIENT_SECRET,
+  OIDC_EMAIL_VERIFIED_CLAIM,
   OIDC_ISSUER,
-  OIDC_SYNC_NAME
+  OIDC_SYNC_NAME,
+  VERIFY_USER_EMAIL
 } from '@environments'
 import { helper } from '@heyform-inc/utils'
-import { UserSocialAccountModel } from '@model'
 import {
   OIDC_LOGIN_KIND,
   OidcAuthorizationRequest,
@@ -31,8 +30,12 @@ import {
   appleLoginUrl,
   appleUserInfo,
   googleLoginUrl,
-  googleUserInfo
+  googleUserInfo,
+  isDuplicateEmailError
 } from '@utils'
+
+import { NewSocialAccount, SocialAccountRepository } from '../repository/user/user.repository'
+import { PasswordAccountLinkError } from './social-login.errors'
 
 export type SocialLoginKind = SocialLoginTypeEnum | typeof OIDC_LOGIN_KIND
 
@@ -63,6 +66,7 @@ const oidcClient = new OidcSocialLogin({
   clientId: OIDC_CLIENT_ID,
   clientSecret: OIDC_CLIENT_SECRET,
   clientAuthMethod: OIDC_CLIENT_AUTH_METHOD,
+  emailVerifiedClaim: OIDC_EMAIL_VERIFIED_CLAIM,
   issuer: OIDC_ISSUER,
   redirectUrl: `${APP_HOMEPAGE_URL}/connect/${OIDC_LOGIN_KIND}/callback`
 })
@@ -70,8 +74,7 @@ const oidcClient = new OidcSocialLogin({
 @Injectable()
 export class SocialLoginService {
   constructor(
-    @InjectModel(UserSocialAccountModel.name)
-    private readonly userSocialAccountModel: Model<UserSocialAccountModel>,
+    private readonly accounts: SocialAccountRepository,
     private readonly userService: UserService
   ) {}
 
@@ -142,32 +145,20 @@ export class SocialLoginService {
     }
   }
 
-  async findByOpenId(
-    kind: SocialLoginKind,
-    openId: string
-  ): Promise<UserSocialAccountModel | null> {
-    return this.userSocialAccountModel.findOne({
-      kind,
-      openId
-    })
+  findByOpenId(kind: SocialLoginKind, openId: string) {
+    return this.accounts.findByOpenId(kind, openId)
   }
 
-  public async deleteByUserId(userId: string): Promise<boolean> {
-    const result = await this.userSocialAccountModel.deleteOne({
-      userId
-    })
-    return (result.deletedCount ?? 0) > 0
+  deleteByUserId(userId: string) {
+    return this.accounts.deleteByUserId(userId)
   }
 
-  async create(data: UserSocialAccountModel | any): Promise<string | undefined> {
-    const result = await this.userSocialAccountModel.create(data)
-    return result.id
+  create(account: NewSocialAccount) {
+    return this.accounts.create(account)
   }
 
-  async findByUserId(userId: string): Promise<UserSocialAccountModel | null> {
-    return this.userSocialAccountModel.findOne({
-      userId
-    })
+  findByUserId(userId: string) {
+    return this.accounts.findByUserId(userId)
   }
 
   // Whether the identity provider owns this user's name (OIDC_SYNC_NAME). Once OIDC login is
@@ -177,10 +168,7 @@ export class SocialLoginService {
       return false
     }
 
-    const account = await this.userSocialAccountModel.findOne({
-      kind: OIDC_LOGIN_KIND,
-      userId
-    })
+    const account = await this.accounts.findByUserId(userId, OIDC_LOGIN_KIND)
 
     return helper.isValid(account)
   }
@@ -216,20 +204,10 @@ export class SocialLoginService {
         throw new BadRequestException('Social login provider must return a verified email address')
       }
 
+      const email = userInfo.user.email!
+
       // Check if user exists
-      if (userInfo.user.email) {
-        const existUser = await this.userService.findByEmail(userInfo.user.email)
-
-        if (existUser) {
-          userId = existUser.id
-
-          if (!existUser.isEmailVerified) {
-            await this.userService.update(existUser.id, {
-              isEmailVerified: true
-            })
-          }
-        }
-      }
+      userId = await this.linkUserByEmail(email)
 
       // Create new user
       if (!userId) {
@@ -240,9 +218,18 @@ export class SocialLoginService {
         // @ts-ignore
         userInfo.user.isEmailVerified = true
 
-        // Create new user
-        userId = await this.userService.create(userInfo.user)
-        isNewUser = true
+        try {
+          userId = await this.userService.create(userInfo.user)
+          isNewUser = true
+        } catch (error) {
+          // Another sign-up or login took the address after the check above: use that account,
+          // as if it had been there first
+          userId = isDuplicateEmailError(error) ? await this.linkUserByEmail(email) : undefined
+
+          if (!userId) {
+            throw error
+          }
+        }
       }
 
       await this.create({
@@ -257,6 +244,28 @@ export class SocialLoginService {
     }
 
     return userId
+  }
+
+  private async linkUserByEmail(email: string): Promise<string | undefined> {
+    const existUser = await this.userService.findByEmail(email)
+
+    if (!existUser) {
+      return
+    }
+
+    // The provider cannot prove who set a local password unless the address was verified
+    // here. With VERIFY_USER_EMAIL off, sign-up marks every address verified without checking.
+    if (existUser.password && (!existUser.isEmailVerified || !VERIFY_USER_EMAIL)) {
+      throw new PasswordAccountLinkError()
+    }
+
+    if (!existUser.isEmailVerified) {
+      await this.userService.update(existUser.id, {
+        isEmailVerified: true
+      })
+    }
+
+    return existUser.id
   }
 
   private async syncOidcName(userId: string, providerName?: string): Promise<void> {

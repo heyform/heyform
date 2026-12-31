@@ -2,7 +2,12 @@ import { locales } from '@heyform-inc/form-renderer/src'
 import { FormModel } from '@heyform-inc/shared-types-enums'
 import { useEffect, useState } from 'react'
 
-import { getFormLanguage } from './utils/brower-language'
+import {
+  getFormLanguage,
+  getInitialFormLanguage,
+  getLinkedFormLanguage,
+  replaceFormLanguageInURL
+} from './utils/brower-language'
 import { setFormMetadata } from './utils/metadata'
 import { FormService } from '@/services'
 import { useParam, useQuery } from '@/utils'
@@ -24,7 +29,10 @@ export default function FormRender() {
 
   useEffect(() => {
     if (form) {
-      return setFormMetadata(form.name, (form.themeSettings as FormThemeSettings)?.favicon)
+      return setFormMetadata(
+        form.settings?.metaTitle?.trim() || form.name,
+        (form.themeSettings as FormThemeSettings)?.favicon
+      )
     }
   }, [form])
 
@@ -32,7 +40,10 @@ export default function FormRender() {
     const result = await FormService.publicForm(formId)
 
     setForm(result)
-    setLocale(getFormLanguage(LANGUAGES, result.settings?.locale))
+    const language = getFormLanguage(LANGUAGES, getInitialFormLanguage(result.settings, query.lang))
+    setLocale(language)
+    // A language the form doesn't have is dropped from the link; one it has keeps its own code
+    if (query.lang) replaceFormLanguageInURL(getLinkedFormLanguage(result.settings, query.lang))
 
     return true
   }

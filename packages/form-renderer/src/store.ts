@@ -1,3 +1,5 @@
+/// <reference types="stripe-v3" />
+import { ActionEnum } from '@heyform-inc/shared-types-enums'
 import type {
   FormField,
   FormSettings,
@@ -6,7 +8,7 @@ import type {
   Logic,
   Variable
 } from '@heyform-inc/shared-types-enums'
-import { useContext } from 'react'
+import { type MutableRefObject, useContext } from 'react'
 
 import {
   LRU,
@@ -14,10 +16,12 @@ import {
   calculateProgress,
   createStoreContext,
   createStoreReducer,
+  getRespondentFields,
   isFile,
   replaceHTML,
   validateLogicField
 } from './utils'
+import { getLocaleTranslation } from './utils/language'
 import { applyLogicToFields } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
@@ -118,8 +122,15 @@ export interface ISubmitResult {
   pseudonymId?: string
 }
 
+export interface ISubmission {
+  locked?: boolean
+  getActiveAnswer?: () => AnyMap
+}
+
 export interface IState {
   formId: string
+  openedAt?: number | null
+  submissionRef?: MutableRefObject<ISubmission>
   instanceId: string
   welcomeField?: IFormField
   thankYouFieldId?: string
@@ -128,8 +139,14 @@ export interface IState {
   fields: IFormField[]
   hiddenFields: HiddenField[]
   translations?: Record<string, any>
+  // The form's own fields and whether payments are on, to show them again in another language
+  formFields?: FormField[]
+  allowPayment?: boolean
+  // Called after a respondent picks another language
+  onLocaleChange?: (locale: string) => void
   query: Record<string, any>
   jumpFieldIds: string[]
+  preview?: { fieldId?: string; logics?: Logic[] }
   logics?: Logic[]
   parameters?: Variable[]
   variables: AnyMap
@@ -152,6 +169,7 @@ export interface IState {
   locale: string
   customUrlRedirects?: boolean
   alwaysShowNextButton?: boolean
+  preventFocusSteal?: boolean
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
   logo?: string
@@ -164,7 +182,131 @@ export interface IState {
   ) => Promise<ISubmitResult | void>
 }
 
+// Both submit paths can run before React renders a dispatched state change.
+// Keep the lock through success and only release it on failure.
+export function startSubmission(state: IState) {
+  if (state.isSubmitted || state.submissionRef?.current.locked) return false
+  if (state.submissionRef) state.submissionRef.current.locked = true
+  return true
+}
+
+// Redirect only jumps that would skip the builder's requested question. Work on the
+// renderer's copies so answering it follows its own logic and leaves the authored route intact.
+function routeThroughPreviewField(
+  fields: IFormField[],
+  logics: Logic[] | undefined,
+  fieldId: string
+) {
+  const index = fields.findIndex(field => field.id === fieldId)
+  if (index <= 0) return logics
+
+  const before = fields.slice(0, index)
+  // A jump into a group's question shows the group first, so it doesn't skip the group.
+  const afterIds = new Set(
+    fields
+      .slice(index + 1)
+      .filter(field => field.parent?.id !== fieldId)
+      .map(field => field.id)
+  )
+  const beforeIds = new Set(before.map(field => field.id))
+  for (const field of before) {
+    if (field.nextFieldId && afterIds.has(field.nextFieldId)) field.nextFieldId = fieldId
+  }
+
+  return logics?.map(logic => {
+    if (!beforeIds.has(logic.fieldId)) return logic
+    const payloads = logic.payloads.map(payload => {
+      const { action } = payload
+      return action.kind === ActionEnum.NAVIGATE && afterIds.has(action.fieldId)
+        ? { ...payload, action: { ...action, fieldId } }
+        : payload
+    })
+    return { ...logic, payloads }
+  })
+}
+
+// Logic can only apply once there is an answer, so the first answer can drop questions before
+// the one on screen, as when a preview opens partway through. Keep the question on screen.
+function getActiveIndex(state: IState, fields: IFormField[]) {
+  const fieldId = state.fields[state.scrollIndex!]?.id
+  const index = fieldId ? fields.findIndex(field => field.id === fieldId) : -1
+  return index < 0 ? state.scrollIndex : index
+}
+
+export function getFieldRoute(
+  state: Pick<
+    IState,
+    | 'formFields'
+    | 'translations'
+    | 'settings'
+    | 'locale'
+    | 'allowPayment'
+    | 'logics'
+    | 'parameters'
+    | 'values'
+    | 'preview'
+  >
+): Pick<
+  IState,
+  'welcomeField' | 'thankYouFields' | 'allFields' | 'fields' | 'variables' | 'logics'
+> {
+  const respondent = getRespondentFields(
+    state.formFields,
+    getLocaleTranslation(state, state.locale),
+    state.allowPayment
+  )
+  const { allFields, thankYouFields } = respondent
+  const fields = [...allFields, ...thankYouFields]
+  const { preview } = state
+  const logics =
+    preview?.fieldId && !thankYouFields.some(field => field.id === preview.fieldId)
+      ? routeThroughPreviewField(fields, preview.logics, preview.fieldId)
+      : (preview?.logics ?? state.logics)
+
+  return {
+    ...respondent,
+    ...applyLogicToFields(fields, logics, state.parameters, state.values),
+    logics
+  }
+}
+
 const actions: any = {
+  previewField(state: IState, { fieldId, answer }: { fieldId: string; answer?: AnyMap }) {
+    if (!state.preview) return state
+
+    const values = { ...state.values, ...answer }
+    const preview = { ...state.preview, fieldId }
+    const route = getFieldRoute({ ...state, values, preview })
+    const index = route.fields.findIndex(field => field.id === fieldId)
+    const ending = route.thankYouFields.find(field => field.id === fieldId)
+    if (index < 0 && !ending && route.welcomeField?.id !== fieldId) return state
+
+    return {
+      ...state,
+      ...route,
+      ...calculateProgress(route.fields, values, state.passedFieldIds),
+      preview,
+      values,
+      scrollIndex: Math.max(0, index),
+      scrollTo: index < state.scrollIndex! ? 'previous' : 'next',
+      isStarted: index >= 0 || !!ending,
+      isSubmitted: !!ending,
+      thankYouFieldId: ending?.id,
+      isSidebarOpen: false,
+      isScrollNextDisabled: false,
+      isSubmitTouched: false,
+      errorFieldId: undefined
+    }
+  },
+
+  // Shows the form in another of its languages, keeping the answers and the question on screen
+  setLocale: (state: IState, { locale }: { locale: string }) => {
+    if (locale === state.locale) return state
+
+    const route = getFieldRoute({ ...state, locale })
+    return { ...state, locale, ...route, scrollIndex: getActiveIndex(state, route.fields) }
+  },
+
   setValues: (state: IState, { values }: any) => {
     const newValues = {
       ...state.values,
@@ -194,12 +336,14 @@ const actions: any = {
 
     const { questionCount, percentage } = calculateProgress(fields, newValues, state.passedFieldIds)
 
-    const isTouched = validateLogicField(fields[state.scrollIndex!], state.jumpFieldIds, values)
-    const isScrollNextDisabled = !isTouched || state.scrollIndex! >= fields.length - 1
+    const scrollIndex = getActiveIndex(state, fields)
+    const isTouched = validateLogicField(fields[scrollIndex!], state.jumpFieldIds, values)
+    const isScrollNextDisabled = !isTouched || scrollIndex! >= fields.length - 1
 
     return {
       ...state,
       fields,
+      scrollIndex,
       values: newValues,
       variables,
       percentage,
@@ -284,6 +428,14 @@ const actions: any = {
   scrollTo(state: IState, { scrollIndex, scrollTo, errorFieldId }: any) {
     const { fields, values, variables } = state
     const field = fields[scrollIndex]
+
+    // Going back past a sidebar target restores the jumps authored for the earlier question.
+    if (
+      state.preview?.fieldId &&
+      scrollIndex < fields.findIndex(f => f.id === state.preview?.fieldId)
+    ) {
+      return { ...actions.previewField(state, { fieldId: field.id }), errorFieldId }
+    }
 
     field.title = replaceHTML(field.title as string, values, fields, state.query, variables)
     field.description = replaceHTML(

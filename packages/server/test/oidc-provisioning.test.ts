@@ -13,7 +13,8 @@ let environment = {
   APP_DISABLE_REGISTRATION: false,
   DISABLE_LOGIN_WITH_OIDC: false,
   OIDC_ALLOW_PROVISIONING: false,
-  OIDC_SYNC_NAME: false
+  OIDC_SYNC_NAME: false,
+  VERIFY_USER_EMAIL: true
 }
 
 class TestBadRequestException extends Error {}
@@ -27,9 +28,6 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
       BadRequestException: TestBadRequestException,
       Injectable: () => (target: unknown) => target
     }
-  }
-  if (request === '@nestjs/mongoose') {
-    return { InjectModel: () => () => undefined }
   }
   if (request === '@heyform-inc/utils') {
     return {
@@ -62,9 +60,6 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
       ...environment
     }
   }
-  if (request === '@model') {
-    return { UserSocialAccountModel: { name: 'UserSocialAccountModel' } }
-  }
   if (request === '@utils') {
     return {
       OIDC_LOGIN_KIND: 'oidc',
@@ -72,14 +67,12 @@ Module._load = function (request: string, parent: any, isMain: boolean) {
       appleLoginUrl: () => '',
       appleUserInfo: async () => undefined,
       googleLoginUrl: () => '',
-      googleUserInfo: async () => undefined
+      googleUserInfo: async () => undefined,
+      isDuplicateEmailError: (error: any) => error?.code === 11000 && error?.keyPattern?.email
     }
   }
   if (request === './user.service' && parent?.filename?.endsWith('social-login.service.ts')) {
     return { UserService: class {} }
-  }
-  if (request === 'mongoose') {
-    return {}
   }
 
   return originalLoad.call(this, request, parent, isMain)
@@ -90,9 +83,13 @@ interface HarnessOptions {
   disableLoginWithOidc?: boolean
   oidcAllowProvisioning?: boolean
   oidcSyncName?: boolean
+  verifyUserEmail?: boolean
   existingSocialUserId?: string
   existingUser?: Record<string, unknown> | null
   users?: Array<Record<string, any>>
+  // A user that another request creates with the same email between the check and the create
+  racingUser?: Record<string, any>
+  createError?: unknown
 }
 
 function createHarness(options: HarnessOptions = {}) {
@@ -100,7 +97,8 @@ function createHarness(options: HarnessOptions = {}) {
     APP_DISABLE_REGISTRATION: options.appDisableRegistration ?? false,
     DISABLE_LOGIN_WITH_OIDC: options.disableLoginWithOidc ?? false,
     OIDC_ALLOW_PROVISIONING: options.oidcAllowProvisioning ?? false,
-    OIDC_SYNC_NAME: options.oidcSyncName ?? false
+    OIDC_SYNC_NAME: options.oidcSyncName ?? false,
+    VERIFY_USER_EMAIL: options.verifyUserEmail ?? true
   }
 
   const servicePath = require.resolve('../src/service/social-login.service')
@@ -111,16 +109,18 @@ function createHarness(options: HarnessOptions = {}) {
   const userUpdates: Array<{ id: string; updates: Record<string, unknown> }> = []
   const socialQueries: Array<Record<string, unknown>> = []
   const users = options.users ?? []
-  const socialModel = {
-    findOne: async (query: Record<string, unknown>) => {
-      socialQueries.push({ ...query })
-      return options.existingSocialUserId ? { userId: options.existingSocialUserId } : null
-    },
+  const findAccount = (query: Record<string, unknown>) => {
+    socialQueries.push({ ...query })
+    return options.existingSocialUserId ? { userId: options.existingSocialUserId } : null
+  }
+  const socialRepository = {
+    findByOpenId: async (kind: string, openId: string) => findAccount({ kind, openId }),
+    findByUserId: async (userId: string, kind?: string) => findAccount({ userId, kind }),
     create: async (data: Record<string, unknown>) => {
       socialAccounts.push({ ...data })
-      return { id: 'social_account_1' }
+      return 'social_account_1'
     },
-    deleteOne: async () => ({ deletedCount: 0 })
+    deleteByUserId: async () => false
   }
   const userService = {
     findById: async (id: string) => users.find(user => user.id === id) ?? null,
@@ -133,11 +133,18 @@ function createHarness(options: HarnessOptions = {}) {
       return true
     },
     create: async (user: Record<string, unknown>) => {
+      if (options.racingUser) {
+        users.push(options.racingUser)
+        throw { code: 11000, keyPattern: { email: 1 }, keyValue: { email: user.email } }
+      }
+      if (options.createError) {
+        throw options.createError
+      }
       createdUsers.push({ ...user })
       return 'new_user_1'
     }
   }
-  const service = new SocialLoginService(socialModel as any, userService as any)
+  const service = new SocialLoginService(socialRepository as any, userService as any)
 
   return { service, socialAccounts, socialQueries, createdUsers, userUpdates }
 }
@@ -172,7 +179,78 @@ async function testNewOidcBindingRequiresVerifiedEmail() {
   }
 }
 
-async function testVerifiedEmailCanBindAnExistingUser() {
+async function testUnverifiedPasswordAccountCannotBeLinked() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: false,
+    password: 'password-hash'
+  }
+
+  for (const kind of [SocialLoginTypeEnum.GOOGLE, SocialLoginTypeEnum.APPLE, 'oidc']) {
+    for (const options of [{ existingUser: user }, { users: [], racingUser: user }]) {
+      const { service, socialAccounts, userUpdates, createdUsers } = createHarness(options)
+      service.userInfo = async () => oidcUserInfo(user.email, true)
+
+      await assert.rejects(() => service.authCallback(kind, 'code'), TestBadRequestException)
+      assert.deepStrictEqual(userUpdates, [])
+      assert.deepStrictEqual(socialAccounts, [])
+      assert.deepStrictEqual(createdUsers, [])
+    }
+  }
+}
+
+async function testVerifiedPasswordAccountCanBeLinked() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: true,
+    password: 'password-hash'
+  }
+  const { service, socialAccounts, userUpdates } = createHarness({ existingUser: user })
+  service.userInfo = async () => oidcUserInfo(user.email, true)
+
+  assert.strictEqual(await service.authCallback('oidc', 'code'), user.id)
+  assert.deepStrictEqual(userUpdates, [])
+  assert.strictEqual(socialAccounts[0].userId, user.id)
+}
+
+// With verification off, sign-up marks every address verified, so that proves nothing
+async function testPasswordAccountIsNotLinkedWhenEmailVerificationIsOff() {
+  const user = {
+    id: 'existing_user_1',
+    email: 'user@example.com',
+    isEmailVerified: true,
+    password: 'password-hash'
+  }
+
+  for (const kind of [SocialLoginTypeEnum.GOOGLE, SocialLoginTypeEnum.APPLE, 'oidc']) {
+    const { service, socialAccounts, userUpdates } = createHarness({
+      existingUser: user,
+      verifyUserEmail: false
+    })
+    service.userInfo = async () => oidcUserInfo(user.email, true)
+
+    await assert.rejects(
+      () => service.authCallback(kind, 'code'),
+      (error: Error) =>
+        error instanceof TestBadRequestException &&
+        error.constructor.name === 'PasswordAccountLinkError'
+    )
+    assert.deepStrictEqual(userUpdates, [])
+    assert.deepStrictEqual(socialAccounts, [])
+  }
+
+  // An account made through a provider has no password to vouch for
+  const passwordless = createHarness({
+    existingUser: { id: 'existing_user_2', email: 'other@example.com', isEmailVerified: true },
+    verifyUserEmail: false
+  })
+  passwordless.service.userInfo = async () => oidcUserInfo('other@example.com', true)
+  assert.strictEqual(await passwordless.service.authCallback('oidc', 'code'), 'existing_user_2')
+}
+
+async function testVerifiedEmailCanBindAPasswordlessUser() {
   const { service, socialAccounts, userUpdates } = createHarness({
     existingUser: { id: 'existing_user_1', email: 'user@example.com', isEmailVerified: false }
   })
@@ -189,6 +267,37 @@ async function testVerifiedEmailCanBindAnExistingUser() {
       userId: 'existing_user_1'
     }
   ])
+}
+
+async function testEmailTakenDuringProvisioningLinksThatAccount() {
+  const { service, socialAccounts, createdUsers, userUpdates } = createHarness({
+    users: [],
+    racingUser: { id: 'racing_user_1', email: 'user@example.com', isEmailVerified: false }
+  })
+  service.userInfo = async () => oidcUserInfo('user@example.com', true)
+
+  assert.strictEqual(await service.authCallback('oidc', 'code'), 'racing_user_1')
+  assert.strictEqual(createdUsers.length, 0)
+  assert.deepStrictEqual(userUpdates, [{ id: 'racing_user_1', updates: { isEmailVerified: true } }])
+  assert.deepStrictEqual(socialAccounts, [
+    {
+      kind: 'oidc',
+      openId: 'https://identity.example.com#subject_1',
+      userId: 'racing_user_1'
+    }
+  ])
+}
+
+async function testOtherCreateErrorsAreNotTreatedAsATakenEmail() {
+  const createError = { code: 11000, keyPattern: { customerId: 1 } }
+  const { service, socialAccounts } = createHarness({ users: [], createError })
+  service.userInfo = async () => oidcUserInfo('user@example.com', true)
+
+  await assert.rejects(
+    async () => service.authCallback('oidc', 'code'),
+    error => error === createError
+  )
+  assert.strictEqual(socialAccounts.length, 0)
 }
 
 async function testProvisioningRequiresTheOidcOverrideWhenRegistrationIsDisabled() {
@@ -348,7 +457,12 @@ async function testNameIsManagedOnlyForOidcAccountsWhileSyncIsOn() {
 
 async function run() {
   await testNewOidcBindingRequiresVerifiedEmail()
-  await testVerifiedEmailCanBindAnExistingUser()
+  await testUnverifiedPasswordAccountCannotBeLinked()
+  await testVerifiedPasswordAccountCanBeLinked()
+  await testPasswordAccountIsNotLinkedWhenEmailVerificationIsOff()
+  await testVerifiedEmailCanBindAPasswordlessUser()
+  await testEmailTakenDuringProvisioningLinksThatAccount()
+  await testOtherCreateErrorsAreNotTreatedAsATakenEmail()
   await testProvisioningRequiresTheOidcOverrideWhenRegistrationIsDisabled()
   await testOidcProvisioningOverrideDoesNotEnableOtherProviders()
   await testPreviouslyBoundSubjectDoesNotDependOnMutableEmailClaims()

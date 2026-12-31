@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 
-import { htmlUtils } from '../src/html-utils'
+import { htmlUtils, isUnsafeUrlProtocol } from '../src/html-utils'
 
 const schema = [
   ['b', ['Make any website your Mac desktop wallpaper.&nbsp;']],
@@ -182,4 +182,34 @@ test('plain html with large limit', () => {
       100
     )
   ).toBe("Programmer's guide about how to cook at home")
+})
+
+test('links may only lead to web pages, email addresses and phone numbers', () => {
+  for (const href of [
+    'https://a.co',
+    'HTTP://a.co',
+    'mailto:a@a.co',
+    'tel:+1234',
+    '/terms',
+    'terms?at=10:30',
+    '#terms',
+    '//a.co/x:y'
+  ]) {
+    expect([href, isUnsafeUrlProtocol(href)]).toEqual([href, false])
+  }
+
+  for (const href of [
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'java\tscript:alert(1)',
+    'vbscript:x',
+    'data:text/html,x',
+    'file:///etc/passwd',
+    'blob:https://a.co/1',
+    'ms-msdt:/id x',
+    'x-custom-app://run',
+    '&#106;avascript:alert(1)'
+  ]) {
+    expect([href, isUnsafeUrlProtocol(href)]).toEqual([href, true])
+  }
 })

@@ -27,9 +27,12 @@ export const ReportList: FC<ReportListProps> = ({ isHideFieldEnabled }) => {
   const { form } = useFormStore()
 
   const [responses, setResponses] = useState<any[]>([])
+  const [{ total, edited }, setCounts] = useState({ total: 0, edited: 0 })
 
   const fetch = useCallback(async () => {
     const result = await FormService.report(formId)
+
+    setCounts({ total: result.total, edited: result.edited })
 
     const fields = flattenFields(form?.drafts).filter(field =>
       QUESTION_FIELD_KINDS.includes(field.kind)
@@ -90,6 +93,8 @@ export const ReportList: FC<ReportListProps> = ({ isHideFieldEnabled }) => {
         row.kind = field.kind
         row.properties = pickValidValues((field.properties as any) || {}, [
           'tableColumns',
+          'matrixRows',
+          'matrixColumns',
           'total',
           'average',
           'leftLabel',
@@ -125,6 +130,12 @@ export const ReportList: FC<ReportListProps> = ({ isHideFieldEnabled }) => {
             {t('form.customReport.metadata', { count: form?.submissionCount || 0 })}
           </p>
         </>
+      )}
+
+      {edited > 0 && (
+        <p className="text-secondary mt-1 text-sm">
+          {t('form.analytics.report.edited', { edited, total })}
+        </p>
       )}
 
       <ol className="heyform-report-items mt-4 space-y-8">

@@ -6,7 +6,7 @@ import { ExportSubmissionsDto } from '@dto'
 import { flattenFields } from '@heyform-inc/answer-utils'
 import { date } from '@heyform-inc/utils'
 import { ExportFileService, FormService, SubmissionService } from '@service'
-import { isSubmissionIpVisible } from '@utils'
+import { hasFormTranslations, isSubmissionIpVisible } from '@utils'
 
 @Controller()
 @Auth()
@@ -38,7 +38,8 @@ export class ExportSubmissionsController {
       flattenFields(form.fields),
       form.hiddenFields,
       submissions,
-      withIp
+      withIp,
+      hasFormTranslations(form.settings)
     )
     const dateStr = date().format('YYYY-MM-DD')
     const filename = `${encodeURIComponent(form.name)}-${dateStr}.csv`

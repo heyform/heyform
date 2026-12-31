@@ -1,6 +1,10 @@
 export default {
   'Made with HeyForm': 'Powered by <icon></icon> <span>HeyForm</span>',
   'This field is required': 'This field is required',
+  'Password required': 'Password required',
+  'Enter form password here': 'Enter form password here',
+  'The password does not match': 'The password does not match',
+  'Could not verify the password': 'Could not verify the password. Please try again.',
   'File type is not supported': 'File type is not supported',
   "File size can't exceed {{size}}": "File size can't exceed {{size}}",
   'Files should not be empty': 'Files should not be empty',
@@ -43,10 +47,13 @@ export default {
   "The day isn't valid": "The day isn't valid",
   "The hour isn't valid": "The hour isn't valid",
   "The minute isn't valid": "The minute isn't valid",
+  to: 'to',
+  "The date isn't valid": "The date isn't valid",
   'Start date is not valid': 'Start date is not valid',
   'End date is not valid': 'End date is not valid',
   'End date must be after start date': 'End date must be after start date',
   'Response ID': 'Response ID',
+  'Embedded content': 'Embedded content',
   'Thank you!': 'Thank you!',
   'Thanks for completing this form. Now create your own form.':
     'Thanks for completing this form. Now create your own form.',
@@ -64,12 +71,15 @@ export default {
   'Type your answer': 'Type your answer',
   'Your credit card will be charged': 'Your credit card will be charged',
   'Name on card': 'Name on card',
+  'Han Solo': 'Han Solo',
   'Card number': 'Card number',
   'Expiry date': 'Expiry date',
   '{{number}}% completed': '{{number}}% completed',
   'Please enter a valid mobile phone number': 'Please enter a valid mobile phone number',
   'Please enter a valid email address': 'Please enter a valid email address',
   'Please enter a valid url': 'Please enter a valid url',
+  "This URL isn't valid, should start with the scheme (http, https)":
+    'Enter a valid URL starting with http:// or https://',
   'Please choose you choice': 'Please choose you choice',
   'Other value is not allowed': 'Other value is not allowed',
   'Other value should not be empty': 'Other value should not be empty',
@@ -87,9 +97,12 @@ export default {
   'Name on card is incomplete': 'Name on card is incomplete',
   'Card number is incomplete': 'Card number is incomplete',
   'Expiry date is incomplete': 'Expiry date is incomplete',
+  CVC: 'CVC',
+  'CVC is incomplete': 'CVC is incomplete',
   'Card cvc is incomplete': 'Card cvc is incomplete',
   'Invalid payment amount': 'Invalid payment amount',
   'Invalid payment currency': 'Invalid payment currency',
+  'This field must contain valid matrix selections': 'Select valid options in the matrix',
   reportMeta_zero: 'No submissions yet',
   reportMeta_one: '{{count}} submission',
   reportMeta_other: '{{count}} submissions',
@@ -312,5 +325,18 @@ export default {
   Vietnam: 'Vietnam',
   Yemen: 'Yemen',
   Zambia: 'Zambia',
-  Zimbabwe: 'Zimbabwe'
+  Zimbabwe: 'Zimbabwe',
+
+  // Language switcher
+  Language: 'Language',
+  'Please enter numbers only': 'Please enter numbers only',
+  'Please enter letters only (A–Z)': 'Please enter letters only (A–Z)',
+  'Please enter letters and numbers only (A–Z, 0–9)':
+    'Please enter letters and numbers only (A–Z, 0–9)',
+  'Please enter a valid IP address': 'Please enter a valid IP address',
+  'Please enter a valid IPv4 address': 'Please enter a valid IPv4 address',
+  'Please enter a valid IPv6 address': 'Please enter a valid IPv6 address',
+  'Please enter a valid domain name': 'Please enter a valid domain name',
+  'Please enter a valid UUID': 'Please enter a valid UUID',
+  'The value does not match the required format': 'The value does not match the required format'
 }

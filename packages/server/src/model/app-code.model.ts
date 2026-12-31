@@ -6,7 +6,7 @@ import { nanoid } from '@heyform-inc/utils'
 @Schema({
   timestamps: true
 })
-export class AppCodeModel extends Document {
+export class AppCodeModel extends Document<string> {
   @Prop({ default: () => nanoid(20) })
   _id: string
 

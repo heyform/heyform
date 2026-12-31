@@ -1,7 +1,7 @@
 import { LayoutProps } from '@heyooo-inc/react-router'
 import { IconMenu } from '@tabler/icons-react'
-import { useAsyncEffect } from 'ahooks'
-import { FC, useEffect, useState } from 'react'
+import { useAsyncEffect, useLocalStorageState } from 'ahooks'
+import { CSSProperties, FC, useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocation } from 'react-router-dom'
 
@@ -11,13 +11,17 @@ import { helper, timestamp } from '@heyform-inc/utils'
 
 import Logo from '@/assets/logo.svg?react'
 import { Button, useAlert } from '@/components'
-import { REDIRECT_COOKIE_NAME, VERIFY_USER_EMAIL } from '@/consts'
+import {
+  REDIRECT_COOKIE_NAME,
+  SIDEBAR_MIN_WIDTH,
+  SIDEBAR_WIDTH_STORAGE_KEY,
+  VERIFY_USER_EMAIL
+} from '@/consts'
 import { useAppStore, useUserStore, useWorkspaceStore } from '@/store'
 
 import { FormShell } from '../Form/FormShell'
 import { ProjectShell } from '../Project/ProjectShell'
 import ChangePasswordModal from './ChangePasswordModal'
-import ChangelogsModal from './ChangelogsModal'
 import CreateFormModal from './CreateFormModal'
 import CreateProjectModal from './CreateProjectModal'
 import CreateWorkspaceModal from './CreateWorkspaceModal'
@@ -37,6 +41,8 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
   const [isCheckingUser, setCheckingUser] = useState(true)
 
   useAsyncEffect(async () => {
+    let isRedirecting = false
+
     try {
       const user = await UserService.userDetail()
       setUser(user)
@@ -46,10 +52,15 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
         !user.isEmailVerified &&
         window.location.pathname !== '/verify-email'
       ) {
+        // The server refuses everything else until the email is verified, so don't render
+        // children that would ask for it
+        isRedirecting = true
         return router.replace('/verify-email')
       }
     } finally {
-      setCheckingUser(false)
+      if (!isRedirecting) {
+        setCheckingUser(false)
+      }
     }
   }, [])
 
@@ -95,6 +106,20 @@ export const LoginGuard: FC<LayoutProps> = ({ options, children }) => {
 const INVITATION_URL_REGEX = /\/workspace\/[^/]+\/invitation\/[^/]+/i
 
 export const WorkspaceGuard: FC<LayoutProps> = ({ options, children }) => {
+  return (
+    <LoginGuard>
+      {/* Inside LoginGuard, so workspaces load only once the user may read them */}
+      <WorkspaceLoader options={options}>{children}</WorkspaceLoader>
+
+      <UserAccountModal />
+      <UserDeletionModal />
+      <ChangePasswordModal />
+      <SearchModal />
+    </LoginGuard>
+  )
+}
+
+const WorkspaceLoader: FC<LayoutProps> = ({ options, children }) => {
   const { t } = useTranslation()
 
   const router = useRouter()
@@ -197,16 +222,7 @@ export const WorkspaceGuard: FC<LayoutProps> = ({ options, children }) => {
     }
   }, [options, project?.name, projectId, selectProject, t, workspace?.name])
 
-  return (
-    <LoginGuard>
-      {isMounted && children}
-
-      <UserAccountModal />
-      <UserDeletionModal />
-      <ChangePasswordModal />
-      <SearchModal />
-    </LoginGuard>
-  )
+  return <>{isMounted && children}</>
 }
 
 export const BaseLayout: FC<LayoutProps> = ({ options, children }) => {
@@ -250,6 +266,9 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
   const { workspaceId } = useParam()
   const { openModal } = useAppStore()
   const { workspaces } = useWorkspaceStore()
+  const [sidebarWidth, setSidebarWidth] = useLocalStorageState<number>(SIDEBAR_WIDTH_STORAGE_KEY, {
+    defaultValue: SIDEBAR_MIN_WIDTH
+  })
 
   if (!workspaces.find(w => w.id === workspaceId)) {
     return (
@@ -270,11 +289,12 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
           'bg-foreground lg:bg-background relative isolate flex min-h-svh w-full max-lg:flex-col',
           options?.className
         )}
+        style={{ '--sidebar-width': `${sidebarWidth}px` } as CSSProperties}
       >
-        <WorkspaceSidebar />
+        <WorkspaceSidebar onResize={setSidebarWidth} />
 
         <main
-          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pl-64 lg:pr-2 lg:pt-2"
+          className="flex flex-1 flex-col pb-2 lg:min-w-0 lg:pe-2 lg:ps-[var(--sidebar-width)] lg:pt-2"
           data-slot="layout-main"
         >
           <div
@@ -282,10 +302,13 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
             data-slot="layout-container"
           >
             <div className="mx-auto flex min-h-full max-w-6xl flex-col" data-slot="layout-inner">
-              <div className="mb-6 flex items-center justify-between lg:hidden">
+              <div
+                className="mb-6 flex items-center justify-between lg:hidden"
+                data-slot="layout-header"
+              >
                 <Button.Link
                   size="md"
-                  className="-ml-2"
+                  className="-ms-2"
                   iconOnly
                   onClick={() => openModal('WorkspaceSidebarModal')}
                 >
@@ -316,7 +339,6 @@ const LayoutComponent: FC<LayoutProps> = ({ options, children }) => {
       <CreateProjectModal />
       <CreateFormModal />
       <DeleteProjectModal />
-      <ChangelogsModal />
     </>
   )
 }

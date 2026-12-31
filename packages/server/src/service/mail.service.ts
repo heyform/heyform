@@ -297,8 +297,11 @@ export class MailService {
     locale = DEFAULT_LOCALE,
     headers: { subjectSuffix?: string; replyTo?: string } = {}
   ) {
+    // A variant without its own template, such as informal German, uses its base language's
+    // before English
     const result =
       this.emailTemplates[locale]?.[templateName] ||
+      this.emailTemplates[(locale || '').split('-')[0]]?.[templateName] ||
       this.emailTemplates[DEFAULT_LOCALE]?.[templateName]
 
     if (helper.isEmpty(result)) {

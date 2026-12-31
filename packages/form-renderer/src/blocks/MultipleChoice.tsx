@@ -19,7 +19,6 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
   const options = useChoicesOption(
     field.properties?.choices,
     field.properties?.randomize,
-    state.translations?.[state.locale]?.[field.id]?.choices,
     field.properties?.badge
   )
   const { min, max, allowMultiple } = useSelectionRange(
@@ -30,6 +29,10 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
 
   function getValues({ value }: any) {
     return helper.isValidArray(value?.value) || isOtherAnswered(field, value) ? value : undefined
+  }
+
+  function isOptionChosen(_: any, { value }: any) {
+    return helper.isValidArray(value?.value)
   }
 
   function handleValuesChange(_: any, { value }: any) {
@@ -51,7 +54,9 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
           value: state.values[field.id]
         }}
         autoSubmit={!allowMultiple}
-        isSubmitShow={allowMultiple}
+        // Typing an "Other" answer waits for Next; only choosing an option moves on
+        shouldAutoSubmit={isOptionChosen}
+        isSubmitShow={allowMultiple || isOtherFilled}
         field={field}
         getValues={getValues}
         onValuesChange={handleValuesChange}
@@ -65,7 +70,7 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
                   if (helper.isEmpty(value)) {
                     return Promise.reject(t('This field is required'))
                   }
-                } else if (helper.isNil(value)) {
+                } else if (!getValues({ value })) {
                   return Promise.resolve()
                 }
 
@@ -76,15 +81,11 @@ export const MultipleChoice: FC<BlockProps> = ({ field, ...restProps }) => {
                 }
 
                 if (count < min) {
-                  return Promise.reject(
-                    t('Choose at least {{min}} choices', { min: field.validations?.min })
-                  )
+                  return Promise.reject(t('Choose at least {{min}} choices', { min }))
                 }
 
                 if (max > 0 && count > max) {
-                  return Promise.reject(
-                    t('Choose up to {{max}} choices', { max: field.validations?.max })
-                  )
+                  return Promise.reject(t('Choose up to {{max}} choices', { max }))
                 }
 
                 return Promise.resolve()

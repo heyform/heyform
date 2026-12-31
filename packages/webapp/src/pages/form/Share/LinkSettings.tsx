@@ -7,15 +7,15 @@ import { FormService } from '@/services'
 import { useParam } from '@/utils'
 import { helper } from '@heyform-inc/utils'
 
-import OgIcon from '@/assets/og.svg?react'
 import { Button, Image, ImagePicker, ImagePickerRef, Input, Tooltip } from '@/components'
-import { useFormStore } from '@/store'
+import { useFormStore, useWorkspaceStore } from '@/store'
 
 export default function LinkSettings() {
   const { t } = useTranslation()
 
   const { formId } = useParam()
   const { form, updateSettings } = useFormStore()
+  const { sharingURLPrefix } = useWorkspaceStore()
   const imagePickerRef = useRef<ImagePickerRef | null>(null)
 
   const { title, description } = useMemo(() => {
@@ -144,28 +144,13 @@ export default function LinkSettings() {
                   </div>
                 </div>
               ) : (
-                <div className="relative aspect-[1200/630] select-none rounded-lg bg-white">
-                  <OgIcon className="h-full w-full rounded-lg" />
-
-                  <div className="absolute inset-0 text-black">
-                    <div className="mx-[28px] flex h-[130px] flex-col justify-center gap-2">
-                      <div
-                        className="text-[22px] font-bold leading-[26px]"
-                        style={{
-                          lineClamp: 2
-                        }}
-                      >
-                        {title}
-                      </div>
-                      <div
-                        className="text-sm leading-5 opacity-85"
-                        style={{
-                          lineClamp: 2
-                        }}
-                      >
-                        {description}
-                      </div>
-                    </div>
+                <div className="space-y-1 break-words p-4">
+                  <div className="text-primary line-clamp-2 font-semibold">
+                    {title?.trim() || form?.name}
+                  </div>
+                  {description && <div className="line-clamp-2">{description}</div>}
+                  <div className="truncate text-xs" dir="ltr">
+                    {new URL(sharingURLPrefix, window.location.href).hostname}
                   </div>
                 </div>
               )}

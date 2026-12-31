@@ -2,13 +2,16 @@ import { Auth, Form, FormGuard, Team } from '@decorator'
 import { SubmissionsInput, SubmissionsType } from '@graphql'
 import { FormModel, TeamModel } from '@model'
 import { Args, Query, Resolver } from '@nestjs/graphql'
-import { SubmissionService } from '@service'
+import { SubmissionService, UserService } from '@service'
 import { isSubmissionIpVisible } from '@utils'
 
 @Resolver()
 @Auth()
 export class SubmissionsResolver {
-  constructor(private readonly submissionService: SubmissionService) {}
+  constructor(
+    private readonly submissionService: SubmissionService,
+    private readonly userService: UserService
+  ) {}
 
   @Query(returns => SubmissionsType)
   @FormGuard()
@@ -34,6 +37,15 @@ export class SubmissionsResolver {
         limit: input.limit,
         withIp: isSubmissionIpVisible(form as any)
       })
+
+      const editorIds = [...new Set(submissions.flatMap(s => s.edits.map(edit => edit.editedBy)))]
+      const editors = editorIds.length > 0 ? await this.userService.findAll(editorIds) : []
+      const names = new Map(editors.map(user => [user.id, user.name]))
+
+      submissions = submissions.map(submission => ({
+        ...submission,
+        edits: submission.edits.map(edit => ({ ...edit, editorName: names.get(edit.editedBy) }))
+      }))
     }
 
     return {

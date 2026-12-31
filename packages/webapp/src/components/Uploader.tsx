@@ -124,7 +124,7 @@ export const Uploader: FC<UploaderProps> = ({
     <div
       ref={dragRef}
       className={cn(
-        'border-input flex h-full w-full cursor-pointer justify-center rounded-lg border border-dashed p-6 data-[dragging]:border-blue-600',
+        'border-input data-[dragging]:border-brand flex h-full w-full cursor-pointer justify-center rounded-lg border border-dashed p-6',
         className
       )}
       data-dragging={dragging ? '' : undefined}

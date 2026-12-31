@@ -22,6 +22,10 @@ function getInstance() {
         return response.data.data
       },
       function (error) {
+        const { status, data } = error.response ?? {}
+        if (status === 400 && data?.errors?.[0]?.message) {
+          return Promise.reject(new Error(data.errors[0].message))
+        }
         return Promise.reject(error)
       }
     )

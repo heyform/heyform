@@ -6,7 +6,8 @@ import { Flow } from './Flow'
 
 export default function LogicFlow() {
   return (
-    <div className="logic-flow">
+    // React Flow positions nodes and edges from the left edge of the canvas.
+    <div className="logic-flow" dir="ltr">
       <IconEdgeArrow className="absolute opacity-0" />
       <ReactFlowProvider>
         <Flow />

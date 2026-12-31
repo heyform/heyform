@@ -42,6 +42,8 @@ const DefaultCondition: FC<DefaultProps> = ({ value, onComparisonChange }) => {
 }
 
 const TextCondition: FC<DefaultProps> = ({ value, onComparisonChange, onExpectedChange }) => {
+  const { t } = useTranslation()
+
   return (
     <>
       <Select
@@ -54,7 +56,7 @@ const TextCondition: FC<DefaultProps> = ({ value, onComparisonChange, onExpected
       <Input
         className="flex-1"
         value={(value as Any).expected}
-        placeholder="Value"
+        placeholder={t('form.builder.logic.rule.value')}
         onChange={onExpectedChange}
       />
     </>
@@ -103,7 +105,10 @@ const MultipleChoiceCondition: FC<DefaultProps & { field: FormFieldType }> = ({
         : [])
     ] as AnyMap[]
 
-    if (field.properties?.allowMultiple && SINGLE_CHOICE_CONDITIONS.includes(value?.comparison)) {
+    if (
+      field.properties?.allowMultiple &&
+      SINGLE_CHOICE_CONDITIONS.some(option => option.value === value?.comparison)
+    ) {
       const currValue = helper.isArray(value?.expected)
         ? value?.expected
         : [value?.expected].filter(helper.isValid)
@@ -196,6 +201,8 @@ const DateCondition: FC<DefaultProps & { allowTime?: boolean }> = ({
 }
 
 const NumberCondition: FC<DefaultProps> = ({ value, onComparisonChange, onExpectedChange }) => {
+  const { t } = useTranslation()
+
   return (
     <>
       <Select
@@ -209,7 +216,7 @@ const NumberCondition: FC<DefaultProps> = ({ value, onComparisonChange, onExpect
         className="flex-1"
         type="number"
         value={(value as Any).expected}
-        placeholder="Value"
+        placeholder={t('form.builder.logic.rule.value')}
         onChange={onExpectedChange}
       />
     </>

@@ -1,4 +1,6 @@
+import { EventStreamContentType, fetchEventSource } from '@fortaine/fetch-event-source'
 import {
+  FORM_FIELD_KINDS,
   FormField,
   FormKindEnum,
   FormStatusEnum,
@@ -10,16 +12,12 @@ import {
   Variable
 } from '@heyform-inc/shared-types-enums'
 
-import { apollo } from '@/utils'
+import { apollo, getDeviceId } from '@/utils'
 
 import {
   COMPLETE_SUBMISSION_GQL,
-  CREATE_FIELDS_WITH_AI_GQL,
   CREATE_FORM_FIELD_GQL,
   CREATE_FORM_GQL,
-  CREATE_FORM_LOGICS_WITH_AI_GQL,
-  CREATE_FORM_THEME_WITH_AI_GQL,
-  CREATE_FORM_WITH_AI_GQL,
   DELETE_FORM_FIELD_GQL,
   DELETE_FORM_GQL,
   DUPLICATE_FORM_GQL,
@@ -47,11 +45,25 @@ import {
   UPDATE_FORM_LOGICS_GQL,
   UPDATE_FORM_SCHEMAS_GQL,
   UPDATE_FORM_THEME_GQL,
+  UPDATE_FORM_TRANSLATIONS_GQL,
   UPDATE_FORM_VARIABLES_GQL,
   USE_TEMPLATE_GQL,
   VERIFY_FORM_PASSWORD_GQL
 } from '@/consts'
 import { TemplateType } from '@/types'
+
+function isJsonObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+export interface StreamedTranslation {
+  language: string
+  fieldId: string
+  key: string
+  itemId?: string
+  source: string
+  value: string
+}
 
 export class FormService {
   static async forms(projectId: string, status = FormStatusEnum.NORMAL) {
@@ -86,62 +98,19 @@ export class FormService {
   }
 
   static create(input: {
+    locale?: string
+    thankYouTitle?: string
+    thankYouDescription?: string
     projectId: string
     name: string
     nameSchema?: string[]
     interactiveMode: InteractiveModeEnum
     kind: FormKindEnum
   }) {
-    return apollo.mutate({
+    return apollo.mutate<string>({
       mutation: CREATE_FORM_GQL,
       variables: {
         input
-      }
-    })
-  }
-
-  static createWithAI(input: { projectId: string; topic: string; reference?: string }) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_WITH_AI_GQL,
-      variables: {
-        input
-      }
-    })
-  }
-
-  static createFieldsWithAI(formId: string, prompt: string) {
-    return apollo.mutate({
-      mutation: CREATE_FIELDS_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt
-        }
-      }
-    })
-  }
-
-  static createLogicsWithAI(formId: string, prompt: string) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_LOGICS_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt
-        }
-      }
-    })
-  }
-
-  static createThemesWithAI(formId: string, prompt: string, theme: string) {
-    return apollo.mutate({
-      mutation: CREATE_FORM_THEME_WITH_AI_GQL,
-      variables: {
-        input: {
-          formId,
-          prompt,
-          theme
-        }
       }
     })
   }
@@ -156,6 +125,74 @@ export class FormService {
         }
       }
     })
+  }
+
+  static async importFromJSON(projectId: string, json: string) {
+    const data: unknown = JSON.parse(json)
+    if (!isJsonObject(data)) throw new Error('Invalid form')
+
+    const {
+      name,
+      fields,
+      kind = FormKindEnum.SURVEY,
+      interactiveMode = InteractiveModeEnum.GENERAL,
+      logics = [],
+      hiddenFields = [],
+      variables = [],
+      themeSettings,
+      settings
+    } = data
+
+    if (
+      typeof name !== 'string' ||
+      !name.trim() ||
+      typeof kind !== 'number' ||
+      !Object.values(FormKindEnum).includes(kind) ||
+      typeof interactiveMode !== 'number' ||
+      !Object.values(InteractiveModeEnum).includes(interactiveMode) ||
+      !Array.isArray(fields) ||
+      !fields.length ||
+      fields.some(
+        (field: unknown) =>
+          !isJsonObject(field) ||
+          typeof field.id !== 'string' ||
+          !field.id.trim() ||
+          !FORM_FIELD_KINDS.some(kind => kind === field.kind)
+      ) ||
+      !Array.isArray(logics) ||
+      !Array.isArray(hiddenFields) ||
+      !Array.isArray(variables)
+    ) {
+      throw new Error('Invalid form')
+    }
+
+    // Keep the new draft unpublished and ignore the file's project, form ID and access settings.
+    const formId = await this.create({
+      projectId,
+      name,
+      kind,
+      interactiveMode,
+      locale:
+        isJsonObject(settings) && typeof settings.locale === 'string' ? settings.locale : undefined
+    })
+
+    try {
+      await this.updateFormSchemas({ formId, drafts: fields, logics, version: 0 })
+      if (hiddenFields.length) await this.updateHiddenFields(formId, hiddenFields)
+      if (variables.length) await this.updateVariables(formId, variables)
+      if (isJsonObject(themeSettings) && Object.keys(themeSettings).length) {
+        await this.updateTheme({
+          formId,
+          theme: isJsonObject(themeSettings.theme) ? themeSettings.theme : {},
+          logo: typeof themeSettings.logo === 'string' ? themeSettings.logo : undefined,
+          favicon: typeof themeSettings.favicon === 'string' ? themeSettings.favicon : undefined
+        })
+      }
+      return formId
+    } catch (error) {
+      await this.moveToTrash(formId)
+      throw error
+    }
   }
 
   static async analytic(formId: string, range: string) {
@@ -278,6 +315,69 @@ export class FormService {
           formId,
           hiddenFields
         }
+      }
+    })
+  }
+
+  // Saves translations written in the builder. An empty value clears one.
+  static updateTranslations(
+    formId: string,
+    language: string,
+    translations: Array<{ fieldId: string; key: string; itemId?: string; value: string }>
+  ) {
+    return apollo.mutate({
+      mutation: UPDATE_FORM_TRANSLATIONS_GQL,
+      variables: {
+        input: {
+          formId,
+          language,
+          translations
+        }
+      }
+    })
+  }
+
+  static streamTranslations(
+    formId: string,
+    signal: AbortSignal,
+    onTranslation: (item: StreamedTranslation) => void
+  ) {
+    let done = false
+    return fetchEventSource(`/api/forms/${encodeURIComponent(formId)}/translations/stream`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Device-Id': getDeviceId(),
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: '{}',
+      signal,
+      openWhenHidden: true,
+      async onopen(response) {
+        if (
+          !response.ok ||
+          !response.headers.get('content-type')?.startsWith(EventStreamContentType)
+        ) {
+          const error = await response.json().catch(() => null)
+          throw new Error(error?.message || response.statusText || 'Unable to start translation')
+        }
+      },
+      onmessage(message) {
+        if (message.event === 'translation') {
+          onTranslation(JSON.parse(message.data))
+        } else if (message.event === 'done') {
+          done = true
+        } else if (message.event === 'error') {
+          throw new Error(JSON.parse(message.data).message)
+        }
+      },
+      onclose() {
+        if (!done) throw new Error('The translation stream was interrupted.')
+      },
+      onerror(error) {
+        // A reconnect would issue a second POST and start another translation job.
+        throw error
       }
     })
   }

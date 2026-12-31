@@ -8,7 +8,8 @@ import type {
   FieldLayoutAlignEnum,
   FormKindEnum,
   FormStatusEnum,
-  InteractiveModeEnum
+  InteractiveModeEnum,
+  TextValidationTypeEnum
 } from './enums/form'
 
 export interface FormSettings {
@@ -36,6 +37,7 @@ export interface FormSettings {
   enableIpLimit?: boolean
   ipLimitCount?: number
   ipLimitTime?: number
+  ipLimitByDevice?: boolean
   displayIpAddress?: boolean
   enableProgress?: boolean
 
@@ -48,11 +50,20 @@ export interface FormSettings {
 
   // Translation
   locale?: string
+  // Language the author confirmed for the form's original text.
+  sourceLanguage?: string
   languages?: string[]
+  // Lets respondents pick one of the form's languages from the form's header
+  enableLanguageSwitcher?: boolean
 
   // Question navigation
   enableQuestionList?: boolean
   enableNavigationArrows?: boolean
+  // Choosing a single answer moves on without a Next button
+  enableAutoAdvance?: boolean
+  enableSubmitButtonText?: boolean
+  // The custom submit label stays saved when disabled
+  submitButtonText?: string
 
   // Links
   openLinksInNewTab?: boolean
@@ -71,6 +82,9 @@ export interface FormSettings {
 export interface Choice {
   id: string
   label: string
+
+  // The label with its links, as HTML. Only set when it has any; `label` is always its plain text.
+  labelHTML?: string
 
   // Picture choice
   image?: string
@@ -116,6 +130,9 @@ export interface VariablePrice {
 }
 
 export interface Property {
+  // Short text, long text, number, email and website
+  placeholder?: string
+
   // Statement
   showButton?: boolean
   buttonText?: string
@@ -162,6 +179,8 @@ export interface Property {
 
   // Data
   tableColumns?: Column[]
+  matrixRows?: Column[]
+  matrixColumns?: Column[]
 
   // Score
   score?: number
@@ -181,6 +200,10 @@ export interface Property {
   redirectDelay?: number
   // Responses that reach this ending are not saved
   discardSubmission?: boolean
+  // A website shown below the ending's text, in a sandboxed frame
+  enableEmbedUrl?: boolean
+  embedUrl?: string
+  embedUrlHeight?: number
 }
 
 export interface Validation {
@@ -188,6 +211,9 @@ export interface Validation {
   min?: number
   max?: number
   matchExpected?: boolean
+  rule?: TextValidationTypeEnum
+  pattern?: string
+  errorMessage?: string
 }
 
 export interface FormField {
@@ -335,6 +361,13 @@ export interface ClientSidePaymentValue {
 
 export type InputTableValue = Array<Record<string, string>>
 
+export interface MatrixSelection {
+  rowId: string
+  columnId: string
+}
+
+export type ChoiceMatrixValue = MatrixSelection[]
+
 export type AnswerValue =
   | ChoiceValue
   | FileUploadValue
@@ -342,6 +375,7 @@ export type AnswerValue =
   | FullNameValue
   | DateRangeValue
   | InputTableValue
+  | ChoiceMatrixValue
   | ServerSidePaymentValue
   | ClientSidePaymentValue
   | any

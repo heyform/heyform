@@ -25,7 +25,7 @@ interface CustomNodeProps extends Node {
 const CustomNodeComponent: FC<CustomNodeProps> = ({
   data: { field, isFirstField, isBranching, hasBranchingError, isValidConnection }
 }) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const TargetHandle = useMemo(() => {
     if (isFirstField || field.kind === FieldKindEnum.WELCOME) {
@@ -62,9 +62,11 @@ const CustomNodeComponent: FC<CustomNodeProps> = ({
   return (
     <div className="flow-custom-node">
       {TargetHandle}
-      <div className="flow-custom-node-content">
+      <div className="flow-custom-node-content" dir={i18n.dir()}>
         <QuestionIcon kind={field.kind} index={field.index} parentIndex={field.parent?.index} />
-        <div className="flow-custom-node-title">{htmlUtils.plain(field.title as string)}</div>
+        <div className="flow-custom-node-title" dir="auto">
+          {htmlUtils.plain(field.title as string)}
+        </div>
         <DiscardingEndingIcon className="text-secondary" field={field} />
         {hasBranchingError && (
           <IconAlertTriangle

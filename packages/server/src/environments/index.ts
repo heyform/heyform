@@ -17,12 +17,24 @@ if (fs.existsSync(SERVER_ROOT_PATH)) {
   loadEnv(NODE_ENV, SERVER_ROOT_PATH)
 }
 
+// The AI SDK reads these as it loads and refuses empty values, like the `OPENAI_BASE_URL=` that
+// older env files have. Treat an empty value as unset before reading the legacy settings.
+for (const name of ['OPENAI_BASE_URL', 'ANTHROPIC_BASE_URL']) {
+  if (!process.env[name]?.trim()) delete process.env[name]
+}
+
+export const OPENAI_API_KEY = process.env.OPENAI_API_KEY?.trim()
+export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL?.trim()
+export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL?.trim() || 'gpt-6-luna'
+
 // App serve
 export const APP_LISTEN_PORT: number = +process.env.APP_LISTEN_PORT || 9157
 export const APP_LISTEN_HOSTNAME: string = process.env.APP_LISTEN_HOSTNAME || '0.0.0.0'
 export const APP_HOMEPAGE_URL: string =
   process.env.APP_HOMEPAGE_URL || `http://${APP_LISTEN_HOSTNAME}:${APP_LISTEN_PORT}`
 export const TRUST_PROXY: boolean | number | string = parseTrustProxy(process.env.TRUST_PROXY)
+// Global requests per minute per IP
+export const APP_RATE_LIMIT: number = +process.env.APP_RATE_LIMIT || 1000
 export const CORS_ALLOWED_ORIGINS: string[] = (process.env.CORS_ALLOWED_ORIGINS || APP_HOMEPAGE_URL)
   .split(',')
   .map(origin => origin.trim())
@@ -69,6 +81,13 @@ export const INTEGRATION_ENCRYPTION_KEY_PREVIOUS: string | undefined =
 
 // Bcrypt
 export const BCRYPT_SALT: number = +process.env.BCRYPT_SALT || 10
+
+const dialect = process.env.DATABASE_DIALECT?.trim() || 'mongo'
+// mysql covers MySQL 8.4+ and MariaDB 11.4+
+if (dialect !== 'mongo' && dialect !== 'postgres' && dialect !== 'mysql')
+  throw new Error('DATABASE_DIALECT must be mongo, postgres or mysql')
+export const DATABASE_DIALECT: 'mongo' | 'postgres' | 'mysql' = dialect
+export const DATABASE_URL = process.env.DATABASE_URL
 
 // Mongo
 export const MONGO_URI: string = process.env.MONGO_URI
@@ -136,6 +155,10 @@ export const OIDC_DISPLAY_NAME: string = process.env.OIDC_DISPLAY_NAME || 'SSO'
 export const OIDC_DISPLAY_ICON_URL: string = process.env.OIDC_DISPLAY_ICON_URL || ''
 export const OIDC_CLIENT_AUTH_METHOD = (process.env.OIDC_CLIENT_AUTH_METHOD ||
   'client_secret_basic') as 'client_secret_basic' | 'client_secret_post'
+// The ID token claim that marks the email address as verified. Providers that never send
+// `email_verified` have their own, such as `xms_edov` on Microsoft Entra ID.
+export const OIDC_EMAIL_VERIFIED_CLAIM: string =
+  process.env.OIDC_EMAIL_VERIFIED_CLAIM?.trim() || 'email_verified'
 export const OIDC_ALLOW_PROVISIONING: boolean = helper.isTrue(process.env.OIDC_ALLOW_PROVISIONING)
 // Let the identity provider own the name of users who sign in with OIDC: it's refreshed from
 // the `name` claim at each OIDC sign-in, and those users can't edit it in HeyForm.
@@ -186,11 +209,6 @@ export const ACCOUNT_DELETION_SCHEDULE_INTERVAL: string =
 
 // Unsplash
 export const UNSPLASH_CLIENT_ID: string = process.env.UNSPLASH_CLIENT_ID
-
-// OpenAI
-export const OPENAI_BASE_URL = process.env.OPENAI_BASE_URL
-export const OPENAI_API_KEY = process.env.OPENAI_API_KEY
-export const OPENAI_GPT_MODEL = process.env.OPENAI_GPT_MODEL || 'gpt-3.5-turbo-0125'
 
 // S3
 export const S3_ENDPOINT = process.env.S3_ENDPOINT

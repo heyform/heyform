@@ -26,6 +26,8 @@ export const Country: FC<BlockProps> = ({ field, ...restProps }) => {
         }}
         autoSubmit={true}
         isSubmitShow={false}
+        // Clearing the answer waits for a new one
+        shouldAutoSubmit={(_, values) => !!getValues(values)}
         field={field}
         getValues={getValues}
       >

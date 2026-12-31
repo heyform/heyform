@@ -3,12 +3,14 @@ import { VisuallyHidden } from '@radix-ui/react-visually-hidden'
 import {
   IconHome,
   IconLocation,
+  IconMessage,
   IconPlus,
   IconSearch,
   IconSettings,
+  IconSparkles,
   IconUsers
 } from '@tabler/icons-react'
-import { FC, ForwardRefExoticComponent } from 'react'
+import { FC, ForwardRefExoticComponent, PointerEvent as ReactPointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NavLink } from 'react-router-dom'
 
@@ -16,6 +18,7 @@ import { cn, useParam } from '@/utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Button, Tooltip } from '@/components'
+import { SIDEBAR_MAX_WIDTH, SIDEBAR_MIN_WIDTH } from '@/consts'
 import { useAppStore, useModal, useWorkspaceStore } from '@/store'
 
 import ChangelogButton from './ChangelogButton'
@@ -27,6 +30,7 @@ interface LinkProps {
   to: string
   icon: ForwardRefExoticComponent<any>
   label: string
+  end?: boolean
 }
 
 const RESOURCE_LINKS = [
@@ -37,12 +41,12 @@ const RESOURCE_LINKS = [
   }
 ]
 
-const Link: FC<LinkProps> = ({ to, icon: Icon, label }) => {
+const Link: FC<LinkProps> = ({ to, icon: Icon, label, end = true }) => {
   return (
     <NavLink
       className={({ isActive }) => cn('hf-sidebar-link', isActive && 'hf-sidebar-link-active')}
       to={to}
-      end
+      end={end}
     >
       <Icon className="hf-sidebar-link-icon" data-slot="icon" />
       <span className="truncate">{label}</span>
@@ -68,6 +72,14 @@ const WorkspaceSidebarComponent = () => {
           {/* Home */}
           <Link to={`/workspace/${workspaceId}/`} icon={IconHome} label={t('dashboard.title')} />
 
+          {/* Agent */}
+          <Link
+            to={`/workspace/${workspaceId}/agent`}
+            icon={IconSparkles}
+            label={t('agent.title')}
+            end={false}
+          />
+
           {/* Search */}
           <button
             className="hf-sidebar-link"
@@ -92,6 +104,7 @@ const WorkspaceSidebarComponent = () => {
                 to={`/workspace/${workspaceId}/settings`}
                 icon={IconSettings}
                 label={t('settings.title')}
+                end={false}
               />
             </>
           )}
@@ -103,7 +116,7 @@ const WorkspaceSidebarComponent = () => {
             <Tooltip label={t('project.creation.title')}>
               <Button.Link
                 className={cn(
-                  'text-secondary -mr-1 !h-6 !w-6 rounded-md opacity-0 group-hover/projects:opacity-100',
+                  'text-secondary -me-1 !h-6 !w-6 rounded-md opacity-0 group-hover/projects:opacity-100',
                   {
                     'opacity-100': helper.isEmpty(workspace?.projects)
                   }
@@ -151,6 +164,17 @@ const WorkspaceSidebarComponent = () => {
 
           {/* Changelog */}
           <ChangelogButton />
+
+          <a
+            href="https://github.com/heyform/heyform/issues"
+            target="_blank"
+            rel="noreferrer"
+            className="hf-sidebar-link"
+            data-state="inactive"
+          >
+            <IconMessage className="hf-sidebar-link-icon" />
+            <span className="truncate">{t('workspace.sidebar.sendFeedback')}</span>
+          </a>
         </nav>
       </div>
 
@@ -166,7 +190,7 @@ export const WorkspaceSidebarModal = () => {
     <Root open={isOpen} onOpenChange={onOpenChange}>
       <Portal>
         <Overlay className="data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-10 bg-black/60" />
-        <Content className="bg-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:slide-out-to-left-0 data-[state=open]:slide-in-from-left-[80%] border-accent-light fixed bottom-2 left-2 top-2 z-10 w-72 rounded-lg border shadow-sm duration-200">
+        <Content className="bg-foreground data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 ltr:data-[state=open]:slide-in-from-left-[80%] rtl:data-[state=open]:slide-in-from-right-[80%] border-accent-light fixed bottom-2 start-2 top-2 z-10 w-72 rounded-lg border shadow-sm duration-200">
           <Title>
             <VisuallyHidden />
           </Title>
@@ -180,13 +204,49 @@ export const WorkspaceSidebarModal = () => {
   )
 }
 
-const WorkspaceSidebar = () => {
+interface WorkspaceSidebarProps {
+  onResize: (width: number) => void
+}
+
+const WorkspaceSidebar: FC<WorkspaceSidebarProps> = ({ onResize }) => {
+  // Drag the sidebar's inner edge to resize it, from the left in LTR and from the right in RTL
+  function handleResizeStart(event: ReactPointerEvent) {
+    event.preventDefault()
+
+    const isRTL = document.documentElement.dir === 'rtl'
+    const { style } = document.body
+
+    function handleMove(e: PointerEvent) {
+      const width = isRTL ? window.innerWidth - e.clientX : e.clientX
+      onResize(Math.round(Math.min(Math.max(width, SIDEBAR_MIN_WIDTH), SIDEBAR_MAX_WIDTH)))
+    }
+
+    function handleEnd() {
+      style.removeProperty('cursor')
+      style.removeProperty('user-select')
+      window.removeEventListener('pointermove', handleMove)
+      window.removeEventListener('pointerup', handleEnd)
+    }
+
+    style.cursor = 'col-resize'
+    style.userSelect = 'none'
+    window.addEventListener('pointermove', handleMove)
+    window.addEventListener('pointerup', handleEnd)
+  }
+
   return (
     <div
-      className="fixed inset-y-0 left-0 w-64 transition-transform duration-300 max-lg:hidden"
+      className="fixed inset-y-0 start-0 w-[var(--sidebar-width)] transition-transform duration-300 max-lg:hidden"
       data-slot="layout-sidebar"
     >
       <WorkspaceSidebarComponent />
+
+      <div
+        role="separator"
+        aria-orientation="vertical"
+        className="hover:bg-accent-light absolute inset-y-0 -end-1 w-2 cursor-col-resize transition-colors"
+        onPointerDown={handleResizeStart}
+      />
     </div>
   )
 }

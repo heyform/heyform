@@ -1,6 +1,7 @@
 import type { FC } from 'react'
 
 import { useTranslation } from '../utils'
+import { getFieldPlaceholder } from '@heyform-inc/answer-utils'
 
 import { FormField, Input } from '../components'
 import { useStore } from '../store'
@@ -35,7 +36,7 @@ export const Email: FC<BlockProps> = ({ field, ...restProps }) => {
             }
           ]}
         >
-          <Input type="email" placeholder="email@example.com" />
+          <Input type="email" placeholder={getFieldPlaceholder(field) ?? 'email@example.com'} />
         </FormField>
       </Form>
     </Block>

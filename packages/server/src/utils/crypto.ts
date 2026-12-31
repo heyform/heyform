@@ -175,3 +175,28 @@ export function decryptSecret(value: string, secret: string): string {
     decipher.final()
   ]).toString('utf8')
 }
+
+// The same for the contents of a file: the IV, the tag and then the encrypted bytes
+export function encryptBytes(bytes: Uint8Array, secret: string): Buffer {
+  const iv = crypto.randomBytes(12)
+  const cipher = crypto.createCipheriv('aes-256-gcm', storedSecretKey(secret), iv, {
+    authTagLength: SECRET_TAG_LENGTH
+  })
+  const encrypted = [cipher.update(bytes), cipher.final()]
+  return Buffer.concat([iv, cipher.getAuthTag(), ...encrypted])
+}
+
+// Throws if the bytes were not made by encryptBytes() with the same key
+export function decryptBytes(bytes: Uint8Array, secret: string): Buffer {
+  const start = 12 + SECRET_TAG_LENGTH
+  if (bytes.length < start) throw new Error('Invalid encrypted file')
+
+  const decipher = crypto.createDecipheriv(
+    'aes-256-gcm',
+    storedSecretKey(secret),
+    bytes.subarray(0, 12),
+    { authTagLength: SECRET_TAG_LENGTH }
+  )
+  decipher.setAuthTag(bytes.subarray(12, start))
+  return Buffer.concat([decipher.update(bytes.subarray(start)), decipher.final()])
+}

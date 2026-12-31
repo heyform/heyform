@@ -157,6 +157,12 @@ export class TransferTeamInput extends TeamDetailInput {
 }
 
 @InputType()
+export class SetTeamMemberOwnerInput extends TransferTeamInput {
+  @Field()
+  isOwner: boolean
+}
+
+@InputType()
 export class UpdateTeamMemberInput extends TransferTeamInput {
   @Field(type => Number)
   @IsEnum([TeamRoleEnum.ADMIN, TeamRoleEnum.COLLABORATOR, TeamRoleEnum.MEMBER])
@@ -225,8 +231,9 @@ export class TeamType extends PublicTeamType {
   @Field()
   ownerId: string
 
-  @Field()
-  inviteCode: string
+  // Only owners see the link. Anyone holding it can join, and only owners decide who joins.
+  @Field({ nullable: true })
+  inviteCode?: string
 
   @Field({ nullable: true })
   inviteCodeExpireAt?: number

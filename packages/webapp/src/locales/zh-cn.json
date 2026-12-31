@@ -1,8 +1,20 @@
 {
   "languages": {
+    "ru": {
+      "original": "Русский",
+      "translated": "俄语"
+    },
+    "sv": {
+      "original": "Svenska",
+      "translated": "瑞典语"
+    },
     "de": {
-      "original": "Deutsch",
-      "translated": "德语"
+      "original": "Deutsch (Sie)",
+      "translated": "德语（正式）"
+    },
+    "de-x-informal": {
+      "original": "Deutsch (du)",
+      "translated": "德语（非正式）"
     },
     "en": {
       "original": "English",
@@ -26,11 +38,11 @@
     },
     "zh-cn": {
       "original": "简体中文",
-      "translated": "简体中文"
+      "translated": "中文 (简体)"
     },
     "zh-tw": {
-      "original": "繁體中文（台灣）",
-      "translated": "繁体中文（台湾）"
+      "original": "繁體中文",
+      "translated": "中文 (繁体)"
     },
     "pt-br": {
       "original": "Português (Brasil)",
@@ -39,6 +51,30 @@
     "es": {
       "original": "Español",
       "translated": "西班牙语"
+    },
+    "cs": {
+      "original": "Čeština",
+      "translated": "捷克语"
+    },
+    "id": {
+      "original": "Bahasa Indonesia",
+      "translated": "印度尼西亚语"
+    },
+    "tr": {
+      "original": "Türkçe",
+      "translated": "土耳其语"
+    },
+    "en-us": {
+      "original": "English (US)",
+      "translated": "英语（美国）"
+    },
+    "en-gb": {
+      "original": "English (UK)",
+      "translated": "英语（英国）"
+    },
+    "ar": {
+      "original": "العربية",
+      "translated": "阿拉伯语"
     }
   },
   "timezones": {
@@ -384,6 +420,7 @@
     "lineIsLands": "莱恩群岛"
   },
   "components": {
+    "breadcrumb": "面包屑导航",
     "add": "添加",
     "apply": "应用",
     "cancel": "取消",
@@ -429,7 +466,8 @@
       "uploading": "正在上传..."
     },
     "password": {
-      "invalid": "密码必须至少包含8个字符，且至少包含1个大写字母，1个小写字母和1个数字。"
+      "invalid": "密码必须至少包含8个字符，且至少包含1个大写字母，1个小写字母和1个数字。",
+      "show": "显示密码"
     },
     "imagePicker": {
       "image": "图片",
@@ -466,7 +504,9 @@
       "required": "密码不能为空",
       "maxLength": "密码必须少于100个字符。"
     },
-    "forgotPassword": "忘记密码？"
+    "forgotPassword": "忘记密码？",
+    "socialLoginFailed": "登录失败，请重试或使用其他登录方式。",
+    "socialLoginPasswordAccount": "该邮箱已注册了使用密码登录的账号。请用密码登录；如果不知道密码，可以<a>重置密码</a>。"
   },
   "signUp": {
     "title": "创建账户",
@@ -511,34 +551,47 @@
     "subHeadline": "使用 {{name}} 将 HeyForm 与您喜欢的应用集成，例如聊天、电子邮件或短信。",
     "would": "{{name}} 希望能够：",
     "scopes": [
-      "工作区读取",
-      "检索您 HeyForm 账户中所有工作区的数据",
-      "项目读取",
-      "检索您 HeyForm 工作区中所有项目的数据",
-      "表单读取",
-      "检索您 HeyForm 项目中所有表单的数据",
-      "提交读取",
-      "检索您收集的表单提交数据",
-      "账户读取",
-      "检索您的 HeyForm 账户信息"
+      "读取工作空间",
+      "查看您在 HeyForm 中所有工作空间的数据",
+      "读取项目",
+      "查看 HeyForm 工作空间中的所有项目",
+      "读取表单",
+      "查看 HeyForm 项目中的所有表单",
+      "读取提交记录",
+      "查看您收集的表单提交数据",
+      "读取账户",
+      "查看您的 HeyForm 账户信息"
     ]
   },
   "workspace": {
-    "notExist": "该工作区不存在。",
-    "noAccess": "你没有访问此工作区的权限。",
+    "notExist": "该工作空间不存在。",
+    "noAccess": "你没有访问此工作空间的权限。",
     "appearance": {
       "title": "外观",
       "system": "系统偏好",
       "light": "浅色模式",
-      "dark": "深色模式"
+      "dark": "深色模式",
+      "description": "自定义 HeyForm 在当前设备上的外观。",
+      "systemShort": "系统",
+      "colorMode": "颜色模式",
+      "colorModeDescription": "跟随系统或手动选择浅色、深色模式",
+      "theme": "主题",
+      "themes": {
+        "plain": "简约",
+        "mist": "薄雾",
+        "meadow": "草甸",
+        "peach": "蜜桃",
+        "lavender": "薰衣草"
+      },
+      "languageDescription": "选择 HeyForm 界面使用的语言"
     },
     "sidebar": {
-      "workspaces": "工作区",
+      "workspaces": "工作空间",
       "projects": "项目",
-      "noProjects": "您可以联系工作区所有者将您添加到项目中，或者您可以创建一个新项目。",
+      "noProjects": "您可以联系工作空间所有者，请对方将您加入项目，也可以自己创建项目。",
       "search": "搜索",
       "viewProfile": "查看资料",
-      "accountSettings": "账户设置",
+      "accountSettings": "设置",
       "language": "语言",
       "version": "版本 {{version}}",
       "logout": "退出登录",
@@ -546,22 +599,27 @@
       "gettingStarted": "入门指南",
       "help": "帮助中心",
       "template": "模板",
-      "whatsNew": "新功能"
+      "whatsNew": "新功能",
+      "sendFeedback": "发送反馈",
+      "logoutConfirm": {
+        "headline": "确定要退出登录吗？",
+        "description": "退出后需要重新登录才能访问你的工作空间。"
+      }
     },
     "creation": {
-      "title": "创建工作区",
-      "headline": "创建新工作区",
-      "subHeadline": "工作区是一个共享环境，成员可以在其中进行协作。创建工作区后，您可以邀请其他人加入。",
+      "title": "创建工作空间",
+      "headline": "创建新工作空间",
+      "subHeadline": "成员可以在工作空间中协作。创建后，您就可以邀请其他人加入。",
       "name": {
-        "label": "工作区名称",
-        "required": "工作区名称不能为空"
+        "label": "工作空间名称",
+        "required": "工作空间名称不能为空"
       },
       "logo": "标志 <span>($t(components.optional))</span>"
     },
     "invitation": {
       "title": "邀请",
-      "headline": "您已被邀请加入 <span1>{{owner}}</span1> 的工作区：<span2>{{name}}</span2>",
-      "subHeadline": "立即加入工作区并开始协作吧！",
+      "headline": "您已被邀请加入 <span1>{{owner}}</span1> 的工作空间：<span2>{{name}}</span2>",
+      "subHeadline": "立即加入工作空间并开始协作吧！",
       "join": "加入"
     }
   },
@@ -572,12 +630,12 @@
     "evening": "晚上好，{{name}}",
     "overview": "概览",
     "forms": "表单",
-    "submission": "提交",
+    "submission": "提交记录",
     "resetsOn": "将于 {{date}} 重置",
     "members": "成员",
     "storage": "存储空间",
     "recentForms": "最近的表单",
-    "noForms": "工作区中没有表单",
+    "noForms": "工作空间中没有表单",
     "pickTemplate": "只需选择一个模板或从空白表单开始。",
     "search": {
       "actions": "操作",
@@ -591,6 +649,187 @@
       "emptyState": "未找到结果。"
     }
   },
+  "aiErrors": {
+    "unknownProvider": "未知的 AI 服务商",
+    "unreadableKey": "无法读取已保存的 AI 服务商密钥，请重新输入。",
+    "invalidBaseUrl": "请输入有效的接口地址（Base URL）",
+    "chooseModel": "请先在工作空间设置中选择 AI 模型",
+    "modelUnavailable": "此模型已不可用，请选择其他模型。",
+    "noUsableModels": "此密钥下没有 HeyForm 可用的模型",
+    "connectProvider": "请先连接此 AI 服务商",
+    "noModelList": "此地址未提供模型列表",
+    "providerUnavailable": "暂时无法连接此服务商",
+    "photosUnavailable": "暂时无法搜索 Unsplash，请稍后重试。",
+    "imageRefused": "{{model}} 拒绝生成这张图片，请换一种描述。",
+    "imageFailed": "{{model}} 返回错误，请稍后重试。",
+    "imageLimit": "每次回复最多可生成 {{max}} 张图片。如需更多，请发送新消息。",
+    "imageNotSaved": "无法保存图片，请稍后重试。",
+    "chatNotFound": "未找到对话",
+    "noReply": "没有可重新生成的回复",
+    "replyChanged": "此回复已执行更改，无法重新生成",
+    "invalidApprovals": "批准信息无效",
+    "noPendingChange": "没有待批准的更改",
+    "chatFull": "此对话已满，请新建对话。",
+    "tooLong": "内容超出了模型一次可读取的长度。请新建对话，或选择可读取更多内容的模型。",
+    "projectNotFound": "未找到项目",
+    "providerStatus": "服务商返回了状态码 {{status}}",
+    "messageLength": "消息长度须为 1 至 {{max}} 个字符",
+    "modelFailed": "模型测试失败：{{reason}}",
+    "modelError": "{{model}} 返回错误：{{reason}}",
+    "retryModel": "{{model}} 返回错误，请重试或选择其他模型。",
+    "settingsForbidden": "您没有权限修改工作空间设置",
+    "toolsUnsupported": "此模型不支持工具调用",
+    "outcomeUnknown": "执行结果未知，请勿重复此更改。",
+    "replyLimit": "本次回复已达到上限。请发送新消息以继续。",
+    "alreadyAttempted": "已尝试执行此更改",
+    "additionLimit": "本次回复已达到新增 10 项的上限，无法继续添加。",
+    "questionNotFound": "未找到问题",
+    "reenterKey": "地址已更改，请重新输入 API 密钥"
+  },
+  "agent": {
+    "title": "智能体",
+    "newChat": "新对话",
+    "chats": "对话",
+    "search": "搜索对话",
+    "noChats": "您的对话会显示在这里，只有您自己能看到。",
+    "menuTip": "对话选项",
+    "today": "今天",
+    "yesterday": "昨天",
+    "previous7Days": "过去 7 天",
+    "older": "更早",
+    "headline": "您想了解什么？",
+    "placeholder": "给智能体发消息…",
+    "stop": "停止",
+    "notice": "您的消息以及智能体查询的数据会发送给您所选模型的服务商。智能体可能会出错。",
+    "model": "模型",
+    "manageModels": "管理模型",
+    "thinkingLevel": "思考",
+    "efforts": {
+      "auto": "自动",
+      "low": "低",
+      "medium": "中",
+      "high": "高",
+      "xhigh": "极高",
+      "max": "最高"
+    },
+    "files": {
+      "title": "已添加的文件",
+      "attach": "添加文件",
+      "remove": "移除 {{name}}",
+      "drop": "将文件拖放到此处",
+      "type": "无法添加此文件。请使用图片、PDF、Word 文档 (.docx) 或文本文件。",
+      "tooLarge": "每个文件最大 {{max}} MB",
+      "tooMany": "最多添加 {{max}} 个文件",
+      "tooLargeTogether": "此消息中的文件总大小过大",
+      "damaged": "此文件已损坏，或内容与文件名不符",
+      "noText": "此文件中没有文字",
+      "tooMuchText": "此文件中的文字过多",
+      "gone": "有一个已添加的文件不再可用，请重新添加。",
+      "notReadable": "暂时无法读取已添加的文件，请稍后重试。",
+      "notSaved": "无法保存文件，请稍后重试。",
+      "cannotRead": {
+        "images": "{{model}} 无法读取图片。请选择其他模型或移除图片。",
+        "pdfs": "{{model}} 无法读取 PDF。请选择其他模型或移除 PDF。"
+      },
+      "mayNotRead": {
+        "images": "{{model}} 可能无法读取图片。",
+        "pdfs": "{{model}} 可能无法读取 PDF。"
+      }
+    },
+    "noModel": {
+      "headline": "智能体需要一个 AI 模型",
+      "owner": "使用您自己的密钥连接 AI 服务商，并在工作空间设置中选择模型。",
+      "member": "请让此工作空间的所有者在设置中选择模型。"
+    },
+    "working": "正在处理…",
+    "workedFor": "用时 {{duration}}",
+    "thinking": "正在思考…",
+    "thoughtFor": "思考用时 {{duration}}",
+    "steps": "步骤",
+    "approval": "待批准的更改",
+    "approve": "批准",
+    "approveAll": "全部批准",
+    "decline": "拒绝",
+    "declined": "已拒绝",
+    "changes": {
+      "added": "新增",
+      "edited": "已修改",
+      "removed": "已删除"
+    },
+    "suggestions": {
+      "submissions": "本月哪些表单收到的提交记录最多？",
+      "feedback": "总结一下最近的提交记录中大家写了什么",
+      "completion": "哪些表单经常没有填完就被放弃？"
+    },
+    "builder": {
+      "notSaved": "最近的更改尚未保存，请稍后重试。",
+      "headline": "您想更改什么？",
+      "suggestions": {
+        "questions": "添加询问姓名和邮箱地址的问题",
+        "logic": "跳过不适用于填写者的问题",
+        "theme": "给表单换一个沉静的深色主题"
+      },
+      "changed": "已更改表单",
+      "undone": "已撤销更改",
+      "undo": "撤销",
+      "redo": "重做"
+    },
+    "rename": {
+      "headline": "重命名对话",
+      "label": "对话名称",
+      "required": "请输入对话名称"
+    },
+    "delete": {
+      "headline": "删除对话",
+      "description": "“{{title}}”将被永久删除。"
+    },
+    "tools": {
+      "get_current_user": "查看您的账户",
+      "get_user": "查看成员",
+      "get_workspace": "查看工作空间",
+      "rename_workspace": "重命名工作空间",
+      "list_projects": "列出项目",
+      "create_project": "创建项目",
+      "rename_project": "重命名项目",
+      "list_members": "列出成员",
+      "invite_members": "邀请成员",
+      "remove_member": "移除成员",
+      "list_forms": "列出表单",
+      "get_form": "读取表单",
+      "create_form": "创建表单",
+      "rename_form": "重命名表单",
+      "duplicate_form": "复制表单",
+      "move_form": "移动表单",
+      "update_form_drafts": "编辑题目",
+      "publish_form": "发布表单",
+      "unpublish_form": "取消发布表单",
+      "set_form_availability": "开启或关闭表单",
+      "update_form_settings": "更改表单设置",
+      "update_form_theme": "更改表单主题",
+      "update_form_hidden_fields": "更改隐藏字段",
+      "update_form_variables": "更改变量",
+      "trash_form": "将表单移至回收站",
+      "restore_form": "恢复表单",
+      "get_form_analytics": "读取表单分析",
+      "get_form_report": "读取表单报告",
+      "list_submissions": "查阅提交记录",
+      "get_submission": "读取提交记录",
+      "update_submission_category": "移动提交记录",
+      "update_submission_answer": "编辑回答",
+      "read_form": "读取表单",
+      "add_questions": "添加问题",
+      "update_questions": "更改问题",
+      "move_questions": "移动问题",
+      "delete_questions": "删除问题",
+      "set_logic": "更改逻辑",
+      "update_variables": "更改变量",
+      "update_hidden_fields": "更改隐藏字段",
+      "update_theme": "更改主题",
+      "update_display_settings": "更改显示设置",
+      "search_photos": "搜索照片",
+      "generate_images": "生成图片"
+    }
+  },
   "members": {
     "title": "成员管理",
     "name": "姓名",
@@ -602,26 +841,36 @@
     "menuTip": "转移、删除等...",
     "remove": {
       "title": "移除",
-      "headline": "您确定要把 {{name}} 从此工作区移除吗？",
-      "subHeadline": "一旦确认，该成员将无法访问此工作区的数据。",
+      "headline": "您确定要把 {{name}} 从此工作空间移除吗？",
+      "subHeadline": "移除后，该成员将无法再访问此工作空间的数据。",
       "confirm": "移除"
+    },
+    "grantOwner": {
+      "title": "设为所有者",
+      "headline": "将 {{name}} 设为工作空间所有者？",
+      "subHeadline": "此成员将获得工作空间的完整权限，包括访问所有项目和管理所有权。"
+    },
+    "revokeOwner": {
+      "title": "撤销所有者权限",
+      "headline": "撤销 {{name}} 的所有者权限？",
+      "subHeadline": "此成员将保留工作空间成员身份和直接授予的项目访问权限。"
     },
     "transfer": {
       "title": "转移所有权",
-      "headline": "您确定要将此工作区转移给 {{name}} 吗？",
-      "subHeadline": "一旦确认转移，您将不再是此工作区的所有者。",
+      "headline": "您确定要将此工作空间转移给 {{name}} 吗？",
+      "subHeadline": "转移后，您将不再是此工作空间的所有者。",
       "confirm": "转移"
     },
     "leave": {
-      "title": "离开工作区",
-      "headline": "您确定要离开此工作区吗？",
-      "subHeadline": "一旦确认离开，您将无法访问此工作区的数据。",
+      "title": "离开工作空间",
+      "headline": "您确定要离开此工作空间吗？",
+      "subHeadline": "离开后，您将无法再访问此工作空间的数据。",
       "confirm": "离开"
     },
     "invite": {
       "title": "邀请成员",
       "headline": "邀请成员",
-      "subHeadline": "通过电子邮件邀请您的队友加入工作区。邀请有效期为7天。",
+      "subHeadline": "通过电子邮件邀请成员加入工作空间。邀请在 7 天内有效。",
       "addMore": "添加更多",
       "required": "电子邮件地址不能为空",
       "sentSuccess_one": "{{count}} 封邀请已发送",
@@ -630,12 +879,12 @@
     }
   },
   "settings": {
-    "title": "工作区设置",
+    "title": "工作空间设置",
     "general": {
       "title": "通用",
       "name": "名称",
       "logo": "标志（Logo）",
-      "pickLogo": "为您的工作区选择一个标志。"
+      "pickLogo": "为您的工作空间选择一个标志。"
     },
     "branding": {
       "title": "品牌",
@@ -650,27 +899,93 @@
       "theme": "主题",
       "presetThemes": "预设主题",
       "brandKitHeadline": "品牌工具包",
-      "brandKitSubHeadline": "使用品牌工具包将工作区的视觉资产无缝应用到您的表单中。上传您的标志并创建每个成员都可以使用的主题。",
+      "brandKitSubHeadline": "上传工作空间的标志并创建主题，所有成员都能将这些品牌元素应用到表单中。",
       "brandKitPreview": {
         "number": "问题 1",
         "title": "你的名字是什么？",
         "description": "在这里输入你的名字",
-        "input": "在此输入你的答案",
+        "input": "在此输入你的回答",
         "next": "下一步"
       }
     },
+    "aiModels": {
+      "legacyNotice": "在您为“翻译”选择模型之前，此功能会使用服务器的 OpenAI 密钥（OPENAI_API_KEY）。连接服务商并选择模型后，即可改用工作空间的设置。",
+      "server": "服务器",
+      "keepKey": "留空以保留当前密钥",
+      "removeKey": "移除密钥",
+      "title": "AI 智能体",
+      "description": "使用您自己的密钥连接 AI 服务商，然后选择此工作空间的 AI 功能所使用的模型。服务商会收到这些功能处理的内容。",
+      "defaultModels": "默认模型",
+      "defaultModelsDescription": "为每个 AI 功能选择要使用的模型。未选择模型的功能将保持关闭。",
+      "chooseModels": "选择模型",
+      "done": "完成",
+      "default": "默认",
+      "features": {
+        "agent": {
+          "title": "智能体",
+          "description": "回答有关表单和结果的问题，并进行更改"
+        },
+        "images": {
+          "title": "图片",
+          "description": "有人向智能体提出要求时，在表单编辑器中生成图片。服务商会按每张图片收费。"
+        },
+        "translations": {
+          "title": "翻译",
+          "description": "将表单翻译成其他语言"
+        }
+      },
+      "noProvider": "请先连接服务商以启用 AI 功能。",
+      "providers": "服务商",
+      "addProvider": "添加提供商",
+      "provider": "提供商",
+      "noProviders": "还没有提供商",
+      "noModels": "此提供商没有返回任何模型。",
+      "favorites": "收藏",
+      "noFavorites": "还没有收藏。点亮模型旁的星标即可添加到这里。",
+      "favorite": "收藏 {{model}}",
+      "unfavorite": "取消收藏 {{model}}",
+      "show": "显示模型",
+      "edit": "编辑",
+      "disableAll": "全部停用",
+      "enableAll": "全部启用",
+      "refresh": "刷新",
+      "moveUp": "上移 {{model}}",
+      "moveDown": "下移 {{model}}",
+      "choose": "选择模型",
+      "turnOff": "关闭",
+      "noImageModels": "已连接的服务商都没有可生成图片的模型。OpenAI、Google Gemini 和 OpenRouter 提供此类模型。",
+      "search": "搜索模型",
+      "noResults": "未找到模型",
+      "trying": "正在测试模型…",
+      "connect": "连接",
+      "remove": "移除",
+      "options": "{{provider}} 选项",
+      "removeHeadline": "移除 {{provider}}？",
+      "removeDescription": "HeyForm 将删除其密钥。使用其模型的功能将保持关闭，直到选择其他模型。",
+      "custom": "其他（兼容 OpenAI）",
+      "connectHeadline": "连接 {{provider}}",
+      "keyNotice": "密钥会加密存储，之后不会再显示。",
+      "apiKey": "API 密钥",
+      "apiKeyRequired": "请输入 API 密钥",
+      "apiKeyOptional": "如果服务器不需要密钥，请留空。",
+      "getKey": "从 {{provider}} 获取密钥",
+      "baseUrl": "接口地址（Base URL）",
+      "baseUrlDescription": "与 OpenAI 接口兼容的 API 地址，例如 https://api.groq.com/openai/v1",
+      "baseUrlRequired": "请输入接口地址（Base URL）"
+    },
     "connectedAccounts": {
       "title": "已连接的账号",
-      "description": "为集成连接的账号。工作区内的所有成员都可以在任何表单中使用。",
+      "description": "工作空间中的所有成员都可以在任意表单的集成设置中使用这些账号。",
       "empty": "尚未连接任何账号。请在表单的集成中连接。",
       "connectedBy": "由 {{name}} 连接",
       "active": "已连接",
       "needsReconnect": "需要重新连接",
+      "forms_one": "{{count}} 个表单在使用：{{names}}",
       "forms_other": "{{count}} 个表单在使用：{{names}}",
       "unused": "没有表单在使用",
       "disconnect": "断开连接",
-      "disconnectHeadline": "断开 {{account}}？",
-      "disconnectDescription": "HeyForm 将停止使用此账号，并请求 {{provider}} 撤销其访问权限。使用它的集成将暂停，其提交数据将等待，直到有人选择其他账号或重新连接此账号。"
+      "disconnectHeadline": "断开与 {{account}} 的连接？",
+      "disconnectDescription": "HeyForm 将停止使用此账号，并请 {{provider}} 撤销授权。使用此账号的集成将暂停发送提交数据，直到有人选择其他账号或重新连接此账号。"
     },
     "exportData": {
       "title": "导出数据",
@@ -679,15 +994,15 @@
       "successTip": "当导出准备好后，您将收到包含下载链接的电子邮件。"
     },
     "deletion": {
-      "title": "删除工作区",
-      "description": "删除工作区将永久删除所有表单和数据，请谨慎操作！",
-      "button": "删除此工作区",
-      "headline": "验证工作区删除请求",
+      "title": "删除工作空间",
+      "description": "删除工作空间后，其中的所有表单和数据都将永久删除。",
+      "button": "删除此工作空间",
+      "headline": "验证工作空间删除请求",
       "sentSuccess": "删除验证码已发送",
       "sentFailed": "删除验证码发送失败",
-      "tip1": "如果您确定要继续删除工作区 <strong>{{name}}</strong>，请继续操作。",
-      "tip2": "请注意，此操作不可逆，并将永久删除与此工作区相关的所有数据。",
-      "tip3": "一旦您确认删除工作区，将无法再访问该工作区的数据。",
+      "tip1": "请确认您要删除的工作空间是 <strong>{{name}}</strong>。",
+      "tip2": "此工作空间的所有数据都将永久删除，无法恢复。",
+      "tip3": "确认删除后，您将无法再访问此工作空间的数据。",
       "code": {
         "label": "输入发送到 <strong>{{email}}</strong> 的删除验证码。",
         "required": "验证码不能为空"
@@ -718,7 +1033,7 @@
     "members": {
       "title": "成员",
       "headline": "本项目中的成员",
-      "subHeadline": "只有<strong>被添加到此项目</strong>的用户才能访问其数据，包括表单、提交和其他信息。",
+      "subHeadline": "只有<strong>被添加到此项目</strong>的用户才能访问其数据，包括表单、提交记录和其他信息。",
       "addMember": "添加成员到此项目",
       "unjoinedMembers": "未加入的成员",
       "add": "添加",
@@ -734,7 +1049,7 @@
     "creation": {
       "title": "创建项目",
       "headline": "创建一个新项目",
-      "subHeadline": "项目是工作区内的子组，您可以添加成员以协作处理表单和集成。",
+      "subHeadline": "您可以在工作空间中按项目组织表单，邀请成员一起编辑表单和管理集成。",
       "name": {
         "label": "名称",
         "required": "名称不能为空"
@@ -775,13 +1090,16 @@
     }
   },
   "form": {
+    "render": {
+      "title": "表单"
+    },
     "menuTip": "重命名、创建副本等...",
-    "metadata_zero": "尚无提交 · 编辑于 {{date}}",
-    "metadata_one": "{{count}} 次提交 · 编辑于 {{date}}",
-    "metadata_other": "{{count}} 次提交 · 编辑于 {{date}}",
-    "metadata2_zero": "暂无提交 · 剩余 {{date}}",
-    "metadata2_one": "{{count}} 条提交 · 剩余 {{date}}",
-    "metadata2_other": "{{count}} 条提交 · 剩余 {{date}}",
+    "metadata_zero": "尚无提交记录 · 编辑于 {{date}}",
+    "metadata_one": "{{count}} 条提交记录 · 编辑于 {{date}}",
+    "metadata_other": "{{count}} 条提交记录 · 编辑于 {{date}}",
+    "metadata2_zero": "暂无提交记录 · 剩余 {{date}}",
+    "metadata2_one": "{{count}} 条提交记录 · 剩余 {{date}}",
+    "metadata2_other": "{{count}} 条提交记录 · 剩余 {{date}}",
     "metadata3_zero": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_one": "<span>{{status}}</span> · $t(form.metadata)",
     "metadata3_other": "<span>{{status}}</span> · $t(form.metadata)",
@@ -805,10 +1123,6 @@
         "headline": "选择模板",
         "subHeadline": "从精心制作的模板中选择，立即开始使用"
       },
-      "ai": {
-        "headline": "使用 AI 创建",
-        "subHeadline": "在几秒钟内生成自定义问题"
-      },
       "project": {
         "label": "项目",
         "required": "项目不能为空"
@@ -820,6 +1134,9 @@
       "emptyDescription": "你可以导入 JSON 表单，或返回从空白表单开始创建。",
       "loadError": "模板加载失败，请重新打开此窗口重试。",
       "importJson": "从 JSON 导入",
+      "importError": "无法导入表单，请检查 JSON 格式。",
+      "invalidJson": "JSON 格式无效，请检查文件。",
+      "fileReadError": "无法读取文件，请重试。",
       "categories": [
         "调查问卷",
         "潜在客户生成",
@@ -841,35 +1158,13 @@
         "投票",
         "请求",
         "银行与金融",
-        "捐赠与慈善"
+        "捐赠与慈善",
+        "通用",
+        "内容创作者",
+        "信息技术",
+        "其他"
       ],
       "use": "使用此模板"
-    },
-    "ai": {
-      "topic": {
-        "label": "你想创建什么？",
-        "description": "请尽可能详细地提供您想要创建的表单信息。",
-        "ideasForYou": "为你推荐的创意",
-        "examples": [
-          "创建一个求职申请表，以收集候选人的详细信息和简历。",
-          "客户满意度调查，用于评估产品质量和客户服务。",
-          "给我一个活动注册表，以收集参与者的信息。"
-        ],
-        "required": "此字段不能为空"
-      },
-      "reference": {
-        "label": "参考（可选）",
-        "description": "提供参考后，AI 将严格在参考范围内生成问题和选项。"
-      },
-      "submit": "生成问题"
-    },
-    "chat": {
-      "title": "HeyForm AI 助手",
-      "welcome": "欢迎使用 HeyForm 的 AI 助手！这是一个由最先进的 AI 技术驱动的创新功能，旨在帮助您创建表单问题和逻辑。",
-      "compose": "问我任何问题...",
-      "fieldsUpdated": "您的表单问题已更新。",
-      "logicUpdated": "您的表单逻辑已更新。",
-      "themeUpdated": "您的表单主题已更新。"
     },
     "rename": {
       "headline": "重命名此表单",
@@ -896,19 +1191,21 @@
       "1yTrend": "比一年前 {{change}}%",
       "report": {
         "headline": "报告",
-        "submission_zero": "暂无提交",
-        "submission_one": "{{count}} 次提交",
-        "submission_other": "{{count}} 次提交",
-        "submission2_zero": "暂无提交 · 平均 {{average}}",
-        "submission2_one": "{{count}} 次提交 · 平均 {{average}}",
-        "submission2_other": "{{count}} 次提交 · 平均 {{average}}"
+        "submission_zero": "暂无提交记录",
+        "submission_one": "{{count}} 条提交记录",
+        "submission_other": "{{count}} 条提交记录",
+        "submission2_zero": "暂无提交记录 · 平均 {{average}}",
+        "submission2_one": "{{count}} 条提交记录 · 平均 {{average}}",
+        "submission2_other": "{{count}} 条提交记录 · 平均 {{average}}",
+        "noOtherText": "选择“其他”的人都没有填写说明。",
+        "edited": "已修改的提交记录：{{edited}} / {{total}}"
       }
     },
     "customReport": {
       "title": "自定义报告",
-      "metadata_zero": "尚无提交",
-      "metadata_one": "{{count}} 次提交",
-      "metadata_other": "{{count}} 次提交",
+      "metadata_zero": "尚无提交记录",
+      "metadata_one": "{{count}} 条提交记录",
+      "metadata_other": "{{count}} 条提交记录",
       "enablePublicAccess": "启用公共访问权限",
       "copyLink": "复制报告链接",
       "theme": "主题",
@@ -920,8 +1217,10 @@
       "background": "背景"
     },
     "submissions": {
-      "title": "提交列表",
-      "headline": "暂无提交",
+      "paymentSucceeded": "支付成功",
+      "paymentIncomplete": "支付未完成",
+      "title": "提交记录",
+      "headline": "暂无提交记录",
       "subHeadline": "在线分享表单以吸引更多受众。",
       "inbox": "收件箱",
       "spam": "垃圾邮件",
@@ -932,8 +1231,16 @@
       "minimize": "最小化表格",
       "moveTo": "移动到 {{name}}",
       "detail": {
-        "headline": "提交详情",
+        "headline": "提交记录详情",
         "menuTip": "打印及更多..."
+      },
+      "edits": {
+        "edited": "已修改",
+        "history": "修改记录",
+        "before": "修改前",
+        "noAnswer": "无回答",
+        "deletedAccount": "已删除的账号",
+        "note": "之前的回答会保留在修改记录中。"
       }
     },
     "integrations": {
@@ -1138,8 +1445,8 @@
         "accountNeedsReconnect": "{{label}} · 需要重新连接",
         "accountMissingAccess": "{{label}} · 尚未允许 {{app}} 访问",
         "connectAnother": "连接其他 {{name}} 账号",
-        "accountShared": "账号对此工作区的所有成员共享。",
-        "accountsFailed": "无法加载工作区的账号。"
+        "accountShared": "此工作空间的所有成员均可使用已连接的账号。",
+        "accountsFailed": "无法加载工作空间的账号。"
       },
       "records": {
         "title": "最近发送记录",
@@ -1149,11 +1456,21 @@
         "retrying": "重试中",
         "attempt": "第 {{attempt}} 次尝试，共 {{maxAttempts}} 次",
         "waiting": "等待中",
-        "waitingCount_other": "{{count}} 条提交等待发送。"
+        "waitingCount_one": "{{count}} 条提交记录等待发送。",
+        "waitingCount_other": "{{count}} 条提交记录等待发送。"
       },
       "apps": {
+        "privatusanalytics": {
+          "description": "查看有多少人浏览和提交了表单，以及他们来自哪里。Privatus Analytics 不使用 Cookie，因此无需征求访问者对 Cookie 的同意。",
+          "settings": {
+            "siteId": {
+              "label": "站点 ID",
+              "description": "在 Privatus Analytics 提供的跟踪代码中，复制 data-site 属性的值。该值以 pa_ 开头。"
+            }
+          }
+        },
         "webhook": {
-          "description": "通过 Webhook 集成，你可以在收到每次提交后立即将其发送到任意 URL。",
+          "description": "通过 Webhook 集成，你可以在收到每条提交记录后立即将其发送到任意 URL。",
           "settings": {
             "endpointUrl": {
               "label": "端点 URL"
@@ -1161,7 +1478,7 @@
           }
         },
         "googlesheets": {
-          "description": "每次收到提交时，在 Google 表格电子表格中添加一行，每个问题对应一列。",
+          "description": "每收到一份答卷，就在 Google 表格中添加一行，每道题对应一列。",
           "settings": {
             "createSpreadsheet": {
               "label": "新建电子表格",
@@ -1209,7 +1526,7 @@
         "description": "描述",
         "preview": {
           "headline": "预览",
-          "subHeadline": "HeyForm 自动为您生成一个<a>Open Graph</a> 图像，您也可以 <button>上传您自己的图像</button>。",
+          "subHeadline": "为 <a>Open Graph</a> 预览<button>上传图片</button>。如果不上传图片，HeyForm 仅分享标题和描述。只有已发布、正在接收回复且未设置密码保护的表单才能使用自定义预览。",
           "uploadTitle": "上传您自己的 Open Graph 图像",
           "uploadDescription": "推荐尺寸：1200x630 | JPG, PNG。"
         }
@@ -1284,20 +1601,30 @@
           "headline": "导航箭头",
           "subHeadline": "您可以启用此功能，让受访者在问题之间导航。"
         },
-        "openLinksInNewTab": {
-          "headline": "在新标签页中打开外部链接",
-          "subHeadline": "启用后，问题中的链接将在新的浏览器标签页中打开，而不是在嵌入的表单内打开，从而避免表单嵌入其他网站时出现页面被拦截或无法访问的问题。"
+        "autoAdvance": {
+          "headline": "自动前进",
+          "subHeadline": "在单选、是/否、评分等问题中，受访者选择回答后直接进入下一题，无需“下一步”按钮。"
+        },
+        "submitButtonText": {
+          "headline": "提交按钮文字",
+          "subHeadline": "显示在提交表单的按钮上。留空则使用默认文字。"
         }
+      },
+      "submissionLimits": {
+        "title": "填写与提交限制"
+      },
+      "submissionData": {
+        "title": "提交数据"
       },
       "access": {
         "title": "访问",
         "closeForm": {
           "headline": "关闭表单",
-          "subHeadline": "您可以关闭此表单，停止接收新的提交并阻止公共访问。"
+          "subHeadline": "您可以关闭此表单，停止接收新的提交记录并阻止公共访问。"
         },
         "scheduledDate": {
           "headline": "在预定日期关闭表单",
-          "subHeadline": "如果您希望在特定日期范围内接收提交，可以在此设置开始和结束日期。",
+          "subHeadline": "如果您希望在特定日期范围内接收提交记录，可以在此设置开始和结束日期。",
           "startDate": "开始日期",
           "endDate": "结束日期"
         },
@@ -1310,14 +1637,18 @@
           "hours": "小时"
         },
         "limitIP": {
-          "headline": "限制同一 IP 地址的提交频率",
-          "subHeadline": "如果您希望限制同一 IP 地址在一段时间内的提交次数，可以在此设置。",
+          "headline": "限制每位填写者的提交频率",
+          "subHeadline": "限制同一 IP 地址（若按设备计数，则为同一设备）在一段时间内的提交次数。",
           "times": "次数",
-          "inEvery": "每隔"
+          "inEvery": "每隔",
+          "byDevice": {
+            "headline": "按设备而非 IP 地址计数",
+            "subHeadline": "这样，同一网络（例如活动现场的 Wi-Fi）中的每个人都可以提交。清除浏览器数据或使用无痕窗口会重置该限制。"
+          }
         },
         "displayIpAddress": {
           "headline": "显示填写者的 IP 地址",
-          "subHeadline": "在提交列表、CSV 导出和 Webhook 中显示每位填写者的 IP 地址。"
+          "subHeadline": "在提交记录、CSV 导出和 Webhook 中显示每位填写者的 IP 地址。"
         },
         "quotaLimit": {
           "headline": "限制提交数量",
@@ -1339,8 +1670,12 @@
         },
         "translations": {
           "headline": "翻译",
-          "subHeadline": "通过 <a>OpenAI ChatGPT</a> 自动将表单的问题翻译成您选择的语言。",
+          "subHeadline": "使用此工作空间选定的 AI 模型，自动将表单问题翻译成您选择的语言。",
           "placeholder": "选择语言"
+        },
+        "languageSwitcher": {
+          "headline": "语言切换",
+          "subHeadline": "在表单底部显示一个菜单，让填写者选择表单的语言。"
         }
       },
       "emailNotification": {
@@ -1392,12 +1727,13 @@
     "builder": {
       "title": "构建器",
       "navbar": {
-        "syncing": "正在保存问题..."
+        "syncing": "正在保存更改…",
+        "translating": "正在翻译…"
       },
       "question": {
         "menuTip": "创建副本、删除等...",
         "title": "问题",
-        "answer": "答案",
+        "answer": "回答",
         "recommended": "推荐",
         "welcome": "欢迎屏幕",
         "thankYou": "结束屏幕",
@@ -1420,9 +1756,11 @@
         "legalTerms": "法律条款",
         "signature": "签名",
         "website": "网站",
+        "choiceMatrix": "矩阵单选",
         "inputTable": "输入表",
         "submitDate": "提交日期",
         "ipAddress": "IP 地址",
+        "language": "语言",
         "hiddenFields": "隐藏字段",
         "contactInfo": "联系信息",
         "choices": "选项",
@@ -1460,17 +1798,22 @@
         "otherChoice": "其他",
         "addChoice": "添加选项",
         "dateRangeTo": "至",
+        "addRow": "添加行",
+        "rowPlaceholder": "第 {{index}} 行",
+        "removeMatrixLabel": "删除{{label}}",
         "addColumn": "添加列",
         "columnPlaceholder": "列 {{index}}"
       },
       "settings": {
         "title": "设置",
         "required": "必填",
+        "placeholder": "占位文本",
         "dateFormat": "日期格式",
         "timeField": "时间字段",
         "multipleSelection": "多选",
         "randomize": "随机化",
         "allowOther": "“其他”选项",
+        "requireOtherText": "选择“其他”时必须填写说明",
         "total": "总计",
         "labels": "标签",
         "leftLabel": "左标签",
@@ -1482,6 +1825,11 @@
         "discardSubmission": "不保存回复",
         "discardSubmissionDescription": "在此结束的回复不会被保存。通知、Webhook 和集成不会运行，也不计入回复数量限制。",
         "discardSubmissionFirstEnding": "这是第一个结束页，因此任何未跳转到其他结束页的路径也会在此结束，且不会被保存。",
+        "embedUrl": "嵌入网站",
+        "embedUrlDescription": "显示在结束页文字下方。部分网站不允许被嵌入，会显示为空白。",
+        "embedHeight": "高度",
+        "embedPreview": "嵌入内容预览",
+        "embedLoadPreview": "加载预览",
         "shape": "形状",
         "star": "星星",
         "heart": "心形",
@@ -1524,7 +1872,40 @@
             "letter": "字母",
             "number": "数字"
           },
-          "verticalAlignment": "垂直对齐"
+          "verticalAlignment": "垂直对齐",
+          "limit": {
+            "title": "每个选项的回答次数上限",
+            "description": "留空表示不限次数。某个选项达到上限后，后续填写者将无法再选择该项。",
+            "option": "选项 {{index}}"
+          }
+        },
+        "groups": {
+          "general": "常规",
+          "display": "显示",
+          "media": "媒体",
+          "advanced": "高级设置"
+        },
+        "shortText": {
+          "validation": "格式校验",
+          "pattern": "正则表达式",
+          "patternPlaceholder": "例如 ^[A-Z]{2}-\\d{4}$",
+          "patternHint": "RE2 语法（不支持环视和反向引用），无需前后斜杠；使用 ^ 和 $ 匹配完整输入值",
+          "invalidRegex": "正则表达式无效",
+          "publishInvalidRegex": "发布前请为「{{title}}」填写有效的正则表达式",
+          "errorMessage": "自定义错误提示",
+          "errorMessagePlaceholder": "可选错误提示",
+          "rules": {
+            "none": "无",
+            "numeric": "仅数字",
+            "alpha": "仅字母 (A–Z)",
+            "alphanumeric": "字母和数字 (A–Z, 0–9)",
+            "ip": "IP 地址",
+            "ipv4": "IPv4 地址",
+            "ipv6": "IPv6 地址",
+            "fqdn": "域名",
+            "uuid": "UUID",
+            "regex": "自定义正则"
+          }
         }
       },
       "design": {
@@ -1536,9 +1917,10 @@
         },
         "customize": {
           "title": "自定义",
+          "favicon": "浏览器标签页图标",
           "systemFonts": "系统字体",
           "question": "问题",
-          "answer": "答案",
+          "answer": "回答",
           "buttons": "按钮",
           "buttonText": "按钮文本",
           "background": "背景",
@@ -1569,6 +1951,9 @@
           "defaultValue": "默认值"
         },
         "rule": {
+          "variable": "变量",
+          "operator": "运算符",
+          "value": "值",
           "headline": "规则",
           "bulkEdit": {
             "headline": "批量编辑",
@@ -1611,30 +1996,83 @@
           "calculate": "计算"
         },
         "nextQuestion": {
-          "label": "下一问题",
-          "formOrder": "按表单顺序的下一项",
+          "label": "下一题",
+          "formOrder": "按表单顺序进入下一题",
           "untitled": "未命名问题",
-          "description": "当没有匹配的条件跳转时使用。选择“按表单顺序的下一项”可恢复默认顺序。"
+          "description": "未满足任何跳转条件时，将进入这里指定的问题。选择“按表单顺序进入下一题”可恢复默认顺序。"
         },
         "branching": {
-          "label": "按答案分支",
-          "description": "将每个答案分别导向对应的问题。每个选项都需要指定目标，且该问题将被设为必答。",
-          "incompatible": "请关闭多选和“其他”选项，才能按答案分支。",
+          "label": "按回答分支",
+          "description": "将每个回答分别导向对应的问题。每个选项都需要指定目标，且该问题将被设为必答。",
+          "incompatible": "请先关闭多选，再按回答设置分支。",
           "destinationPlaceholder": "选择目标",
-          "destinationRequired": "请选择此答案的去向",
+          "destinationRequired": "请选择此回答的去向",
           "untitledOption": "选项 {{index}}",
           "droppedRules_one": "有 1 条现有跳转规则无法匹配到单个选项，保存时将被移除。",
           "droppedRules_other": "有 {{count}} 条现有跳转规则无法匹配到单个选项，保存时将被移除。",
-          "incomplete": "部分答案尚未指定目标",
-          "requiredLocked": "此问题按答案分支时，该问题为必答",
-          "settingLocked": "此问题按答案分支时，该设置不可用",
-          "publishError": "“{{title}}”按答案分支，因此必须设为必答、单选且不含“其他”选项，并且每个选项都需要指定目标。请打开其逻辑设置完成配置。"
+          "incomplete": "部分回答尚未指定目标",
+          "requiredLocked": "此问题按回答分支时，该问题为必答",
+          "settingLocked": "此问题按回答分支时，该设置不可用",
+          "publishError": "“{{title}}”已启用按回答分支。请将此题设为必答单选题，并在逻辑设置中为每个回答指定跳转目标。"
         }
       },
       "preview": {
         "title": "预览",
+        "unavailable": "预览中不可用",
         "desktop": "桌面版",
         "mobile": "手机版"
+      },
+      "views": {
+        "questions": "问题",
+        "logic": "逻辑",
+        "translations": "翻译"
+      },
+      "translations": {
+        "title": "翻译",
+        "assignLanguage": "指定语种",
+        "setPrimaryLanguage": "设置你的主要语言",
+        "selectLanguage": "选择语言",
+        "addLanguage": "添加语言",
+        "removeLanguage": "移除{{language}}",
+        "autoTranslate": "自动翻译",
+        "autoTranslateStarted": "正在翻译各语言中的空白项。",
+        "preview": "预览",
+        "importExport": "导入 / 导出",
+        "export": "导出为 CSV",
+        "import": "导入 CSV",
+        "importDone": "已导入的翻译：{{count}}",
+        "importNothing": "该文件没有更改任何翻译",
+        "importSkipped": "因与此表单中的文本不匹配而跳过的行：{{count}}",
+        "languageMenu": "{{language}}选项",
+        "importInvalid": "请参照导出的 CSV 文件：第一列为 Key，之后每种语言占一列，表头格式为 English (en-us)，从原文语言开始。",
+        "original": "原文",
+        "emptyHeadline": "翻译你的表单",
+        "emptySubHeadline": "添加一种语言，然后自己撰写每条翻译，或用自动翻译补全其余内容。表单链接以 ?lang= 加语言代码结尾（例如 ?lang=fr）时，填写者会看到该语言。",
+        "noTexts": "此表单还没有可翻译的文本。",
+        "placeholder": "添加翻译",
+        "outdated": "已过时",
+        "outdatedTip": "译自“{{text}}”。在你更新之前，表单会显示原文。",
+        "outdatedLinksTip": "原文的链接有变化。在你更新之前，表单会显示原文。",
+        "untranslated": "{{count}} 条待翻译",
+        "closedMessage": "表单关闭提示",
+        "untitled": "无标题",
+        "keys": {
+          "title": "标题",
+          "description": "描述",
+          "buttonText": "按钮文字",
+          "leftLabel": "左侧标签",
+          "centerLabel": "中间标签",
+          "rightLabel": "右侧标签",
+          "placeholder": "占位文本",
+          "choices": "选项",
+          "matrixRows": "行",
+          "matrixColumns": "列",
+          "tableColumns": "列",
+          "errorMessage": "自定义错误提示",
+          "closedFormTitle": "标题",
+          "closedFormDescription": "描述",
+          "submitButtonText": "提交按钮"
+        }
       }
     },
     "suspend": {
@@ -1646,16 +2084,91 @@
   "template": {
     "use": {
       "title": "模板",
-      "workspace": "工作区",
-      "createWorkspace": "创建一个工作区",
+      "workspace": "工作空间",
+      "createWorkspace": "创建一个工作空间",
       "project": "项目",
       "createProject": "创建一个项目",
       "submit": "从这个模板开始"
     }
   },
+  "apiAccess": {
+    "account": "账户",
+    "keys": "API 密钥",
+    "description": "详情请查看 <a>REST API 文档</a>。",
+    "create": "创建 API 密钥",
+    "name": "密钥名称",
+    "workspaceAccess": "工作空间访问范围",
+    "all": "所有工作空间",
+    "allHint": "包括你现在及将来加入的工作空间。",
+    "selected": "仅选中的工作空间",
+    "selectedHint": "请选择至少一个你所在的工作空间。",
+    "noWorkspaces": "你还没有加入任何工作空间。",
+    "chooseWorkspaces": "选择工作空间",
+    "removeWorkspace": "移除 {{name}}",
+    "permissions": "权限",
+    "permissionAvailability": "只能选择你在每个所选工作空间都拥有的权限。",
+    "permissionCount": "已选 {{count}} / {{total}} 项",
+    "expiration": "有效期",
+    "lifetime": {
+      "1m": "1 个月",
+      "1y": "1 年",
+      "custom": "自定义日期",
+      "never": "永久有效"
+    },
+    "expiresOn": "到期日期",
+    "expiresOnHint": "有效至所选日期的 UTC 日终。",
+    "expiresAt": "到期时间 {{date}} UTC",
+    "expired": "已到期",
+    "createError": "无法创建 API 密钥。请检查有效期和工作空间权限后重试。",
+    "loadError": "无法载入 API 访问设置。",
+    "retry": "重试",
+    "copyHint": "请立即复制此密钥。它只会显示一次。",
+    "newKey": "新 API 密钥",
+    "done": "完成",
+    "empty": "你还没有 API 密钥。",
+    "accessSummary": "{{workspaces}}，{{permissions}}",
+    "workspaceCount_one": "{{count}} 个工作空间",
+    "workspaceCount_other": "{{count}} 个工作空间",
+    "scopeCount_one": "{{count}} 项权限",
+    "scopeCount_other": "{{count}} 项权限",
+    "revoked": "已撤销",
+    "actions": "管理 {{name}}",
+    "edit": "编辑授权",
+    "editError": "无法保存授权。请检查工作空间权限后重试。",
+    "delete": "删除",
+    "deleteTitle": "删除 API 密钥？",
+    "deleteHint": "使用 {{name}} 的请求将立即失效。",
+    "deleteError": "无法删除 API 密钥。",
+    "regenerate": "轮换",
+    "regenerateTitle": "轮换 API 密钥？",
+    "regenerateHint": "{{name}} 的旧密钥将立即失效。新密钥会沿用当前的到期时间、权限和工作空间授权。",
+    "regenerateError": "无法轮换 API 密钥。",
+    "groups": {
+      "workspaces": "工作空间",
+      "users": "用户",
+      "projects": "项目",
+      "forms": "表单",
+      "members": "成员",
+      "submissions": "提交记录",
+      "webhooks": "Webhook"
+    },
+    "scopes": {
+      "workspaces:read": "查看工作空间",
+      "workspaces:write": "编辑工作空间设置",
+      "users:read": "查看工作空间用户",
+      "projects:read": "查看项目",
+      "projects:write": "创建和重命名项目",
+      "forms:read": "查看表单",
+      "forms:write": "创建、编辑和发布表单",
+      "members:read": "查看工作空间成员",
+      "members:write": "邀请和移除工作空间成员",
+      "submissions:read": "查看提交记录",
+      "submissions:write": "编辑和归档提交记录"
+    }
+  },
   "user": {
-    "headline": "账户设置",
-    "subHeadline": "账户设置的更改将应用于您所有的工作区。",
+    "headline": "设置",
+    "subHeadline": "账户设置的更改将应用于您所有的工作空间。",
     "avatar": {
       "headline": "头像",
       "subHeadline": "默认使用 Gravatar 作为您的 HeyForm 头像，您可以在这里上传自定义头像。"
@@ -1680,19 +2193,19 @@
     },
     "deletion": {
       "headline": "删除账户",
-      "subHeadline": "这将永久删除您的整个账户。您的所有表单、提交和工作区都将被删除。",
-      "tip": "此操作无法撤销。这将永久删除您的整个账户。您创建的所有工作区将被删除，您也将从所有共享工作区中移除。\n如果您确定要继续删除您的账户，请在下方继续。",
+      "subHeadline": "您的账户和由您独自拥有的工作空间将被永久删除。",
+      "tip": "此操作无法撤销。由您独自拥有的工作空间及其中的表单和提交记录将被删除。您将退出其他所有工作空间。",
       "code": {
-        "label": "请输入发送到<strong>{{email}}</strong>的删除码。",
+        "label": "请输入发送至 <strong>{{email}}</strong> 的删除验证码。",
         "required": "验证码不能为空"
       },
       "sentSuccess": "删除验证码已发送",
       "sentFailed": "发送删除验证码失败",
       "button": "删除我的账户",
       "scheduled": {
-        "title": "您的账户已被安排删除",
-        "description": "您的所有账户数据，包括但不限于工作区、项目、表单和提交内容，将在删除请求后的{{remainingTime}}小时内被永久删除。\n如果这是一个错误操作，您可以在下方取消账户删除。",
-        "cancel": "取消安排删除"
+        "title": "已安排删除您的账户",
+        "description": "提出删除申请后，您的所有账户数据（包括工作空间、项目、表单和提交记录）将在 {{remainingTime}} 小时内永久删除。\n如果是误操作，您可以在下方取消删除账户。",
+        "cancel": "取消删除账户"
       }
     }
   }

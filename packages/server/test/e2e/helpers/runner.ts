@@ -1,4 +1,5 @@
 /* eslint-disable no-console */
+import { report } from './graphql-report'
 
 export type TestFn = () => void | Promise<void>
 
@@ -42,6 +43,7 @@ export async function runSuites(suites: TestSuite[]): Promise<RunResult> {
   for (const suite of suites) {
     console.log(`\n■ ${suite.name}`)
     for (const test of suite.tests) {
+      report?.begin(suite.name, test.name)
       total++
       const t0 = Date.now()
       try {

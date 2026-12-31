@@ -1,85 +1,41 @@
 import { Injectable } from '@nestjs/common'
-import { InjectModel } from '@nestjs/mongoose'
-import { Model } from 'mongoose'
 
 import { hs, timestamp } from '@heyform-inc/utils'
-import { ThirdPartyOauthModel } from '@model'
+
+import { NewOauth, ThirdPartyOauthRepository } from '../repository/user/user.repository'
 
 @Injectable()
 export class ThirdPartyService {
-  constructor(
-    @InjectModel(ThirdPartyOauthModel.name)
-    private readonly thirdPartyOauthModel: Model<ThirdPartyOauthModel>
-  ) {}
-
-  async findById(id: string): Promise<ThirdPartyOauthModel | null> {
-    return this.thirdPartyOauthModel.findById(id)
+  constructor(private readonly oauths: ThirdPartyOauthRepository) {}
+  findById(id: string) {
+    return this.oauths.findById(id)
   }
 
-  async findAllExpired(appId: string): Promise<ThirdPartyOauthModel[]> {
-    return this.thirdPartyOauthModel.find({
-      appId,
-      'tokens.expiryDate': {
-        $gt: 0,
-        $lte: timestamp() + hs('15m')
-      }
-    })
+  findAllExpired(appId: string) {
+    return this.oauths.findExpiringBy(appId, timestamp() + hs('15m'))
   }
 
-  async findByAppAndOpenId(appId: string, openId: string): Promise<ThirdPartyOauthModel | null> {
-    return this.thirdPartyOauthModel.findOne({
-      appId,
-      openId: {
-        $eq: openId,
-        $ne: null
-      }
-    })
+  findByAppAndOpenId(appId: string, openId: string) {
+    return this.oauths.findByAppAndOpenId(appId, openId)
   }
 
-  async create(thirdPartyOauth: ThirdPartyOauthModel | any): Promise<string | null> {
-    const result = await this.thirdPartyOauthModel.create(thirdPartyOauth)
-    return result.id
+  create(data: NewOauth) {
+    return this.oauths.create(data)
   }
 
-  public async update(thirdPartyOauthId: string, updates: Record<string, any>): Promise<boolean> {
-    const result = await this.thirdPartyOauthModel.updateOne(
-      {
-        _id: thirdPartyOauthId
-      },
-      updates
-    )
-    return result.acknowledged
+  update(id: string, changes: Partial<NewOauth>) {
+    return this.oauths.update(id, changes)
   }
-
-  public async createOrUpdate(
+  createOrUpdate(
     appId: string,
     openId: string,
     scope = '',
-    updates: Record<string, any>
-  ): Promise<string> {
-    const thirdPartyOauth = await this.thirdPartyOauthModel.findOne({
-      appId,
-      openId,
-      scope
-    })
-
-    if (thirdPartyOauth) {
-      await this.update(thirdPartyOauth.id, updates)
-      return thirdPartyOauth.id
-    }
-
-    return this.create({
-      appId,
-      openId,
-      scope,
-      ...updates
-    })
+    changes: Pick<NewOauth, 'user' | 'tokens'>
+  ) {
+    return this.oauths.upsert(appId, openId, scope, changes)
   }
 
-  public async delete(id: string): Promise<boolean> {
-    const result = await this.thirdPartyOauthModel.deleteOne({
-      _id: id
-    })
-    return (result.deletedCount ?? 0) > 0
+  delete(id: string) {
+    return this.oauths.delete(id)
   }
 }

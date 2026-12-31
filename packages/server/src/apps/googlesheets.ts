@@ -3,8 +3,9 @@ import got from 'got'
 
 import { answerToText } from '../service/export-file.service'
 import { flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
-import type { FormModel, SubmissionModel } from '@model'
+import type { FormModel } from '@model'
 
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 import { AppError, defineApp } from './types'
 
 export const GOOGLE_SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets'
@@ -15,6 +16,13 @@ export const SUBMISSION_ID = 'Submission ID'
 // Google Sheets' limit on the text in one cell
 const MAX_CELL_LENGTH = 50_000
 const REQUEST_TIMEOUT = 10_000
+
+// Questions whose answers are written as numbers
+const NUMERIC_KINDS: string[] = [
+  FieldKindEnum.NUMBER,
+  FieldKindEnum.RATING,
+  FieldKindEnum.OPINION_SCALE
+]
 
 type CellValue = string | number
 
@@ -92,7 +100,7 @@ function cellValue(answer?: Answer): CellValue {
 
   // Numbers stay numbers, so the sheet can add them up
   if (
-    answer.kind === FieldKindEnum.NUMBER &&
+    NUMERIC_KINDS.includes(answer.kind) &&
     typeof answer.value === 'number' &&
     Number.isFinite(answer.value)
   ) {

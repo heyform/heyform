@@ -1,25 +1,47 @@
 import { FormRenderer } from '@heyform-inc/form-renderer'
-import { FC, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
+import { getInitialFormLanguage } from '../../Render/utils/brower-language'
 import { getFilteredFields } from '../utils'
 import { cn } from '@/utils'
 
 import { Modal, Tabs } from '@/components'
-import { useFormStore, useModal } from '@/store'
+import { useFormStore, useModal, useWorkspaceStore } from '@/store'
 
 import { useStoreContext } from '../store'
+import { QuestionSidebar } from './QuestionSidebar'
 
-interface PreviewComponentProps {
-  onClose: () => void
-}
-
-const PreviewComponent: FC<PreviewComponentProps> = () => {
+export function BuilderPreview({
+  inline = false,
+  initialFieldId
+}: {
+  inline?: boolean
+  initialFieldId?: string
+}) {
   const { t } = useTranslation()
 
   const { form: rawForm, themeSettings } = useFormStore()
+  const { workspace } = useWorkspaceStore()
+  const removeBranding = workspace?.removeBranding
   const { state } = useStoreContext()
+  const { payload } = useModal<{ locale?: string }>('PreviewModal')
   const [platform, setPlatform] = useState('mobile')
+  const [requestedLocale, setRequestedLocale] = useState(inline ? state.locale : payload?.locale)
+  const [activeFieldId, setActiveFieldId] = useState<string>()
+  const previewNavigationRef = useRef<((fieldId: string) => void) | null>(null)
+  const locale = getInitialFormLanguage(rawForm?.settings, requestedLocale) || 'en'
+
+  useEffect(() => {
+    if (!inline) return
+
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const onChange = () => {
+      if (!desktop.matches) setPlatform('mobile')
+    }
+    desktop.addEventListener('change', onChange)
+    return () => desktop.removeEventListener('change', onChange)
+  }, [inline])
 
   const form: any = useMemo(
     () => ({
@@ -30,11 +52,27 @@ const PreviewComponent: FC<PreviewComponentProps> = () => {
       variables: state.variables,
       settings: {
         ...rawForm?.settings,
-        whitelabelBranding: true
+        // The workspace's setting, which the server adds to a published form
+        removeBranding
       }
     }),
-    [rawForm, themeSettings, state.fields, state.logics, state.variables]
+    [rawForm, themeSettings, state.fields, state.logics, state.variables, removeBranding]
   )
+
+  // The renderer reads settings only at mount. Keep the selected device and language.
+  const settings = rawForm?.settings
+  const rendererKey = inline
+    ? JSON.stringify([
+        initialFieldId,
+        settings?.enableProgress,
+        settings?.enableQuestionList,
+        settings?.enableNavigationArrows,
+        settings?.enableAutoAdvance,
+        settings?.enableLanguageSwitcher,
+        settings?.enableSubmitButtonText,
+        settings?.submitButtonText
+      ])
+    : undefined
 
   const tabs = useMemo(
     () => [
@@ -51,30 +89,55 @@ const PreviewComponent: FC<PreviewComponentProps> = () => {
   )
 
   return (
-    <div className="builder-preview-modal flex h-full w-full flex-col overflow-hidden px-2 pb-2">
-      <div className="flex h-14 items-center justify-center">
-        <Tabs.SegmentedControl
-          className="hidden sm:flex [&_[data-slot=nav]]:h-9 [&_[data-slot=tablist]_button]:py-0.5"
-          tabs={tabs}
-          defaultTab={platform}
-          onChange={setPlatform}
+    <div className="flex h-full w-full overflow-hidden">
+      {!inline && (
+        <QuestionSidebar
+          selectedFieldId={activeFieldId}
+          onSelect={fieldId => previewNavigationRef.current?.(fieldId)}
         />
-      </div>
+      )}
 
-      <div className="builder-preview-surface bg-foreground lg:ring-primary/5 h-[calc(100%-4rem)] overflow-hidden lg:rounded-lg lg:shadow-sm lg:ring-1">
-        <div className={cn('form-preview relative h-full w-full', `form-preview-${platform}`)}>
-          {/* Regression guard: renderer must be scoped to this viewport, never to window dimensions. */}
-          <div className="form-preview-viewport" data-slot="preview-viewport">
-            <div className="form-preview-renderer" data-slot="preview-renderer">
-              <FormRenderer
-                form={form}
-                autoSave={false}
-                query={{}}
-                locale={form?.settings?.locale || 'en'}
-                alwaysShowNextButton={true}
-                enableQuestionList={form?.settings?.enableQuestionList}
-                enableNavigationArrows={form?.settings?.enableNavigationArrows}
-              />
+      <div className="builder-preview-modal flex min-w-0 flex-1 flex-col overflow-hidden px-2 pb-2">
+        <div
+          className="flex h-14 shrink-0 items-center justify-center px-10"
+          onKeyDown={event => event.stopPropagation()}
+        >
+          <Tabs.SegmentedControl
+            className="hidden sm:flex [&_[data-slot=nav]]:h-9 [&_[data-slot=tablist]_button]:py-0.5"
+            tabs={tabs}
+            value={platform}
+            onChange={setPlatform}
+          />
+        </div>
+
+        <div
+          className={cn(
+            'builder-preview-surface h-[calc(100%-4rem)] overflow-hidden',
+            platform === 'desktop' &&
+              'bg-foreground lg:ring-primary/5 lg:rounded-lg lg:shadow-sm lg:ring-1'
+          )}
+        >
+          <div className={cn('form-preview relative h-full w-full', `form-preview-${platform}`)}>
+            {/* Regression guard: renderer must be scoped to this viewport, never to window dimensions. */}
+            <div className="form-preview-viewport" data-slot="preview-viewport">
+              <div className="form-preview-renderer" data-slot="preview-renderer">
+                <FormRenderer
+                  key={rendererKey}
+                  initialFieldId={
+                    inline ? initialFieldId : (initialFieldId ?? state.currentField?.id)
+                  }
+                  previewNavigationRef={inline ? undefined : previewNavigationRef}
+                  onActiveFieldChange={inline ? undefined : setActiveFieldId}
+                  preventFocusSteal={inline}
+                  form={form}
+                  autoSave={false}
+                  locale={locale}
+                  onLocaleChange={setRequestedLocale}
+                  alwaysShowNextButton={!form?.settings?.enableAutoAdvance}
+                  enableQuestionList={form?.settings?.enableQuestionList}
+                  enableNavigationArrows={form?.settings?.enableNavigationArrows}
+                />
+              </div>
             </div>
           </div>
         </div>
@@ -98,7 +161,7 @@ export default function PreviewModal() {
       }}
       onOpenChange={onOpenChange}
     >
-      <PreviewComponent onClose={() => onOpenChange(false)} />
+      <BuilderPreview />
     </Modal>
   )
 }

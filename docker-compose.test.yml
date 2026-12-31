@@ -1,10 +1,41 @@
 version: '3.9'
 
 networks:
+  heyform-postgres:
+  heyform-mysql:
   heyform-mongo:
   heyform-keydb:
 
 services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: heyform
+      POSTGRES_PASSWORD: heyform
+      POSTGRES_DB: heyform
+    ports:
+      - '127.0.0.1:5433:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - heyform-postgres
+
+  # DATABASE_DIALECT=mysql uses this service. Set MYSQL_IMAGE=mariadb:11.4 for MariaDB, which
+  # accepts the same variables.
+  mysql:
+    image: ${MYSQL_IMAGE:-mysql:8.4}
+    environment:
+      MYSQL_ROOT_PASSWORD: heyform
+      MYSQL_USER: heyform
+      MYSQL_PASSWORD: heyform
+      MYSQL_DATABASE: heyform
+    ports:
+      - '127.0.0.1:3308:3306'
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - heyform-mysql
+
   heyform:
     image: heyform-local:test
     build:
@@ -12,7 +43,7 @@ services:
       dockerfile: Dockerfile
     restart: unless-stopped
     depends_on:
-      - mongo
+      - ${DATABASE_DIALECT:-mongo}
       - keydb
     ports:
       - '9157:9157'
@@ -30,7 +61,11 @@ services:
       FORM_ENCRYPTION_KEY: ${FORM_ENCRYPTION_KEY:?FORM_ENCRYPTION_KEY is required}
       # Resolved like the e2e signer's secret, so both sides agree
       STRIPE_CONNECT_SECRET_KEY: ${STRIPE_CONNECT_SECRET_KEY:-${STRIPE_WEBHOOK_SECRET_KEY:-whsec_e2e}}
+      # The whole e2e suite runs from one IP and exceeds the default 1000 req/min
+      APP_RATE_LIMIT: ${APP_RATE_LIMIT:-10000}
       MONGO_URI: mongodb://mongo:27017/heyform
+      DATABASE_DIALECT: ${DATABASE_DIALECT:-mongo}
+      DATABASE_URL: ${COMPOSE_DATABASE_URL:-postgresql://heyform:heyform@postgres:5432/heyform}
       REDIS_HOST: keydb
       REDIS_PORT: 6379
       SMTP_FROM: ${SMTP_FROM}
@@ -48,6 +83,8 @@ services:
     networks:
       - heyform-mongo
       - heyform-keydb
+      - heyform-postgres
+      - heyform-mysql
 
   mongo:
     image: percona/percona-server-mongodb:latest
@@ -71,5 +108,7 @@ services:
       - heyform-keydb
 
 volumes:
+  postgres_data:
+  mysql_data:
   mongodb_data:
   keydb_data:

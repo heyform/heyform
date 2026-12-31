@@ -8,18 +8,27 @@ import {
 import { Injectable } from '@nestjs/common'
 import { FieldInfo, parseAsync } from 'json2csv'
 
-import { htmlUtils, parsePlainAnswer } from '@heyform-inc/answer-utils'
+import { choiceMatrixAnswers, htmlUtils, parsePlainAnswer } from '@heyform-inc/answer-utils'
 import { helper, unixDate } from '@heyform-inc/utils'
-import { SubmissionModel } from '@model'
+
+import type { Submission as SubmissionModel } from '../repository/submission/submission.repository'
 
 const FIELD_ID_KEY = '#'
 const PSEUDONYM_ID_KEY = 'Pseudonym ID'
 const START_DATE_KEY = 'Start Date (UTC)'
 const SUBMIT_DATE_KEY = 'Submit Date (UTC)'
 const IP_ADDRESS_KEY = 'IP Address'
+const LANGUAGE_KEY = 'Language'
+const EDITED_ANSWERS_KEY = 'Edited Answers'
 const SPREADSHEET_FORMULA_PREFIXES = new Set(['=', '+', '-', '@'])
+const NEGATIVE_NUMBER_REGEX = /^-\d+(\.\d+)?(e[+-]?\d+)?$/
 
 function neutralizeSpreadsheetFormula(value: string): string {
+  // A plain negative number can't run anything, and a quote would turn it into text
+  if (NEGATIVE_NUMBER_REGEX.test(value)) {
+    return value
+  }
+
   let index = 0
 
   while (index < value.length) {
@@ -71,7 +80,8 @@ export function answerToText(answer: Answer): string {
 
     default:
       try {
-        result = parsePlainAnswer(answer)
+        // Rating and opinion scale answers come back as numbers, whatever the declared type
+        result = String(parsePlainAnswer(answer) ?? '')
       } catch {
         // Historical submissions may predate current validation. Treat a malformed answer as
         // an empty cell so one poisoned record cannot make the entire form unexportable.
@@ -89,7 +99,8 @@ export class ExportFileService {
     formFields: FormField[],
     selectedHiddenFields: HiddenField[],
     submissions: SubmissionModel[],
-    withIp = false
+    withIp = false,
+    withLanguage = false
   ): Promise<string> {
     const selectedFormFields = formFields
       .filter(field => !STATEMENT_FIELD_KINDS.includes(field.kind))
@@ -102,6 +113,9 @@ export class ExportFileService {
 
     // Only forms that generate pseudonym IDs get the column, so other exports keep their layout
     const withPseudonymId = submissions.some(submission => helper.isValid(submission.pseudonymId))
+
+    // Likewise, only forms where someone changed an answer get this column
+    const withEdits = submissions.some(submission => submission.edits?.length > 0)
 
     const fields: FieldInfo<SubmissionModel>[] = [
       {
@@ -116,14 +130,34 @@ export class ExportFileService {
             }
           ]
         : []),
-      ...selectedFormFields.map(field => ({
-        label: field.title,
-        value: (submission: SubmissionModel) => {
-          const answer = submission.answers.find(answer => answer.id === field.id)
-
-          return helper.isEmpty(answer) ? '' : neutralizeSpreadsheetFormula(answerToText(answer))
+      ...selectedFormFields.flatMap(field => {
+        if (field.kind === FieldKindEnum.CHOICE_MATRIX) {
+          return (field.properties?.matrixRows ?? []).map(row => ({
+            label: neutralizeSpreadsheetFormula(`${field.title} — ${row.label}`),
+            value: (submission: SubmissionModel) => {
+              const answer = submission.answers.find(answer => answer.id === field.id)
+              return answer
+                ? neutralizeSpreadsheetFormula(
+                    choiceMatrixAnswers(answer).find(value => value.rowId === row.id)
+                      ?.columnLabel ?? ''
+                  )
+                : ''
+            }
+          }))
         }
-      })),
+
+        return [
+          {
+            label: field.title,
+            value: (submission: SubmissionModel) => {
+              const answer = submission.answers.find(answer => answer.id === field.id)
+              return helper.isEmpty(answer)
+                ? ''
+                : neutralizeSpreadsheetFormula(answerToText(answer))
+            }
+          }
+        ]
+      }),
       ...selectedHiddenFields.map(hiddenField => ({
         label: neutralizeSpreadsheetFormula(hiddenField.name),
         value: (submission: SubmissionModel) => {
@@ -145,6 +179,33 @@ export class ExportFileService {
             {
               label: IP_ADDRESS_KEY,
               value: (submission: SubmissionModel) => submission.ip || ''
+            }
+          ]
+        : []),
+      ...(withLanguage
+        ? [
+            {
+              label: LANGUAGE_KEY,
+              value: (submission: SubmissionModel) => submission.language || ''
+            }
+          ]
+        : []),
+      ...(withEdits
+        ? [
+            {
+              label: EDITED_ANSWERS_KEY,
+              // The questions whose answers were changed. A question can be gone from the form.
+              value: (submission: SubmissionModel) =>
+                neutralizeSpreadsheetFormula(
+                  [
+                    ...new Map(
+                      (submission.edits ?? []).map(({ to }) => [
+                        to.id,
+                        selectedFormFields.find(field => field.id === to.id)?.title ?? to.title
+                      ])
+                    ).values()
+                  ].join('; ')
+                )
             }
           ]
         : [])

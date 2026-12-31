@@ -35,8 +35,8 @@ export function isDate(input: string, format = 'MM/DD/YYYY'): boolean {
   return parseDate(input, format) !== undefined
 }
 
-// Reads the date the way isDate accepts it: one number per format token, so `2026-4-5` is
-// 5 April 2026 for `YYYY-MM-DD` even though a strict dayjs parse rejects it.
+// Reads one number per format token, so `2026-4-5` is 5 April 2026 for `YYYY-MM-DD`, which a
+// strict dayjs parse rejects
 export function parseDate(input: unknown, format = 'MM/DD/YYYY'): Date | undefined {
   // A date range's start/end comes straight from the request and may not be a string
   if (typeof input !== 'string') {
@@ -63,17 +63,12 @@ export function parseDate(input: unknown, format = 'MM/DD/YYYY'): Date | undefin
     dateObject.HH || 0,
     dateObject.mm || 0
   )
-
+  const hasTime = dateObject.HH !== undefined && dateObject.mm !== undefined
   const isValid =
-    dateObject.HH && dateObject.mm
-      ? date.getFullYear() === +dateObject.YYYY &&
-        date.getMonth() === dateObject.MM - 1 &&
-        date.getDate() === dateObject.DD &&
-        date.getHours() === dateObject.HH &&
-        date.getMinutes() === dateObject.mm
-      : date.getFullYear() === +dateObject.YYYY &&
-        date.getMonth() === dateObject.MM - 1 &&
-        date.getDate() === +dateObject.DD
+    date.getFullYear() === dateObject.YYYY &&
+    date.getMonth() === dateObject.MM - 1 &&
+    date.getDate() === dateObject.DD &&
+    (!hasTime || (date.getHours() === dateObject.HH && date.getMinutes() === dateObject.mm))
 
   return isValid ? date : undefined
 }

@@ -34,10 +34,10 @@ export class UpdateFormThemeResolver {
       throw new BadRequestException('Theme color value contains unsafe CSS characters')
     }
 
-    return await this.formService.update(input.formId, {
-      'themeSettings.logo': input.logo ?? null,
-      'themeSettings.theme': input.theme,
-      ...(input.favicon !== undefined ? { 'themeSettings.favicon': input.favicon } : {})
+    return await this.formService.updateThemeSettings(input.formId, {
+      logo: input.logo ?? null,
+      theme: input.theme,
+      ...(input.favicon !== undefined ? { favicon: input.favicon } : {})
     })
   }
 }

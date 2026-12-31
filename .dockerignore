@@ -17,6 +17,7 @@
 
 # production
 docker.env
+**/.env
 **/.env.local
 **/.env.*.local
 **/.env.example

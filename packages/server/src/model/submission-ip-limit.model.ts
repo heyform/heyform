@@ -5,6 +5,8 @@ import { Document } from 'mongoose'
   timestamps: true
 })
 export class SubmissionIpLimitModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   formId: string
 

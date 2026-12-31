@@ -3,6 +3,7 @@ import type { WheelEvent } from 'react'
 import { useCallback, useMemo, useState } from 'react'
 
 import { GlobalTimeout, getChoiceKeyName } from '../utils'
+import { getChoiceLabelHTML } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 interface SelectionRange {
@@ -17,10 +18,10 @@ function resetNumber(num?: number, defaultValue?: number): number {
   }
   return defaultValue!
 }
+// Choice labels are already translated by parseFields()
 export function useChoicesOption(
   choices?: Choice[],
   randomize = false,
-  translations: Record<string, any> = {},
   badge = ChoiceBadgeEnum.LETTER
 ): any[] {
   return useMemo(() => {
@@ -34,17 +35,15 @@ export function useChoicesOption(
       list = list.sort(() => Math.random() - 0.5)
     }
 
-    return list.map((choice, index) => {
-      const label = translations?.[choice.id]
-
-      return {
-        keyName: getChoiceKeyName(badge, index),
-        label: label || choice.label,
-        value: choice.id,
-        image: choice.image
-      }
-    })
-  }, [choices, randomize, translations])
+    return list.map((choice, index) => ({
+      keyName: getChoiceKeyName(badge, index),
+      label: choice.label,
+      // Links open in a new tab, so following one doesn't leave the form
+      labelHTML: getChoiceLabelHTML(choice.labelHTML, true),
+      value: choice.id,
+      image: choice.image
+    }))
+  }, [choices, randomize, badge])
 }
 
 export function useSelectionRange(
