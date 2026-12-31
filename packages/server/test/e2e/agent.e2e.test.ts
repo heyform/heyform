@@ -98,6 +98,74 @@ export function build(baseUrl: string) {
     }
   })
 
+  test('keeps attached files for the owner of the chat', async () => {
+    const path = `/api/workspaces/${teamId}/agent/chats/${chatId}/files`
+    const png = Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), Buffer.alloc(40, 1)])
+    const logo = { filename: 'Logo é.png', contentType: 'image/png', data: png }
+    const made = await owner.uploadFile(path, logo)
+    assert.strictEqual(made.status, 200, made.text)
+    const { url, ...file } = made.body
+    assert.deepStrictEqual(file, {
+      type: 'file',
+      mediaType: 'image/png',
+      filename: 'Logo é.png',
+      providerMetadata: { heyform: { size: png.length } }
+    })
+    assert.ok(url.startsWith(`${path}/`))
+
+    // As an <img> gets it, with cookies only
+    const cookie = `${owner.jar.header()}; HEYFORM_DEVICE_ID=${owner.deviceId}`
+    const shown = await fetch(baseUrl + url, { headers: { cookie } })
+    assert.strictEqual(shown.status, 200)
+    assert.strictEqual(shown.headers.get('content-type'), 'image/png')
+    assert.match(shown.headers.get('cache-control')!, /private/)
+    assert.match(shown.headers.get('content-security-policy')!, /sandbox/)
+    assert.deepStrictEqual(Buffer.from(await shown.arrayBuffer()), png)
+
+    // A page can't be passed off as something else, and is never opened on this address
+    const page = await owner.uploadFile(path, {
+      filename: 'page.txt',
+      contentType: 'text/html',
+      data: '<script>alert(1)</script>'
+    })
+    const text = await owner.restGet(page.body.url)
+    assert.strictEqual(text.headers.get('content-type'), 'application/octet-stream')
+    assert.match(text.headers.get('content-disposition')!, /^attachment/)
+    for (const [filename, data] of [
+      ['page.html', '<p>Hi</p>'],
+      ['fake.png', '<p>Hi</p>']
+    ]) {
+      const refused = await owner.uploadFile(path, { filename, contentType: 'image/png', data })
+      assert.strictEqual(refused.status, 400)
+    }
+    const large = await owner.uploadFile(path, {
+      filename: 'large.txt',
+      contentType: 'text/plain',
+      data: Buffer.alloc(10 * 1024 * 1024 + 1, 97)
+    })
+    assert.strictEqual(large.status, 413)
+
+    const { client: stranger } = await signUpUser(baseUrl)
+    for (const client of [admin, stranger, new E2EClient({ baseUrl })]) {
+      const read = await client.restGet(url)
+      assert.ok([400, 401, 404].includes(read.status), String(read.status))
+      const written = await client.uploadFile(path, logo)
+      assert.ok([400, 401, 404].includes(written.status), String(written.status))
+    }
+    const id = url.split('/').pop()
+    for (const folder of ['.private', '%2eprivate'])
+      assert.notStrictEqual(
+        (await owner.restGet(`/static/upload/${folder}/agent/${teamId}/${chatId}/${id}`)).status,
+        200
+      )
+    const elsewhere = await fetch(baseUrl + path, {
+      method: 'POST',
+      headers: { cookie, origin: 'https://example.com' },
+      body: new FormData()
+    })
+    assert.ok(elsewhere.status >= 400 && elsewhere.status < 500)
+  })
+
   test('refuses people outside the workspace', async () => {
     const { client } = await signUpUser(baseUrl)
     const listed = await client.gql('agentChats', AGENT_CHATS_GQL, { input: { teamId } })
@@ -156,8 +224,14 @@ export function build(baseUrl: string) {
   })
 
   test('deletes a chat', async () => {
+    const { body: file } = await owner.uploadFile(
+      `/api/workspaces/${teamId}/agent/chats/${chatId}/files`,
+      { filename: 'questions.txt', contentType: 'text/plain', data: 'Your name?' }
+    )
+    assert.strictEqual((await owner.restGet(file.url)).text, 'Your name?')
     await owner.gqlOk('deleteAgentChat', DELETE_AGENT_CHAT_GQL, { input: { teamId, chatId } })
     assert.deepStrictEqual(await titles(owner), [])
+    assert.notStrictEqual((await owner.restGet(file.url)).status, 200)
   })
 
   return suite

@@ -1,10 +1,15 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
 import {
+  APICallError,
+  type FilePart,
   type ModelMessage,
+  RetryError,
+  type TextPart,
   type UIMessage,
   type UIMessageChunk,
   convertToModelMessages,
   generateId,
+  isFileUIPart,
   isStepCount,
   pruneMessages,
   streamText,
@@ -22,6 +27,7 @@ import { Logger } from '@utils'
 
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
 import { ContextLimitError, fitContext } from './agent-context'
+import { type AgentQuestionMetadata, ChatFiles, assertReadable } from './agent-files'
 import { AgentReplyMetadata, hasContent, nextMessages } from './agent-messages'
 import { agentInstructions, builderInstructions } from './agent-prompt'
 import { AGENT_TOOLS, agentApprovals, agentTools, needsApproval } from './agent-tools'
@@ -65,6 +71,20 @@ function pickedModel(messages: UIMessage[], input: unknown) {
   }
 }
 
+// A question that is sent again gets another chance with its files
+function withFreshQuestion(messages: UIMessage[]): UIMessage[] {
+  const { metadata, ...last } = messages[messages.length - 1]
+  return last.role === 'user' && metadata ? [...messages.slice(0, -1), last] : messages
+}
+
+// Whether the provider would refuse the same message again. A key, a limit or a connection can be
+// better the next time.
+function isRefusal(error: unknown): boolean {
+  const cause = RetryError.isInstance(error) ? error.lastError : error
+  const { statusCode, isRetryable } = cause as Partial<APICallError>
+  return !isRetryable && ![401, 402, 403, 404].includes(statusCode!)
+}
+
 export interface AgentRun extends AgentChatOwner {
   workspaceName: string
   chatId: string
@@ -100,17 +120,20 @@ export class AgentService {
 
     chatId = chatId.toLowerCase()
     // One message in the builder takes several requests, as its tools run in the browser
-    const { text, approvals, results } = (input ?? {}) as Record<string, unknown>
+    const { text, files, approvals, results } = (input ?? {}) as Record<string, unknown>
     const hasOnlyResults = !!results && text === undefined && approvals === undefined
     await this.redis.withLock(
       `agent:chat:${chatId}`,
       '30s',
       async () => {
-        const { messages: history, formId } = await this.chats.findById(owner, chatId)
-        const messages = nextMessages(history, input)
+        const { id, messages: history, formId } = await this.chats.findById(owner, chatId)
+        const chatFiles = new ChatFiles({ ...owner, chatId: id })
+        const asked = nextMessages(history, input, await chatFiles.parts(files))
+        const messages = withFreshQuestion(asked)
         const picked = pickedModel(messages, input)
         const chosen = await this.models.chatModel(teamId, 'agent', picked.model)
         const effort = chosen.efforts.find(effort => effort === picked.effort)
+        assertReadable(messages, chosen.modelName, chosen.reads)
         const last = messages[messages.length - 1]
         const continued = last.role === 'assistant'
         const previous = continued ? (last.metadata as AgentReplyMetadata) : undefined
@@ -129,6 +152,7 @@ export class AgentService {
         const form = formId && (await this.api.getForm(current, formId))
         const tools = formId ? formTools(formId) : AGENT_TOOLS
         const context = { principal, provider: chosen.provider, modelId: chosen.modelId }
+        const loaded = await chatFiles.load(messages, chosen.reads)
         // Results can be sent again when the model failed, which the step limit doesn't count
         if (!continued || hasOnlyResults) {
           const [kind, factor] = hasOnlyResults ? ['agent:results', MAX_STEPS] : ['agent', 1]
@@ -136,9 +160,11 @@ export class AgentService {
           await this.redis.throttler(`${kind}:team:${teamId}`, TEAM_HOURLY_LIMIT * factor, '1h')
         }
         // Persist the approval before executing it. Never run a change if the chat disappeared.
-        if (!(await this.chats.saveMessages(owner, chatId, messages)))
+        // A question that was refused stays marked until it gets a reply.
+        if (!(await this.chats.saveMessages(owner, chatId, asked)))
           throw new BadRequestException('Chat not found')
 
+        let refused = false
         const startedAt = Date.now()
         const abortSignal = AbortSignal.any([signal, AbortSignal.timeout(remainingTime)])
         const metadata: AgentReplyMetadata = {
@@ -160,7 +186,11 @@ export class AgentService {
             ? builderInstructions(form.name)
             : agentInstructions(workspaceName, teamId, APP_HOMEPAGE_URL),
           messages: pruned(
-            await convertToModelMessages(messages, { ignoreIncompleteToolCalls: true })
+            await convertToModelMessages(loaded, {
+              ignoreIncompleteToolCalls: true,
+              // The attached files, which are loaded by now
+              convertDataPart: ({ data }) => data as TextPart | FilePart
+            })
           ),
           tools: {
             ...agentTools(this.api, context, last.parts, tools),
@@ -185,6 +215,7 @@ export class AgentService {
             if (APPROVAL_REQUIRED.has(toolCall.toolName)) metadata.changed = true
           },
           onError: ({ error }) => {
+            refused = !abortSignal.aborted && isRefusal(error)
             const statusCode = (error as { statusCode?: unknown })?.statusCode
             this.logger.error({
               provider: chosen.provider,
@@ -221,7 +252,14 @@ export class AgentService {
               return { ...metadata }
             },
             onEnd: ({ messages: replied, responseMessage }) => {
-              if (!hasContent(responseMessage)) return
+              if (!hasContent(responseMessage)) {
+                // Its files are left out from the next message on. Trying again still sends them.
+                if (!refused || !last.parts.some(isFileUIPart)) return
+                const metadata: AgentQuestionMetadata = { refused }
+                const question = { ...last, metadata }
+                save = this.chats.saveMessages(owner, chatId, [...messages.slice(0, -1), question])
+                return save.then(() => undefined)
+              }
               const reply = { ...responseMessage, metadata: finished() }
               const saved: UIMessage[] = [...replied.slice(0, -1), reply]
               save = this.chats.saveMessages(owner, chatId, saved)

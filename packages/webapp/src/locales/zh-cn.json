@@ -707,6 +707,30 @@
       "xhigh": "极高",
       "max": "最高"
     },
+    "files": {
+      "title": "已添加的文件",
+      "attach": "添加文件",
+      "remove": "移除 {{name}}",
+      "drop": "将文件拖放到此处",
+      "type": "无法添加此文件。请使用图片、PDF、Word 文档 (.docx) 或文本文件。",
+      "tooLarge": "每个文件最大 {{max}} MB",
+      "tooMany": "最多添加 {{max}} 个文件",
+      "tooLargeTogether": "此消息中的文件总大小过大",
+      "damaged": "此文件已损坏，或内容与文件名不符",
+      "noText": "此文件中没有文字",
+      "tooMuchText": "此文件中的文字过多",
+      "gone": "有一个已添加的文件不再可用，请重新添加。",
+      "notReadable": "暂时无法读取已添加的文件，请稍后重试。",
+      "notSaved": "无法保存文件，请稍后重试。",
+      "cannotRead": {
+        "images": "{{model}} 无法读取图片。请选择其他模型或移除图片。",
+        "pdfs": "{{model}} 无法读取 PDF。请选择其他模型或移除 PDF。"
+      },
+      "mayNotRead": {
+        "images": "{{model}} 可能无法读取图片。",
+        "pdfs": "{{model}} 可能无法读取 PDF。"
+      }
+    },
     "noModel": {
       "headline": "智能体需要一个 AI 模型",
       "owner": "使用您自己的密钥连接 AI 服务商，并在工作空间设置中选择模型。",

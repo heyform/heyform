@@ -1,6 +1,6 @@
-import type { UIMessage } from 'ai'
+import type { FileUIPart, UIMessage } from 'ai'
 
-import { apollo } from '@/utils'
+import { apollo, getDeviceId } from '@/utils'
 
 import {
   AGENT_CHATS_GQL,
@@ -53,6 +53,25 @@ export class AgentService {
       mutation: CREATE_AGENT_CHAT_GQL,
       variables: { input: { teamId, title, formId } }
     })
+  }
+
+  // Gives the file as it is in a message
+  static async attach(teamId: string, chatId: string, file: File): Promise<FileUIPart> {
+    const body = new FormData()
+    body.append('file', file)
+    const response = await fetch(`/api/workspaces/${teamId}/agent/chats/${chatId}/files`, {
+      method: 'POST',
+      headers: { 'X-Device-Id': getDeviceId() || '' },
+      body
+    })
+    const result = await response.json().catch(() => null)
+    if (response.ok && result) return result
+    // A proxy in front of the server can refuse it too, with a page instead of a message
+    throw new Error(
+      response.status === 413
+        ? 'File too large'
+        : [result?.message ?? response.statusText].flat().join('. ')
+    )
   }
 
   static rename(teamId: string, chatId: string, title: string) {

@@ -42,6 +42,9 @@ export interface AIModel {
   efforts?: AIEffort[]
   // Can send along what it was thinking when asked to
   thoughts?: boolean
+  // Whether it can read these when someone attaches them. Not set when the provider doesn't say.
+  images?: boolean
+  pdfs?: boolean
 }
 
 interface AIProvider {
@@ -124,6 +127,14 @@ export function openAIEfforts(id: string): AIEffort[] {
   return AI_EFFORTS.slice(/-pro/.test(name) ? 1 : 0, AI_EFFORTS.indexOf(highest) + 1)
 }
 
+// Nor what a model can read. All but a few old ones can see, and those read PDFs too.
+export function openAIReads(id: string): Pick<AIModel, 'images' | 'pdfs'> {
+  const name = id.replace(/^ft:/, '')
+  const isTextOnly = /^(gpt-4(-(\d|32k|turbo-preview)\S*)?|o1-(mini|preview)\S*|o3-mini\S*)(:|$)/
+  const canSee = !isTextOnly.test(name)
+  return { images: canSee, pdfs: canSee }
+}
+
 export function jsonTemperature(model: LanguageModel): number | undefined {
   const id = typeof model === 'string' ? model : model.modelId
   return openAIEfforts(id.slice(id.lastIndexOf('/') + 1)).length ? undefined : 0
@@ -155,7 +166,8 @@ function openAIModels(rows: any[]): AIModel[] {
         // Not listed. All that can think read at least this much.
         contextLength: efforts.length ? 200_000 : undefined,
         efforts,
-        thoughts: efforts.length > 0
+        thoughts: efforts.length > 0,
+        ...openAIReads(id)
       }
     })
 }
@@ -241,7 +253,9 @@ const providers: Record<string, AIProvider> = {
         name: row.display_name || modelNameFromId(row.id),
         contextLength: firstLength(row.max_input_tokens),
         efforts: AI_EFFORTS.filter(effort => row.capabilities?.effort?.[effort]?.supported),
-        thoughts: !!row.capabilities?.thinking?.types?.adaptive?.supported
+        thoughts: !!row.capabilities?.thinking?.types?.adaptive?.supported,
+        images: row.capabilities?.image_input?.supported,
+        pdfs: row.capabilities?.pdf_input?.supported
       }))
     }
   },
@@ -266,7 +280,10 @@ const providers: Record<string, AIProvider> = {
           contextLength: firstLength(row.inputTokenLimit),
           // It only says whether a model thinks. All of those take these three.
           efforts: row.thinking ? efforts(['low', 'medium', 'high']) : [],
-          thoughts: !!row.thinking
+          thoughts: !!row.thinking,
+          // Not listed. All Gemini models read both, and the Gemma ones at least images.
+          images: true,
+          pdfs: /gemini/.test(row.name) || undefined
         }))
     }
   },
@@ -291,7 +308,10 @@ const providers: Record<string, AIProvider> = {
           id: row.id,
           name: modelNameFromId(row.id),
           contextLength: firstLength(row.max_context_length),
-          efforts: efforts(row.reasoning_efforts)
+          efforts: efforts(row.reasoning_efforts),
+          images: row.capabilities.vision,
+          // Mistral extracts the text for models that can't see
+          pdfs: true
         }))
     }
   },
@@ -320,7 +340,10 @@ const providers: Record<string, AIProvider> = {
               contextLength: firstLength(row.top_provider?.context_length, row.context_length),
               efforts: row.supported_parameters.includes('reasoning_effort')
                 ? efforts(row.reasoning?.supported_efforts)
-                : []
+                : [],
+              images: row.architecture?.input_modalities?.includes('image'),
+              // OpenRouter extracts the text for models that can't read them
+              pdfs: true
             }
           })
       )
@@ -348,7 +371,10 @@ const providers: Record<string, AIProvider> = {
             row.context_window,
             row.metadata?.context_length,
             row.context_length
-          )
+          ),
+          // Only routers like OpenRouter say this
+          images: row.architecture?.input_modalities?.includes('image'),
+          pdfs: row.architecture?.input_modalities?.includes('file')
         }
       })
     }

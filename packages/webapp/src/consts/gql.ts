@@ -1692,6 +1692,8 @@ export const AGENT_MODELS_GQL = gql`
         name
         maker
         efforts
+        images
+        pdfs
       }
       error
     }

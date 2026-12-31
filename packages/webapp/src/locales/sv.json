@@ -707,6 +707,30 @@
       "xhigh": "Mycket hög",
       "max": "Max"
     },
+    "files": {
+      "title": "Bifogade filer",
+      "attach": "Bifoga filer",
+      "remove": "Ta bort {{name}}",
+      "drop": "Släpp filerna här",
+      "type": "Den här filen kan inte bifogas. Använd bilder, PDF-filer, Word-dokument (.docx) eller textfiler.",
+      "tooLarge": "Varje fil får vara högst {{max}} MB",
+      "tooMany": "Bifoga högst {{max}} filer",
+      "tooLargeTogether": "Filerna i det här meddelandet är för stora tillsammans",
+      "damaged": "Filen är skadad eller är inte det som namnet anger",
+      "noText": "Det finns ingen text i den här filen",
+      "tooMuchText": "Det finns för mycket text i den här filen",
+      "gone": "En bifogad fil är inte längre tillgänglig. Bifoga den igen.",
+      "notReadable": "Det går inte att läsa de bifogade filerna just nu. Försök igen senare.",
+      "notSaved": "Det gick inte att spara filen. Försök igen senare.",
+      "cannotRead": {
+        "images": "{{model}} kan inte läsa bilder. Välj en annan modell eller ta bort dem.",
+        "pdfs": "{{model}} kan inte läsa PDF-filer. Välj en annan modell eller ta bort dem."
+      },
+      "mayNotRead": {
+        "images": "{{model}} kanske inte kan läsa bilder.",
+        "pdfs": "{{model}} kanske inte kan läsa PDF-filer."
+      }
+    },
     "noModel": {
       "headline": "Agenten behöver en AI-modell",
       "owner": "Anslut en AI-leverantör med din egen nyckel och välj en modell i arbetsytans inställningar.",

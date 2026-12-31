@@ -15,7 +15,7 @@ import { AgentChatSummaryType } from '@/types'
 import { ChatList, ChatMenu } from './ChatList'
 import { Conversation } from './Conversation'
 import { AgentModelsProvider, NewChat } from './NewChat'
-import { type AgentMessage, getRunningChat, openChat } from './chat'
+import { type AgentMessage, getRunningChat, openChat, startChat } from './chat'
 
 const SUGGESTIONS = [
   'agent.suggestions.submissions',
@@ -75,9 +75,8 @@ const AgentPage: FC = () => {
   const chat: AgentChatSummaryType | undefined = chats?.find(({ id }) => id === chatId)
   const pathOf = (id: string) => `/workspace/${workspaceId}/agent/${id}`
 
-  async function handleSend(text: string, body: object) {
-    const id = await AgentService.create(workspaceId, text)
-    openChat(workspaceId, id).sendMessage({ text }, { body })
+  async function handleSend(text: string, files: File[], body: object) {
+    const { id } = await startChat(workspaceId, { text, files, body })
     router.push(pathOf(id))
     refresh()
   }

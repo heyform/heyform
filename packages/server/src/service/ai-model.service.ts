@@ -22,7 +22,8 @@ import {
   AIProviderOptions,
   AI_PROVIDERS,
   legacyOpenAIModel,
-  openAIEfforts
+  openAIEfforts,
+  openAIReads
 } from './ai-providers'
 import { aiProviderSecrets } from './integration-secrets'
 
@@ -49,6 +50,8 @@ export interface AIChatModel extends Pick<AIModelChoice, 'provider' | 'modelId' 
   // How many tokens it can read, where the provider says so
   contextLength?: number
   efforts: AIEffort[]
+  // What it can read when someone attaches it, where that is known
+  reads: Pick<AIModel, 'images' | 'pdfs'>
   // Asks the model to send its thinking along
   providerOptions: AIProviderOptions
   // The provider's own explanation of an error, without the key
@@ -175,6 +178,7 @@ export class AIModelService {
       model: model(credentials, modelId),
       contextLength: info?.contextLength,
       efforts,
+      reads: info ?? (provider === 'openai' ? openAIReads(modelId) : {}),
       providerOptions: showThoughts ? (thoughts ?? {}) : {},
       explain: error => reason(error, credentials)
     }

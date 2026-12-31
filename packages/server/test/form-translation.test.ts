@@ -290,7 +290,8 @@ async function testTranslateFormQueuesOnlyMissingLanguagesAndCells() {
     null,
     { add: async (data, options) => jobs.push({ data, options }) } as any,
     { throttler: async (_key, _limit, _ttl, amount) => charges.push(amount) } as any,
-    models
+    models,
+    null
   )
   const resolver = new FormTranslationsResolver(service, models)
   const worker = new TranslateFormQueue(service, models)
@@ -582,7 +583,8 @@ async function testPlaceholderTranslationLimit() {
     null,
     null,
     { throttler: async () => undefined } as any,
-    models
+    models,
+    null
   )
   const resolver = new FormTranslationsResolver(service, models)
   const data = { formId: 'form', language: 'fr' }
@@ -810,6 +812,7 @@ async function testPublicFormsIncludeSourceAndTargetLanguages() {
       const service = new FormService(
         { findById: async () => ({ settings, fields: [], toObject: () => ({}) }) } as any,
         { findById: async () => ({}) } as any,
+        null,
         null,
         null,
         null

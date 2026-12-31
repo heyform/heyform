@@ -79,6 +79,7 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
   const opened = useRef(new Set<AgentChat>())
   const pending = useRef(Promise.resolve())
   const refreshed = useRef(new Set<string>())
+  const isGone = useRef(false)
 
   // Another form may be open by the time something is saved
   function getForm() {
@@ -235,6 +236,8 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
   const openFormChat = useMemoizedFn((chatId: string, messages?: AgentMessage[]) => {
     const chat = openChat(workspaceId, chatId, messages, tools)
     opened.current.add(chat)
+    // A new chat first uploads its files, and the builder may be closed by then
+    if (isGone.current) closeChat(chat)
     return chat
   })
 
@@ -246,7 +249,10 @@ export const BuilderAgentProvider: FC<BuilderAgentProviderProps> = ({ getState, 
   })
 
   // There is no form left to work on
-  useUnmount(() => opened.current.forEach(chat => closeChat(chat)))
+  useUnmount(() => {
+    isGone.current = true
+    opened.current.forEach(chat => closeChat(chat))
+  })
 
   return (
     <Context.Provider value={{ chat, showChat, openFormChat, changes, toggleChanges }}>

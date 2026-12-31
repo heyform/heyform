@@ -69,8 +69,8 @@ const NoModel: FC = () => {
 interface NewChatProps {
   headline: string
   suggestions: string[]
-  // Creates the chat and sends it the text, along with the picked model
-  onSend: (text: string, body: object) => Promise<void>
+  // Creates the chat and sends it the text and files, along with the picked model
+  onSend: (text: string, files: File[], body: object) => Promise<void>
 }
 
 const NewChatForm: FC<NewChatProps> = ({ headline, suggestions, onSend }) => {
@@ -79,15 +79,18 @@ const NewChatForm: FC<NewChatProps> = ({ headline, suggestions, onSend }) => {
   const model = useAgentModel()
   const toast = useToast()
 
-  const { loading, run, runAsync } = useRequest((text: string) => onSend(text, model.body), {
-    manual: true,
-    onError: err => {
-      toast({
-        title: t('components.error.title'),
-        message: translateAIError(err.message)
-      })
+  const { loading, run, runAsync } = useRequest(
+    (text: string, files: File[] = []) => onSend(text, files, model.body),
+    {
+      manual: true,
+      onError: err => {
+        toast({
+          title: t('components.error.title'),
+          message: translateAIError(err.message)
+        })
+      }
     }
-  })
+  )
 
   return (
     <>

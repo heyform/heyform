@@ -46,6 +46,7 @@ async function setup() {
     { findById: async () => ({ removeBranding: false }) } as any,
     null,
     null,
+    null,
     null
   )
   let pageConfigLoads = 0

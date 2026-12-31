@@ -708,6 +708,30 @@
       "xhigh": "極高",
       "max": "最高"
     },
+    "files": {
+      "title": "已附加的檔案",
+      "attach": "附加檔案",
+      "remove": "移除 {{name}}",
+      "drop": "將檔案拖放到此處",
+      "type": "無法附加此檔案。請使用圖片、PDF、Word 文件 (.docx) 或文字檔。",
+      "tooLarge": "每個檔案最大 {{max}} MB",
+      "tooMany": "最多附加 {{max}} 個檔案",
+      "tooLargeTogether": "此訊息中的檔案總大小過大",
+      "damaged": "此檔案已損壞，或內容與檔名不符",
+      "noText": "此檔案中沒有文字",
+      "tooMuchText": "此檔案中的文字過多",
+      "gone": "有一個已附加的檔案無法再使用，請重新附加。",
+      "notReadable": "暫時無法讀取已附加的檔案，請稍後再試。",
+      "notSaved": "無法儲存檔案，請稍後再試。",
+      "cannotRead": {
+        "images": "{{model}} 無法讀取圖片。請選擇其他模型或移除圖片。",
+        "pdfs": "{{model}} 無法讀取 PDF。請選擇其他模型或移除 PDF。"
+      },
+      "mayNotRead": {
+        "images": "{{model}} 可能無法讀取圖片。",
+        "pdfs": "{{model}} 可能無法讀取 PDF。"
+      }
+    },
     "noModel": {
       "headline": "智慧代理需要一個 AI 模型",
       "owner": "使用您自己的金鑰連接 AI 服務商，並在工作空間設定中選擇模型。",

@@ -17,7 +17,12 @@ delete process.env.OPENAI_API_KEY
 delete process.env.OPENAI_GPT_MODEL
 process.env.OPENAI_BASE_URL = ''
 process.env.ANTHROPIC_BASE_URL = ''
-const { AI_PROVIDERS, openAIEfforts, jsonTemperature } = require('../src/service/ai-providers')
+const {
+  AI_PROVIDERS,
+  openAIEfforts,
+  openAIReads,
+  jsonTemperature
+} = require('../src/service/ai-providers')
 const env = require('@environments')
 assert.equal(env.OPENAI_BASE_URL, undefined)
 assert.equal(process.env.ANTHROPIC_BASE_URL, undefined)
@@ -160,7 +165,9 @@ async function testListsOnlyModelsThatCanBeUsed() {
         max_input_tokens: 1_000_000,
         capabilities: {
           effort: { supported: true, high: yes, low: yes, max: yes, medium: yes, xhigh: null },
-          thinking: { supported: true, types: { adaptive: yes, enabled: { supported: false } } }
+          thinking: { supported: true, types: { adaptive: yes, enabled: { supported: false } } },
+          image_input: yes,
+          pdf_input: { supported: false }
         }
       },
       { id: 'claude-haiku-4-5', display_name: 'Claude Haiku 4.5', capabilities: null }
@@ -172,14 +179,18 @@ async function testListsOnlyModelsThatCanBeUsed() {
       name: 'Claude Opus 5.6',
       contextLength: 1_000_000,
       efforts: ['low', 'medium', 'high', 'max'],
-      thoughts: true
+      thoughts: true,
+      images: true,
+      pdfs: false
     },
     {
       id: 'claude-haiku-4-5',
       name: 'Claude Haiku 4.5',
       contextLength: undefined,
       efforts: [],
-      thoughts: false
+      thoughts: false,
+      images: undefined,
+      pdfs: undefined
     }
   ])
   assert.equal(anthropic.requests[0].headers.get('x-api-key'), KEY)
@@ -205,21 +216,31 @@ async function testListsOnlyModelsThatCanBeUsed() {
       name: 'Gemini 3 Pro',
       contextLength: 1_048_576,
       efforts: ['low', 'medium', 'high'],
-      thoughts: true
+      thoughts: true,
+      images: true,
+      pdfs: true
     },
-    { id: 'gemma-4', name: 'Gemma 4', contextLength: undefined, efforts: [], thoughts: false }
+    {
+      id: 'gemma-4',
+      name: 'Gemma 4',
+      contextLength: undefined,
+      efforts: [],
+      thoughts: false,
+      images: true,
+      pdfs: undefined
+    }
   ])
   assert.equal(google.requests[0].headers.get('x-goog-api-key'), KEY)
   assert.ok(!google.requests[0].url.includes(KEY))
 
-  const capabilities = { completion_chat: true, function_calling: true }
+  const capabilities = { completion_chat: true, function_calling: true, vision: false }
   const mistral = await list('mistral', {
     data: [
       { id: 'mistral-large-2512', aliases: ['mistral-large-latest'], capabilities },
       {
         id: 'mistral-large-latest',
         aliases: ['mistral-large-2512'],
-        capabilities,
+        capabilities: { ...capabilities, vision: true },
         max_context_length: 262_144
       },
       { id: 'codestral-2508', aliases: [], capabilities, reasoning_efforts: ['none', 'high'] },
@@ -231,9 +252,18 @@ async function testListsOnlyModelsThatCanBeUsed() {
       id: 'mistral-large-latest',
       name: 'Mistral Large (latest)',
       contextLength: 262_144,
-      efforts: []
+      efforts: [],
+      images: true,
+      pdfs: true
     },
-    { id: 'codestral-2508', name: 'Codestral 2508', contextLength: undefined, efforts: ['high'] }
+    {
+      id: 'codestral-2508',
+      name: 'Codestral 2508',
+      contextLength: undefined,
+      efforts: ['high'],
+      images: false,
+      pdfs: true
+    }
   ])
 
   const openrouter = await list('openrouter', {
@@ -254,6 +284,7 @@ async function testListsOnlyModelsThatCanBeUsed() {
         created: 2,
         context_length: 1_000_000,
         top_provider: { context_length: 200_000 },
+        architecture: { input_modalities: ['text', 'image'] },
         supported_parameters: ['tools', 'reasoning_effort'],
         reasoning: { supported_efforts: ['max', 'xhigh', 'low', 'minimal'] }
       }
@@ -265,9 +296,19 @@ async function testListsOnlyModelsThatCanBeUsed() {
       name: 'New',
       maker: 'Maker',
       contextLength: 200_000,
-      efforts: ['low', 'xhigh', 'max']
+      efforts: ['low', 'xhigh', 'max'],
+      images: true,
+      pdfs: true
     },
-    { id: 'a/old', name: 'Old', maker: undefined, contextLength: 32_768, efforts: [] }
+    {
+      id: 'a/old',
+      name: 'Old',
+      maker: undefined,
+      contextLength: 32_768,
+      efforts: [],
+      images: undefined,
+      pdfs: true
+    }
   ])
   // Its list is public, so the key is checked separately.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
@@ -289,6 +330,29 @@ function testOpenAIThinkingLevels() {
   ]) {
     assert.equal(openAIEfforts(id).join(' '), levels, id)
   }
+}
+
+function testWhatOpenAIModelsRead() {
+  for (const id of [
+    'gpt-6-luna',
+    'gpt-4o',
+    'gpt-4.1-mini',
+    'gpt-5-pro',
+    'o3',
+    'o4-mini',
+    'ft:gpt-4o:a'
+  ])
+    assert.deepEqual(openAIReads(id), { images: true, pdfs: true }, id)
+  for (const id of [
+    'gpt-4',
+    'gpt-4-0613',
+    'o3-mini',
+    'o3-mini-2025-01-31',
+    'o1-mini',
+    'ft:gpt-4:a'
+  ])
+    assert.deepEqual(openAIReads(id), { images: false, pdfs: false }, id)
+  assert.equal(openAIReads('gpt-4-turbo').images, true)
 }
 
 async function testAChatCanUseAnotherModel() {
@@ -594,7 +658,9 @@ async function testOneFailingProviderDoesNotHideTheOthers() {
           name: 'GPT-6 Luna',
           contextLength: 200_000,
           efforts: openAIEfforts('gpt-6-luna'),
-          thoughts: true
+          thoughts: true,
+          images: true,
+          pdfs: true
         }
       ]
     },
@@ -890,6 +956,7 @@ async function run() {
   try {
     testNamesFromIds()
     testOpenAIThinkingLevels()
+    testWhatOpenAIModelsRead()
     await testAChatCanUseAnotherModel()
     await testProviderQuirks()
     await testListsOnlyModelsThatCanBeUsed()

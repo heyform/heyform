@@ -707,6 +707,30 @@
       "xhigh": "Muito alto",
       "max": "Máximo"
     },
+    "files": {
+      "title": "Arquivos anexados",
+      "attach": "Anexar arquivos",
+      "remove": "Remover {{name}}",
+      "drop": "Solte os arquivos aqui",
+      "type": "Este arquivo não pode ser anexado. Use imagens, PDFs, documentos do Word (.docx) ou arquivos de texto.",
+      "tooLarge": "Cada arquivo pode ter até {{max}} MB",
+      "tooMany": "Anexe até {{max}} arquivos",
+      "tooLargeTogether": "Os arquivos desta mensagem são grandes demais em conjunto",
+      "damaged": "Este arquivo está danificado ou não é o que o nome indica",
+      "noText": "Não há texto neste arquivo",
+      "tooMuchText": "Há texto demais neste arquivo",
+      "gone": "Um arquivo anexado não está mais disponível. Anexe-o novamente.",
+      "notReadable": "Não é possível ler os arquivos anexados no momento. Tente novamente mais tarde.",
+      "notSaved": "Não foi possível salvar o arquivo. Tente novamente mais tarde.",
+      "cannotRead": {
+        "images": "{{model}} não consegue ler imagens. Escolha outro modelo ou remova-as.",
+        "pdfs": "{{model}} não consegue ler PDFs. Escolha outro modelo ou remova-os."
+      },
+      "mayNotRead": {
+        "images": "Talvez {{model}} não consiga ler imagens.",
+        "pdfs": "Talvez {{model}} não consiga ler PDFs."
+      }
+    },
     "noModel": {
       "headline": "O agente precisa de um modelo de IA",
       "owner": "Conecte um provedor de IA com sua própria chave e escolha um modelo nas configurações do espaço de trabalho.",

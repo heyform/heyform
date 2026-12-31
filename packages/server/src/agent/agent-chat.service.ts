@@ -1,7 +1,11 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common'
-import type { UIMessage } from 'ai'
+import type { FileUIPart, UIMessage } from 'ai'
+
+import { nanoid } from '@heyform-inc/utils'
 
 import { AgentChatOwner, AgentChatRepository } from '../repository/agent-chat/agent-chat.repository'
+import { deleteAgentFiles, readAgentFile, saveAgentFile } from './agent-file-store'
+import { checkedFile, filePart } from './agent-files'
 
 const MAX_CHATS_LISTED = 200
 const MAX_TITLE_LENGTH = 80
@@ -45,7 +49,30 @@ export class AgentChatService {
     return this.chats.saveMessages(owner, id, messages)
   }
 
-  delete(owner: AgentChatOwner, id: string) {
-    return this.chats.delete(owner, id)
+  async delete(owner: AgentChatOwner, id: string) {
+    const deleted = await this.chats.delete(owner, id)
+    if (deleted) await deleteAgentFiles({ ...owner, chatId: id.toLowerCase() })
+    return deleted
+  }
+
+  // For the next message of the chat
+  async attach(
+    owner: AgentChatOwner,
+    chatId: string,
+    name: string,
+    bytes: Buffer
+  ): Promise<FileUIPart> {
+    const chat = { ...owner, chatId: (await this.findById(owner, chatId)).id }
+    const file = checkedFile(name, bytes)
+    const id = nanoid(24)
+    await saveAgentFile(chat, id, file)
+    return filePart(chat, id, file)
+  }
+
+  async findFile(owner: AgentChatOwner, chatId: string, fileId: string) {
+    const { id } = await this.findById(owner, chatId)
+    const file = await readAgentFile({ ...owner, chatId: id }, fileId)
+    if (!file) throw new NotFoundException('File not found')
+    return file
   }
 }

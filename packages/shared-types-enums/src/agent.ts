@@ -97,3 +97,15 @@ export interface AgentBuilderTools {
     | 'submitButtonText'
   >
 }
+
+// What people can attach to a message for the agent. The web app checks this before sending, and
+// the server checks it again.
+export const AGENT_FILES = {
+  extensions: ['png', 'jpg', 'jpeg', 'webp', 'pdf', 'docx', 'txt', 'md', 'csv'],
+  // In one message
+  maxCount: 10,
+  // In bytes, for one file
+  maxSize: 10 * 1024 * 1024,
+  // For all files a model gets at once. Gemini takes 20 MB, and they grow by a third as base64.
+  maxTotalSize: 14 * 1024 * 1024
+}

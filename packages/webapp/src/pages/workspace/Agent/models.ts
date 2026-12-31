@@ -90,7 +90,8 @@ export function useAgentModel(messages: AgentMessage[] = []) {
     !find(picked.model) &&
     !groups.some(({ provider, error }) => provider === picked.model?.provider && error)
   const model = picked.model && !isGone ? picked.model : defaultModel
-  const efforts = find(model)?.efforts ?? []
+  const found = find(model)
+  const efforts = found?.efforts ?? []
   // Kept when a model doesn't have it, for the next one that does
   const effort = efforts.find(value => value === picked.effort)
 
@@ -103,6 +104,8 @@ export function useAgentModel(messages: AgentMessage[] = []) {
 
   return {
     model,
+    // Not set until the provider has listed it
+    reads: found && { images: found.images, pdfs: found.pdfs },
     efforts,
     effort,
     pick,

@@ -121,6 +121,13 @@ export class AIModelType {
   // How much it can be asked to think
   @Field(type => [String], { nullable: true })
   efforts?: string[]
+
+  // Whether it can read what people attach. Null when the provider doesn't say.
+  @Field({ nullable: true })
+  images?: boolean
+
+  @Field({ nullable: true })
+  pdfs?: boolean
 }
 
 @ObjectType()

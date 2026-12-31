@@ -69,8 +69,9 @@ async function formContract({ chats, formRepo, formIds, userIds, teamIds }: Fixt
     (await chats.findAll(who, 10, formId)).map(chat => chat.title)
   const general = await chats.create(owner, 'General')
   const first = await chats.create(owner, 'First form', formIds[0])
-  await chats.create(owner, 'Second form', formIds[1])
-  await chats.create({ ...owner, userId: userIds[1] }, 'Of someone else', formIds[0])
+  const second = await chats.create(owner, 'Second form', formIds[1])
+  const other = { ...owner, userId: userIds[1] }
+  const third = await chats.create(other, 'Of someone else', formIds[0])
 
   assert.deepEqual(await titles(), ['General'])
   assert.deepEqual(await titles(formIds[0]), ['First form'])
@@ -80,7 +81,22 @@ async function formContract({ chats, formRepo, formIds, userIds, teamIds }: Fixt
   assert.equal((await chats.findById(owner, first)).formId, formIds[0])
   assert.equal((await chats.findById(owner, general)).formId, undefined)
 
+  const about = async (...ids: string[]) =>
+    (await chats.findByForms(ids)).sort((a, b) => a.id.localeCompare(b.id))
+  const sorted = (rows: any[]) => rows.sort((a, b) => a.id.localeCompare(b.id))
+  assert.deepEqual(
+    await about(formIds[0]),
+    sorted([
+      { ...owner, id: first },
+      { ...other, id: third }
+    ])
+  )
+  assert.equal((await about(...formIds)).length, 3)
+  assert.deepEqual(await about(), [])
+  assert.deepEqual(await about('missing'), [])
+
   assert.equal(await formRepo.deleteTrashed([formIds[0]]), true)
+  assert.deepEqual(await about(...formIds), [{ ...owner, id: second }])
   assert.equal(await chats.findById(owner, first), null)
   assert.deepEqual(await titles(formIds[1]), ['Second form'])
   assert.equal(await formRepo.deleteTrashed([formIds[1]]), true)

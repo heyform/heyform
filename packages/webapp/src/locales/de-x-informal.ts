@@ -123,6 +123,19 @@ export default {
     },
     notice:
       'Deine Nachrichten und die Daten, die der Agent abruft, werden an den Anbieter des Modells gesendet, das du auswählst. Der Agent kann Fehler machen.',
+    files: {
+      ...de.agent.files,
+      type: 'Diese Datei kann nicht angehängt werden. Verwende Bilder, PDFs, Word-Dokumente (.docx) oder Textdateien.',
+      gone: 'Eine angehängte Datei ist nicht mehr verfügbar. Hänge sie erneut an.',
+      notReadable:
+        'Die angehängten Dateien können gerade nicht gelesen werden. Versuche es später erneut.',
+      notSaved: 'Die Datei konnte nicht gespeichert werden. Versuche es später erneut.',
+      cannotRead: {
+        images:
+          '{{model}} kann keine Bilder lesen. Wähle ein anderes Modell oder entferne die Bilder.',
+        pdfs: '{{model}} kann keine PDFs lesen. Wähle ein anderes Modell oder entferne die PDFs.'
+      }
+    },
     noModel: {
       ...de.agent.noModel,
       owner:

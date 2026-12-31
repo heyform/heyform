@@ -599,6 +599,8 @@ export const AGENT_MODELS_GQL = /* GraphQL */ `
         name
         maker
         efforts
+        images
+        pdfs
       }
       error
     }
