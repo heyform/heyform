@@ -1,27 +1,29 @@
 import { Logger as L } from '@nestjs/common'
 
+// Forward only the arguments the caller passed. Nest's logger treats an explicit `undefined`
+// context as an extra message and prints it as its own `undefined` line.
 export class Logger extends L {
-  static info(message: any, context?: string): void {
-    L.log(message, context)
+  static info(message: any, ...optionalParams: [context?: string]): void {
+    L.log(message, ...optionalParams)
   }
 
-  static trace(message: any, trace?: string, context?: string): void {
-    L.error(message, trace, context)
+  static trace(message: any, ...optionalParams: [trace?: string, context?: string]): void {
+    L.error(message, ...optionalParams)
   }
 
-  static fatal(message: any, trace?: string, context?: string): void {
-    L.error(message, trace, context)
+  static fatal(message: any, ...optionalParams: [trace?: string, context?: string]): void {
+    L.error(message, ...optionalParams)
   }
 
-  info(message: any, context?: string): void {
-    this.log(message, context)
+  info(message: any, ...optionalParams: [context?: string]): void {
+    this.log(message, ...optionalParams)
   }
 
-  trace(message: any, trace?: string, context?: string): void {
-    this.error(message, trace, context)
+  trace(message: any, ...optionalParams: [trace?: string, context?: string]): void {
+    this.error(message, ...optionalParams)
   }
 
-  fatal(message: any, trace?: string, context?: string): void {
-    this.error(message, trace, context)
+  fatal(message: any, ...optionalParams: [trace?: string, context?: string]): void {
+    this.error(message, ...optionalParams)
   }
 }

@@ -89,7 +89,8 @@ export default function BuilderNavBar({ isTranslating }: { isTranslating: boolea
         })
 
         updateForm({
-          canPublish: false
+          canPublish: false,
+          version: (form!.version as number) + 1
         })
 
         handleShare()

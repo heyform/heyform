@@ -1788,6 +1788,53 @@ async function testReconnectDuringRefreshIsNotARevocation() {
   assert.strictEqual(ctx.integrations.get(integrationId).status, IntegrationStatusEnum.ACTIVE)
 }
 
+async function testReconnectBetweenConnectionAndIntegrationMarkRestoresIntegration() {
+  const ctx = createAuth()
+  const { connectionId, integrationId, integration } = await connect(ctx, {
+    accessToken: 'access-old',
+    refreshToken: 'refresh-1',
+    expiresAt: Date.now() - 1000
+  })
+
+  provider.handler = params =>
+    params.grant_type === 'refresh_token'
+      ? { status: 400, body: { error: 'invalid_grant' } }
+      : {
+          status: 200,
+          body: {
+            access_token: 'access-reconnected',
+            refresh_token: 'refresh-2',
+            expires_in: 3600,
+            scope: 'openid email profile rows.read rows.write'
+          }
+        }
+
+  const originalMark = ctx.integrationService.markConnectionNeedsReconnect
+  let interleaved = false
+  ctx.integrationService.markConnectionNeedsReconnect = async (id: string) => {
+    // User completes OAuth2 reconnect right after markNeedsReconnect() and before
+    // markConnectionNeedsReconnect() marks integrations on that connection.
+    if (!interleaved) {
+      interleaved = true
+      await ctx.service.completeAuthorization(
+        oauthApp,
+        { id: integration.formId, teamId: 'team_1' },
+        'user_1',
+        'reconnect-code'
+      )
+    }
+    return originalMark(id)
+  }
+
+  await assert.rejects(
+    () => ctx.service.getAccessToken(oauthApp, integration),
+    IntegrationAuthError
+  )
+  assert.strictEqual(ctx.connections.get(connectionId).status, CONNECTION_ACTIVE)
+  assert.strictEqual(ctx.integrations.get(integrationId).status, IntegrationStatusEnum.ACTIVE)
+  assert.ok(ctx.resent.includes(integrationId))
+}
+
 async function testRefreshDoesNotOverwriteAReconnect() {
   const ctx = createAuth()
   const { connectionId, integration } = await connect(ctx, {
@@ -2532,6 +2579,7 @@ async function run() {
     await testOneRefreshServesEveryIntegration()
     await testRevokedGrantMarksTheConnection()
     await testReconnectDuringRefreshIsNotARevocation()
+    await testReconnectBetweenConnectionAndIntegrationMarkRestoresIntegration()
     await testRefreshDoesNotOverwriteAReconnect()
     await testTransientRefreshFailureIsRetried()
     await testMissingOrUnreadableConnectionNeedsReconnect()
