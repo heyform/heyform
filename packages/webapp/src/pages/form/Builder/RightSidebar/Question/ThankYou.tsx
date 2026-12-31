@@ -12,9 +12,14 @@ import { AdvancedSection } from './Section'
 
 // Sites hand out embed code rather than a URL, so a pasted <iframe> keeps only the page it loads
 export function getPastedEmbedUrl(value: string): string {
-  const src = value.match(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is)?.[2]
+  if (!value.includes('<')) {
+    return value
+  }
 
-  return src ? src.replace(/&amp;/g, '&').trim() : value
+  const template = document.createElement('template')
+  template.innerHTML = value
+
+  return template.content.querySelector('iframe[src]')?.getAttribute('src')?.trim() || value
 }
 
 function useThankYouUpdater(field: RequiredSettingsProps['field']) {

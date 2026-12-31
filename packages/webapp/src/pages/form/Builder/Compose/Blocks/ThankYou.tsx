@@ -24,7 +24,7 @@ export const ThankYou: FC<BlockProps> = ({ field, locale, ...restProps }) => {
       {...restProps}
     >
       {enableEmbedUrl &&
-        getEmbedUrl(embedUrl) &&
+        getEmbedUrl(embedUrl, window.location.hostname) &&
         (previewUrl === embedUrl ? (
           <EndingEmbed field={field} title={t('form.builder.settings.embedPreview')} />
         ) : (

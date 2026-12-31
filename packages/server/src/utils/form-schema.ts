@@ -165,14 +165,13 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
 // wrote them
 function sanitizeEmbed(properties: Record<string, any>): Record<string, any> {
   const { enableEmbedUrl, embedUrl, embedUrlHeight, ...rest } = properties
-  const url = getEmbedUrl(embedUrl)
 
   if (!helper.isNil(enableEmbedUrl)) {
     rest.enableEmbedUrl = enableEmbedUrl === true
   }
 
   // A URL on HeyForm itself would show HeyForm's pages inside the form
-  if (url && new URL(url).hostname !== new URL(APP_HOMEPAGE_URL).hostname) {
+  if (embedUrl && getEmbedUrl(embedUrl, new URL(APP_HOMEPAGE_URL).hostname)) {
     rest.embedUrl = embedUrl.trim()
   }
 

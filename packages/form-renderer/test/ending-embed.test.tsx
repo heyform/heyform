@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+// @vitest-environment-options {"url":"https://forms.example.test/"}
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { act } from 'react'
 import { type Root, createRoot } from 'react-dom/client'
@@ -56,14 +57,12 @@ test("a website can't use the camera or microphone, open browser dialogs or repl
   expect(sandboxOf(frame).join(' ')).not.toContain('allow-top-navigation')
 })
 
-test("a website on the form's own origin can't reach the respondent's session", async () => {
-  const frame = await mount({
-    enableEmbedUrl: true,
-    embedUrl: `${window.location.origin}/dashboard`
-  })
-
-  expect(sandboxOf(frame)).not.toContain('allow-same-origin')
-})
+test.each([window.location.origin, `http://${window.location.hostname}.:8443`])(
+  'does not frame the form host at %s',
+  async origin => {
+    expect(await mount({ enableEmbedUrl: true, embedUrl: `${origin}/dashboard` })).toBeNull()
+  }
+)
 
 test('nothing shows while it is switched off, or for a script URL or a wrong type', async () => {
   expect(await mount({ embedUrl: 'https://example.com' })).toBeNull()

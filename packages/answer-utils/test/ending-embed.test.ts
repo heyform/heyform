@@ -25,6 +25,15 @@ test('an embed URL is an http(s) page, with https:// added to a bare domain', ()
   }
 })
 
+test.each(['/book/123', '/example.com/book', './book', 'book/123', 'https://book/123'])(
+  'rejects %s as an embed URL',
+  value => expect(getEmbedUrl(value)).toBeUndefined()
+)
+
+test('a malformed height defaults to 400 without coercing objects', () => {
+  expect(getEmbedHeight({ toString: 1 })).toBe(400)
+})
+
 test('an embed height stays between 100 and 1200, and defaults to 400', () => {
   const cases: Array<[unknown, number]> = [
     [640, 640],
