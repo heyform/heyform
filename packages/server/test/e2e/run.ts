@@ -11,6 +11,7 @@ import { build as buildAuth } from './auth.e2e.test'
 import { build as buildCatalog } from './catalog.e2e.test'
 import { build as buildChoiceLimits } from './choice-limits.e2e.test'
 import { build as buildChoiceMatrix } from './choice-matrix.e2e.test'
+import { build as buildFraming } from './framing.e2e.test'
 import { build as buildHealth } from './health.e2e.test'
 import { runSuites } from './helpers/runner'
 import { waitForReady } from './helpers/wait'
@@ -54,6 +55,7 @@ async function main() {
 
   const allSuites = [
     buildHealth(baseUrl),
+    buildFraming(baseUrl),
     buildGraphqlContract(baseUrl),
     buildProjectContract(baseUrl),
     buildSubmissionContract(baseUrl),

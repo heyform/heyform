@@ -220,7 +220,8 @@ async function testReportNamesItsQuestionsAndChoices() {
         count: async (options: unknown) => {
           assert.deepStrictEqual(options, { formId: 'form' })
           return total
-        }
+        },
+        countEdited: async () => 2
       } as any,
       null
     )
@@ -249,6 +250,7 @@ async function testReportNamesItsQuestionsAndChoices() {
 
   assert.deepStrictEqual(await service(stored, 4).describe(form), {
     total: 4,
+    edited: 2,
     questions: [
       {
         id: 'q2',

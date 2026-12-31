@@ -23,6 +23,13 @@ const SUBMISSION_CONTENT_GQL = /* GraphQL */ `
       submissions {
         id
         answers
+        edits {
+          from
+          to
+          editorName
+          editedAt
+          source
+        }
       }
     }
   }
@@ -31,6 +38,13 @@ const SUBMISSION_CONTENT_GQL = /* GraphQL */ `
 interface Submission {
   id: string
   answers: Array<{ id: string; kind: string; value: unknown }>
+  edits: Array<{
+    from: { value: unknown } | null
+    to: { id: string; value: unknown }
+    editorName?: string
+    editedAt: number
+    source: string
+  }>
 }
 
 export function build(baseUrl: string) {
@@ -50,11 +64,16 @@ export function build(baseUrl: string) {
     const formId = await owner.gqlOk<string>('createForm', CREATE_FORM_GQL, {
       input: { projectId, name: 'Submission edits', kind: 1, interactiveMode: 1 }
     })
-    const question = { id: 'response', kind: 'short_text', title: ['Response'] }
+    const question = {
+      id: 'response',
+      kind: 'short_text',
+      title: ['Response'],
+      validations: { required: true }
+    }
     const note = { id: 'note', kind: 'short_text', title: ['Note'] }
     const ending = { id: 'end', kind: 'thank_you', title: ['Thanks!'] }
 
-    async function publish(drafts: Array<typeof question>) {
+    async function publish(drafts: Array<Omit<typeof question, 'validations'>>) {
       const { version } = await owner.gqlOk<{ version: number }>('formDetail', FORM_DETAIL_GQL, {
         input: { formId }
       })
@@ -98,7 +117,9 @@ export function build(baseUrl: string) {
     assert.strictEqual(originalAnswer.id, question.id)
     assert.strictEqual(originalAnswer.value, 'Original')
 
-    const editVariables = (id: string, value: string) => ({
+    assert.deepStrictEqual(original.edits, [])
+
+    const editVariables = (id: string, value: string | null) => ({
       input: { formId, submissionId: original.id, answer: { id, value } }
     })
 
@@ -111,7 +132,14 @@ export function build(baseUrl: string) {
       true
     )
     const correctedAnswer = { ...originalAnswer, value: 'Corrected' }
-    assert.deepStrictEqual(await readSubmission(), { ...original, answers: [correctedAnswer] })
+    const { edits, ...corrected } = await readSubmission()
+    assert.deepStrictEqual(corrected, { id: original.id, answers: [correctedAnswer] })
+    assert.strictEqual(edits.length, 1)
+    assert.deepStrictEqual(edits[0].from, originalAnswer)
+    assert.strictEqual(edits[0].to.value, 'Corrected')
+    assert.strictEqual(edits[0].source, 'dashboard')
+    assert.ok(edits[0].editorName)
+    assert.ok(Math.abs(edits[0].editedAt - Date.now() / 1000) < 60)
 
     // A field published after the submission has no stored answer to update.
     await publish([question, note, ending])
@@ -133,6 +161,22 @@ export function build(baseUrl: string) {
     const addedAnswer = appended.answers.find(answer => answer.id === note.id)
     assert.strictEqual(addedAnswer?.kind, note.kind)
     assert.strictEqual(addedAnswer?.value, 'Added later')
+    assert.strictEqual(appended.edits.length, 2)
+    assert.strictEqual(appended.edits[1].from, null)
+
+    // Saving the same answer again changes nothing.
+    await owner.gqlOk(
+      'updateSubmissionAnswer',
+      UPDATE_SUBMISSION_ANSWER_GQL,
+      editVariables(note.id, 'Added later')
+    )
+    assert.deepStrictEqual(await readSubmission(), appended)
+    const report = await owner.gqlOk<any>(
+      'formReport',
+      `query formReport($input: FormDetailInput!) { formReport(input: $input) { total edited } }`,
+      { input: { formId } }
+    )
+    assert.deepStrictEqual(report, { total: 1, edited: 1 })
 
     const { client: outsider } = await signUpUser(baseUrl)
     for (const [client, message] of [
@@ -147,6 +191,25 @@ export function build(baseUrl: string) {
       assert.match(denied.errors[0]?.message ?? '', message)
       assert.deepStrictEqual(await readSubmission(), appended)
     }
+
+    // The dashboard shows why an answer was refused.
+    const refused = await owner.gql(
+      'updateSubmissionAnswer',
+      UPDATE_SUBMISSION_ANSWER_GQL,
+      editVariables(question.id, null)
+    )
+    assert.strictEqual(refused.errors[0]?.message, 'This field is required')
+    assert.deepStrictEqual(await readSubmission(), appended)
+
+    // An optional answer can be cleared.
+    await owner.gqlOk(
+      'updateSubmissionAnswer',
+      UPDATE_SUBMISSION_ANSWER_GQL,
+      editVariables(note.id, null)
+    )
+    const cleared = await readSubmission()
+    assert.strictEqual(cleared.answers.find(answer => answer.id === note.id)?.value, null)
+    assert.strictEqual(cleared.edits[2].from?.value, 'Added later')
   })
 
   return suite

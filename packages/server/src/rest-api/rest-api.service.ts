@@ -658,6 +658,7 @@ export class RestApiService {
       category: row.category,
       title: row.title,
       answers: row.answers,
+      edits: row.edits,
       hiddenFields: row.hiddenFields,
       variables: row.variables,
       startAt: row.startAt,
@@ -717,9 +718,13 @@ export class RestApiService {
       title: rule.title,
       value: body.value
     }
-    const updated = row.answers.some(a => a.id === rule.id)
-      ? await this.submissions.updateAnswer(submissionId, answer)
-      : await this.submissions.createAnswer(submissionId, answer)
+    const updated = await this.submissions.editAnswer(
+      row,
+      answer,
+      principal.userId,
+      // The Agent acts for a signed-in person, without an API key
+      principal.apiKeyId.startsWith('session:') ? 'agent' : 'api'
+    )
     if (!updated) throw new ConflictException('Answer update failed')
     await this.reports.addQueue(id)
     return { id: submissionId, updated: true }

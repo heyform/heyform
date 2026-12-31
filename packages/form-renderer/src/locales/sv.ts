@@ -53,6 +53,7 @@ export default {
   'End date is not valid': 'Ogiltigt slutdatum',
   'End date must be after start date': 'Slutdatumet måste vara efter startdatumet',
   'Response ID': 'Svars-ID',
+  'Embedded content': 'Inbäddat innehåll',
   'Thank you!': 'Tack!',
   'Thanks for completing this form. Now create your own form.':
     'Tack för att du fyllde i det här formuläret. Skapa nu ditt eget formulär.',

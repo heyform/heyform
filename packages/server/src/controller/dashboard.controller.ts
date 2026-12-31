@@ -77,7 +77,7 @@ export class DashboardController {
     '/workspace',
     '/workspace/{*path}'
   ])
-  @Header('X-Frame-Options', 'SAMEORIGIN')
+  @Header('X-Frame-Options', 'DENY')
   index(@Res() res: Response) {
     return res.render('index', {
       title: 'HeyForm Dashboard - Create and Manage Custom Forms Effortlessly',

@@ -9,12 +9,7 @@ import { Button, Modal, TableRef, TableState } from '@/components'
 import { useModal } from '@/store'
 import { SubmissionType } from '@/types'
 
-import SubmissionCell, { SubmissionHeaderCell } from './SubmissionCell'
-
-interface SubmissionItemProps {
-  submission: SubmissionType
-  field: FormField
-}
+import { SubmissionAnswer } from './SubmissionAnswer'
 
 interface SubmissionDetailPayload extends TableState {
   ref: TableRef<Any>
@@ -24,22 +19,6 @@ interface SubmissionDetailPayload extends TableState {
 
 interface SubmissionDetailProps {
   onClose: () => void
-}
-
-const SubmissionItem: FC<SubmissionItemProps> = ({ submission, field }) => {
-  const answer = submission.answers.find(answer => answer.id === field.id)
-
-  return (
-    <div className="grid grid-cols-1 gap-5 pt-4 text-sm/6 sm:grid-cols-[min(50%,theme(spacing.80))_auto]">
-      <SubmissionHeaderCell
-        className="text-secondary items-start gap-x-2 [&_[data-slot=icon]]:h-5 [&_[data-slot=icon]]:w-5 [&_[data-slot=label]]:text-wrap [&_[data-slot=question-icon]]:h-6 [&_[data-slot=question-icon]]:w-6"
-        field={field}
-      />
-      <div className="min-w-0 flex-1">
-        {answer && <SubmissionCell field={field} submission={submission} answer={answer} />}
-      </div>
-    </div>
-  )
 }
 
 const SubmissionDetail: FC<SubmissionDetailProps> = () => {
@@ -109,9 +88,15 @@ const SubmissionDetail: FC<SubmissionDetailProps> = () => {
 
       <div className="scrollbar flex-1 overflow-y-auto px-6 pb-6">
         <div className="divide-accent-light space-y-4 divide-y">
-          {fields.map(field => (
-            <SubmissionItem key={field.id} submission={payload?.submission} field={field} />
-          ))}
+          {payload &&
+            fields.map(field => (
+              <SubmissionAnswer
+                key={`${payload.submission.id}-${field.id}`}
+                submission={payload.submission}
+                field={field}
+                onChange={payload.ref.refresh}
+              />
+            ))}
         </div>
       </div>
     </div>

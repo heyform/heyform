@@ -49,6 +49,7 @@ const answer = {
   title: 'Choice',
   value: { value: ['a'] }
 }
+const editor = { editedBy: '1', editedAt: 9, source: 'dashboard' } as const
 const limits = [{ fieldId: 'field', choiceId: 'a', label: 'A', limit: 2 }]
 
 function duplicateKey(field: string) {
@@ -57,6 +58,60 @@ function duplicateKey(field: string) {
     assert.deepEqual(error.fields, ['formId', field])
     return true
   }
+}
+
+async function editContract(repo: SubmissionRepository, data: any) {
+  const { formId } = data
+  const text = (value: any, title = 'Name') => ({
+    id: 'name',
+    kind: FieldKindEnum.SHORT_TEXT,
+    title,
+    // MongoDB models leave out empty objects
+    properties: { allowOther: false },
+    value
+  })
+  const id = await repo.create({ ...data, answers: [answer, text('Ada')] })
+  const untouched = await repo.create(data)
+  assert.deepEqual((await repo.findById(id)).edits, [])
+  assert.equal(await repo.countEdited(formId), 0)
+
+  // Text that looks like a MongoDB expression is stored as it is.
+  assert.equal(await repo.editAnswer(id, text('$answers', 'New title'), editor), true)
+  const api = { editedBy: '2', editedAt: 10, source: 'api' } as const
+  const note = { ...text('Added'), id: 'note' }
+  assert.equal(await repo.editAnswer(id, note, api), true)
+  assert.equal(await repo.editAnswer(id, text(null), api), true)
+  const edited = await repo.findById(id)
+  assert.deepEqual(edited.answers, [answer, text(null), note])
+  assert.deepEqual(edited.edits, [
+    { from: text('Ada'), to: text('$answers', 'New title'), ...editor },
+    { from: null, to: note, ...api },
+    { from: text('$answers'), to: text(null), ...api }
+  ])
+  assert.deepEqual((await repo.findAll({ formId }))[1].edits, edited.edits)
+
+  // The payment flow's own updates aren't edits.
+  assert.equal(await repo.updateAnswer(id, text('Paid')), true)
+  assert.equal((await repo.findById(id)).edits.length, 3)
+
+  // Every edit made at the same moment is kept, and each starts from the answer before it.
+  await Promise.all(
+    Array.from({ length: 8 }, (_, i) => repo.editAnswer(id, text(`Edit ${i}`), editor))
+  )
+  const { answers, edits } = await repo.findById(id)
+  assert.equal(edits.length, 11)
+  assert.equal(edits[3].from.value, 'Paid')
+  for (let i = 4; i < edits.length; i++) assert.equal(edits[i].from.value, edits[i - 1].to.value)
+  assert.equal(answers[1].value, edits[10].to.value)
+
+  assert.equal(await repo.countEdited(formId), 1)
+  assert.equal(await repo.countEdited('missing'), 0)
+  assert.equal(await repo.editAnswer('bad', note, editor), false)
+  assert.deepEqual((await repo.findById(untouched)).edits, [])
+  await repo.deleteByIds(formId, [id])
+  assert.equal(await repo.editAnswer(id, note, editor), false)
+  assert.equal(await repo.countEdited(formId), 0)
+  await repo.deleteAll(formId)
 }
 
 export async function submissionContract(
@@ -146,7 +201,7 @@ export async function submissionContract(
     (await repo.findByIds(formId, [first, second, 'bad'])).map(row => row.id),
     [second]
   )
-  assert.equal(await repo.createAnswer(second, { ...answer, id: 'extra' }), true)
+  assert.equal(await repo.editAnswer(second, { ...answer, id: 'extra' }, editor), true)
   assert.equal(await repo.updateAnswer(second, { ...answer, value: { value: ['a'] } }), true)
   assert.deepEqual(await repo.countByChoices(formId, limits), { 'field:a': 1 })
   assert.equal(await repo.updateAnswer(second, { ...answer, id: 'missing' }), false)
@@ -180,6 +235,7 @@ export async function submissionContract(
   )
   assert.equal(await repo.deleteAll([formId]), true)
   assert.equal(await repo.deleteAll(formId), false)
+  await editContract(repo, data)
   const service = new SubmissionService(repo, undefined, redis)
   const results = await Promise.allSettled(
     Array.from({ length: 10 }, () => service.createWithinQuota(data, undefined, limits))
@@ -224,15 +280,16 @@ async function answerTransactionContract(
 ) {
   const [row] = await repo.findAll({ formId })
   // A failed child insert must leave the parent and existing child rows consistent.
-  await assert.rejects(repo.createAnswer(row.id, { ...answer, kind: null }))
+  await assert.rejects(repo.editAnswer(row.id, { ...answer, id: 'new', kind: null }, editor))
   assert.deepEqual((await repo.findById(row.id)).answers, [answer])
+  assert.deepEqual((await repo.findById(row.id)).edits, [])
   assert.equal((await readAnswers()).length, 2)
   const total = await repo.countAll([formId])
   await assert.rejects(
     repo.create({ formId, title: 'Invalid child', answers: [{ ...answer, kind: null }] })
   )
   assert.equal(await repo.countAll([formId]), total)
-  await Promise.all(['one', 'two'].map(id => repo.createAnswer(row.id, { ...answer, id })))
+  await Promise.all(['one', 'two'].map(id => repo.editAnswer(row.id, { ...answer, id }, editor)))
   assert.deepEqual((await repo.findById(row.id)).answers.map(a => a.id).sort(), [
     'field',
     'one',

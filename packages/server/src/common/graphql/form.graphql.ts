@@ -218,6 +218,15 @@ class SharedPropertyInput {
   @Field({ nullable: true })
   @IsOptional()
   discardSubmission?: boolean
+
+  @Field({ nullable: true })
+  enableEmbedUrl?: boolean
+
+  @Field({ nullable: true })
+  embedUrl?: string
+
+  @Field({ nullable: true })
+  embedUrlHeight?: number
 }
 
 @InputType()
@@ -1517,6 +1526,13 @@ export class FormReportType {
 
   @Field(type => [FormReportSubmissionType])
   submissions: FormReportSubmissionType[]
+
+  // How many submissions there are, and how many have an edited answer
+  @Field()
+  total: number
+
+  @Field()
+  edited: number
 }
 
 @ObjectType()

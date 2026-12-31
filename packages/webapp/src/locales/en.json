@@ -1184,7 +1184,8 @@
         "submission2_zero": "No submissions yet · {{average}} average",
         "submission2_one": "{{count}} submission · {{average}} average",
         "submission2_other": "{{count}} submissions · {{average}} average",
-        "noOtherText": "Everyone who chose “Other” left it blank."
+        "noOtherText": "Everyone who chose “Other” left it blank.",
+        "edited": "Edited submissions: {{edited}} of {{total}}"
       }
     },
     "customReport": {
@@ -1219,6 +1220,14 @@
       "detail": {
         "headline": "Submission detail",
         "menuTip": "Print and more..."
+      },
+      "edits": {
+        "edited": "Edited",
+        "history": "Edit history",
+        "before": "Before",
+        "noAnswer": "No answer",
+        "deletedAccount": "Deleted account",
+        "note": "The previous answer stays in the edit history."
       }
     },
     "integrations": {
@@ -1803,6 +1812,11 @@
         "discardSubmission": "Don't save responses",
         "discardSubmissionDescription": "Responses that end here aren't saved. Notifications, webhooks and integrations don't run, and they don't count towards the response limit.",
         "discardSubmissionFirstEnding": "This is the first ending, so any route that doesn't jump to another ending also stops here and isn't saved.",
+        "embedUrl": "Embed a website",
+        "embedUrlDescription": "Shown below the ending's text. Some websites don't allow embedding and stay blank.",
+        "embedHeight": "Height",
+        "embedPreview": "Embedded content preview",
+        "embedLoadPreview": "Load preview",
         "shape": "Shape",
         "star": "Star",
         "heart": "Heart",
