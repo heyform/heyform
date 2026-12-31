@@ -859,7 +859,21 @@ export class IntegrationAuthService {
       )
     ) {
       await this.integrationService.markConnectionNeedsReconnect(connection.id)
-      this.logger.warn(`Connection ${connection.id} needs reconnecting: ${reason}`)
+
+      // A concurrent reconnect between markNeedsReconnect() and
+      // markConnectionNeedsReconnect() bumps tokenVersion and marks the
+      // connection ACTIVE. Restore its integrations instead of leaving them
+      // paused on an active account.
+      const latest = await this.connectionService.findById(connection.id)
+      if (
+        latest &&
+        latest.tokenVersion !== connection.tokenVersion &&
+        latest.status === IntegrationConnectionStatusEnum.ACTIVE
+      ) {
+        await this.resumeConnection(connection.id)
+      } else {
+        this.logger.warn(`Connection ${connection.id} needs reconnecting: ${reason}`)
+      }
     }
 
     throw new IntegrationAuthError(`${reason}. Reconnect the account to resume deliveries.`, true)
