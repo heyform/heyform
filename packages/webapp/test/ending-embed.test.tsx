@@ -65,6 +65,8 @@ test('pasted embed code keeps only the page the iframe loads', () => {
       `<iframe title="Example src='https://one.test'" src="https://two.test"></iframe>`,
       'https://two.test'
     ],
+    // A > inside a quoted value doesn't end the tag
+    [`<iframe title="a > b" src="https://three.test"></iframe>`, 'https://three.test'],
     ['https://example.com/page', 'https://example.com/page'],
     // data-src isn't the frame's source
     [
