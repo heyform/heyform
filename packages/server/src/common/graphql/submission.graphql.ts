@@ -2,6 +2,7 @@ import {
   FieldKindEnum,
   Property,
   SubmissionCategoryEnum,
+  SubmissionEditSource,
   Variable
 } from '@heyform-inc/shared-types-enums'
 import { IsBoolean, IsEnum, IsNumber, IsOptional, Max, Min } from 'class-validator'
@@ -36,8 +37,9 @@ class AnswerInput {
   @Field(type => PropertyInput, { nullable: true })
   properties?: Property
 
-  @Field(type => GraphQLJSON)
-  value: any
+  // Null clears the answer
+  @Field(type => GraphQLJSON, { nullable: true })
+  value?: any
 }
 
 @InputType()
@@ -147,6 +149,26 @@ export class HiddenFieldAnswerType extends HiddenFieldType {
 }
 
 @ObjectType()
+export class SubmissionEditType {
+  // The answer before, or null if the question had none
+  @Field(type => GraphQLJSONObject, { nullable: true })
+  from?: Record<string, any>
+
+  @Field(type => GraphQLJSONObject)
+  to: Record<string, any>
+
+  // Not set once the account is deleted
+  @Field({ nullable: true })
+  editorName?: string
+
+  @Field()
+  editedAt: number
+
+  @Field(type => String)
+  source: SubmissionEditSource
+}
+
+@ObjectType()
 export class SubmissionType {
   @Field()
   id: string
@@ -163,6 +185,10 @@ export class SubmissionType {
   @Field(type => [GraphQLJSONObject])
   answers: Record<string, any>[]
 
+  // Oldest first
+  @Field(type => [SubmissionEditType])
+  edits: SubmissionEditType[]
+
   @Field(type => [HiddenFieldAnswerType], { nullable: true })
   hiddenFields: HiddenFieldAnswerType[]
 
@@ -175,6 +201,10 @@ export class SubmissionType {
   // Only set when the form displays IP addresses
   @Field({ nullable: true })
   ip?: string
+
+  // The form's language the respondent answered in, when the form has translations
+  @Field({ nullable: true })
+  language?: string
 }
 
 @ObjectType()

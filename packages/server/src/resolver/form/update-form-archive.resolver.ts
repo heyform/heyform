@@ -22,8 +22,6 @@ export class UpdateFormArchiveResolver {
       await this.submissionService.deleteByIds(input.formId)
     }
 
-    return await this.formService.update(input.formId, {
-      'settings.allowArchive': input.allowArchive
-    })
+    return await this.formService.updateSettings(input.formId, { allowArchive: input.allowArchive })
   }
 }

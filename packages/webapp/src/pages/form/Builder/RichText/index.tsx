@@ -1,7 +1,7 @@
 import { HiddenField, Variable } from '@heyform-inc/shared-types-enums'
 import debounce from 'lodash/debounce'
 import type { CSSProperties, ClipboardEvent, FC, KeyboardEvent, RefObject } from 'react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import type { RichTextTriggerSelection } from './utils'
 import {
@@ -9,6 +9,7 @@ import {
   getTextPrecedingAtTrigger,
   getTriggerSelection,
   insertClipboardHTML,
+  insertClipboardText,
   replaceTriggerText
 } from './utils'
 import { cn } from '@/utils'
@@ -23,6 +24,9 @@ import { MentionMenu } from './MentionMenu'
 interface RichTextProps extends Omit<ComponentProps, 'onChange'> {
   innerRef: RefObject<HTMLDivElement>
   placeholder?: string
+  // One line of text and links: no other formatting and no mentions
+  linkOnly?: boolean
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
   onChange?: (value: string) => void
 }
 
@@ -32,7 +36,8 @@ const RICH_TEXT_TOOLBAR_SELECTOR = '[data-rich-text-toolbar="true"]'
 export const RichText: FC<RichTextProps> = ({
   className,
   innerRef,
-  placeholder,
+  linkOnly = false,
+  onKeyDown,
   onChange,
   ...restProps
 }) => {
@@ -45,13 +50,23 @@ export const RichText: FC<RichTextProps> = ({
   const [triggerSelection, setTriggerSelection] = useState<RichTextTriggerSelection>()
   const [toolbarRange, setToolbarRange] = useState<Range>()
 
-  const handleUpdateCallback = useMemo(
-    () =>
-      debounce(() => {
-        onChange?.(innerRef.current!.innerHTML)
-      }, 300),
-    []
-  )
+  const onChangeRef = useRef(onChange)
+  onChangeRef.current = onChange
+
+  // An option's label is saved with the question's other options, which can change before a
+  // delayed update runs, so it's sent at once
+  const handleUpdateCallback = useMemo(() => {
+    function update() {
+      if (innerRef.current) {
+        onChangeRef.current?.(innerRef.current.innerHTML)
+      }
+    }
+
+    return linkOnly ? Object.assign(update, { cancel() {} }) : debounce(update, 300)
+  }, [])
+
+  // The editor is gone once unmounted, so a change still waiting has nothing to read
+  useEffect(() => () => handleUpdateCallback.cancel(), [handleUpdateCallback])
 
   function handleComposition(event: any) {
     switch (event.type) {
@@ -68,6 +83,12 @@ export const RichText: FC<RichTextProps> = ({
 
   function handlePaste(event: ClipboardEvent) {
     event.preventDefault()
+
+    if (linkOnly) {
+      insertClipboardText(event)
+      handleUpdateCallback()
+      return
+    }
 
     if (!isToolbarOpen) {
       insertClipboardHTML(event)
@@ -168,7 +189,14 @@ export const RichText: FC<RichTextProps> = ({
       return
     }
 
+    // The browser's own shortcuts would show formatting that isn't kept
+    if (linkOnly && (event.ctrlKey || event.metaKey) && /^[biu]$/i.test(event.key)) {
+      event.preventDefault()
+      return
+    }
+
     setInputKey(event.key)
+    onKeyDown?.(event as KeyboardEvent<HTMLElement>)
   }
 
   function handleKeyUp() {
@@ -177,7 +205,7 @@ export const RichText: FC<RichTextProps> = ({
     }
 
     if (!isMentionOpen) {
-      if (inputKey === MENTION_TRIGGER) {
+      if (!linkOnly && inputKey === MENTION_TRIGGER) {
         const selection = getTriggerSelection()
 
         setPortalStyle(getStyleFromRect(selection!.rect!))
@@ -215,7 +243,7 @@ export const RichText: FC<RichTextProps> = ({
   }
 
   const handleCompositionCallback = useCallback(handleComposition, [])
-  const handleKeyDownCallback = useCallback(handleKeyDown, [isCompositing])
+  const handleKeyDownCallback = useCallback(handleKeyDown, [isCompositing, onKeyDown])
   const handleKeyUpCallback = useCallback(handleKeyUp, [
     isCompositing,
     isMentionOpen,
@@ -253,7 +281,6 @@ export const RichText: FC<RichTextProps> = ({
       <div
         ref={innerRef}
         className={cn('rich-text', className)}
-        placeholder={placeholder}
         contentEditable={true}
         suppressContentEditableWarning={true}
         tabIndex={0}
@@ -278,6 +305,7 @@ export const RichText: FC<RichTextProps> = ({
       <FloatingToolbar
         visible={isToolbarOpen}
         range={toolbarRange}
+        linkOnly={linkOnly}
         onClose={hideToolbarCallback}
         onChange={console.log}
       />

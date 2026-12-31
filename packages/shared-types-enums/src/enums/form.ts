@@ -52,6 +52,7 @@ export enum FieldKindEnum {
 
   // Data
   INPUT_TABLE = 'input_table',
+  CHOICE_MATRIX = 'choice_matrix',
 
   // Fieldset
   PAYMENT = 'payment',
@@ -67,6 +68,7 @@ export enum FieldKindEnum {
   // Hidden fields
   SUBMIT_DATE = 'submit_date',
   IP_ADDRESS = 'ip_address',
+  LANGUAGE = 'language',
   HIDDEN_FIELDS = 'hidden_fields',
   VARIABLE = 'variable',
   HIDDEN_CHECKBOX = 'hidden_checkbox',
@@ -130,4 +132,17 @@ export enum CalculateEnum {
 export enum ActionEnum {
   NAVIGATE = 'navigate',
   CALCULATE = 'calculate'
+}
+
+export enum TextValidationTypeEnum {
+  NONE = 'none',
+  NUMERIC = 'numeric',
+  ALPHA = 'alpha',
+  ALPHANUMERIC = 'alphanumeric',
+  IP = 'ip',
+  IPV4 = 'ipv4',
+  IPV6 = 'ipv6',
+  FQDN = 'fqdn',
+  UUID = 'uuid',
+  REGEX = 'regex'
 }

@@ -1,21 +1,22 @@
-import { PutObjectCommand, S3Client } from '@aws-sdk/client-s3'
+import { PutObjectCommand } from '@aws-sdk/client-s3'
 import { promises as fs } from 'fs'
 import { memoryStorage } from 'multer'
 import { basename, extname, resolve } from 'path'
 
 import {
-  S3_ACCESS_KEY_ID,
+  APP_HOMEPAGE_URL,
   S3_BUCKET,
   S3_ENDPOINT,
   S3_PUBLIC_URL,
-  S3_REGION,
-  S3_SECRET_ACCESS_KEY,
   UPLOAD_DIR,
   UPLOAD_FILE_TYPES
 } from '@environments'
 import { helper, nanoid } from '@heyform-inc/utils'
 
+import { getS3Client, isS3Configured } from './storage'
+
 export * from './image'
+export * from './private-files'
 
 interface UploadType {
   extensions: string[]
@@ -117,27 +118,6 @@ const UPLOAD_TYPES: Record<string, UploadType> = {
   }
 }
 
-function getS3Client(): S3Client {
-  return new S3Client({
-    endpoint: S3_ENDPOINT,
-    region: S3_REGION,
-    credentials: {
-      accessKeyId: S3_ACCESS_KEY_ID,
-      secretAccessKey: S3_SECRET_ACCESS_KEY
-    }
-  })
-}
-
-function isS3Configured(): boolean {
-  return (
-    helper.isValid(S3_ENDPOINT) &&
-    helper.isValid(S3_REGION) &&
-    helper.isValid(S3_BUCKET) &&
-    helper.isValid(S3_ACCESS_KEY_ID) &&
-    helper.isValid(S3_SECRET_ACCESS_KEY)
-  )
-}
-
 function normalizeMimeType(mimeType: unknown): string {
   return String(mimeType || '')
     .split(';', 1)[0]
@@ -181,12 +161,16 @@ export function isUploadFileContentValid(file: {
   originalname?: string
 }): boolean {
   const uploadType = getUploadType(file.originalname, file.mimetype)
-  const buffer = file.buffer
 
-  if (!uploadType || !Buffer.isBuffer(buffer)) {
-    return false
-  }
+  return !!uploadType && Buffer.isBuffer(file.buffer) && hasContentOf(uploadType, file.buffer)
+}
 
+// Whether the bytes look like a file of this type, whatever its name says
+export function isContentOfType(mimeType: string, buffer: Buffer): boolean {
+  return !!UPLOAD_TYPES[mimeType] && hasContentOf(UPLOAD_TYPES[mimeType], buffer)
+}
+
+function hasContentOf(uploadType: UploadType, buffer: Buffer): boolean {
   if (uploadType.text) {
     if (buffer.includes(0)) {
       return false
@@ -239,6 +223,11 @@ function getS3Location(key: string): string {
     : `${S3_ENDPOINT.replace(/\/+$/, '')}/${S3_BUCKET}`
 
   return `${prefix}/${key}`
+}
+
+export function getUploadUrl({ filename, location }: SavedUploadFile): string {
+  const homepage = APP_HOMEPAGE_URL.replace(/\/+$/, '')
+  return location ?? `${homepage}/static/upload/${encodeURIComponent(filename)}`
 }
 
 export async function saveUploadedFile(file: {

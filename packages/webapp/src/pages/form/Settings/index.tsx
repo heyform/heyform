@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 
 import { FormService } from '@/services'
 import { useParam } from '@/utils'
-import { helper, toSecond } from '@heyform-inc/utils'
+import { toSecond } from '@heyform-inc/utils'
 
 import { AnchorNavigation, Button, Form } from '@/components'
 import { useFormStore } from '@/store'
@@ -14,7 +14,8 @@ import FormSettingsAccess from './Access'
 import FormSettingsEmailNotification from './EmailNotification'
 import FormSettingsGeneral from './General'
 import FormSettingsProtection from './Protection'
-import FormSettingsTranslations from './Translations'
+import FormSettingsSubmissionData from './SubmissionData'
+import FormSettingsSubmissionLimits from './SubmissionLimits'
 import { parseNotificationRecipients } from './notificationRecipients'
 
 export default function FormSettings() {
@@ -22,7 +23,7 @@ export default function FormSettings() {
 
   const [rcForm] = useRCForm()
   const { formId } = useParam()
-  const { isFormLoaded, tempSettings, updateTempSettings, updateForm } = useFormStore()
+  const { isFormLoaded, tempSettings, updateTempSettings, updateSettings } = useFormStore()
   const [isDisabled, setDisabled] = useState(true)
 
   const { loading, error, run } = useRequest(
@@ -59,24 +60,15 @@ export default function FormSettings() {
         delete settings._notificationRecipients
       }
 
+      if (typeof settings.submitButtonText === 'string') {
+        settings.submitButtonText = settings.submitButtonText.trim()
+      }
+
       settings.active = !settings.closeForm
       delete settings.closeForm
 
-      const currentLocale = helper.isValid(settings.locale)
-        ? settings.locale
-        : rcForm.getFieldValue('locale')
-      const currentLanguages = helper.isArray(settings.languages) ? settings.languages : []
-      const normalizedLanguages = currentLanguages.filter((l: string) => l !== currentLocale)
-      settings.languages = normalizedLanguages.length > 0 ? normalizedLanguages : null
-
       await FormService.update(formId, settings)
-
-      updateForm({
-        settings: {
-          ...settings,
-          languages: normalizedLanguages
-        }
-      })
+      updateSettings(settings)
       setDisabled(true)
     },
     {
@@ -113,16 +105,20 @@ export default function FormSettings() {
                 value: 'general'
               },
               {
-                label: t('form.settings.access.title'),
-                value: 'access'
-              },
-              {
                 label: t('form.settings.emailNotification.title'),
                 value: 'emailNotification'
               },
               {
-                label: t('form.settings.translations.title'),
-                value: 'translations'
+                label: t('form.settings.access.title'),
+                value: 'access'
+              },
+              {
+                label: t('form.settings.submissionLimits.title'),
+                value: 'submissionLimits'
+              },
+              {
+                label: t('form.settings.submissionData.title'),
+                value: 'submissionData'
               },
               {
                 label: t('form.settings.protection.title'),
@@ -141,12 +137,13 @@ export default function FormSettings() {
             onFinish={run}
           >
             <FormSettingsGeneral />
-            <FormSettingsAccess />
             <FormSettingsEmailNotification />
-            <FormSettingsTranslations />
+            <FormSettingsAccess />
+            <FormSettingsSubmissionLimits />
+            <FormSettingsSubmissionData />
             <FormSettingsProtection />
 
-            <div className="border-accent bg-foreground/80 sticky bottom-0 mt-10 flex items-center justify-end gap-x-4 border-t px-4 py-4">
+            <div className="border-accent bg-foreground sticky bottom-0 mt-10 flex items-center justify-end gap-x-4 border-t px-4 py-4">
               {error && !loading && <div className="text-error text-sm/6">{error.message}</div>}
 
               <Button type="submit" loading={loading} disabled={isDisabled}>

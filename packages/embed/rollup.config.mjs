@@ -3,7 +3,7 @@ import typescript from '@rollup/plugin-typescript'
 import css from 'rollup-plugin-import-css'
 import postcss from 'rollup-plugin-postcss'
 import svg from 'rollup-plugin-svg-import'
-import { terser } from 'rollup-plugin-terser'
+import terser from '@rollup/plugin-terser'
 import replace from '@rollup/plugin-replace'
 
 export default {

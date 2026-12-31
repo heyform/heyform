@@ -6,6 +6,8 @@ import { Document } from 'mongoose'
   timestamps: true
 })
 export class UserSocialAccountModel extends Document {
+  declare readonly id: string
+
   @Prop({
     type: String,
     required: true

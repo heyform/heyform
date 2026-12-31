@@ -1,14 +1,8 @@
-import {
-  AutoResizeTextarea,
-  Button,
-  InputRef,
-  getChoiceKeyName,
-  preventDefault
-} from '@heyform-inc/form-renderer'
+import { Button, InputRef, getChoiceKeyName, preventDefault } from '@heyform-inc/form-renderer'
 import { Choice, ChoiceBadgeEnum } from '@heyform-inc/shared-types-enums'
 import { IconX } from '@tabler/icons-react'
 import { clsx } from 'clsx'
-import { FC, KeyboardEvent, Ref, useCallback, useMemo, useRef, useState } from 'react'
+import { FC, KeyboardEvent, Ref, useCallback, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ReactSortable } from 'react-sortablejs'
 
@@ -18,6 +12,7 @@ import { clone, excludeObject, helper, nanoid } from '@heyform-inc/utils'
 import { useStoreContext } from '../../store'
 import type { BlockProps } from './Block'
 import { Block } from './Block'
+import { ChoiceLabel, type ChoiceLabelValue } from './ChoiceLabel'
 
 interface MultipleChoiceItemProps {
   ref?: Ref<InputRef>
@@ -27,7 +22,7 @@ interface MultipleChoiceItemProps {
   badge?: ChoiceBadgeEnum
   enableRemove?: boolean
   onRemove: (id: string) => void
-  onChange?: (id: string, label: string) => void
+  onChange?: (id: string, value: ChoiceLabelValue) => void
   onEnter?: (id: string) => void
   onUp?: (id: string) => void
   onDown?: (id: string) => void
@@ -46,45 +41,32 @@ const MultipleChoiceItem: FC<MultipleChoiceItemProps> = ({
   onUp,
   onDown
 }) => {
-  const { t } = useTranslation()
-  const [isFocused, setIsFocused] = useState(false)
-
   function handleRemove() {
     onRemove(choice.id)
   }
 
-  function handleChange(value: any) {
+  function handleChange(value: ChoiceLabelValue) {
     onChange?.(choice.id, value)
   }
 
-  function handleBlur() {
-    setIsFocused(false)
-  }
+  function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
+    switch (event.key) {
+      case 'Enter':
+        preventDefault(event)
+        return onEnter?.(choice.id)
 
-  function handleFocus() {
-    setIsFocused(true)
-  }
-
-  function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>, isCompositionStart: boolean) {
-    if (!isCompositionStart) {
-      switch (event.key) {
-        case 'Enter':
+      case 'Backspace':
+        if (event.currentTarget.textContent === '') {
           preventDefault(event)
-          return onEnter?.(choice.id)
+          handleRemove()
+        }
+        return
 
-        case 'Backspace':
-          if ((event.target as HTMLTextAreaElement).value === '') {
-            preventDefault(event)
-            handleRemove()
-          }
-          return
+      case 'ArrowUp':
+        return onUp?.(choice.id)
 
-        case 'ArrowUp':
-          return onUp?.(choice.id)
-
-        case 'ArrowDown':
-          return onDown?.(choice.id)
-      }
+      case 'ArrowDown':
+        return onDown?.(choice.id)
     }
   }
 
@@ -104,12 +86,9 @@ const MultipleChoiceItem: FC<MultipleChoiceItemProps> = ({
             {isOther ? (
               <div className="heyform-radio-label-other cursor-default">{choice.label}</div>
             ) : (
-              <AutoResizeTextarea
+              <ChoiceLabel
                 ref={ref}
-                value={choice.label}
-                placeholder={isFocused ? t('form.builder.compose.choicePlaceholder') : undefined}
-                onBlur={handleBlur}
-                onFocus={handleFocus}
+                choice={choice}
                 onChange={handleChange}
                 onKeyDown={handleKeyDown}
               />
@@ -207,11 +186,11 @@ export const MultipleChoice: FC<BlockProps> = ({ field, locale, ...restProps }) 
     })
   }
 
-  function handleLabelChange(id: string, label: string) {
+  function handleLabelChange(id: string, value: ChoiceLabelValue) {
     const choices = clone(field.properties?.choices || [])
     const index = findChoiceIndex(choices, id)
 
-    choices[index].label = label
+    choices[index] = { ...excludeObject(choices[index], ['labelHTML']), ...value } as Choice
 
     dispatch({
       type: 'updateField',

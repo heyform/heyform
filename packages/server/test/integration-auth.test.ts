@@ -260,7 +260,10 @@ function createStores() {
       [...connections.values()].some(
         c => c.provider === providerId && c.accountId === accountId && c.id !== exceptId
       ),
-    delete: async (id: string) => connections.delete(id)
+    delete: async (id: string) => {
+      await integrationService.detachConnection(id)
+      return connections.delete(id)
+    }
   }
 
   const redisService = {
@@ -502,8 +505,8 @@ function testAppJobOptions() {
 async function testAddQueueAppliesAppOptions() {
   const queuedApp = { ...oauthApp, queue: { attempts: 6, timeout: 45000 } }
   const added: any[] = []
-  const integrationModel = {
-    find: async () => [
+  const integrations = {
+    findInForm: async () => [
       { id: 'integration_1', appId: 'fakeapp' },
       { id: 'integration_2', appId: 'webhook' },
       { id: 'integration_3', appId: 'removed' }
@@ -511,8 +514,7 @@ async function testAddQueueAppliesAppOptions() {
   }
   const queue = { add: (data: any, options: any) => added.push({ data, options }) }
   const service = new IntegrationService(
-    integrationModel,
-    {},
+    integrations,
     createAppService([queuedApp, webhook]),
     queue,
     { add: () => undefined }
@@ -1229,11 +1231,17 @@ function createTeamResolver(ctx: ReturnType<typeof createAuth>) {
     {
       findAllByIds: async (ids: string[]) =>
         [
-          { id: 'form_1', name: 'Leads', teamId: 'team_1' },
-          { id: 'form_2', name: 'Survey', teamId: 'team_1' }
+          { id: 'form_1', name: 'Leads', teamId: 'team_1', projectId: 'project_1' },
+          { id: 'form_2', name: 'Survey', teamId: 'team_1', projectId: 'project_2' }
         ].filter(form => ids.includes(form.id))
     },
-    createUserService({ user_1: 'Ann', user_2: 'Ben' })
+    createUserService({ user_1: 'Ann', user_2: 'Ben' }),
+    {
+      findAccessibleInTeams: async (userId: string, [team]: { ownerId: string }[]) => {
+        if (userId === team.ownerId) return [{ id: 'project_1' }, { id: 'project_2' }]
+        return userId === 'user_1' ? [{ id: 'project_1' }] : []
+      }
+    }
   )
 }
 
@@ -1263,16 +1271,7 @@ async function testTeamSettingsListConnectedAccounts() {
   assert.deepStrictEqual(
     forAnn.map((c: any) => [c.id, c.accountEmail, c.connectedBy, c.forms, c.canDisconnect]),
     [
-      [
-        connectionId,
-        'owner@example.com',
-        'Ann',
-        [
-          { id: 'form_1', name: 'Leads' },
-          { id: 'form_2', name: 'Survey' }
-        ],
-        true
-      ],
+      [connectionId, 'owner@example.com', 'Ann', [{ id: 'form_1', name: 'Leads' }], true],
       [unused, 'ben@example.com', 'Ben', [], false]
     ]
   )
@@ -1280,12 +1279,19 @@ async function testTeamSettingsListConnectedAccounts() {
   assert.ok(!JSON.stringify(forAnn).includes('tokens'))
 
   // The owner can disconnect any of them; another member only their own
+  const forOwner = await list('user_owner')
+  const forBen = await list('user_2')
+  assert.deepStrictEqual(forOwner[0].forms, [
+    { id: 'form_1', name: 'Leads' },
+    { id: 'form_2', name: 'Survey' }
+  ])
+  assert.deepStrictEqual(forBen[0].forms, [])
   assert.deepStrictEqual(
-    (await list('user_owner')).map((c: any) => c.canDisconnect),
+    forOwner.map((c: any) => c.canDisconnect),
     [true, true]
   )
   assert.deepStrictEqual(
-    (await list('user_2')).map((c: any) => c.canDisconnect),
+    forBen.map((c: any) => c.canDisconnect),
     [false, true]
   )
 }
@@ -1780,6 +1786,53 @@ async function testReconnectDuringRefreshIsNotARevocation() {
   assert.strictEqual(await ctx.service.getAccessToken(oauthApp, integration), 'access-reconnected')
   assert.strictEqual(ctx.connections.get(connectionId).status, CONNECTION_ACTIVE)
   assert.strictEqual(ctx.integrations.get(integrationId).status, IntegrationStatusEnum.ACTIVE)
+}
+
+async function testReconnectBetweenConnectionAndIntegrationMarkRestoresIntegration() {
+  const ctx = createAuth()
+  const { connectionId, integrationId, integration } = await connect(ctx, {
+    accessToken: 'access-old',
+    refreshToken: 'refresh-1',
+    expiresAt: Date.now() - 1000
+  })
+
+  provider.handler = params =>
+    params.grant_type === 'refresh_token'
+      ? { status: 400, body: { error: 'invalid_grant' } }
+      : {
+          status: 200,
+          body: {
+            access_token: 'access-reconnected',
+            refresh_token: 'refresh-2',
+            expires_in: 3600,
+            scope: 'openid email profile rows.read rows.write'
+          }
+        }
+
+  const originalMark = ctx.integrationService.markConnectionNeedsReconnect
+  let interleaved = false
+  ctx.integrationService.markConnectionNeedsReconnect = async (id: string) => {
+    // User completes OAuth2 reconnect right after markNeedsReconnect() and before
+    // markConnectionNeedsReconnect() marks integrations on that connection.
+    if (!interleaved) {
+      interleaved = true
+      await ctx.service.completeAuthorization(
+        oauthApp,
+        { id: integration.formId, teamId: 'team_1' },
+        'user_1',
+        'reconnect-code'
+      )
+    }
+    return originalMark(id)
+  }
+
+  await assert.rejects(
+    () => ctx.service.getAccessToken(oauthApp, integration),
+    IntegrationAuthError
+  )
+  assert.strictEqual(ctx.connections.get(connectionId).status, CONNECTION_ACTIVE)
+  assert.strictEqual(ctx.integrations.get(integrationId).status, IntegrationStatusEnum.ACTIVE)
+  assert.ok(ctx.resent.includes(integrationId))
 }
 
 async function testRefreshDoesNotOverwriteAReconnect() {
@@ -2298,8 +2351,14 @@ function createCallbackController(
       findById: async (id: string) =>
         id === 'form_1' ? { id: 'form_1', teamId: 'team_1', projectId: 'project_1' } : null
     },
-    { findMemberById: async () => (members ? { id: 'member' } : null) },
-    { findMemberById: async () => (members ? { id: 'member' } : null) },
+    {
+      findById: async () => ({ id: 'project_1', teamId: 'team_1' }),
+      findMemberById: async () => (members ? { id: 'member' } : null)
+    },
+    {
+      findById: async () => ({ id: 'team_1', ownerId: 'another_user' }),
+      findMemberById: async () => (members ? { id: 'member' } : null)
+    },
     ctx.service
   )
 }
@@ -2520,6 +2579,7 @@ async function run() {
     await testOneRefreshServesEveryIntegration()
     await testRevokedGrantMarksTheConnection()
     await testReconnectDuringRefreshIsNotARevocation()
+    await testReconnectBetweenConnectionAndIntegrationMarkRestoresIntegration()
     await testRefreshDoesNotOverwriteAReconnect()
     await testTransientRefreshFailureIsRetried()
     await testMissingOrUnreadableConnectionNeedsReconnect()

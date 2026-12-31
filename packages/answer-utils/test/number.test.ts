@@ -91,6 +91,17 @@ test('should throw error if value length less then 10', () => {
   }).toThrow('The number must be between 10 to undefined')
 })
 
+test('number bounds include zero and compare the full decimal value', () => {
+  const withMax = (max: number, value: number | string) =>
+    fieldValuesToAnswers([{ ...field, validations: { max } }], { NUMBER: value })
+
+  expect(() => withMax(10, '10.9')).toThrow('The number must be between')
+  expect(() => withMax(10, 10)).not.toThrow()
+  expect(() => withMax(0, 1)).toThrow('The number must be between')
+  expect(() => withMax(0, 0)).not.toThrow()
+  expect(() => fieldValuesToAnswers([field], { NUMBER: NaN })).toThrow()
+})
+
 test('negative value should be verified if there is no min', () => {
   const answers = fieldValuesToAnswers([field], {
     NUMBER: -5

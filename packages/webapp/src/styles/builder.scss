@@ -46,7 +46,7 @@
 }
 
 .react-flow {
-  @apply h-full flex-1 bg-foreground lg:rounded-lg lg:shadow-sm lg:ring-1 lg:ring-primary/5;
+  @apply h-full flex-1 bg-foreground;
 }
 
 
@@ -112,6 +112,16 @@
     img {
       @apply block h-full w-full rounded-lg object-cover object-center;
     }
+  }
+
+  .heyform-root,
+  .heyform-layout,
+  .heyform-layout-cover img,
+  .heyform-layout-split_left img,
+  .heyform-layout-split_right img,
+  .heyform-theme-background,
+  .heyform-theme-background:before {
+    @apply lg:rounded-none;
   }
 
   .heyform-layout-cover {
@@ -283,7 +293,7 @@
   
   
   .heyform-block-container {
-    @apply scrollbar absolute inset-0 inset-0 z-10 px-20;
+    @apply scrollbar absolute inset-0 z-10 px-20;
 
     &.heyform-block-float_left,
     &.heyform-block-split_left {
@@ -292,7 +302,7 @@
 
     &.heyform-block-float_right,
     &.heyform-block-split_right {
-      @apply w-1/2;
+      @apply right-auto w-1/2;
     }
   }
 
@@ -371,7 +381,7 @@
     color: var(--heyform-button-text-color);
 
     svg {
-      @apply -mr-1 ml-2 h-5 w-5;
+      @apply -me-1 ms-2 h-5 w-5;
     }
   }
 
@@ -480,10 +490,6 @@
       @apply h-auto;
     }
 
-    .heyform-autoresize-textarea {
-      @apply p-0 border-none text-lg resize-none;
-    }
-
     .heyform-radio-content,
     .heyform-radio-label {
       @apply min-w-0;
@@ -540,6 +546,22 @@
     }
   }
 
+  .heyform-choice-label {
+    @apply w-full whitespace-pre-wrap break-words text-lg outline-none;
+    min-height: 1.75rem;
+    color: var(--heyform-answer-color);
+
+    &:empty:before {
+      @apply pointer-events-none;
+      content: attr(placeholder);
+      color: var(--heyform-answer-opacity-60-color);
+    }
+
+    a {
+      color: inherit;
+    }
+  }
+
   .heyform-radio-remove {
     @apply invisible absolute -right-3 h-6 w-6 rounded-full border p-0.5 opacity-0 transition;
     background-color: var(--heyform-answer-opacity-60-color);
@@ -570,7 +592,8 @@
 
     .heyform-radio {
       @apply mb-2 w-1/2 lg:w-1/2 xl:w-1/3 2xl:w-1/4 px-1;
-      height: 12rem;
+      // A label can wrap onto more lines
+      min-height: 12rem;
 
       &:hover {
         .heyform-radio-actions {
@@ -1247,7 +1270,7 @@
   @apply flex h-full items-center gap-x-2;
 
   .field-icon {
-    @apply mr-3;
+    @apply me-3;
   }
 }
 
@@ -1292,6 +1315,14 @@ button.connect-stripe {
 }
 
 
+
+.compose,
+.form-preview {
+  .heyform-theme-background,
+  .heyform-block-group {
+    @apply absolute;
+  }
+}
 
 .form-preview {
   .form-preview-viewport,
@@ -1368,6 +1399,33 @@ button.connect-stripe {
   .heyform-multiple-choice .heyform-radio-group.heyform-radio-group-horizontal {
     @apply flex-col;
   }
+
+  // The renderer lays out the language menu for a phone by the window's width, which here is
+  // the builder's, so the mobile preview applies the phone layout itself
+  .heyform-language-switcher-name {
+    display: none;
+  }
+
+  .heyform-language-switcher-code {
+    display: inline;
+  }
+
+  .heyform-language-switcher-flagged .heyform-language-switcher-code {
+    display: none;
+  }
+
+  .heyform-footer-with-language {
+    .heyform-footer-wrapper {
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .heyform-footer-right {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+  }
 }
 
 .builder-preview-modal {
@@ -1390,10 +1448,6 @@ button.connect-stripe {
 .compose-mobile {
   @apply w-screen overflow-x-hidden;
 
-  .heyform-theme-background {
-    @apply absolute;
-  }
-
   .heyform-layout {
     @apply hidden;
   }
@@ -1401,6 +1455,7 @@ button.connect-stripe {
   .heyform-block-container {
     @apply w-full p-0 #{!important};
 
+    &.heyform-block-float_left,
     &.heyform-block-split_left {
       @apply left-0 #{!important};
     }
@@ -1420,28 +1475,21 @@ button.connect-stripe {
 .heyform-report {
   @apply text-sm;
 
-  --heyform-report-heading: rgb(9, 9, 11);
-  --heyform-report-heading-a60: rgba(9, 9, 11, 0.6);
-  --heyform-report-question: rgb(9, 9, 11);
-  --heyform-report-question-a60: rgba(9, 9, 11, 0.6);
-  --heyform-report-question-a05: rgba(9, 9, 11, 0.05);
-  --heyform-report-chart: rgb(18, 107, 243);
-  --heyform-report-chart-a15: rgba(18, 107, 243, 0.15);
-  --heyform-report-chart-a025: rgba(18, 107, 243, 0.025);
-  --heyform-report-button-text: rgb(255, 255, 255);
+  --heyform-report-heading: rgb(var(--hf-primary));
+  --heyform-report-heading-a60: rgba(var(--hf-primary), 0.6);
+  --heyform-report-question: rgb(var(--hf-primary));
+  --heyform-report-question-a60: rgba(var(--hf-primary), 0.6);
+  --heyform-report-question-a05: rgba(var(--hf-primary), 0.05);
+  --heyform-report-chart: rgb(var(--hf-brand));
+  --heyform-report-chart-a15: rgba(var(--hf-brand), 0.14);
+  --heyform-report-chart-a025: rgba(var(--hf-brand), 0.03);
+  --heyform-report-button-text: rgb(var(--hf-primary-light));
 }
 
 .dark {
   .heyform-report {
-    --heyform-report-heading: rgb(255, 255, 255);
-    --heyform-report-heading-a60: rgba(255, 255, 255, 0.6);
-    --heyform-report-question: rgb(255, 255, 255);
-    --heyform-report-question-a60: rgba(255, 255, 255, 0.6);
-    --heyform-report-question-a05: rgba(255, 255, 255, 0.05);
-    --heyform-report-chart: rgb(37, 99, 235);
-    --heyform-report-chart-a15: rgba(37, 99, 235, 0.15);
-    --heyform-report-chart-a025: rgba(37, 99, 235, 0.025);
-    --heyform-report-button-text: rgb(9, 9, 11);
+    --heyform-report-chart-a15: rgba(var(--hf-brand), 0.22);
+    --heyform-report-chart-a025: rgba(var(--hf-brand), 0.06);
   }
 }
 
@@ -1547,46 +1595,5 @@ button.connect-stripe {
     &:hover {
       @apply opacity-80;
     }
-  }
-}
-
-.builder-sidebar[data-collapsed='true'] {
-  > div:first-child button,
-  [data-panel] > .flex.items-center button {
-    margin-right: 0;
-  }
-
-  > div:first-child {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  > div:first-child > div:first-child,
-  .question-title,
-  [data-slot='index'],
-  .question-item-body > div:last-child,
-  .question-handle > span {
-    display: none;
-  }
-  .question-handle {
-    justify-content: center;
-    padding-left: 0;
-  }
-  [data-slot='question-icon'] {
-    width: 1.75rem;
-    justify-content: center;
-  }
-  .question-group,
-  .question-children {
-    padding: 0;
-    border: 0;
-  }
-  [data-panel] > .flex.items-center {
-    justify-content: center;
-    padding-left: 0;
-    padding-right: 0;
-  }
-  [data-panel] > .flex.items-center > div:first-child {
-    display: none;
   }
 }

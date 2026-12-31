@@ -1,6 +1,7 @@
 import assert from 'assert'
 
 import { E2EClient } from './helpers/client'
+import { signUpUser, verifyUserEmail } from './helpers/fixtures'
 import { LOGIN_GQL, SIGN_UP_GQL, TEAMS_GQL, USER_DETAIL_GQL } from './helpers/gql'
 import { strongPassword, uniqueEmail, uniqueName } from './helpers/random'
 import { defineSuite } from './helpers/runner'
@@ -67,6 +68,28 @@ export function build(baseUrl: string) {
     assert.match(result.errors[0].message, /already exist/i)
   })
 
+  test('gives an email address to only one of several sign-ups at the same moment', async () => {
+    const email = uniqueEmail()
+    // Each sign-up checks the address is free before creating the user, so without the unique
+    // index on users.email several of these can pass the check together
+    const results = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        new E2EClient({ baseUrl }).gql('signUp', SIGN_UP_GQL, {
+          input: { name: uniqueName(), email, password: strongPassword() }
+        })
+      )
+    )
+
+    const created = results.filter(result => result.errors.length === 0)
+    const rejected = results.filter(result => result.errors.length > 0)
+
+    assert.strictEqual(created.length, 1, 'exactly one sign-up should create the account')
+
+    for (const result of rejected) {
+      assert.match(result.errors[0].message, /already exist/i)
+    }
+  })
+
   test('rejects weak password at sign-up', async () => {
     const client = new E2EClient({ baseUrl })
     const result = await client.gql('signUp', SIGN_UP_GQL, {
@@ -102,6 +125,9 @@ export function build(baseUrl: string) {
     await setup.gqlOk('signUp', SIGN_UP_GQL, {
       input: { name: uniqueName(), email, password }
     })
+    // Only a verified account gets past sign-in to the rest of the API
+    const { id } = await setup.gqlOk<{ id: string }>('userDetail', USER_DETAIL_GQL)
+    await verifyUserEmail(setup, id)
 
     const login = new E2EClient({ baseUrl })
     const ok = await login.gqlOk<boolean>('login', LOGIN_GQL, {
@@ -113,6 +139,22 @@ export function build(baseUrl: string) {
     // Verify session is usable for an @Auth() query
     const teams = await login.gqlOk<any[]>('teams', TEAMS_GQL)
     assert.ok(Array.isArray(teams), 'teams query should succeed for an authenticated user')
+  })
+
+  test('keeps an unverified account to the account endpoints', async () => {
+    const user = await signUpUser(baseUrl, { verifyEmail: false })
+
+    const detail = await user.client.gqlOk<{ isEmailVerified: boolean }>(
+      'userDetail',
+      USER_DETAIL_GQL
+    )
+    assert.strictEqual(detail.isEmailVerified, false)
+
+    const teams = await user.client.gql('teams', TEAMS_GQL)
+    assert.match(teams.errors[0]?.message ?? '', /verify your email/i)
+
+    await verifyUserEmail(user.client, user.id)
+    assert.ok(Array.isArray(await user.client.gqlOk<any[]>('teams', TEAMS_GQL)))
   })
 
   test('rejects login with wrong password', async () => {

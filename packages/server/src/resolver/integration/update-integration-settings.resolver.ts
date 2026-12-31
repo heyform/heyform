@@ -6,14 +6,16 @@ import { UpdateIntegrationInput } from '@graphql'
 import { helper } from '@heyform-inc/utils'
 import {
   FormModel,
-  IntegrationConnectionModel,
   IntegrationConnectionStatusEnum,
   IntegrationModel,
   IntegrationStatusEnum
 } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AppService, IntegrationAuthService, IntegrationService } from '@service'
+import { mapToObject } from '@utils'
 import { GraphQLJSONObject } from 'graphql-type-json'
+
+import type { IntegrationConnection } from '../../repository/integration/integration.repository'
 
 @Resolver()
 @Auth()
@@ -52,7 +54,7 @@ export class UpdateIntegrationSettingsResolver {
       status: IntegrationStatusEnum.ACTIVE
     }
     let apiKey: string | undefined
-    let connection: IntegrationConnectionModel | undefined
+    let connection: IntegrationConnection | undefined
 
     if (app.auth.type === 'apiKey') {
       apiKey = input.apiKey?.trim()
@@ -99,6 +101,15 @@ export class UpdateIntegrationSettingsResolver {
               )
     })
 
+    // Preserve REST-managed signing credentials, but never return them to the UI.
+    const publicConfig = updates.config
+    if (app.id === 'webhook' && integration) {
+      const stored = mapToObject(integration.config)
+      if (stored.signingSecretEncrypted) {
+        updates.config = { ...publicConfig, signingSecretEncrypted: stored.signingSecretEncrypted }
+      }
+    }
+
     const integrationId = await this.integrationService.createOrUpdate(
       input.formId,
       app.id,
@@ -114,6 +125,6 @@ export class UpdateIntegrationSettingsResolver {
       })
     }
 
-    return updates.config
+    return publicConfig
   }
 }

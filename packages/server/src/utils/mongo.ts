@@ -1,5 +1,7 @@
 import { helper } from '@heyform-inc/utils'
 
+import { toDuplicateKeyError } from '../database/duplicate-key-error'
+
 export function getUpdateQuery(
   obj: Record<string, any>,
   prefix: string,
@@ -21,4 +23,9 @@ export function getUpdateQuery(
   })
 
   return query
+}
+
+// Whether a write failed because another account already has the email address
+export function isDuplicateEmailError(error: unknown): boolean {
+  return toDuplicateKeyError(error)?.fields.includes('email') ?? false
 }

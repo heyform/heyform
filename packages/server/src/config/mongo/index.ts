@@ -32,7 +32,7 @@ export function redactMongoLogValue(value: unknown, seen = new WeakSet<object>()
 }
 
 // Database query logging is useful locally but both sensitive and noisy in production. Redact
-// every argument in development, including dotted update keys such as `settings.password`.
+// every argument in development, including password fields addressed through dotted update keys.
 mongoose.set(
   'debug',
   NODE_ENV === 'development'
@@ -55,7 +55,7 @@ export class MongoService implements MongooseOptionsFactory {
       uri: MONGO_URI,
       user: MONGO_USER,
       pass: MONGO_PASSWORD,
-      sslCA: MONGO_SSL_CA_PATH as any
+      ca: MONGO_SSL_CA_PATH
     }
   }
 }

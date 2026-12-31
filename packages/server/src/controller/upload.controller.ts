@@ -12,13 +12,15 @@ import type { Request } from 'express'
 import {
   COOKIE_DEVICE_ID_NAME,
   getMulterStorage,
+  getUploadUrl,
   isUploadFileContentValid,
   saveUploadedFile,
   uploadFileFilter
 } from '@config'
-import { APP_HOMEPAGE_URL, UPLOAD_FILE_SIZE } from '@environments'
+import { UPLOAD_FILE_SIZE } from '@environments'
+import { isEmailVerificationPending } from '@guard'
 import { helper, timestamp } from '@heyform-inc/utils'
-import { AuthService, EndpointService, FormService, RedisService } from '@service'
+import { AuthService, EndpointService, FormService, RedisService, UserService } from '@service'
 import { isAllowedUploadField, md5 } from '@utils'
 
 function getUploadContextValue(
@@ -38,7 +40,8 @@ export class UploadController {
     private readonly authService: AuthService,
     private readonly endpointService: EndpointService,
     private readonly formService: FormService,
-    private readonly redisService: RedisService
+    private readonly redisService: RedisService,
+    private readonly userService: UserService
   ) {}
 
   @Post('/api/upload')
@@ -67,18 +70,10 @@ export class UploadController {
 
     const savedFile = await saveUploadedFile(file)
 
-    let url: string =
-      APP_HOMEPAGE_URL.replace(/\/+$/, '') +
-      `/static/upload/${encodeURIComponent(savedFile.filename)}`
-
-    if (savedFile.location) {
-      url = savedFile.location
-    }
-
     return {
       filename: savedFile.originalname,
       size: savedFile.size,
-      url
+      url: getUploadUrl(savedFile)
     }
   }
 
@@ -105,7 +100,9 @@ export class UploadController {
     }
 
     const token = this.endpointService.decryptToken(openToken)
-    this.endpointService.assertOpenToken(token, formId, form.settings, timestamp())
+    this.endpointService.assertOpenToken(token, formId, form.settings, timestamp(), {
+      allowTimeUpGrace: true
+    })
 
     if (!isAllowedUploadField(form, fieldId)) {
       throw new BadRequestException('The upload field is not allowed')
@@ -133,6 +130,11 @@ export class UploadController {
     }
 
     if (await this.authService.isExpired(session.id, session.deviceId)) {
+      return
+    }
+
+    const user = await this.userService.findById(session.id)
+    if (!user || user.isBlocked || user.isDeletionScheduled || isEmailVerificationPending(user)) {
       return
     }
 

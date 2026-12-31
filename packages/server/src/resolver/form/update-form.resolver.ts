@@ -6,6 +6,8 @@ import { FormModel, UserModel } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
 import {
+  Logger,
+  getLanguageSettingUpdates,
   normalizeNotificationRecipients,
   normalizeTranslationLanguages,
   passwordHash
@@ -14,6 +16,8 @@ import {
 @Resolver()
 @Auth()
 export class UpdateFormResolver {
+  private readonly logger = new Logger(UpdateFormResolver.name)
+
   constructor(private readonly formService: FormService) {}
 
   @Mutation(returns => Boolean)
@@ -24,97 +28,98 @@ export class UpdateFormResolver {
     @Args('input') input: UpdateFormInput
   ): Promise<boolean> {
     let updates: Record<string, any> = pickValidValues(input as any, [
-      'name',
-      ['active', 'settings.active'],
-      ['enableExpirationDate', 'settings.enableExpirationDate'],
-      ['expirationTimeZone', 'settings.expirationTimeZone'],
-      ['enabledAt', 'settings.enabledAt'],
-      ['closedAt', 'settings.closedAt'],
-      ['enableTimeLimit', 'settings.enableTimeLimit'],
-      ['timeLimit', 'settings.timeLimit'],
-      ['captchaKind', 'settings.captchaKind'],
-      ['filterSpam', 'settings.filterSpam'],
-      ['generatePseudonymId', 'settings.generatePseudonymId'],
-      ['enableQuotaLimit', 'settings.enableQuotaLimit'],
-      ['quotaLimit', 'settings.quotaLimit'],
-      ['enableIpLimit', 'settings.enableIpLimit'],
-      ['ipLimitCount', 'settings.ipLimitCount'],
-      ['ipLimitTime', 'settings.ipLimitTime'],
-      ['displayIpAddress', 'settings.displayIpAddress'],
-      ['enableProgress', 'settings.enableProgress'],
-      ['enableQuestionList', 'settings.enableQuestionList'],
-      ['enableNavigationArrows', 'settings.enableNavigationArrows'],
-      ['openLinksInNewTab', 'settings.openLinksInNewTab'],
-      ['locale', 'settings.locale'],
-      ['languages', 'settings.languages'],
-      ['enableClosedMessage', 'settings.enableClosedMessage'],
-      ['closedFormTitle', 'settings.closedFormTitle'],
-      ['closedFormDescription', 'settings.closedFormDescription'],
-      ['allowArchive', 'settings.allowArchive'],
-      ['requirePassword', 'settings.requirePassword'],
-      ['enableEmailNotification', 'settings.enableEmailNotification'],
-      ['notificationReplyToRespondent', 'settings.notificationReplyToRespondent'],
-      ['notificationSubjectRespondent', 'settings.notificationSubjectRespondent'],
-      ['notificationSkipOwner', 'settings.notificationSkipOwner']
+      'active',
+      'enableExpirationDate',
+      'expirationTimeZone',
+      'enabledAt',
+      'closedAt',
+      'enableTimeLimit',
+      'timeLimit',
+      'captchaKind',
+      'filterSpam',
+      'generatePseudonymId',
+      'enableQuotaLimit',
+      'quotaLimit',
+      'enableIpLimit',
+      'ipLimitCount',
+      'ipLimitTime',
+      'ipLimitByDevice',
+      'displayIpAddress',
+      'enableProgress',
+      'enableQuestionList',
+      'enableNavigationArrows',
+      'enableAutoAdvance',
+      'enableSubmitButtonText',
+      'enableLanguageSwitcher',
+      'locale',
+      'enableClosedMessage',
+      'closedFormTitle',
+      'closedFormDescription',
+      'allowArchive',
+      'requirePassword',
+      'enableEmailNotification',
+      'notificationReplyToRespondent',
+      'notificationSubjectRespondent',
+      'notificationSkipOwner'
     ])
 
     if (helper.isValid(input.password)) {
-      updates['settings.password'] = await passwordHash(input.password!, BCRYPT_SALT)
+      updates.password = await passwordHash(input.password!, BCRYPT_SALT)
+    }
+
+    // Save blanks so the renderer falls back to the default label.
+    if (typeof input.submitButtonText === 'string') {
+      updates.submitButtonText = input.submitButtonText.trim()
     }
 
     // `pickValidValues` drops empty arrays, but an empty list must clear the recipients.
     if (input.notificationRecipients !== undefined) {
-      updates['settings.notificationRecipients'] = normalizeNotificationRecipients(
-        input.notificationRecipients
-      )
+      updates.notificationRecipients = normalizeNotificationRecipients(input.notificationRecipients)
     }
 
     if (helper.isTrue(input.redirectOnCompletion)) {
       updates = {
         ...updates,
-        ...pickValidValues(input as any, [
-          ['redirectOnCompletion', 'settings.redirectOnCompletion'],
-          ['redirectUrl', 'settings.redirectUrl'],
-          ['redirectDelay', 'settings.redirectDelay']
-        ])
+        ...pickValidValues(input as any, ['redirectOnCompletion', 'redirectUrl', 'redirectDelay'])
       }
     }
 
-    // `pickValidValues` drops empty arrays, but we must persist language updates
-    // (including clearing translations to an empty list).
-    const hasLanguagesInput =
-      Object.prototype.hasOwnProperty.call(input, 'languages') ||
-      helper.isNull(input.languages) ||
-      helper.isArray(input.languages)
+    const { removeLanguages, ...languageUpdates } = getLanguageSettingUpdates(form.settings, input)
+    Object.assign(updates, languageUpdates)
 
-    if (hasLanguagesInput) {
-      updates['settings.languages'] = normalizeTranslationLanguages(input.languages)
-    }
+    let addedLanguages: string[] = []
+    const targets = languageUpdates.languages
+    if (Array.isArray(targets)) {
+      const currentLanguages = normalizeTranslationLanguages(form.settings?.languages)
+      const languages = targets.filter(language => !currentLanguages.includes(language))
 
-    if (helper.isValidArray(input.languages)) {
-      const currentLanguages = new Set(form.settings?.languages || [])
-      const addedLanguages = normalizeTranslationLanguages(input.languages).filter(
-        language => !currentLanguages.has(language)
-      )
-
-      if (addedLanguages.length > 0) {
-        await this.formService.addTranslateQueue(input.formId, form.teamId, user.id, addedLanguages)
+      // The budget is spent before saving, so a form over it keeps its languages
+      if (languages.length > 0) {
+        addedLanguages = await this.formService.reserveTranslations(form.teamId, user.id, languages)
       }
     }
 
-    if (input.metaTitle || input.metaDescription || input.metaOGImageUrl) {
-      updates = {
-        ...updates,
-        ...pickValidValues(input as any, [
-          ['metaTitle', 'settings.metaTitle'],
-          ['metaDescription', 'settings.metaDescription'],
-          ['metaOGImageUrl', 'settings.metaOGImageUrl']
-        ])
-      }
-    } else if (helper.isNull(input.metaOGImageUrl)) {
-      updates['settings.metaOGImageUrl'] = null
+    // Omitted fields stay unchanged; an explicit blank or null clears the override.
+    for (const key of ['metaTitle', 'metaDescription', 'metaOGImageUrl'] as const) {
+      if (input[key] !== undefined) updates[key] = input[key]?.trim() || null
     }
 
-    return this.formService.update(input.formId, updates)
+    const result = await this.formService.updateSettings(
+      input.formId,
+      updates,
+      helper.isValid(input.name) ? input.name : undefined,
+      removeLanguages
+    )
+
+    // Queued only after the new languages are saved: the job translates only a language the
+    // form has, so one queued before the save could be skipped. The settings are saved by now,
+    // so a queue failure doesn't fail them.
+    if (addedLanguages.length > 0) {
+      await this.formService
+        .queueTranslations(input.formId, addedLanguages)
+        .catch(err => this.logger.error(`Translations for ${input.formId} not queued: ${err}`))
+    }
+
+    return result
   }
 }

@@ -31,7 +31,12 @@ interface AutoResizeTextareaProps extends Omit<IComponentProps, 'onKeyDown'> {
   onChange?: (value?: any) => void
 }
 
-export const Textarea: FC<TextareaProps> = ({ value: rawValue, onChange, ...restProps }) => {
+export const Textarea: FC<TextareaProps> = ({
+  value: rawValue,
+  placeholder,
+  onChange,
+  ...restProps
+}) => {
   const { t } = useTranslation()
   const ref = useRef<HTMLDivElement>(null)
   const [value] = useState(rawValue)
@@ -101,7 +106,7 @@ export const Textarea: FC<TextareaProps> = ({ value: rawValue, onChange, ...rest
         contentEditable={true}
         suppressContentEditableWarning={true}
         className="heyform-textarea"
-        data-placeholder={t('Your answer goes here')}
+        data-placeholder={placeholder}
         onCompositionStart={handleCompositionCallback}
         onCompositionEnd={handleCompositionCallback}
         onInput={handleUpdateCallback}

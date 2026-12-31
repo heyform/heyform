@@ -1,0 +1,144 @@
+name: Daily UI verification
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      smoke:
+        type: boolean
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  browser:
+    name: ${{ inputs.smoke && 'Chromium smoke' || 'Full UI matrix' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    services:
+      mongo:
+        image: percona/percona-server-mongodb:6.0
+        ports: ['27017:27017']
+      keydb:
+        image: eqalpha/keydb:latest
+        ports: ['6379:6379']
+    env:
+      NODE_ENV: development
+      APP_LISTEN_HOSTNAME: 127.0.0.1
+      APP_LISTEN_PORT: '9157'
+      APP_HOMEPAGE_URL: http://127.0.0.1:9157
+      E2E_BASE_URL: http://127.0.0.1:9157
+      APP_RATE_LIMIT: '10000'
+      SESSION_KEY: ci-session-key-32-chars-aaaaaaaa
+      FORM_ENCRYPTION_KEY: ci-form-encryption-key-32-chars-aa
+      DATABASE_DIALECT: mongo
+      MONGO_URI: mongodb://127.0.0.1:27017/heyform_ui
+      REDIS_HOST: 127.0.0.1
+      REDIS_PORT: '6379'
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read Playwright version
+        id: playwright
+        working-directory: packages/webapp
+        run: |
+          version=$(node -p "require('@playwright/test/package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}-${{ inputs.smoke && 'chromium' || 'all' }}
+      - name: Install browser dependencies and missing binaries
+        run: pnpm --filter ./packages/webapp exec playwright install --with-deps --only-shell ${{ inputs.smoke && 'chromium' || 'chromium firefox webkit' }}
+      - run: pnpm build:server
+      - name: Start API and wait for MongoDB and Redis
+        working-directory: packages/server
+        run: |
+          mkdir -p static/upload
+          nohup pnpm start > "$RUNNER_TEMP/server.log" 2>&1 &
+          echo $! > "$RUNNER_TEMP/server.pid"
+          curl -fsS --retry 60 --retry-delay 2 --retry-connrefused --max-time 5 "$E2E_BASE_URL/health/ready"
+
+      - name: Run critical journeys
+        if: inputs.smoke
+        run: pnpm --filter ./packages/webapp test:browser --grep @p0
+
+      - name: Run all browsers and collect evidence
+        id: matrix
+        if: ${{ !inputs.smoke }}
+        env:
+          UI_REQUIRE_FULL: '1'
+          UI_ALL_BROWSERS: '1'
+          UI_EVIDENCE: '1'
+        run: pnpm --filter ./packages/webapp test:browser
+
+      - name: Find the last successful baseline on this branch
+        if: ${{ !cancelled() && !inputs.smoke && steps.matrix.outcome != 'skipped' }}
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api -X GET "repos/$GITHUB_REPOSITORY/actions/workflows/daily-ui-verify.yml/runs" \
+            -f branch="$GITHUB_REF_NAME" -f status=success -f per_page=100 \
+            --jq '.workflow_runs[] | [.id, .run_number, .head_sha] | @tsv')
+          while read -r id number sha; do
+            if [[ -z "$id" || "$number" -ge "$GITHUB_RUN_NUMBER" ]]; then continue; fi
+            available=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$id/artifacts?name=ui-evidence-baseline" \
+              --jq '.artifacts[] | select(.expired == false) | .id')
+            if [[ -n "$available" ]]; then
+              gh run download "$id" -n ui-evidence-baseline -D coverage-e2e/ui-prev
+              echo "run=$id" >> "$GITHUB_OUTPUT"
+              echo "sha=$sha" >> "$GITHUB_OUTPUT"
+              break
+            fi
+          done <<< "$runs"
+
+      - name: Compare screenshots, accessibility snapshots and results
+        if: ${{ !cancelled() && !inputs.smoke && steps.baseline.outcome != 'skipped' }}
+        env:
+          BASELINE_STATUS: ${{ steps.baseline.outcome }}
+          PREVIOUS_RUN_ID: ${{ steps.baseline.outputs.run }}
+          PREVIOUS_SHA: ${{ steps.baseline.outputs.sha }}
+        run: node packages/webapp/test/browser/diff-ui-evidence.mjs
+
+      - name: Save browser report and evidence
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.smoke && 'ui-smoke' || 'ui-evidence-report' }}
+          path: coverage-e2e/ui-matrix/
+          retention-days: ${{ inputs.smoke && 7 || 30 }}
+          overwrite: true
+          if-no-files-found: error
+
+      - name: Save successful baseline
+        if: ${{ success() && !inputs.smoke }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-evidence-baseline
+          path: |
+            coverage-e2e/ui-matrix/report.json
+            coverage-e2e/ui-matrix/evidence/
+          retention-days: 30
+          overwrite: true
+          if-no-files-found: error
+
+      - name: Server logs on failure
+        if: failure()
+        run: tail -n 500 "$RUNNER_TEMP/server.log" || true
+      - name: Stop API
+        if: always()
+        run: |
+          if [ -f "$RUNNER_TEMP/server.pid" ]; then
+            kill "$(cat "$RUNNER_TEMP/server.pid")" 2>/dev/null || true
+          fi

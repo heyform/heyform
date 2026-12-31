@@ -43,10 +43,136 @@
     --hf-dashboard-muted: 161, 161, 170;
     --hf-dashboard-shadow: none;
   }
+
+  :root[data-theme='mist'] {
+    --hf-background: 243, 246, 250;
+    --hf-foreground: 255, 255, 255;
+    --hf-input: 16, 48, 96, 13%;
+    --hf-primary: 12, 20, 36;
+    --hf-secondary: 98, 110, 128;
+    --hf-secondary-light: 16, 107, 243, 2.5%;
+    --hf-accent-light: 16, 48, 96, 4.5%;
+    --hf-brand: 16, 107, 243;
+    --hf-dashboard-zone: 16, 48, 96, 4.5%;
+    --hf-dashboard-border: 226, 232, 240;
+    --hf-dashboard-muted: 98, 110, 128;
+  }
+
+  .dark[data-theme='mist'] {
+    --hf-background: 11, 14, 20;
+    --hf-foreground: 18, 22, 31;
+    --hf-input: 210, 225, 250, 11%;
+    --hf-primary: 244, 247, 252;
+    --hf-primary-light: 18, 22, 31;
+    --hf-secondary: 148, 160, 178;
+    --hf-secondary-light: 210, 225, 250, 2.5%;
+    --hf-accent-light: 210, 225, 250, 5.5%;
+    --hf-brand: 42, 125, 246;
+    --hf-dashboard-zone: 25, 32, 46;
+    --hf-dashboard-border: 38, 46, 62;
+    --hf-dashboard-muted: 148, 160, 178;
+  }
+
+  :root[data-theme='meadow'] {
+    --hf-background: 243, 247, 244;
+    --hf-foreground: 255, 255, 255;
+    --hf-input: 16, 56, 42, 13%;
+    --hf-primary: 13, 24, 20;
+    --hf-secondary: 96, 114, 106;
+    --hf-secondary-light: 13, 122, 92, 2.5%;
+    --hf-accent-light: 16, 56, 42, 4.5%;
+    --hf-brand: 13, 122, 92;
+    --hf-dashboard-zone: 16, 56, 42, 4.5%;
+    --hf-dashboard-border: 224, 234, 228;
+    --hf-dashboard-muted: 96, 114, 106;
+  }
+
+  .dark[data-theme='meadow'] {
+    --hf-background: 11, 16, 14;
+    --hf-foreground: 18, 25, 22;
+    --hf-input: 205, 235, 220, 11%;
+    --hf-primary: 242, 248, 245;
+    --hf-primary-light: 18, 25, 22;
+    --hf-secondary: 148, 168, 158;
+    --hf-secondary-light: 205, 235, 220, 2.5%;
+    --hf-accent-light: 205, 235, 220, 5.5%;
+    --hf-brand: 16, 148, 112;
+    --hf-dashboard-zone: 24, 36, 31;
+    --hf-dashboard-border: 36, 51, 45;
+    --hf-dashboard-muted: 148, 168, 158;
+  }
+
+  :root[data-theme='peach'] {
+    --hf-background: 249, 245, 242;
+    --hf-foreground: 255, 255, 255;
+    --hf-input: 84, 42, 26, 13%;
+    --hf-primary: 26, 20, 18;
+    --hf-secondary: 122, 106, 98;
+    --hf-secondary-light: 190, 72, 38, 2.5%;
+    --hf-accent-light: 84, 42, 26, 4.5%;
+    --hf-brand: 190, 72, 38;
+    --hf-dashboard-zone: 84, 42, 26, 4.5%;
+    --hf-dashboard-border: 238, 229, 223;
+    --hf-dashboard-muted: 122, 106, 98;
+  }
+
+  .dark[data-theme='peach'] {
+    --hf-background: 18, 13, 12;
+    --hf-foreground: 28, 21, 19;
+    --hf-input: 242, 216, 205, 11%;
+    --hf-primary: 250, 245, 243;
+    --hf-primary-light: 28, 21, 19;
+    --hf-secondary: 176, 156, 148;
+    --hf-secondary-light: 242, 216, 205, 2.5%;
+    --hf-accent-light: 242, 216, 205, 5.5%;
+    --hf-brand: 207, 83, 46;
+    --hf-dashboard-zone: 40, 30, 27;
+    --hf-dashboard-border: 56, 42, 38;
+    --hf-dashboard-muted: 176, 156, 148;
+  }
+
+  :root[data-theme='lavender'] {
+    --hf-background: 246, 244, 250;
+    --hf-foreground: 255, 255, 255;
+    --hf-input: 64, 40, 112, 13%;
+    --hf-primary: 21, 18, 32;
+    --hf-secondary: 110, 102, 128;
+    --hf-secondary-light: 124, 58, 214, 2.5%;
+    --hf-accent-light: 64, 40, 112, 4.5%;
+    --hf-brand: 124, 58, 214;
+    --hf-dashboard-zone: 64, 40, 112, 4.5%;
+    --hf-dashboard-border: 231, 226, 242;
+    --hf-dashboard-muted: 110, 102, 128;
+  }
+
+  .dark[data-theme='lavender'] {
+    --hf-background: 14, 12, 20;
+    --hf-foreground: 23, 20, 33;
+    --hf-input: 220, 210, 245, 11%;
+    --hf-primary: 246, 244, 251;
+    --hf-primary-light: 23, 20, 33;
+    --hf-secondary: 162, 154, 182;
+    --hf-secondary-light: 220, 210, 245, 2.5%;
+    --hf-accent-light: 220, 210, 245, 5.5%;
+    --hf-brand: 139, 82, 228;
+    --hf-dashboard-zone: 33, 28, 48;
+    --hf-dashboard-border: 48, 42, 68;
+    --hf-dashboard-muted: 162, 154, 182;
+  }
 }
 
 body {
   @apply text-primary antialiased lg:bg-background;
+}
+
+// Arabic text: faces with Arabic letterforms first (Windows, Linux with Noto), then the generic ones.
+// Letter spacing stays 0 for Arabic, because it breaks the joining of the letters.
+:root:lang(ar) {
+  font-family: 'Segoe UI', Tahoma, 'Noto Sans Arabic', 'Geeza Pro', ui-sans-serif, system-ui, sans-serif;
+}
+
+:lang(ar) {
+  letter-spacing: 0;
 }
 
 @layer components {
@@ -147,9 +273,9 @@ body {
 
   .hf-sidebar-link[data-state='active']::before,
   .hf-sidebar-link-active::before {
-    @apply absolute inset-y-2 -left-4 w-0.5 rounded-full;
+    @apply absolute inset-y-2 -start-4 w-0.5 rounded-full;
     content: '';
-    background: rgba(var(--hf-primary));
+    background: rgba(var(--hf-brand));
   }
 
   .hf-sidebar-link-icon {
@@ -197,6 +323,62 @@ body {
 
   .hf-table tbody tr:hover {
     background: rgba(var(--hf-dashboard-zone));
+  }
+
+  .hf-markdown {
+    @apply space-y-3 break-words text-sm/6;
+
+    h1,
+    h2,
+    h3,
+    h4 {
+      @apply font-semibold;
+    }
+
+    ul {
+      @apply list-disc space-y-1 ps-5;
+    }
+
+    ol {
+      @apply list-decimal space-y-1 ps-6;
+    }
+
+    a {
+      @apply underline underline-offset-2;
+    }
+
+    code {
+      @apply rounded bg-accent-light px-1 py-0.5 text-xs;
+    }
+
+    pre {
+      @apply overflow-x-auto rounded-lg bg-accent-light p-3;
+
+      code {
+        @apply bg-transparent p-0;
+      }
+    }
+
+    blockquote {
+      @apply border-s-2 border-input ps-3 text-secondary;
+    }
+
+    hr {
+      @apply border-accent-light;
+    }
+  }
+
+  .hf-markdown-table {
+    @apply overflow-x-auto;
+
+    th,
+    td {
+      @apply border-b border-accent-light py-2 pe-4 text-start;
+    }
+
+    th {
+      @apply font-medium text-secondary;
+    }
   }
 
   .hf-anchor-nav {
@@ -257,48 +439,6 @@ body {
     .react-colorful__interactive {
       @apply left-1 right-1;
     }
-  }
-}
-
-
-.changelog {
-  @apply mt-4 font-medium text-secondary;
-
-  h2 {
-    @apply mb-1.5 mt-4 text-base/6 font-bold text-primary;
-  }
-
-  h3 {
-    @apply mb-1 mt-2 text-sm/6 font-bold text-primary;
-  }
-
-  hr {
-    @apply my-4;
-  }
-
-  p,
-  img {
-    @apply mb-4;
-  }
-
-  a {
-    @apply underline;
-
-    &:hover {
-      @apply text-primary;
-    }
-  }
-
-  img {
-    @apply mt-4 h-auto w-full rounded-lg shadow-lg;
-  }
-
-  figcaption {
-    @apply hidden;
-  }
-
-  ul {
-    @apply ml-4 list-disc;
   }
 }
 

@@ -4,6 +4,7 @@ import {
   HttpLink,
   InMemoryCache,
   MutationOptions,
+  Observable,
   QueryOptions,
   from
 } from '@apollo/client'
@@ -67,7 +68,17 @@ const headerLink = setContext((_, { headers }) => {
   }
 })
 
-const errorLink = onError(({ response }) => {
+const errorLink = onError(({ response, networkError, graphQLErrors }) => {
+  // Apollo Server 5 returns HTTP 400 for invalid variables. Don't retry these as network failures.
+  if (
+    networkError &&
+    'statusCode' in networkError &&
+    networkError.statusCode === 400 &&
+    graphQLErrors?.length
+  ) {
+    return Observable.of({ errors: graphQLErrors })
+  }
+
   const unauthorized = response?.errors?.some(
     error =>
       ('code' in error && error.code === 'UNAUTHORIZED') ||

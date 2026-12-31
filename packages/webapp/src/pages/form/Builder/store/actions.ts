@@ -8,14 +8,14 @@ import {
 } from '@heyform-inc/shared-types-enums'
 
 import { getValidLogics, removeInvalidNextFieldIds, serializeFields } from '../utils'
-import { FormService } from '@/services'
 import { htmlUtils, isValidNextFieldId } from '@heyform-inc/answer-utils'
-import { clone, helper, nanoid } from '@heyform-inc/utils'
+import { clone, deepEqual, helper, nanoid } from '@heyform-inc/utils'
 
 import { FormFieldType } from '@/types'
 
 import {
   AddFieldAction,
+  ApplyEditAction,
   DeleteFieldAction,
   DeleteHiddenFieldAction,
   DeleteLogicAction,
@@ -105,6 +105,34 @@ export function selectField(
     parentField,
     references
   }
+}
+
+export function applyEdit(
+  state: IState,
+  { selectId, fields, logics, ...lists }: ApplyEditAction['payload']
+): IState {
+  let next: IState = { ...state, ...lists }
+
+  if (fields || logics) {
+    if (fields) next = setFields(next, { fields })
+    next.logics = getValidLogics(next.fields, logics ?? state.logics)
+    // Variables and hidden fields are saved on their own
+    next.version += 1
+  }
+
+  const all = next.fields.flatMap(({ id, properties }) => [
+    { id, parentId: undefined },
+    ...(properties?.fields ?? []).map(child => ({ id: child.id, parentId: id }))
+  ])
+  const selected = [selectId, state.currentId, next.fields[0]?.id]
+    .map(id => all.find(field => field.id === id))
+    .find(Boolean)
+  next = selectField(next, selected ?? {})
+
+  return state.currentField?.id === next.currentField?.id &&
+    !deepEqual(state.currentField, next.currentField)
+    ? { ...next, fieldRevision: (state.fieldRevision ?? 0) + 1 }
+    : next
 }
 
 export function addField(
@@ -404,8 +432,6 @@ export function cleanLogics(state: IState): IState {
 }
 
 export function setVariables(state: IState, variables: Variable[] = []): IState {
-  FormService.updateVariables(state.formId, variables)
-
   return {
     ...state,
     variables
@@ -472,8 +498,6 @@ export function setActiveDesignTabName(
 }
 
 function setHiddenFields(state: IState, hiddenFields: HiddenField[] = []): IState {
-  FormService.updateHiddenFields(state.formId, hiddenFields)
-
   return {
     ...state,
     hiddenFields
@@ -518,9 +542,13 @@ export function deleteHiddenField(
   )
 }
 
-export function setSyncing(state: IState, { isSyncing }: SetSyncingAction['payload']): IState {
+export function setSyncing(
+  state: IState,
+  { isSyncing, hasFailed }: SetSyncingAction['payload']
+): IState {
   return {
     ...state,
-    isSyncing
+    isSyncing,
+    hasSyncFailed: hasFailed
   }
 }

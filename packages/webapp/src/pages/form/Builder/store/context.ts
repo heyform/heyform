@@ -7,6 +7,8 @@ import { FormFieldType } from '@/types'
 
 import * as actions from './actions'
 
+export type BuilderView = 'question' | 'design' | 'logic' | 'translations' | 'agent' | 'settings'
+
 export interface IState {
   formId: string
   locale: string
@@ -31,16 +33,31 @@ export interface IState {
   hiddenFields: HiddenField[]
   selectedHiddenField?: HiddenField
 
-  activeTabName?: string
+  activeTabName?: BuilderView
   activeDesignTabName?: string
 
   isSyncing?: boolean
+  // The last save failed, and is tried again in a moment
+  hasSyncFailed?: boolean
+  pendingSaves?: number
+
+  // Goes up when something other than its own editor changed the selected question, which then has
+  // to show the new version
+  fieldRevision?: number
 }
 
 export interface SetFieldsAction {
   type: 'setFields'
   payload: {
     fields: FormFieldType[]
+  }
+}
+
+// What an edit of the agent, or undoing one, changes at once. Lists that are left out stay.
+export interface ApplyEditAction {
+  type: 'applyEdit'
+  payload: Partial<Pick<IState, 'fields' | 'logics' | 'variables' | 'hiddenFields'>> & {
+    selectId?: string
   }
 }
 
@@ -152,7 +169,7 @@ export interface DeleteVariableAction {
 export interface SetActiveTabNameAction {
   type: 'setActiveTabName'
   payload: {
-    activeTabName: string
+    activeTabName: BuilderView
   }
 }
 
@@ -189,7 +206,13 @@ export interface SetSyncingAction {
   type: 'setSyncing'
   payload: {
     isSyncing: boolean
+    hasFailed?: boolean
   }
+}
+
+interface TrackSaveAction {
+  type: 'trackSave'
+  payload: 1 | -1
 }
 
 export interface IContext {
@@ -204,6 +227,7 @@ export const StoreContext = createContext<IContext>({
 
 export type IAction =
   | SetFieldsAction
+  | ApplyEditAction
   | SelectFieldAction
   | AddFieldAction
   | UpdateFieldAction
@@ -226,6 +250,7 @@ export type IAction =
   | EditHiddenFieldAction
   | DeleteHiddenFieldAction
   | SetSyncingAction
+  | TrackSaveAction
 
 const SYNC_ACTIONS = [
   'setFields',
@@ -258,6 +283,7 @@ function handleAction(state: IState, action: IAction): IState {
 export const storeReducer = (state: IState, action: IAction) => {
   switch (action.type) {
     case 'setFields':
+    case 'applyEdit':
     case 'selectField':
     case 'addField':
     case 'updateField':
@@ -281,6 +307,9 @@ export const storeReducer = (state: IState, action: IAction) => {
     case 'deleteHiddenField':
     case 'setSyncing':
       return handleAction(state, action)
+
+    case 'trackSave':
+      return { ...state, pendingSaves: (state.pendingSaves ?? 0) + action.payload }
 
     default:
       console.warn(`Unknown action type: ${(action as unknown as Any).type}`)

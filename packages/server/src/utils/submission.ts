@@ -1,6 +1,7 @@
 import {
   ActionEnum,
   Answer,
+  AnswerValue,
   CHOICES_FIELD_KINDS,
   FieldKindEnum,
   FormField,
@@ -18,6 +19,7 @@ import {
   S3_ENDPOINT,
   S3_PUBLIC_URL
 } from '@environments'
+import { helper } from '@heyform-inc/utils'
 
 import { isAllowedUrlOrigin } from './outbound-url'
 
@@ -170,6 +172,16 @@ export function selectSubmissionFields(
 
 // Lives next to resolveEnding so the renderer's tests can check both sides agree
 export { isSubmissionDiscarded } from '@heyform-inc/answer-utils'
+
+// An optional question the respondent skipped is stored as '' (or no choices), not left out.
+// It isn't an answer, so it mustn't count as a response or as a rating of 0.
+export function isAnswered(value: AnswerValue): boolean {
+  if (helper.isPlainObject(value) && helper.isArray(value.value)) {
+    return value.value.length > 0 || helper.isString(value.other)
+  }
+
+  return helper.isValid(value)
+}
 
 export interface ChoiceLimit {
   fieldId: string

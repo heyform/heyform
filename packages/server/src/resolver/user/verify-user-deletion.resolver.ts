@@ -1,4 +1,4 @@
-import { Auth, User } from '@decorator'
+import { AllowUnverifiedEmail, Auth, User } from '@decorator'
 import { ACCOUNT_DELETION_SCHEDULE_INTERVAL } from '@environments'
 import { VerifyUserDeletionInput } from '@graphql'
 import { hs, timestamp } from '@heyform-inc/utils'
@@ -8,6 +8,7 @@ import { AuthService, MailService, UserService } from '@service'
 
 @Resolver()
 @Auth()
+@AllowUnverifiedEmail()
 export class VerifyUserDeletionResolver {
   constructor(
     private readonly mailService: MailService,

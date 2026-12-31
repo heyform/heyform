@@ -19,6 +19,7 @@ import {
   LogicCondition,
   LogicPayload,
   Property,
+  TextValidationTypeEnum,
   Validation,
   Variable
 } from '@heyform-inc/shared-types-enums'
@@ -53,6 +54,9 @@ class ChoiceInput {
 
   @Field()
   label: string
+
+  @Field({ nullable: true })
+  labelHTML?: string
 
   @Field({ nullable: true })
   image?: string
@@ -99,6 +103,9 @@ class PricePropertyInput {
 
 @InputType()
 class SharedPropertyInput {
+  @Field({ nullable: true })
+  placeholder?: string
+
   @Field({ nullable: true })
   showButton?: boolean
 
@@ -177,6 +184,12 @@ class SharedPropertyInput {
   @Field(type => [ColumnInput], { nullable: true })
   tableColumns?: Column[]
 
+  @Field(type => [ColumnInput], { nullable: true })
+  matrixRows?: Column[]
+
+  @Field(type => [ColumnInput], { nullable: true })
+  matrixColumns?: Column[]
+
   @Field({ nullable: true })
   score?: number
 
@@ -205,6 +218,15 @@ class SharedPropertyInput {
   @Field({ nullable: true })
   @IsOptional()
   discardSubmission?: boolean
+
+  @Field({ nullable: true })
+  enableEmbedUrl?: boolean
+
+  @Field({ nullable: true })
+  embedUrl?: string
+
+  @Field({ nullable: true })
+  embedUrlHeight?: number
 }
 
 @InputType()
@@ -214,7 +236,7 @@ export class PropertyInput extends SharedPropertyInput {
 }
 
 @InputType()
-class ValidationInput {
+export class ValidationInput {
   @Field({ nullable: true })
   required?: boolean
 
@@ -226,6 +248,23 @@ class ValidationInput {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  @IsOptional()
+  @IsEnum(TextValidationTypeEnum)
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  pattern?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(200)
+  errorMessage?: string
 }
 
 @InputType()
@@ -341,6 +380,21 @@ export class RecentFormsInput extends TeamDetailInput {
 
 @InputType()
 export class CreateFormInput {
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  locale?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @MaxLength(256)
+  thankYouTitle?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @MaxLength(1024)
+  thankYouDescription?: string
+
   @Field()
   projectId: string
 
@@ -359,19 +413,6 @@ export class CreateFormInput {
   @Field(type => Number)
   @IsEnum(Object.values(FormKindEnum))
   kind: FormKindEnum
-}
-
-@InputType()
-export class CreateFormWithAIInput {
-  @Field()
-  projectId: string
-
-  @Field()
-  topic: string
-
-  @Field({ nullable: true })
-  @IsOptional()
-  reference?: string
 }
 
 @InputType()
@@ -513,6 +554,11 @@ export class UpdateFormInput extends FormDetailInput {
   @IsOptional()
   requirePassword?: boolean
 
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  sourceLanguage?: string
+
   @Field(type => [String], { nullable: true })
   @IsOptional()
   @IsArray()
@@ -559,6 +605,10 @@ export class UpdateFormInput extends FormDetailInput {
 
   @Field({ nullable: true })
   @IsOptional()
+  ipLimitByDevice?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
   displayIpAddress?: boolean
 
   @Field({ nullable: true })
@@ -572,6 +622,28 @@ export class UpdateFormInput extends FormDetailInput {
   @Field({ nullable: true })
   @IsOptional()
   enableNavigationArrows?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  enableAutoAdvance?: boolean
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  enableSubmitButtonText?: boolean
+
+  // Blank uses the default label
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(40)
+  submitButtonText?: string
+
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsBoolean()
+  enableLanguageSwitcher?: boolean
 
   @Field({ nullable: true })
   @IsOptional()
@@ -711,18 +783,6 @@ export class UpdateFormLogicsInput extends FormDetailInput {
 }
 
 @InputType()
-export class CreateFieldsWithAIInput extends FormDetailInput {
-  @Field()
-  prompt: string
-}
-
-@InputType()
-export class CreateFormThemeWithAIInput extends CreateFieldsWithAIInput {
-  @Field()
-  theme: string
-}
-
-@InputType()
 class VariableInput {
   @Field()
   id: string
@@ -805,6 +865,47 @@ export class UpdateHiddenFieldsInput extends FormDetailInput {
 }
 
 @InputType()
+export class FormTranslationValueInput {
+  // A field id, or "@form" for the form's own texts
+  @Field()
+  fieldId: string
+
+  // title, description, buttonText, leftLabel, centerLabel, rightLabel, placeholder, choices,
+  // matrixRows, matrixColumns, tableColumns, closedFormTitle, closedFormDescription or
+  // submitButtonText
+  @Field()
+  key: string
+
+  // The choice, row or column, for keys that hold a list
+  @Field({ nullable: true })
+  itemId?: string
+
+  // HTML for title and description, plain text otherwise. Empty clears the translation.
+  @Field({ nullable: true })
+  value?: string
+}
+
+@InputType()
+export class UpdateFormTranslationsInput extends FormDetailInput {
+  @Field()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  language: string
+
+  @Field(type => [FormTranslationValueInput])
+  @IsArray()
+  @ArrayMaxSize(500)
+  translations: FormTranslationValueInput[]
+}
+
+@InputType()
+export class TranslateFormInput extends FormDetailInput {
+  @Field({ nullable: true })
+  @IsOptional()
+  @IsIn(SUPPORTED_TRANSLATION_LANGUAGES)
+  language?: string
+}
+
+@InputType()
 export class FormThemeInput {
   @Field({ nullable: true })
   fontFamily?: string
@@ -869,6 +970,9 @@ export class ChoiceType {
   label: string
 
   @Field({ nullable: true })
+  labelHTML?: string
+
+  @Field({ nullable: true })
   image?: string
 
   @Field({ nullable: true })
@@ -886,6 +990,9 @@ export class ChoiceType {
 
 @ObjectType()
 export class PropertyType {
+  @Field({ nullable: true })
+  placeholder?: string
+
   @Field({ nullable: true })
   showButton?: boolean
 
@@ -963,6 +1070,15 @@ export class ValidationType {
 
   @Field({ nullable: true })
   matchExpected?: boolean
+
+  @Field(type => String, { nullable: true })
+  rule?: TextValidationTypeEnum
+
+  @Field({ nullable: true })
+  pattern?: string
+
+  @Field({ nullable: true })
+  errorMessage?: string
 }
 
 @ObjectType()
@@ -1035,6 +1151,9 @@ export class FormSettingType {
   ipLimitTime?: number
 
   @Field({ nullable: true })
+  ipLimitByDevice?: boolean
+
+  @Field({ nullable: true })
   displayIpAddress?: boolean
 
   @Field({ nullable: true })
@@ -1047,10 +1166,25 @@ export class FormSettingType {
   enableNavigationArrows?: boolean
 
   @Field({ nullable: true })
+  enableAutoAdvance?: boolean
+
+  @Field({ nullable: true })
+  enableSubmitButtonText?: boolean
+
+  @Field({ nullable: true })
+  submitButtonText?: string
+
+  @Field({ nullable: true })
+  enableLanguageSwitcher?: boolean
+
+  @Field({ nullable: true })
   openLinksInNewTab?: boolean
 
   @Field({ nullable: true })
   locale?: string
+
+  @Field({ nullable: true })
+  sourceLanguage?: string
 
   @Field(type => [String], { nullable: true, defaultValue: [] })
   languages?: string[]
@@ -1302,6 +1436,15 @@ export class PublicFormType extends FormType {
 }
 
 @ObjectType()
+export class UnlockPublicFormType {
+  @Field()
+  passwordToken: string
+
+  @Field(type => PublicFormType)
+  form: PublicFormType
+}
+
+@ObjectType()
 export class SearchFormType {
   @Field({ nullable: true })
   teamId?: string
@@ -1383,6 +1526,13 @@ export class FormReportType {
 
   @Field(type => [FormReportSubmissionType])
   submissions: FormReportSubmissionType[]
+
+  // How many submissions there are, and how many have an edited answer
+  @Field()
+  total: number
+
+  @Field()
+  edited: number
 }
 
 @ObjectType()

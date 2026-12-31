@@ -1,16 +1,19 @@
-import { Column, FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import { Column, FieldKindEnum, Property } from '@heyform-inc/shared-types-enums'
 import { useBoolean, useMemoizedFn } from 'ahooks'
 import { FC, useCallback, useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 
 import { SubmissionService } from '@/services'
 import { getFileUploadValue, timeFromNow, useParam } from '@/utils'
+import { choiceMatrixAnswers } from '@heyform-inc/answer-utils'
 import { helper } from '@heyform-inc/utils'
 
 import { Pagination, useToast } from '@/components'
 
 interface SubmissionItemProps {
   answers: AnyMap[]
+  // The question's current settings, for answers that store ids instead of labels.
+  properties?: Property
 }
 
 interface InputTableItemProps extends SubmissionItemProps {
@@ -66,7 +69,7 @@ const InputTableItem: FC<InputTableItemProps> = ({ columns, answers: rawAnswers 
   )
 }
 
-const AnswerValue: FC<{ answer: AnyMap }> = ({ answer }) => {
+const AnswerValue: FC<{ answer: AnyMap; properties?: Property }> = ({ answer, properties }) => {
   const { t } = useTranslation()
 
   switch (answer.kind) {
@@ -95,17 +98,32 @@ const AnswerValue: FC<{ answer: AnyMap }> = ({ answer }) => {
     case FieldKindEnum.SIGNATURE:
       return <div>{t('form.builder.question.signature')}</div>
 
+    case FieldKindEnum.CHOICE_MATRIX:
+      return (
+        <>
+          {choiceMatrixAnswers({ ...answer, properties } as any)
+            .filter(row => row.columnLabel)
+            .map(row => (
+              <div key={row.rowId}>
+                {row.rowLabel}: {row.columnLabel}
+              </div>
+            ))}
+        </>
+      )
+
     // Choice answers are only listed for their typed "Other" entry.
     case FieldKindEnum.MULTIPLE_CHOICE:
     case FieldKindEnum.PICTURE_CHOICE:
       return answer.value?.other
 
+    // Only plain values are rendered: React throws on an object child (e.g. a payment answer),
+    // which would take the whole report down.
     default:
-      return answer.value
+      return helper.isString(answer.value) || helper.isNumber(answer.value) ? answer.value : null
   }
 }
 
-const SubmissionItem: FC<SubmissionItemProps> = ({ answers = [] }) => {
+const SubmissionItem: FC<SubmissionItemProps> = ({ answers = [], properties }) => {
   const { i18n } = useTranslation()
 
   return (
@@ -113,7 +131,7 @@ const SubmissionItem: FC<SubmissionItemProps> = ({ answers = [] }) => {
       {answers.map(row => (
         <div className="heyform-report-answer" key={row.submissionId}>
           <div className="heyform-report-value">
-            <AnswerValue answer={row} />
+            <AnswerValue answer={row} properties={properties} />
           </div>
           <div className="heyform-report-datetime">{timeFromNow(row.endAt, i18n.language)}</div>
         </div>
@@ -237,7 +255,7 @@ export default function FormReportSubmissions({ response }: any) {
       {response.kind === FieldKindEnum.INPUT_TABLE ? (
         <InputTableItem answers={answers} columns={response.properties?.tableColumns || []} />
       ) : (
-        <SubmissionItem answers={answers} />
+        <SubmissionItem answers={answers} properties={response.properties} />
       )}
 
       {total > 10 && (

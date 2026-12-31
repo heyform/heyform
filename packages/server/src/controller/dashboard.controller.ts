@@ -34,7 +34,7 @@ export class DashboardController {
       stripePublishableKey: STRIPE_PUBLISHABLE_KEY,
       googleRecaptchaKey: GOOGLE_RECAPTCHA_KEY,
       uploadOrigins: TRUSTED_UPLOAD_ORIGINS,
-      verifyEmailResendCooldownSeconds: Math.ceil(hs(VERIFY_EMAIL_RESEND_COOLDOWN) / 1000),
+      verifyEmailResendCooldownSeconds: hs(VERIFY_EMAIL_RESEND_COOLDOWN),
       verifyUserEmail: VERIFY_USER_EMAIL,
       disableSubmissionIp: DISABLE_SUBMISSION_IP,
       disableLoginWithPassword: DISABLE_LOGIN_WITH_PASSWORD,
@@ -67,7 +67,7 @@ export class DashboardController {
   @Get([
     '/',
     '/dashboard',
-    '/dashboard/*',
+    '/dashboard/{*path}',
     '/login',
     '/forgot-password',
     '/reset-password',
@@ -75,9 +75,9 @@ export class DashboardController {
     '/oauth/authorize',
     '/workspace/create',
     '/workspace',
-    '/workspace/*'
+    '/workspace/{*path}'
   ])
-  @Header('X-Frame-Options', 'SAMEORIGIN')
+  @Header('X-Frame-Options', 'DENY')
   index(@Res() res: Response) {
     return res.render('index', {
       title: 'HeyForm Dashboard - Create and Manage Custom Forms Effortlessly',

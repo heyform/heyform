@@ -50,14 +50,13 @@ export default function ProjectForms() {
         </div>
       }
       emptyRender={() => (
-        <div className="mt-4">
-          <EmptyState
-            headline={t('project.forms.headline')}
-            subHeadline={t('dashboard.pickTemplate')}
-            buttonTitle={t('form.creation.title')}
-            onClick={() => openModal('CreateFormModal')}
-          />
-        </div>
+        <EmptyState
+          className="mt-4 flex-1 justify-center"
+          headline={t('project.forms.headline')}
+          subHeadline={t('dashboard.pickTemplate')}
+          buttonTitle={t('form.creation.title')}
+          onClick={() => openModal('CreateFormModal')}
+        />
       )}
     >
       <div className="divide-accent-light divide-y">

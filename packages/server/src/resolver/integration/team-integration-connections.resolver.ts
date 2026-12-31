@@ -1,12 +1,13 @@
 import { Auth, Team, TeamGuard, User } from '@decorator'
 import { IntegrationConnectionType, TeamDetailInput } from '@graphql'
-import { TeamModel, UserModel } from '@model'
+import { TeamModel, UserModel, isTeamOwner } from '@model'
 import { Args, Query, Resolver } from '@nestjs/graphql'
 import {
   AppService,
   FormService,
   IntegrationConnectionService,
   IntegrationService,
+  ProjectService,
   UserService
 } from '@service'
 
@@ -19,7 +20,8 @@ export class TeamIntegrationConnectionsResolver {
     private readonly connectionService: IntegrationConnectionService,
     private readonly integrationService: IntegrationService,
     private readonly formService: FormService,
-    private readonly userService: UserService
+    private readonly userService: UserService,
+    private readonly projectService: ProjectService
   ) {}
 
   @Query(returns => [IntegrationConnectionType])
@@ -35,10 +37,12 @@ export class TeamIntegrationConnectionsResolver {
       return []
     }
 
-    const [integrations, users] = await Promise.all([
+    const [integrations, users, projects] = await Promise.all([
       this.integrationService.findAllByConnections(connections.map(c => c.id)),
-      this.userService.findAll([...new Set(connections.map(c => c.createdBy))])
+      this.userService.findAll([...new Set(connections.map(c => c.createdBy))]),
+      this.projectService.findAccessibleInTeams(user.id, [team])
     ])
+    const projectIds = new Set(projects.map(project => project.id))
     const forms = await this.formService.findAllByIds([
       ...new Set(integrations.map(integration => integration.formId))
     ])
@@ -60,9 +64,12 @@ export class TeamIntegrationConnectionsResolver {
         status: connection.status,
         statusReason: connection.statusReason,
         forms: forms
-          .filter(form => formIds.has(form.id) && form.teamId === team.id)
+          .filter(
+            form =>
+              formIds.has(form.id) && form.teamId === team.id && projectIds.has(form.projectId)
+          )
           .map(form => ({ id: form.id, name: form.name })),
-        canDisconnect: connection.createdBy === user.id || team.ownerId === user.id
+        canDisconnect: connection.createdBy === user.id || isTeamOwner(team, user.id)
       }
     })
   }

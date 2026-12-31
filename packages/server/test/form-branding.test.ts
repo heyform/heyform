@@ -2,6 +2,9 @@ import assert from 'assert'
 import { validateSync } from 'class-validator'
 
 import { UpdateFormThemeResolver } from '../src/resolver/form/update-form-theme.resolver'
+import { FormService } from '../src/service/form.service'
+
+import { formWrites } from './repository/form-fixture'
 
 const { UpdateFormThemeInput } = require('@graphql')
 
@@ -10,6 +13,10 @@ async function run() {
     'themeSettings.favicon': 'https://example.com/old.png'
   }
   const resolver = new UpdateFormThemeResolver({
+    updateThemeSettings: FormService.prototype.updateThemeSettings,
+    get forms() {
+      return formWrites(this)
+    },
     update: async (_id: string, updates: Record<string, unknown>) => {
       Object.assign(stored, updates)
       return true

@@ -1,11 +1,14 @@
-import { BadRequestException, HttpStatus } from '@nestjs/common'
-
 import { Auth, FormGuard } from '@decorator'
 import { FormSchemasType, UpdateFormSchemasInput } from '@graphql'
 import { timestamp } from '@heyform-inc/utils'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { FormService } from '@service'
-import { assertValidFormNavigation, sanitizeFormDrafts } from '@utils'
+import {
+  assertValidChoiceMatrices,
+  assertValidDraftVersion,
+  assertValidFormNavigation,
+  sanitizeFormDrafts
+} from '@utils'
 
 @Resolver()
 @Auth()
@@ -17,29 +20,24 @@ export class UpdateFormSchemasResolver {
   async updateFormSchemas(@Args('input') input: UpdateFormSchemasInput): Promise<FormSchemasType> {
     const form = await this.formService.findById(input.formId)
 
-    if (form.version > input.version) {
-      throw new BadRequestException({
-        statusCode: HttpStatus.BAD_REQUEST,
-        error: 'invalid_draft_version',
-        message: 'The version provided is not valid'
-      })
-    }
+    assertValidDraftVersion(form?.version === input.version)
 
     const drafts = sanitizeFormDrafts(input.drafts)
     assertValidFormNavigation(drafts)
+    assertValidChoiceMatrices(drafts)
 
     const updates = {
       _drafts: JSON.stringify(drafts),
       ...(input.logics != null && { draftLogics: input.logics }),
-      fieldsUpdatedAt: timestamp(),
-      version: input.version + 1
+      fieldsUpdatedAt: timestamp()
     }
 
-    await this.formService.update(input.formId, updates)
+    const saved = await this.formService.updateDraft(input.formId, input.version, updates)
+    assertValidDraftVersion(saved)
 
     return {
       drafts,
-      version: updates.version,
+      version: input.version + 1,
       canPublish:
         JSON.stringify(form.fields) !== updates._drafts ||
         JSON.stringify(input.logics ?? form.draftLogics ?? form.logics) !==

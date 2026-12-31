@@ -3,14 +3,27 @@ import { Document } from 'mongoose'
 
 export enum UserLangEnum {
   EN = 'en',
+  AR = 'ar',
+  DE = 'de',
+  DE_INFORMAL = 'de-x-informal',
+  ES = 'es',
+  FR = 'fr',
+  IT = 'it',
+  JA = 'ja',
+  PL = 'pl',
   PT_BR = 'pt-br',
-  ZH_CN = 'zh-cn'
+  RU = 'ru',
+  SV = 'sv',
+  ZH_CN = 'zh-cn',
+  ZH_TW = 'zh-tw'
 }
 
 @Schema({
   timestamps: true
 })
 export class UserModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true })
   name: string
 
@@ -68,6 +81,12 @@ export class UserModel extends Document {
 }
 
 export const UserSchema = SchemaFactory.createForClass(UserModel)
+
+// One account per email address. Sign-up, email change and social login each check that the
+// address is free before writing it, so only the index stops two requests at once both taking
+// it. `$gt: ''` leaves out users with no address and, unlike `$type`, lets findByEmail's
+// equality query use the index.
+UserSchema.index({ email: 1 }, { unique: true, partialFilterExpression: { email: { $gt: '' } } })
 
 UserSchema.virtual('hasPublishedForm').get(function () {
   return this.publishedFormAt && this.publishedFormAt > 0

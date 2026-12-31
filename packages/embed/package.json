@@ -18,6 +18,7 @@
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.2.3",
+    "@rollup/plugin-terser": "^1.1.0",
     "@rollup/plugin-typescript": "^11.1.6",
     "@types/node": "^20.12.7",
     "autoprefixer": "^10.4.19",
@@ -27,7 +28,6 @@
     "rollup-plugin-import-css": "^3.5.0",
     "rollup-plugin-postcss": "^4.0.2",
     "rollup-plugin-svg-import": "^3.0.0",
-    "rollup-plugin-terser": "^7.0.2",
     "sass": "^1.75.0",
     "tslib": "^2.6.2",
     "typescript": "5.4.5"

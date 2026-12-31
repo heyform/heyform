@@ -5,8 +5,8 @@ over HTTP/GraphQL using the **same surface** the webapp talks to
 (`X-Device-Id` header + cookie session + Apollo-style JSON POSTs to
 `/graphql`).
 
-> The suite requires a running server backed by **MongoDB** and **Redis/KeyDB**.
-> These are not unit tests — they exercise real infrastructure.
+> Use a disposable server with MongoDB, PostgreSQL, MySQL or MariaDB and Redis/KeyDB.
+> The suites create accounts and write test data.
 
 ## Layout
 
@@ -66,8 +66,137 @@ Pass `E2E_KEEP_UP=1` to keep the stack running afterwards.
 
 ### Option C — CI (GitHub Actions)
 
-`.github/workflows/server-e2e.yml` runs the suite on push/PR touching
-`packages/server` or its workspace deps. Server logs are uploaded on failure.
+`.github/workflows/server-e2e.yml` runs on every pull request and push targeting
+`next` or `main`, and on merge-queue events. It uses Node 22 and pnpm 12 and runs
+shared-library, renderer, webapp and server unit tests, server type-checking,
+the production build, and HTTP/GraphQL E2E tests. Server logs are printed on failure.
+There are no path filters, so documentation-only PRs also produce the check.
+
+The [Chromium smoke suite](../../webapp/test/browser/README.md) runs in parallel.
+The daily workflow runs the full browser matrix and compares UI evidence.
+
+`formal-verify.yml` runs the **TLA+ model checks** job for the same events.
+On pushes and PRs it runs TLC when the covered code, models, runners, or workflow change.
+Merge groups and manual runs check all three models. Any model failure fails the job.
+Keep the models in sync with changes to authentication, form publishing and integration reconnection.
+To enforce the job at merge time, add **TLA+ model checks** to the branch ruleset.
+
+The active [Required regression tests ruleset](https://github.com/heyform/heyform/rules/27085044)
+requires the GitHub Actions check `HTTP/GraphQL e2e suite` for `next` and `main`,
+with branches required to be up to date and no bypass actors. A workflow alone
+does not prevent merging failed checks; forks need to configure this requirement
+in their own GitHub repository settings.
+
+### GraphQL contracts and database parity
+
+The normal E2E run reads GraphQL literals from the webapp's `consts/gql.ts` and
+`pages/form/Render/service/endpoint.ts`. It validates the documents against the
+running server via introspection. The narrow smoke test uses those documents
+to create, publish, submit and read a form. The project and submission suites
+verify permissions and persisted state after both allowed and denied writes.
+
+```bash
+E2E_ONLY=contract pnpm --filter ./packages/server test:e2e
+```
+
+`test/e2e/unsupported-roots.json` records frontend root fields missing from the
+community server in both versions of PR #482. They are reported separately and
+excluded from the supported document count. New missing roots, invalid selections
+on supported roots and stale entries fail the test. Remove a stale entry when its
+field is implemented or its frontend document is deleted.
+
+CI saves one JSON report per database and compares the four reports in the
+GraphQL database parity job. To reproduce locally, run the following from the
+repository root with Docker and the test environment configured. Use a dedicated
+Compose project because the Docker wrapper removes test volumes after each run.
+
+```bash
+set -e
+reports="$PWD/coverage-e2e/graphql"
+mkdir -p "$reports"
+for db in mongo postgres mysql mariadb; do
+  dialect="$db"
+  image=mysql:8.4
+  if [ "$db" = mariadb ]; then
+    dialect=mysql
+    image=mariadb:11.4
+  fi
+  COMPOSE_PROJECT_NAME="heyform-contract-$db" DATABASE_DIALECT="$dialect" MYSQL_IMAGE="$image" \
+    E2E_GRAPHQL_REPORT="$reports/$db.json" pnpm --filter ./packages/server test:e2e:docker
+done
+node packages/server/test/e2e/scripts/compare-graphql.js "$reports"
+```
+
+For a version comparison, run the same test checkout against isolated baseline
+and candidate servers using `E2E_BASE_URL` and the matching seed database and
+Redis settings. Save the eight reports in two directories, each containing
+`mongo.json`, `postgres.json`, `mysql.json` and `mariadb.json`. Pass the candidate
+directory first and the baseline directory second. Any difference exits nonzero.
+
+```bash
+node packages/server/test/e2e/scripts/compare-graphql.js coverage-e2e/candidate coverage-e2e/baseline
+```
+
+Reports group calls through `E2EClient.gql` by test case. The comparison checks
+request counts, document fingerprints, status, error codes, and response type and
+shape fingerprints. It ignores request order within a test, array order and scalar
+values. MongoDB omits empty `submissions.submissions[].answers[].properties`
+while SQL returns `{}`, so only that empty object is treated as absent.
+Business assertions in the suites check actual values and ordering where relevant.
+The document metric counts normalized query matches. A response without GraphQL
+errors can still contain a business rejection such as `false`.
+
+### REST API regression tests
+
+The standard E2E run compares 15 GraphQL operations with their corresponding
+REST authorization checks across seven callers. It issues scoped account keys
+through the account API. Run the matrix on its own with the following command.
+
+```bash
+E2E_ONLY='permission matrix' pnpm --filter ./packages/server test:e2e
+```
+
+The REST lifecycle tests use account API keys. Use a disposable database
+because these tests create workspaces and delete submissions and keys.
+
+```bash
+E2E_ONLY='rest api' pnpm --filter ./packages/server test:e2e
+```
+
+The suite reuses the GraphQL E2E fixtures to compare workspace and project
+lists, member roles, published fields, submission data, and persisted state.
+It also verifies HTTP status codes for validation, stale drafts, workspace
+isolation, and account key management. It checks that removed routes return
+404 and user lookup stays within accessible workspaces. It also checks that
+existing keys follow project membership and account status changes, and that
+cross-origin requests cannot create, edit, rotate, or delete a key.
+
+### Unit regression coverage
+
+The server unit runner automatically discovers every `test/*.test.ts` file and
+runs each in a separate process. New files need no manual registration. Nested
+`test/e2e` suites remain in the E2E runner because they require a live server.
+The frontend upload, form-presentation, and theme regression files are registered
+Vitest suites and are no longer excluded from discovery.
+
+The management suites cover workspace ownership transfer, invitations, member
+removal and leaving, project membership and cross-workspace isolation, form
+publishing and stale versions, duplication, trash/restore, submission deletion
+and filtering, and input-validation boundaries. The workspace fixture replaces
+persistence and external services while exercising the real resolvers and
+permission guard; it does not substitute for the HTTP/database suites.
+
+Deletion regressions explicitly check that live or concurrently restored forms
+keep their responses, expired forms lose their responses, and failed deletions
+never trigger response cleanup. The HTTP suite also submits a real response
+before attempting to delete a live form.
+
+Run these tests after building shared dependencies:
+
+```bash
+pnpm build:shared
+pnpm --filter ./packages/server test:unit
+```
 
 Before the first run, populate `.env` in the repo root:
 
@@ -79,46 +208,56 @@ APP_HOMEPAGE_URL=http://localhost:9157
 
 ## Environment variables
 
-| Variable           | Default                                | Purpose                                                  |
-| ------------------ | -------------------------------------- | -------------------------------------------------------- |
-| `E2E_BASE_URL`     | `http://localhost:9157`                | Target server.                                           |
-| `E2E_SKIP_WAIT`    | _unset_                                | Skip the `/health/ready` probe before running suites.    |
-| `E2E_WAIT_MS`      | `60000`                                | Max wait for readiness.                                  |
-| `E2E_ONLY`         | _unset_                                | Comma-separated suite names to run (e.g. `team,matrix`). |
-| `E2E_KEEP_UP`      | _unset_                                | `1` leaves the docker stack running (docker mode only).  |
-| `E2E_MONGO_URI`    | `mongodb://127.0.0.1:27018/heyform`    | Direct-mongo seed for `helpers/seed.ts`.                 |
-| `E2E_REDIS_HOST`   | `127.0.0.1`                            | Used by `helpers/verification.ts`.                       |
-| `E2E_REDIS_PORT`   | `9514`                                 | KeyDB port exposed by `docker-compose.test.yml`.         |
+| Variable             | Default                             | Purpose                                                  |
+| -------------------- | ----------------------------------- | -------------------------------------------------------- |
+| `E2E_BASE_URL`       | `http://localhost:9157`             | Target server.                                           |
+| `E2E_SKIP_WAIT`      | _unset_                             | Skip the `/health/ready` probe before running suites.    |
+| `E2E_WAIT_MS`        | `60000`                             | Max wait for readiness.                                  |
+| `E2E_GRAPHQL_REPORT` | _unset_                             | Output path for sanitized GraphQL observations.          |
+| `E2E_ONLY`           | _unset_                             | Comma-separated suite names to run (e.g. `team,matrix`). |
+| `E2E_KEEP_UP`        | _unset_                             | `1` leaves the docker stack running (docker mode only).  |
+| `E2E_MONGO_URI`      | `mongodb://127.0.0.1:27018/heyform` | Direct-mongo seed for `helpers/seed.ts`.                 |
+| `E2E_REDIS_HOST`     | `127.0.0.1`                         | Used by `helpers/verification.ts`.                       |
+| `E2E_REDIS_PORT`     | `9514`                              | KeyDB port exposed by `docker-compose.test.yml`.         |
 
 `docker-compose.test.yml` publishes mongo on `27018:27017` and keydb on
 `9514:6379` so the helpers can reach them from the host.
 
 ## Suite-by-suite breakdown (run order)
 
-| Order | Suite                | Approx. cases | What it covers                                                                                       |
-| ----- | -------------------- | -------------:| ---------------------------------------------------------------------------------------------------- |
-| 1     | `health`             | 2             | `/health`, `/health/ready` reports mongo + redis up.                                                 |
-| 2     | `auth`               | 9             | DeviceId guard, sign-up (cookies, `userDetail`), duplicate-email, weak password, login Query, wrong password, missing account, unauthenticated `userDetail`, `/logout`. |
-| 3     | `catalog`            | 3             | `apps` (public), `templates` (auth-only), unauthenticated `templates` rejected.                      |
-| 4     | `input validation`   | 16            | Empty/oversize names, malformed emails, missing required fields, invalid enum values, weak password. |
-| 5     | `auth flows`         | 7             | `updateUserPassword` rotation + wrong-currentPassword + weak-newPassword, `sendResetPasswordEmail`+`resetPassword` end-to-end (code read from Redis), session retained after `removeTeamMember` but team scope lost. |
-| 6     | `stateful edges`     | 13            | Stale-version rejection on `updateFormSchemas`/`publishForm`, idempotent double-trash, `restoreForm` on NORMAL form is a no-op, **`deleteForm` returns true even on NORMAL form (server bug)**, cross-team `formDetail`/`forms` leakage forbidden, `joinTeam` failures (wrong code / already joined / rotated code), `leaveTeam` blocks the owner, `removeTeamMember` refuses the owner, `transferTeam` to non-member rejected, `openForm` on unpublished form, `completeSubmission` with bad `openToken`. |
-| 7     | `team flow`          | 15            | Stateful admin → COLLABORATOR (joins by invite) → MEMBER (seeded) → workspace → project → form → publish → submit → archive → delete form → delete project → dissolve team. Cookies reused; no re-auth. |
-| 8     | `permission matrix`  | 205           | Programmatic table: each GraphQL op × six callers (admin/collaborator/member/teamOnly/outsider/anonymous). Asserts pass/fail against actual resolver behaviour. ~34 operations covered. |
-| 9     | `rate limit`         | 3             | Login locks the user out after 5 wrong passwords (15-min window); `sendResetPasswordEmail` 60s per-user cooldown. Runs **last** because it burns per-user attempt counters. |
-
-**Total: ~276 cases, completes in ≈ 6s** against a warm dockerised stack.
+| Order | Suite                 | Cases | What it covers                                                       |
+| ----- | --------------------- | ----: | -------------------------------------------------------------------- |
+| 1     | `health`              |     2 | Liveness and database and Redis readiness                            |
+| 2     | `GraphQL contract`    |     2 | Schema validation and a webapp publish, submit and readback flow     |
+| 3     | `project contract`    |     5 | Project membership changes and moving a form across projects         |
+| 4     | `submission contract` |     1 | Edit and append answers, reject unauthorized edits                   |
+| 5     | `auth`                |    11 | Device ID, signup, login, logout and sessions                        |
+| 6     | `catalog`             |     3 | Apps and templates                                                   |
+| 7     | `input validation`    |    17 | Length limits, enum values and missing fields                        |
+| 8     | `navigation`          |    11 | Branching, drafts and publication                                    |
+| 9     | `auth flows`          |     8 | Password changes, reset codes and membership revocation              |
+| 10    | `stateful edges`      |    15 | Stale writes, trash, team isolation, ownership and submission tokens |
+| 11    | `team flow`           |    19 | Workspace, member, project, form and submission lifecycle            |
+| 12    | `permission matrix`   |   329 | GraphQL and REST permissions across roles                            |
+| 13    | `choice limits`       |     6 | Choice quotas                                                        |
+| 14    | `choice matrix`       |     1 | Publication, validation and export                                   |
+| 15    | `pseudonym ids`       |     4 | Respondent identifiers                                               |
+| 16    | `payment-webhook`     |     3 | Signature checks and event handling                                  |
+| 17    | `rest api`            |    18 | Key lifecycle, scopes and resource operations                        |
+| 18    | `mcp`                 |     5 | Tool discovery and execution                                         |
+| 19    | `rate limit`          |     3 | Login lockout and reset cooldown. Runs last.                         |
 
 ### Caller identities in `permission matrix`
 
-| Caller         | In team?     | Team role        | In project?  |
-| -------------- | ------------ | ---------------- | ------------ |
-| `admin`        | yes          | `ADMIN`          | yes (owner)  |
-| `collaborator` | yes (joined) | `COLLABORATOR`   | yes (added)  |
-| `member`       | yes (seeded) | `MEMBER`         | yes (added)  |
-| `teamOnly`     | yes (seeded) | `COLLABORATOR`   | **no**       |
-| `outsider`     | no           | _n/a_            | no           |
-| `anonymous`    | no session   | _n/a_            | no           |
+| Caller           | In team?             | Team role                           | In project? |
+| ---------------- | -------------------- | ----------------------------------- | ----------- |
+| `admin`          | yes                  | Workspace owner                     | yes (owner) |
+| `workspaceAdmin` | yes (seeded)         | `ADMIN` without workspace ownership | yes (added) |
+| `collaborator`   | yes (joined)         | `COLLABORATOR`                      | yes (added) |
+| `member`         | yes (seeded)         | `MEMBER`                            | yes (added) |
+| `teamOnly`       | yes (seeded)         | `COLLABORATOR`                      | **no**      |
+| `outsider`       | other workspace only | Owner of the other workspace        | no          |
+| `anonymous`      | no session           | _n/a_                               | no          |
 
 #### Ops probed by the matrix
 
@@ -126,7 +265,7 @@ APP_HOMEPAGE_URL=http://localhost:9157
 - **Auth-only** (any signed-in user, no team context): `userDetail`, `updateUser`, `teams`, `templates`.
 - **Team-scoped reads** (any team member, no role check): `teamMembers`, `teamOverview`, `teamRecentForms`, `searchTeam`, `createBrandKit`.
 - **Project/form-scoped** (any project member; `teamOnly` explicitly fails because it's in the team but not the project): `forms`, `formDetail`, `formAnalytic`, `formIntegrations`, `formReport`, `updateForm`, `renameProject`, `updateFormLogics`, `updateFormVariables`, `updateFormHiddenFields`, `updateFormArchive`, `updateFormTheme`, `duplicateForm`, `submissions`.
-- **Owner-only** (admin only; every other authenticated caller errors): `updateTeam`, `inviteMember`, `dissolveTeamCode`, `deleteProjectCode`, `resetTeamInviteCode`.
+- **Owner-only** (the workspace owner, represented by the `admin` fixture): `updateTeam`, `inviteMember`, `dissolveTeamCode`, `deleteProjectCode`, `resetTeamInviteCode`.
 - **Documented-bug probes** (locked at `error` for every caller):
   - `searchForms` — resolver has `@TeamGuard()` but `SearchFormInput` has no `teamId` field; the guard rejects unconditionally. Drop the row once the decorator is removed.
   - `templateDetail` — server returns `{}`, but `TemplateType.id` is non-nullable so GraphQL errors before the schema is exercised. Drop the row once the resolver is implemented.
@@ -138,7 +277,7 @@ These are not test bugs — the suite intentionally documents the live behaviour
 - **`deleteForm` returns `true` even when nothing was deleted.** `formService.delete` only removes rows with `status: TRASH`, but the resolver always returns `true`. Locked by `stateful-edges` "deleteForm against a NORMAL form leaves it in place but server still returns true".
 - **`searchForms` is broken.** `@TeamGuard()` on a resolver whose input lacks `teamId`. Locked by `permission-matrix` `searchForms — * (error)`.
 - **`templateDetail` is a stub.** Returns `{}` and the GraphQL non-nullability check fires. Locked by `permission-matrix` `templateDetail — * (error)`.
-- **`updateTeamMemberRole`** exists in the webapp gql but has **no server resolver**. Not probed at all (would always 404 the operation).
+- **`updateTeamMemberRole`** exists in the webapp gql but has **no server resolver**. The schema check lists it in `unsupported-roots.json`.
 
 ### Webapp ops intentionally out of scope
 
@@ -170,7 +309,7 @@ These are not test bugs — the suite intentionally documents the live behaviour
   `teammembermodels` (and `projectmembermodels` for project membership). This
   is the only piece of the suite that bypasses the public API.
 - **`signUpUser`** in `helpers/fixtures.ts` returns `{ client, id, name,
-  email, password }` so suites can use either the cookie-authenticated client
+email, password }` so suites can use either the cookie-authenticated client
   or the user id (for permission probes / seed targets).
 
 ## How the harness works
@@ -194,8 +333,11 @@ These are not test bugs — the suite intentionally documents the live behaviour
    its peers, export `build(baseUrl)`, register it inside `run.ts`. Mirror the
    webapp operation in `helpers/gql.ts` if it isn't already there.
 2. **For permission boundaries**: add a `MatrixSpec` to `SPECS` in
-   `permission-matrix.e2e.test.ts`. Each spec is one operation; the matrix
-   handles iterating callers. The `ok(...)` DSL:
+   `permission-matrix.e2e.test.ts`. Add a `rest` mapping when a REST route exercises
+   the same permission boundary. The matrix compares the observed GraphQL
+   outcome with HTTP `200` or `201` for allowed REST requests, `403` for denied
+   requests with a bearer key, and `401` for anonymous requests. Set GraphQL
+   expectations with the following patterns.
    - `ok({ all: 'ok' })` — everyone passes (truly public).
    - `ok({ all: 'ok', anonymous: 'error' })` — auth required, no team context.
    - `ok({ admin: 'ok', otherwise: 'error' })` — owner-only.

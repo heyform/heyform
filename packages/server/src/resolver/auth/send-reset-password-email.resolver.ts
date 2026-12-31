@@ -1,9 +1,9 @@
-import { UseGuards } from '@nestjs/common'
+import { ForbiddenException, UseGuards } from '@nestjs/common'
 import { Throttle } from '@nestjs/throttler'
 
 import { SendResetPasswordEmailInput } from '@graphql'
 import { DeviceIdGuard, GqlThrottlerGuard } from '@guard'
-import { helper, hs } from '@heyform-inc/utils'
+import { helper, ms } from '@heyform-inc/utils'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
 import { AuthService, MailService, UserService } from '@service'
 
@@ -21,7 +21,7 @@ export class SendResetPasswordEmailResolver {
   @Throttle({
     default: {
       limit: 5,
-      ttl: hs('1h')
+      ttl: ms('1h')
     }
   })
   async sendResetPasswordEmail(
@@ -36,7 +36,16 @@ export class SendResetPasswordEmailResolver {
     }
 
     const key = `reset_password:${user.id}`
-    const code = await this.authService.getVerificationCodeWithRateLimit(key)
+    let code: string
+    try {
+      code = await this.authService.getVerificationCodeWithRateLimit(key)
+    } catch (error) {
+      // Exposing the per-account cooldown or daily limit would also reveal the account.
+      if (error instanceof ForbiddenException) {
+        return true
+      }
+      throw error
+    }
 
     this.mailService.emailVerificationRequest(input.email, code, user.lang)
     return true

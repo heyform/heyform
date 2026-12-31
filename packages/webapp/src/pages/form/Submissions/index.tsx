@@ -12,6 +12,7 @@ import {
   IconDownload,
   IconMaximize,
   IconMinimize,
+  IconPencil,
   IconTrash
 } from '@tabler/icons-react'
 import { useBoolean, useRequest } from 'ahooks'
@@ -37,7 +38,7 @@ import {
   TableState,
   Tooltip
 } from '@/components'
-import { isSubmissionIpDisabled } from '@/consts'
+import { FORM_LANGUAGE_OPTIONS, isSubmissionIpDisabled } from '@/consts'
 import { useAppStore, useFormStore } from '@/store'
 import { SubmissionType } from '@/types'
 
@@ -129,6 +130,18 @@ export default function FormSubmissions() {
   }
 
   const showIpAddress = !isSubmissionIpDisabled() && !!form?.settings?.displayIpAddress
+  // Responses record their language once the form is offered in more than one
+  const showLanguage = (form?.settings?.languages || []).some(
+    code => code !== (form?.settings?.sourceLanguage || form?.settings?.locale || 'en')
+  )
+
+  const languageName = useCallback(
+    (code: string) => {
+      const option = FORM_LANGUAGE_OPTIONS.find(l => l.value === code)
+      return option ? t(option.translated) : code
+    },
+    [t]
+  )
 
   // IDs stay visible after the setting is turned off, like in the CSV export
   const showPseudonymId = !!form?.settings?.generatePseudonymId || hasPseudonymIds
@@ -176,15 +189,34 @@ export default function FormSubmissions() {
         ]
       : []
 
+    const languageField = showLanguage
+      ? [
+          {
+            id: FieldKindEnum.LANGUAGE,
+            kind: FieldKindEnum.LANGUAGE,
+            title: t('form.builder.question.language')
+          }
+        ]
+      : []
+
     return [
       ...pseudonymIdField,
       submitDateField,
       ...questionFields,
       ...variables,
       ...hiddenFields,
-      ...ipAddressField
+      ...ipAddressField,
+      ...languageField
     ] as FormField[]
-  }, [form?.drafts, form?.hiddenFields, form?.variables, showIpAddress, showPseudonymId, t])
+  }, [
+    form?.drafts,
+    form?.hiddenFields,
+    form?.variables,
+    showIpAddress,
+    showLanguage,
+    showPseudonymId,
+    t
+  ])
 
   async function fetch({ current, pageSize }: TableFetchParams) {
     const { total, submissions } = await SubmissionService.submissions({
@@ -237,6 +269,16 @@ export default function FormSubmissions() {
                 value: row.ip
               }
             ]
+          : []),
+
+        ...(row.language
+          ? [
+              {
+                id: FieldKindEnum.LANGUAGE,
+                kind: FieldKindEnum.LANGUAGE,
+                value: languageName(row.language)
+              }
+            ]
           : [])
       ] as Answer[]
     }))
@@ -264,12 +306,27 @@ export default function FormSubmissions() {
             return <td />
           }
 
-          return (
+          const cell = (
             <SubmissionCell field={field} submission={submission} answer={answer} isTableCell />
+          )
+
+          if (!submission.edits?.some(edit => edit.to.id === field.id)) {
+            return cell
+          }
+
+          return (
+            <div className="flex items-center gap-x-1.5">
+              <div className="min-w-0 truncate">{cell}</div>
+              <IconPencil
+                className="text-secondary h-3.5 w-3.5 shrink-0"
+                role="img"
+                aria-label={t('form.submissions.edits.edited')}
+              />
+            </div>
           )
         }
       })),
-    [visibleFields]
+    [t, visibleFields]
   )
 
   const viewOptions = useMemo(
@@ -280,7 +337,9 @@ export default function FormSubmissions() {
           helper.isArray(field.title) && field.title.length > 0
             ? String(field.title[0])
             : String(field.title || field.id),
-        icon: hiddenFieldIds.includes(field.id) ? undefined : <IconCheck className="h-4 w-4" />
+        icon: hiddenFieldIds.includes(field.id) ? undefined : (
+          <IconCheck className="text-brand h-4 w-4" />
+        )
       })),
     [fields, hiddenFieldIds]
   )

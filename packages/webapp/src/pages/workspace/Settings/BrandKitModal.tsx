@@ -119,7 +119,7 @@ const ModalComponent = () => {
 
   return (
     <div className="flex h-full">
-      <div className="scrollbar border-accent-light bg-foreground h-full w-full border-r px-4 py-6 sm:w-80">
+      <div className="scrollbar border-accent-light bg-foreground h-full w-full border-e px-4 py-6 sm:w-80">
         <Form initialValues={brandKit} onValuesChange={handleValuesChange} onFinish={run}>
           <div className="flex items-center justify-between">
             <h2 className="text-base/6 font-semibold">{t('settings.branding.brandKitHeadline')}</h2>
@@ -263,7 +263,7 @@ const ModalComponent = () => {
         </Form>
       </div>
 
-      <div className="h-full flex-1">
+      <div className="hidden h-full flex-1 sm:block">
         <div className="compose">
           <div className="heyform-root">
             <div className="heyform-wrapper">

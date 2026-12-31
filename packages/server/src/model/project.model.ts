@@ -6,7 +6,9 @@ import { nanoid } from '@heyform-inc/utils'
 @Schema({
   timestamps: true
 })
-export class ProjectModel extends Document {
+export class ProjectModel extends Document<string> {
+  declare readonly id: string
+
   @Prop({ default: () => nanoid(8) })
   _id: string
 

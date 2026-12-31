@@ -1,15 +1,13 @@
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo'
 import { MiddlewareConsumer, Module, NestModule, RequestMethod } from '@nestjs/common'
-import { MongooseModule } from '@nestjs/mongoose'
 import { ThrottlerModule } from '@nestjs/throttler'
 import { RedisModule } from '@svtslv/nestjs-ioredis'
 
 import * as Controllers from './controller'
-import { ModelModule } from './model/module'
 import * as Resolvers from './resolver'
 import { ScheduleModules, ScheduleProviders } from './schedule'
 import * as Services from './service'
-import { GraphqlService, MongoService, RedisService } from '@config'
+import { GraphqlService, RedisService } from '@config'
 import {
   AuthGuard,
   DeviceIdGuard,
@@ -18,16 +16,20 @@ import {
   PermissionGuard,
   RoleGuard
 } from '@guard'
-import { hs } from '@heyform-inc/utils'
+import { ms } from '@heyform-inc/utils'
 import { FormBodyMiddleware, JsonBodyMiddleware, RawBodyMiddleware } from '@middleware'
 import { GraphQLModule } from '@nestjs/graphql'
 import { ScheduleModule } from '@nestjs/schedule'
 import { LowerCaseScalar } from '@utils'
 
+import { AgentModule } from './agent/agent.module'
+import { DatabaseModule } from './database/database.module'
 import { QueueModules, QueueProviders } from './queue'
+import { RepositoryModule } from './repository/repository.module'
+import { RestApiModule } from './rest-api/rest-api.module'
 
 @Module({
-  imports: [...QueueModules, ...ScheduleModules, ScheduleModule.forRoot(), ModelModule],
+  imports: [...QueueModules, ...ScheduleModules, ScheduleModule.forRoot(), RepositoryModule],
   providers: [
     ...Object.values(QueueProviders),
     ...Object.values(ScheduleProviders),
@@ -41,8 +43,10 @@ class ServiceModule {}
   imports: [
     ThrottlerModule.forRoot([
       {
-        ttl: hs('1m'),
-        limit: 1000
+        ttl: ms('1m'),
+        limit: 1000,
+        // Allow retries as hits expire without adding a second full TTL on overflow.
+        blockDuration: 0
       }
     ]),
     ServiceModule
@@ -61,36 +65,34 @@ class ServiceModule {}
 })
 class ResolverModule {}
 
+// One reference, so Nest registers it once for both modules that use it
+const restApiModule = RestApiModule.register(ServiceModule)
+
 @Module({
   imports: [
     RedisModule.forRootAsync({
       useClass: RedisService
     }),
-    MongooseModule.forRootAsync({
-      useClass: MongoService
-    }),
+    DatabaseModule.register(),
     GraphQLModule.forRootAsync<ApolloDriverConfig>({
       driver: ApolloDriver,
       useClass: GraphqlService
     }),
     ServiceModule,
-    ResolverModule
+    ResolverModule,
+    restApiModule,
+    AgentModule.register(ServiceModule, restApiModule)
   ],
   providers: []
 })
 export class AppModule implements NestModule {
   public configure(consumer: MiddlewareConsumer): void {
     consumer
-      // Stripe signs the exact bytes it sends, so webhooks need the unparsed body. Nest 10's
-      // middleware matcher doesn't match `payment/(.*)`, which left req.body undefined.
+      // Stripe signs the exact bytes, so read payment POSTs before the form and JSON parsers.
       .apply(RawBodyMiddleware)
-      .forRoutes({
-        path: '/payment/*',
-        method: RequestMethod.POST
-      })
-      .apply(FormBodyMiddleware)
-      .forRoutes('{*path}')
-      .apply(JsonBodyMiddleware)
-      .forRoutes('{*path}')
+      .forRoutes({ path: '/payment/{*path}', method: RequestMethod.POST })
+      // The object form registers with app.all so req.url and req.path stay intact.
+      .apply(FormBodyMiddleware, JsonBodyMiddleware)
+      .forRoutes({ path: '/{*path}', method: RequestMethod.ALL })
   }
 }

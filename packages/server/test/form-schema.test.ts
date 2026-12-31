@@ -7,14 +7,19 @@ import {
 } from '@heyform-inc/shared-types-enums'
 import assert from 'assert'
 
-import {
+import { OTHER_CHOICE_ID, htmlUtils } from '@heyform-inc/answer-utils'
+
+// URL strips a trailing dot from IPv4 addresses. Set a domain before loading the server.
+const homepage = 'forms.example.test'
+process.env.APP_HOMEPAGE_URL = `https://${homepage}`
+
+const {
   assertValidChoiceBranching,
   assertValidFormNavigation,
   isSafeCSSValue,
   isSafeCustomCSS,
   sanitizeFormDrafts
-} from '../src/utils/form-schema'
-import { OTHER_CHOICE_ID } from '@heyform-inc/answer-utils'
+}: typeof import('../src/utils/form-schema') = require('../src/utils/form-schema')
 
 function testDefaultNavigationValidation() {
   const fields: FormField[] = [
@@ -338,7 +343,143 @@ function testChoiceBranchingValidation() {
   )
 }
 
+// An ending must never be stored with a script URL, HeyForm's own pages or an unbounded frame
+function testSanitizesEndingEmbed() {
+  const properties = (kind: FieldKindEnum, value: Record<string, any>) =>
+    sanitizeFormDrafts([{ id: 'end', kind, properties: value }])[0].properties
+
+  const cases: Array<[string, Record<string, any>, Record<string, any>]> = [
+    [
+      "keeps a website beside the ending's other settings",
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: ' example.com/game ',
+        embedUrlHeight: 480
+      },
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: 'example.com/game',
+        embedUrlHeight: 480
+      }
+    ],
+    [
+      'drops a script URL',
+      { enableEmbedUrl: true, embedUrl: ' JavaScript:alert(1)' },
+      { enableEmbedUrl: true }
+    ],
+    [
+      'drops a URL on HeyForm itself, whatever its scheme or port',
+      { embedUrl: `${homepage}:8443/dashboard` },
+      {}
+    ],
+    [
+      'drops a URL on HeyForm with a trailing dot',
+      { embedUrl: `https://${homepage}./dashboard` },
+      {}
+    ],
+    ['drops a URL of the wrong type', { embedUrl: ['https://example.com'] }, {}],
+    ['limits the height', { embedUrlHeight: 99_999 }, { embedUrlHeight: 1200 }],
+    ['only a real true switches it on', { enableEmbedUrl: 'true' }, { enableEmbedUrl: false }]
+  ]
+
+  for (const [name, value, expected] of cases) {
+    assert.deepStrictEqual(properties(FieldKindEnum.THANK_YOU, value), expected, name)
+  }
+}
+
+function testSanitizesChoiceLinks() {
+  const choices = [
+    {
+      id: 'a',
+      label: 'stale',
+      labelHTML:
+        'Read <b>the</b> <a href="https://example.com" onclick="x()">terms</a><script>x()</script>',
+      limit: 2
+    },
+    { id: 'b', label: 'No link', labelHTML: '<a href="javascript:alert(1)">x</a>' },
+    { id: 'c', label: 'a <b> & c' }
+  ]
+  const expected = [
+    {
+      id: 'a',
+      label: 'Read the terms',
+      labelHTML: 'Read the <a href="https://example.com">terms</a>',
+      limit: 2
+    },
+    { id: 'b', label: 'No link' },
+    { id: 'c', label: 'a <b> & c' }
+  ]
+  const question = { id: 'q', kind: FieldKindEnum.MULTIPLE_CHOICE, properties: { choices } }
+  const drafts = [
+    question,
+    { id: 'g', kind: FieldKindEnum.GROUP, properties: { fields: [question] } }
+  ]
+  const sanitized = sanitizeFormDrafts(drafts)
+
+  assert.deepStrictEqual(sanitized[0].properties.choices, expected)
+  assert.deepStrictEqual(sanitized[1].properties.fields[0].properties.choices, expected)
+  // Drafts pass through the sanitizer again on save and publish
+  assert.deepStrictEqual(sanitizeFormDrafts(sanitized), sanitized)
+}
+
+// Yes/No matches its options by label, so a link can't rename them
+function testDropsChoiceLinksOutsideChoiceQuestions() {
+  const [field] = sanitizeFormDrafts([
+    {
+      id: 'q',
+      kind: FieldKindEnum.YES_NO,
+      properties: {
+        choices: [
+          { id: 'y', label: 'Yes', labelHTML: '<a href="https://a.co">Click</a>' },
+          { id: 'n', label: 'No' }
+        ]
+      }
+    }
+  ])
+
+  assert.deepStrictEqual(field.properties.choices, [
+    { id: 'y', label: 'Yes' },
+    { id: 'n', label: 'No' }
+  ])
+}
+
+function testPreservesEmptyVariableAndMentionSpans() {
+  const [field] = sanitizeFormDrafts([
+    {
+      id: 'end',
+      kind: FieldKindEnum.THANK_YOU,
+      title: 'Your score: <span data-variable="score"></span>',
+      description:
+        'Answer: <span data-mention="q1"></span> (<span data-variable="score">Score</span>)'
+    }
+  ])
+
+  assert.deepStrictEqual(field.title, ['Your score: ', ['variable', [], { id: 'score' }]])
+  assert.strictEqual(
+    htmlUtils.serialize(field.title),
+    'Your score: <span class="variable" contenteditable="false" data-variable="score"></span>'
+  )
+  assert.deepStrictEqual(field.description, [
+    'Answer: ',
+    ['mention', [], { id: 'q1' }],
+    ' (',
+    ['variable', ['Score'], { id: 'score' }],
+    ')'
+  ])
+  assert.strictEqual(
+    htmlUtils.serialize(field.description),
+    'Answer: <span class="mention" contenteditable="false" data-mention="q1"></span> (<span class="variable" contenteditable="false" data-variable="score">Score</span>)'
+  )
+  // Idempotent on subsequent saves/publishes
+  assert.deepStrictEqual(sanitizeFormDrafts([field])[0], field)
+}
+
 function run() {
+  testSanitizesChoiceLinks()
+  testDropsChoiceLinksOutsideChoiceQuestions()
+  testPreservesEmptyVariableAndMentionSpans()
   testDefaultNavigationValidation()
   testChoiceBranchingValidation()
   testSanitizesDraftRichText()
@@ -347,6 +488,7 @@ function run() {
   testDropsControlCharacterSplitUnsafeHrefProtocols()
   testCustomCssRejectsHtmlBreakingCharacters()
   testCssValueRejectsRuleBreakingCharacters()
+  testSanitizesEndingEmbed()
 }
 
 if (require.main === module) {

@@ -36,7 +36,7 @@ const WorkspaceItem: FC<WorkspaceItemProps> = ({ workspace, isActive, onClick })
         <div className="max-w-[calc(100%-2rem)] truncate font-medium">{workspace.name}</div>
       </div>
 
-      {isActive && <IconCheck className="text-secondary h-[1.125rem] w-[1.125rem]" />}
+      {isActive && <IconCheck className="text-brand h-[1.125rem] w-[1.125rem]" />}
     </DropdownMenu.Item>
   )
 }

@@ -1,33 +1,32 @@
 import { flattenFieldsWithGroups } from '@heyform-inc/form-renderer'
+import { FieldKindEnum, TextValidationTypeEnum } from '@heyform-inc/shared-types-enums'
 import {
-  IconBolt,
   IconChevronLeft,
   IconChevronRight,
-  IconDatabase,
   IconListDetails,
   IconPlayerPlay,
   IconSend2,
-  IconSettings,
   IconShare
 } from '@tabler/icons-react'
-import { useRequest } from 'ahooks'
+import { useRequest, useResponsive } from 'ahooks'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 
 import { getFilteredFields } from './utils'
 import { FormService } from '@/services'
 import { useParam, useRouter } from '@/utils'
-import { getChoiceBranchingErrors, htmlUtils } from '@heyform-inc/answer-utils'
+import { getChoiceBranchingErrors, htmlUtils, isValidRegex } from '@heyform-inc/answer-utils'
 
 import { Button, Loader, Tooltip, usePrompt, useToast } from '@/components'
 import { useAppStore, useFormStore, useWorkspaceStore } from '@/store'
 
 import WorkspaceAccount from '../../../layouts/Workspace/WorkspaceAccount'
-import { useStoreContext } from './store'
+import { useStoreContext, useTrackBuilderSave } from './store'
 
-export default function BuilderNavBar() {
+export default function BuilderNavBar({ isTranslating }: { isTranslating: boolean }) {
   const { t } = useTranslation()
 
+  const { md } = useResponsive()
   const router = useRouter()
   const toast = useToast()
   const prompt = usePrompt()
@@ -35,8 +34,15 @@ export default function BuilderNavBar() {
   const { workspaceId, projectId, formId } = useParam()
   const { openModal } = useAppStore()
   const { state } = useStoreContext()
+  const trackSave = useTrackBuilderSave()
   const { workspace, project } = useWorkspaceStore()
   const { form, updateForm } = useFormStore()
+  const isSaving = state.isSyncing || !!state.pendingSaves
+  const activity = isTranslating
+    ? t('form.builder.navbar.translating')
+    : isSaving
+      ? t('form.builder.navbar.syncing')
+      : ''
 
   const { loading, run } = useRequest(
     async () => {
@@ -56,6 +62,23 @@ export default function BuilderNavBar() {
           )
         }
 
+        const invalidRegexField = flattened.find(
+          field =>
+            field.kind === FieldKindEnum.SHORT_TEXT &&
+            field.validations?.rule === TextValidationTypeEnum.REGEX &&
+            (!field.validations.pattern || !isValidRegex(field.validations.pattern))
+        )
+
+        if (invalidRegexField) {
+          throw new Error(
+            t('form.builder.settings.shortText.publishInvalidRegex', {
+              title:
+                htmlUtils.plain(invalidRegexField.title as string) ||
+                t('form.builder.logic.nextQuestion.untitled')
+            })
+          )
+        }
+
         const { fields } = getFilteredFields(state.fields!)
 
         await FormService.publishForm({
@@ -66,10 +89,11 @@ export default function BuilderNavBar() {
         })
 
         updateForm({
-          canPublish: false
+          canPublish: false,
+          version: (form!.version as number) + 1
         })
 
-        router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/share`)
+        handleShare()
       }
     },
     {
@@ -88,8 +112,8 @@ export default function BuilderNavBar() {
     openModal('PreviewModal')
   }
 
-  function handleNavigateTo(route: string) {
-    router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/${route}`)
+  function handleShare() {
+    router.push(`/workspace/${workspaceId}/project/${projectId}/form/${formId}/share`)
   }
 
   function handlePublish() {
@@ -116,27 +140,26 @@ export default function BuilderNavBar() {
         label: t('components.save')
       },
       fetch: async values => {
-        await FormService.update(formId, values)
+        await trackSave(() => FormService.update(formId, values))
         updateForm(values)
       }
     })
   }
 
   return (
-    <div className="flex h-14 items-center justify-between px-2">
-      <nav aria-label="breadcrumb" className="flex">
-        <ol className="text-secondary flex flex-wrap items-center gap-1.5 break-words text-sm">
-          {window.heyform.device.mobile ? (
+    <div className="flex h-14 shrink-0 items-center justify-between px-2">
+      <nav aria-label={t('components.breadcrumb')} className="flex min-w-0">
+        <ol className="text-secondary flex min-w-0 items-center gap-1.5 text-sm [&>li]:truncate">
+          {window.heyform.device.mobile || !md ? (
             <li className="text-primary">
               <Link
                 role="link"
-                aria-disabled="true"
                 aria-current="page"
-                className="line-clamp-1 flex h-6 max-w-40 items-center gap-x-2 sm:h-auto sm:max-w-max"
+                className="flex h-6 items-center gap-x-2"
                 to={`/workspace/${workspaceId}/project/${projectId}/`}
               >
-                <IconChevronLeft className="h-5 w-5" />
-                {form?.name}
+                <IconChevronLeft className="h-5 w-5 shrink-0 rtl:rotate-180" />
+                <span className="truncate">{form?.name}</span>
               </Link>
             </li>
           ) : (
@@ -151,7 +174,7 @@ export default function BuilderNavBar() {
               </li>
 
               <li role="presentation" aria-hidden="true">
-                <IconChevronRight className="h-3.5 w-3.5" />
+                <IconChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </li>
 
               <li>
@@ -164,14 +187,14 @@ export default function BuilderNavBar() {
               </li>
 
               <li role="presentation" aria-hidden="true">
-                <IconChevronRight className="h-3.5 w-3.5" />
+                <IconChevronRight className="h-3.5 w-3.5 rtl:rotate-180" />
               </li>
 
               <li className="text-primary">
                 <button
                   type="button"
                   aria-current="page"
-                  className="font-normal underline-offset-4 hover:underline"
+                  className="block max-w-full truncate font-normal underline-offset-4 hover:underline"
                   onClick={handleRename}
                 >
                   {form?.name}
@@ -182,70 +205,51 @@ export default function BuilderNavBar() {
         </ol>
       </nav>
 
-      <div className="flex h-9 items-center gap-4">
+      <div className="flex h-9 shrink-0 items-center gap-4">
         <div className="flex items-center gap-1">
-          {state.isSyncing && (
-            <Tooltip label={t('form.builder.navbar.syncing')}>
-              <Loader className="h-5 w-5" />
-            </Tooltip>
-          )}
+          <div role="status" className="flex w-5 shrink-0 items-center justify-center">
+            {activity && (
+              <Tooltip label={activity}>
+                <span tabIndex={0}>
+                  <Loader aria-hidden="true" />
+                  <span className="sr-only">{activity}</span>
+                </span>
+              </Tooltip>
+            )}
+          </div>
 
           <Tooltip label={t('form.builder.preview.title')}>
-            <Button.Link size="md" iconOnly onClick={handlePreview}>
-              <IconPlayerPlay className="h-5 w-5" />
+            <Button.Link
+              size="md"
+              iconOnly
+              aria-label={t('form.builder.preview.title')}
+              onClick={handlePreview}
+            >
+              <IconPlayerPlay className="h-5 w-5" aria-hidden="true" />
             </Button.Link>
           </Tooltip>
 
-          <Button.Link
-            className="block sm:hidden"
-            size="md"
-            iconOnly
-            onClick={() => openModal('BuilderLeftSidebarModal')}
-          >
-            <IconListDetails className="h-5 w-5" />
-          </Button.Link>
+          {state.activeTabName !== 'settings' && state.activeTabName !== 'agent' && (
+            <Button.Link
+              className="block lg:hidden"
+              size="md"
+              iconOnly
+              aria-label={t('form.builder.sidebar.questions')}
+              onClick={() => openModal('BuilderLeftSidebarModal')}
+            >
+              <IconListDetails className="h-5 w-5" />
+            </Button.Link>
+          )}
 
           <Tooltip label={t('form.share.title')}>
             <Button.Link
               className="hidden sm:block"
               size="md"
               iconOnly
-              onClick={() => handleNavigateTo('share')}
+              aria-label={t('form.share.title')}
+              onClick={handleShare}
             >
-              <IconShare className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
-
-          <Tooltip label={t('form.integrations.title')}>
-            <Button.Link
-              className="hidden sm:block"
-              size="md"
-              iconOnly
-              onClick={() => handleNavigateTo('integrations')}
-            >
-              <IconBolt className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
-
-          <Tooltip label={t('form.submissions.title')}>
-            <Button.Link
-              className="hidden sm:block"
-              size="md"
-              iconOnly
-              onClick={() => handleNavigateTo('submissions')}
-            >
-              <IconDatabase className="h-5 w-5" />
-            </Button.Link>
-          </Tooltip>
-
-          <Tooltip label={t('form.settings.title')}>
-            <Button.Link
-              className="hidden sm:block"
-              size="md"
-              iconOnly
-              onClick={() => handleNavigateTo('settings')}
-            >
-              <IconSettings className="h-5 w-5" />
+              <IconShare className="h-5 w-5" aria-hidden="true" />
             </Button.Link>
           </Tooltip>
         </div>

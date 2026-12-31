@@ -4,6 +4,7 @@ import {
   Item,
   Portal,
   Root,
+  Separator,
   Trigger
 } from '@radix-ui/react-dropdown-menu'
 import { FC, MouseEvent, ReactNode, useMemo } from 'react'
@@ -14,6 +15,8 @@ import { cn } from '@/utils'
 interface DropdownOption {
   icon?: ReactNode
   disabled?: boolean
+  // A line between groups of options
+  divider?: boolean
   [key: string]: any
 }
 
@@ -41,7 +44,7 @@ const DropdownItem: FC<DropdownItemProps> = ({ option, onClick }) => {
   return (
     <Item
       key={option.value}
-      className="data-[highlighted]:bg-accent-light flex cursor-pointer items-center gap-x-2 rounded-lg border-0 px-3.5 py-2.5 text-left text-base/6 outline-none focus-visible:outline-none disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm/6"
+      className="data-[highlighted]:bg-accent-light flex cursor-pointer items-center gap-x-2 rounded-lg border-0 px-3.5 py-2.5 text-start text-base/6 outline-none focus-visible:outline-none disabled:opacity-60 sm:px-3 sm:py-1.5 sm:text-sm/6"
       data-slot="item"
       data-value={option.value}
       disabled={option.disabled}
@@ -75,7 +78,8 @@ export const Dropdown: FC<DropdownProps> = ({
           value,
           label: multiLanguage ? t(label) : label,
           icon: row.icon,
-          disabled: row.disabled
+          disabled: row.disabled,
+          divider: row.divider
         }
       }),
     [rawOptions, valueKey, labelKey, multiLanguage, t]
@@ -96,9 +100,13 @@ export const Dropdown: FC<DropdownProps> = ({
             contentProps?.className
           )}
         >
-          {options.map(row => (
-            <DropdownItem key={row.value} option={row} onClick={onClick} />
-          ))}
+          {options.map(row =>
+            row.divider ? (
+              <Separator key={row.value} className="bg-accent-light mx-1 my-1 h-px" />
+            ) : (
+              <DropdownItem key={row.value} option={row} onClick={onClick} />
+            )
+          )}
         </Content>
       </Portal>
     </Root>

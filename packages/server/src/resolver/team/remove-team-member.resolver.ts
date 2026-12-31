@@ -1,23 +1,24 @@
 import { BadRequestException } from '@nestjs/common'
 
-import { Auth, Team, TeamGuard } from '@decorator'
+import { Auth, Team, TeamGuard, User } from '@decorator'
 import { TransferTeamInput } from '@graphql'
-import { TeamModel } from '@model'
+import { TeamModel, UserModel, isTeamOwner } from '@model'
 import { Args, Mutation, Resolver } from '@nestjs/graphql'
-import { ProjectService, TeamService } from '@service'
+import { TeamMemberService, TeamService } from '@service'
 
 @Resolver()
 @Auth()
 export class RemoveTeamMemberResolver {
   constructor(
     private readonly teamService: TeamService,
-    private readonly projectService: ProjectService
+    private readonly teamMemberService: TeamMemberService
   ) {}
 
   @Mutation(returns => Boolean)
   @TeamGuard()
   async removeTeamMember(
     @Team() team: TeamModel,
+    @User() user: UserModel,
     @Args('input') input: TransferTeamInput
   ): Promise<boolean> {
     if (!team.isOwner) {
@@ -30,19 +31,11 @@ export class RemoveTeamMemberResolver {
       throw new BadRequestException('The member in the workspace does not exist')
     }
 
-    if (input.memberId === team.ownerId) {
+    if (isTeamOwner(team, input.memberId)) {
       throw new BadRequestException('This operation is not allowed in the workspace')
     }
 
-    await this.teamService.deleteMember(input.teamId, input.memberId)
-
-    const projects = await this.projectService.findAllInTeam(input.teamId)
-    if (projects.length > 0) {
-      await this.projectService.deleteMemberInProjects(
-        projects.map(row => row.id),
-        input.memberId
-      )
-    }
+    await this.teamMemberService.remove(input.teamId, input.memberId, user.id)
 
     return true
   }

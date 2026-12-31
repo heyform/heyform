@@ -2,6 +2,7 @@ import {
   Answer,
   HiddenFieldAnswer,
   SubmissionCategoryEnum,
+  SubmissionEdit,
   SubmissionStatusEnum,
   Variable
 } from '@heyform-inc/shared-types-enums'
@@ -19,6 +20,8 @@ export enum ExportSubmissionFormatEnum {
   timestamps: true
 })
 export class SubmissionModel extends Document {
+  declare readonly id: string
+
   @Prop({ required: true, index: true })
   formId: string
 
@@ -38,6 +41,10 @@ export class SubmissionModel extends Document {
   @Prop({ type: [Object], default: [] })
   answers: Answer[]
 
+  // Only SubmissionRepository.editAnswer adds to this, and nothing changes or removes an entry
+  @Prop({ type: [Object], default: undefined })
+  edits?: SubmissionEdit[]
+
   @Prop({ type: [Object], default: [] })
   hiddenFields?: HiddenFieldAnswer[]
 
@@ -52,6 +59,10 @@ export class SubmissionModel extends Document {
 
   @Prop()
   ip: string
+
+  // The form's language the respondent answered in, when the form has translations
+  @Prop()
+  language?: string
 
   @Prop({ type: Object })
   userAgent: UserAgent

@@ -1,27 +1,42 @@
-import {
-  BadRequestException,
-  Headers,
-  InternalServerErrorException,
-  UseGuards
-} from '@nestjs/common'
+import { BadRequestException, InternalServerErrorException, UseGuards } from '@nestjs/common'
 
+import { getPublicForm } from '../form/form-detail.resolver'
+import { GraphqlAnonymousId } from '@decorator'
 import { BCRYPT_SALT, FORM_ENCRYPTION_KEY } from '@environments'
-import { VerifyPasswordInput } from '@graphql'
+import { UnlockPublicFormType, VerifyPasswordInput } from '@graphql'
 import { EndpointAnonymousIdGuard } from '@guard'
 import { timestamp } from '@heyform-inc/utils'
 import { Args, Query, Resolver } from '@nestjs/graphql'
-import { FormService } from '@service'
-import { aesEncryptObject, comparePassword, isPasswordHash, passwordHash } from '@utils'
+import { AuthService, FormService, IntegrationService } from '@service'
+import { GqlIP, aesEncryptObject, comparePassword, isPasswordHash, md5, passwordHash } from '@utils'
 
 @Resolver()
 @UseGuards(EndpointAnonymousIdGuard)
 export class FormPasswordResolver {
-  constructor(private readonly formService: FormService) {}
+  constructor(
+    private readonly formService: FormService,
+    private readonly integrationService: IntegrationService,
+    private readonly authService: AuthService
+  ) {}
+
+  // Checks the password and returns the form's content, which publicForm leaves out
+  @Query(returns => UnlockPublicFormType)
+  async unlockPublicForm(
+    @GraphqlAnonymousId() anonymousId: string,
+    @Args('input') input: VerifyPasswordInput,
+    @GqlIP() ip: string
+  ): Promise<UnlockPublicFormType> {
+    const passwordToken = await this.verifyFormPassword(anonymousId, input, ip)
+    const form = await getPublicForm(this.formService, this.integrationService, input.formId, true)
+
+    return { passwordToken, form }
+  }
 
   @Query(returns => String)
   async verifyFormPassword(
-    @Headers('x-anonymous-id') anonymousId: string,
-    @Args('input') input: VerifyPasswordInput
+    @GraphqlAnonymousId() anonymousId: string,
+    @Args('input') input: VerifyPasswordInput,
+    @GqlIP() ip: string
   ): Promise<string> {
     const form = await this.formService.findById(input.formId)
 
@@ -43,13 +58,17 @@ export class FormPasswordResolver {
       throw new BadRequestException('The password does not match')
     }
 
-    const matches = isPasswordHash(storedPassword)
-      ? await comparePassword(input.password, storedPassword)
-      : input.password === storedPassword
+    const key = `limit:form_password:${form.id}:${md5(ip || anonymousId)}`
+    await this.authService.attemptsCheck(key, async () => {
+      const matches = isPasswordHash(storedPassword)
+        ? await comparePassword(input.password, storedPassword)
+        : input.password === storedPassword
 
-    if (!matches) {
-      throw new BadRequestException('The password does not match')
-    }
+      if (!matches) {
+        throw new BadRequestException('The password does not match')
+      }
+    })
+    await this.authService.clearAttempts(key)
 
     let currentPasswordHash = storedPassword!
 

@@ -1,6 +1,8 @@
 import { insertWebFont } from '@heyform-inc/form-renderer'
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
+import { useResponsive } from 'ahooks'
 import { FC, useEffect } from 'react'
+import { useTranslation } from 'react-i18next'
 
 import { insertThemeStyle } from '../utils'
 import { cn } from '@/utils'
@@ -10,6 +12,7 @@ import { useFormStore } from '@/store'
 import { useStoreContext } from '../store'
 import {
   Address,
+  ChoiceMatrix,
   Country,
   Date,
   DateRange,
@@ -75,6 +78,16 @@ const Fields: FC = () => {
     case FieldKindEnum.FULL_NAME:
       return (
         <FullName key={field.id} field={field} locale={state.locale} parentField={parentField} />
+      )
+
+    case FieldKindEnum.CHOICE_MATRIX:
+      return (
+        <ChoiceMatrix
+          key={field.id}
+          field={field}
+          locale={state.locale}
+          parentField={parentField}
+        />
       )
 
     case FieldKindEnum.INPUT_TABLE:
@@ -174,6 +187,9 @@ const Fields: FC = () => {
 }
 
 export default function BuilderCompose() {
+  const { i18n } = useTranslation()
+  const { md } = useResponsive()
+  const { state } = useStoreContext()
   const { themeSettings } = useFormStore()
 
   useEffect(() => {
@@ -184,10 +200,10 @@ export default function BuilderCompose() {
   return (
     <div
       className={cn('compose', {
-        'compose-mobile': window.heyform.device.mobile
+        'compose-mobile': window.heyform.device.mobile || !md
       })}
     >
-      <div className="heyform-root">
+      <div className="heyform-root" lang={state.locale} dir={i18n.dir(state.locale)}>
         <div className="heyform-wrapper">
           <div className="heyform-header">
             <div className="heyform-header-wrapper">
@@ -197,7 +213,7 @@ export default function BuilderCompose() {
           </div>
 
           <div className="compose-container heyform-body">
-            <Fields />
+            <Fields key={state.fieldRevision} />
           </div>
         </div>
       </div>
