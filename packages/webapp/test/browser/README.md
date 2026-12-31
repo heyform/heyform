@@ -8,14 +8,29 @@ pnpm --filter ./packages/webapp test:browser --grep @p0
 UI_REQUIRE_FULL=1 pnpm --filter ./packages/webapp test:browser
 
 pnpm --filter ./packages/webapp exec playwright install firefox webkit
-UI_ALL_BROWSERS=1 UI_REQUIRE_FULL=1 pnpm --filter ./packages/webapp test:browser
+UI_ALL_BROWSERS=1 UI_REQUIRE_FULL=1 UI_EVIDENCE=1 pnpm --filter ./packages/webapp test:browser
+node packages/webapp/test/browser/diff-ui-evidence.mjs
 ```
 
-Playwright builds the webapp in Vite test mode and serves it on `127.0.0.1:3100`. Each test gets a new browser context. The dashboard and embeds share a published survey per worker. The publish → submit → readback test uses a separate form and an anonymous respondent context. External browser requests are blocked. Runtime configuration disables email verification and Google Fonts.
+Playwright builds the webapp in Vite test mode and serves it on `127.0.0.1:3100`. Each test gets a new browser context. The dashboard and embeds share a published survey per worker. The publish → submit → readback test uses a separate form and an anonymous respondent context. The browser blocks external requests and disables Google Fonts. The API keeps email verification enabled in CI. Set `E2E_REDIS_PORT` and `E2E_REDIS_DB` to match your API so the fixtures can read verification codes.
 
 ## Reading results
 
-The MongoDB job in `server-e2e.yml` runs the full Chromium suite on PRs, pushes, merge groups and manual runs. The scheduled run adds Firefox and WebKit. The job summary and the `ui-matrix` artifact contain the results. Open `coverage-e2e/ui-matrix/report.md` for the scenario table, `report.json` for per-test results and timings, or `html/index.html` for Playwright steps and failure screenshots.
+On pushes and PRs targeting `next` or `main`, merge groups and manual runs, `server-e2e.yml` runs Chromium `@p0` in parallel with the server jobs. Download `ui-smoke` within seven days for the scenario table and Playwright report.
+
+**Daily UI verification** runs all scenarios in Chromium, Firefox and WebKit at 02:23 UTC on the default branch. Select **Run workflow** in Actions to run the full suite on demand. The job summary shows coverage and changes.
+
+1. Download and extract `ui-evidence-report` within 30 days. Keep the folders together.
+2. Open `diff-report/index.html`. Filter by changes, unsuccessful scenarios or all scenarios. Click an image for full resolution. Expand **ARIA changes** for the text diff.
+3. Open `html/index.html` for Playwright steps and failure screenshots. Use `report.md` for the scenario table and `report.json` for timings and test IDs.
+
+The comparison uses the latest available `ui-evidence-baseline` from an earlier successful full run on the same branch. The first run labels every scenario as new. Failed runs retain available evidence and leave the baseline intact. Each passing scenario needs a screenshot and an ARIA snapshot of its primary page when `UI_EVIDENCE=1`.
+
+Resizes and changes above 0.1% of pixels get a visual flag. A timing flag means a scenario took at least twice as long and at least one second longer. Review these flags manually. Only test failures, incomplete coverage and evidence or workflow errors fail the full run.
+
+To compare locally, extract a baseline into `coverage-e2e/ui-prev/` with `report.json` and `evidence/` at its root. Run the last two commands above. Open `coverage-e2e/ui-matrix/diff-report/index.html`. Use the same OS and browser versions to reduce rendering differences.
+
+## Coverage rules
 
 - Each row is one scenario per browser. A passing scenario covers its tagged inventory entries. A route can have several scenarios, so check failures even when all routes have a pass.
 - Use `@route:ComponentName` from `src/routes/index.ts` (`WorkspaceGuard` for the root redirect). For each field in `src/consts/form.ts` add an assertion to the wide and narrow loop in `fields.e2e.ts` with `@field:ENUM_NAME`. Tag embed modes with `@embed:mode`.

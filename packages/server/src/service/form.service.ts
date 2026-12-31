@@ -214,6 +214,7 @@ export class FormService {
       expectedVersion: draft.version,
       values: {
         ...draft,
+        version: draft.version + 1,
         draftLogics: draft.logics,
         _drafts: JSON.stringify(draft.fields),
         ...(!form.publishedAt ? { publishedAt: draft.fieldsUpdatedAt } : {})

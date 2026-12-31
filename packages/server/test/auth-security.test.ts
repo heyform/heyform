@@ -2,13 +2,15 @@ import { THROTTLER_TTL } from '@nestjs/throttler/dist/throttler.constants'
 import assert from 'assert'
 import bcrypt from 'bcrypt'
 
+import { AuthGuard } from '../src/common/guard/auth.guard'
 import { DashboardController } from '../src/controller/dashboard.controller'
 import { LoginResolver, loginAttemptKey } from '../src/resolver/auth/login.resolver'
 import { SendResetPasswordEmailResolver } from '../src/resolver/auth/send-reset-password-email.resolver'
 import { UpdateEmailResolver } from '../src/resolver/user/update-email.resolver'
 import { AuthService } from '../src/service/auth.service'
-import { VERIFY_EMAIL_RESEND_DAILY_LIMIT } from '@environments'
-import { timestamp } from '@heyform-inc/utils'
+import { SESSION_KEY, SESSION_MAX_AGE, VERIFY_EMAIL_RESEND_DAILY_LIMIT } from '@environments'
+import { hs, timestamp } from '@heyform-inc/utils'
+import { aesEncryptObject } from '@utils'
 
 async function testVerificationCodesAreConsumedAtomically() {
   const codes = new Map<string, string>([
@@ -247,6 +249,73 @@ async function testEmailChangeRequiresPasswordAndInvalidatesSessions() {
   assert.strictEqual(invalidations, 1)
 }
 
+async function testAuthGuardRenewalDoesNotResurrectRevokedSession() {
+  const hashes = new Map<string, Map<string, string>>()
+  const redisService = {
+    hset: async ({ key, field, value }: { key: string; field: string; value: any }) => {
+      if (!hashes.has(key)) hashes.set(key, new Map())
+      hashes.get(key)!.set(field, String(value))
+      return []
+    },
+    hsetIfExists: async ({ key, field, value }: { key: string; field: string; value: any }) => {
+      const hash = hashes.get(key)
+      if (!hash || !hash.has(field)) return false
+      hash.set(field, String(value))
+      return true
+    },
+    hget: async ({ key, field }: { key: string; field?: string }) => {
+      const hash = hashes.get(key)
+      if (!hash) return field ? null : {}
+      return field ? (hash.get(field) ?? null) : Object.fromEntries(hash.entries())
+    },
+    del: async (key: string) => (hashes.delete(key) ? 1 : 0)
+  }
+
+  const authService = new AuthService({} as any, redisService as any, {} as any)
+  const oldLoginAt = timestamp() - Math.floor(hs(SESSION_MAX_AGE) * 0.7)
+  await redisService.hset({ key: 'sess:user_1', field: 'device_1', value: oldLoginAt })
+
+  const user = { id: 'user_1', email: 'alice@example.com', isEmailVerified: true }
+  const guard = new AuthGuard(
+    authService,
+    {
+      findById: async () => {
+        // Another device invalidates all sessions (e.g. email or password change)
+        // after isExpired() passed and before renew() runs.
+        await authService.invalidateSessions('user_1')
+        return user
+      }
+    } as any,
+    { getAllAndOverride: () => false } as any
+  )
+
+  const cookiesSet: string[] = []
+  const req = {
+    cookies: {
+      HEYFORM_DEVICE_ID: 'device_1',
+      HEYFORM_SESSION: aesEncryptObject(
+        { id: 'user_1', deviceId: 'device_1', loginAt: oldLoginAt },
+        SESSION_KEY
+      )
+    },
+    get: () => undefined,
+    res: {
+      cookie: (name: string) => cookiesSet.push(name)
+    }
+  }
+  const context = {
+    getType: () => 'http',
+    switchToHttp: () => ({ getRequest: () => req }),
+    getHandler: () => ({}),
+    getClass: () => ({})
+  }
+
+  await assert.rejects(() => guard.canActivate(context as any), /Unauthorized/)
+  assert.strictEqual(await authService.isExpired('user_1', 'device_1'), true)
+  assert.deepStrictEqual(await authService.devices('user_1'), [])
+  assert.deepStrictEqual(cookiesSet, [])
+}
+
 async function run() {
   await testVerificationCodesAreConsumedAtomically()
   await testConcurrentAttemptsReserveSlotsBeforeCredentialChecks()
@@ -254,6 +323,7 @@ async function run() {
   await testResetEmailDoesNotRevealWhetherAccountExists()
   await testEmailCooldownUsesSeconds()
   await testEmailChangeRequiresPasswordAndInvalidatesSessions()
+  await testAuthGuardRenewalDoesNotResurrectRevokedSession()
 }
 
 if (require.main === module) {

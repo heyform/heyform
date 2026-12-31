@@ -612,7 +612,7 @@ export class RestApiService {
     return {
       id,
       active: true,
-      version: body.version,
+      version: body.version + 1,
       publishedAt: form.publishedAt || now
     }
   }
