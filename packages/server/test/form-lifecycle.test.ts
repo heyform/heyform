@@ -507,14 +507,29 @@ async function testSavedDraftsStayUnpublishedUntilPublished() {
   assert.strictEqual(form._drafts, JSON.stringify(form.fields))
   assert.deepStrictEqual(form.logics, logics)
   assert.strictEqual(form.settings.active, true)
+  assert.strictEqual(form.version, 2)
   assert.ok(Math.abs(form.publishedAt - now) < 60)
   // The first form a user publishes is recorded on the user
   assert.strictEqual(userUpdates.length, 1)
   assert.strictEqual(userUpdates[0].id, owner.id)
   assert.ok(userUpdates[0].publishedFormAt > 0)
 
-  // Saving what is published leaves nothing to publish
-  const unchanged = await save.updateFormSchemas({ formId, drafts: form.fields, version: 1 })
+  // Stale editors holding the pre-publish version cannot overwrite the published form or draft
+  await assert.rejects(
+    publish.publishForm(team, { ...owner, hasPublishedForm: true } as any, {
+      formId,
+      drafts: form.fields,
+      version: 1
+    }),
+    /The version provided is not valid/
+  )
+  await assert.rejects(
+    save.updateFormSchemas({ formId, drafts: form.fields, version: 1 }),
+    /The version provided is not valid/
+  )
+
+  // Saving what is published with the incremented version leaves nothing to publish
+  const unchanged = await save.updateFormSchemas({ formId, drafts: form.fields, version: 2 })
 
   assert.strictEqual(unchanged.canPublish, false)
 }

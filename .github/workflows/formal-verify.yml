@@ -1,0 +1,94 @@
+name: Formal verification
+
+on:
+  push:
+    branches: [next, main]
+  pull_request:
+    branches: [next, main]
+  merge_group:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: TLA+ model checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          # Enough for PR merge commits and single-commit pushes. Check all models on longer pushes.
+          fetch-depth: 2
+
+      # Keep the required check visible even when no covered paths changed.
+      - name: Check model coverage
+        id: scope
+        if: github.event_name == 'pull_request' || github.event_name == 'push'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          # Run all models if the base is unavailable or the diff fails.
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null &&
+             git diff --quiet --no-renames "$BASE" "$GITHUB_SHA" -- \
+               .github/workflows/formal-verify.yml \
+               .agents/skills/verify-{auth-account-invites,form-publish-translations,integration-reconnect}/ \
+               packages/server/src/common/guard/auth.guard.ts \
+               packages/server/src/resolver/auth/sign-up.resolver.ts \
+               packages/server/src/resolver/team/join-team.resolver.ts \
+               packages/server/src/resolver/user/{verify-email,update-email}.resolver.ts \
+               packages/server/src/service/{auth,redis}.service.ts \
+               packages/server/src/repository/team/{mongo,mysql,pg}-team.repository.ts \
+               packages/server/src/resolver/form/{update-form-schemas,publish-form,form-translations}.resolver.ts \
+               packages/server/src/rest-api/rest-api.service.ts \
+               packages/server/src/service/form.service.ts \
+               packages/server/src/queue/translate-form.queue.ts \
+               packages/server/src/repository/form/{mongo,mysql,pg}-form.repository.ts \
+               packages/server/src/utils/translation.ts \
+               packages/webapp/src/pages/form/Builder/NavBar.tsx \
+               packages/server/src/service/{integration-auth,integration}.service.ts \
+               packages/server/src/queue/integration-queue.ts \
+               packages/server/src/repository/integration/{mongo,mysql,pg}-{connection,integration}.repository.ts
+          then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "No covered paths changed. Skipped all three TLA+ models." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-java@v4
+        if: steps.scope.outputs.skip != 'true'
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: actions/cache@v4
+        if: steps.scope.outputs.skip != 'true'
+        with:
+          path: ~/.cache/tlaplus
+          key: tlaplus-${{ hashFiles('.agents/skills/verify-*/scripts/run-tlc.sh') }}
+
+      - name: Check invariants and deadlocks
+        if: steps.scope.outputs.skip != 'true'
+        shell: bash
+        run: |
+          echo '## TLA+ model checks' >> "$GITHUB_STEP_SUMMARY"
+          failed=0
+          for model in auth-account-invites form-publish-translations integration-reconnect; do
+            echo "::group::$model"
+            log="$RUNNER_TEMP/$model.log"
+            if bash ".agents/skills/verify-$model/scripts/run-tlc.sh" 2>&1 | tee "$log" &&
+               grep -Fxq 'Model checking completed. No error has been found.' "$log"
+            then
+              result="Passed"
+            else
+              echo "::error::TLC failed for $model. See the model log for details."
+              result="Failed"
+              failed=1
+            fi
+            echo "::endgroup::"
+            states=$(grep -Eo '[0-9,]+ distinct states found' "$log" || true)
+            echo "- **$model** $result ${states:+($states)}" >> "$GITHUB_STEP_SUMMARY"
+          done
+          exit "$failed"
