@@ -80,6 +80,19 @@ function readsWordDocuments() {
   const bomb = zip({ 'word/document.xml': Buffer.alloc(40 * 1024 * 1024, 32) })
   assert.ok(bomb.length < 100_000)
   assert.equal(docxText(bomb), undefined)
+  // Crafted documents with many unclosed or repeated tags still read in linear time
+  const n = 100_000
+  for (const body of [
+    '<mc:Fallback>'.repeat(n),
+    '<w:t '.repeat(n * 2),
+    '<w:tc><w:p><w:r><w:t>x</w:t></w:r></w:p></w:tc>'.repeat(n)
+  ]) {
+    const startedAt = Date.now()
+    docxText(word(body))
+    const took = Date.now() - startedAt
+    assert.ok(took < 2000, `${body.slice(0, 13)}… took ${took}ms`)
+  }
+
   for (const damaged of [
     Buffer.alloc(0),
     Buffer.from('PK'),
