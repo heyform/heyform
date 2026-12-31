@@ -47,7 +47,7 @@ What `launch` does:
 - Writes scratch state to `/tmp/heyform-verify/<run-id>/state.json` and creates the persistent evidence directory at `/tmp/heyform-verify-evidence/<run-id>` (override with `--evidence-dir <dir>`).
 - Prints a JSON object containing `runId`, `webUrl`, `apiUrl`, `mongoDb`, `redisDb`, `serverPid`, `webappPid`, and `evidenceDir`.
 
-Concurrent runs are safe: each run allocates its own ports, MongoDB database, Redis DB (`1..15`), scratch directory, and evidence directory. Never drive an existing dev instance on `:3000` / `:9157`.
+Concurrent runs are safe: each run allocates its own ports, MongoDB database, Redis DB pair (`2/3`..`14/15`), scratch directory, and evidence directory. Never drive an existing dev instance on `:3000` / `:9157`.
 
 Always run **Cleanup** after finishing (and after failed iterations) so processes, ports, and disposable databases are never stranded.
 
@@ -86,7 +86,7 @@ Write a small `.mjs` script exporting `export async function run(ctx)` and execu
 
 `ctx` provides:
 - `webUrl`, `apiUrl`, `evidenceDir`, `runId`, `state`
-- `createContext(options?)`: creates a Playwright `BrowserContext` preconfigured with `baseURL: webUrl`, `locale: 'en-US'`, `viewport: { width: 1440, height: 900 }`, external-origin blocking, and automatic failure on any uncaught `weberror`, `console.error`, or HTTP `>= 500` response.
+- `createContext(options?)`: creates a Playwright `BrowserContext` preconfigured with `baseURL: webUrl`, `locale: 'en-US'`, `viewport: { width: 1440, height: 900 }`, external-origin blocking, and automatic failure on any uncaught `weberror`, `console.error`, or HTTP `>= 500` response. Console errors from blocked external origins, `/api/image` 4xx responses, and the `ValidateError` the form renderer logs after showing a required-field error go to `ignoredConsoleErrors` instead.
 - `capture(page, name)`: writes `<name>.png` (full-page screenshot) and `<name>.aria.txt` (Playwright `body` ARIA snapshot) to `evidenceDir`, and logs the step in `actions.json`.
 - `record(step, detail)`: appends a timestamped action/result record to `actions.json`.
 - `gql(query, variables, cookies)`: posts a GraphQL query against `<webUrl>/graphql` for read-only side-effect checks.
@@ -95,8 +95,9 @@ Prefer ARIA roles and accessible names over CSS selectors or DOM positions. Stab
 - Auth (`/sign-up`, `/login`): `getByRole('textbox', { name: 'Name' })`, `getByRole('textbox', { name: 'Email address' })`, `locator('input[type="password"]')`, `getByRole('button', { name: 'Create an account' })`, `getByRole('button', { name: 'Login', exact: true })`.
 - Workspace (`/workspace/create`, `/workspace/:id`): `getByRole('textbox', { name: 'Workspace name' })`, `getByRole('button', { name: 'Continue' })`, `getByRole('heading', { name: 'Overview' })`.
 - Project & form creation (`/workspace/:id/project/:projectId`): `getByRole('button', { name: 'Create Form' })`, `getByRole('dialog').getByRole('button', { name: 'Start from scratch' })`.
-- Builder (`/workspace/:id/project/:projectId/form/:formId/create`): `getByRole('button', { name: 'Add question' })`, `locator('.heyform-block-title[contenteditable]')`, `getByRole('button', { name: 'Preview' })`, `getByRole('button', { name: 'Publish', exact: true })`.
-- Share, public form, submissions, analytics: `getByRole('button', { name: 'Standard' })`, `getByRole('button', { name: 'Get the code' })`, `/form/:formId`, `getByRole('button', { name: 'Submit' })`, `/submissions`, `/analytics`.
+- Builder (`/workspace/:id/project/:projectId/form/:formId/create`): `getByRole('button', { name: 'Add question' })`, `locator('.heyform-block-title[contenteditable]')`, `getByRole('textbox', { name: 'Placeholder' })`, `getByRole('switch', { name: 'Embed a website' })`, `getByRole('button', { name: 'Preview' })`, `getByRole('button', { name: 'Publish', exact: true })`.
+- Share, settings, public form: `getByRole('button', { name: 'Standard' })`, `getByRole('button', { name: 'Get the code' })`, `getByRole('textbox', { name: 'Title' })`, `getByRole('link', { name: 'Form settings' })`, `/form/:formId`, `getByRole('button', { name: 'Next' })`, `getByRole('button', { name: 'Submit' })`.
+- Submissions and analytics (`/submissions`, `/analytics`): `getByRole('group', { name: '<question title>' })`, `getByRole('button', { name: 'Edit: <question title>' })`, `getByRole('button', { name: 'Edited' })`, `getByRole('list', { name: 'Edit history' })`, `getByText(/Edited submissions: \d+ of \d+/)`.
 
 ### 2. Repo Playwright matrix and server E2E suites
 
