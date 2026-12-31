@@ -53,13 +53,16 @@ async function testManagementUsesScopedRepositoryOperations() {
 }
 async function testInboxWithoutSubmissionsSkipsTheList() {
   let listed = 0
-  const resolver = new SubmissionsResolver({
-    count: async () => 0,
-    findAll: async () => {
-      listed += 1
-      return []
-    }
-  } as any)
+  const resolver = new SubmissionsResolver(
+    {
+      count: async () => 0,
+      findAll: async () => {
+        listed += 1
+        return []
+      }
+    } as any,
+    null
+  )
 
   assert.deepStrictEqual(
     await resolver.submissions({} as any, { settings: {} } as any, { formId: 'form_1' }),
@@ -71,17 +74,36 @@ async function testInboxWithoutSubmissionsSkipsTheList() {
 async function testInboxPassesTheFiltersToBothTheTotalAndTheList() {
   const counted: Row[] = []
   const listed: Row[] = []
-  const rows = [{ id: 's1' }]
-  const resolver = new SubmissionsResolver({
-    count: async (options: Row) => {
-      counted.push(options)
-      return 41
-    },
-    findAll: async (options: Row) => {
-      listed.push(options)
-      return rows
+  const edit = { from: null, to: { id: 'q1' }, editedAt: 5, source: 'api' }
+  const rows = [
+    { id: 's1', edits: [] },
+    {
+      id: 's2',
+      edits: [
+        { ...edit, editedBy: 'u1' },
+        { ...edit, editedBy: 'gone' },
+        { ...edit, editedBy: 'u1' }
+      ]
     }
-  } as any)
+  ]
+  const resolver = new SubmissionsResolver(
+    {
+      count: async (options: Row) => {
+        counted.push(options)
+        return 41
+      },
+      findAll: async (options: Row) => {
+        listed.push(options)
+        return rows
+      }
+    } as any,
+    {
+      findAll: async (ids: string[]) => {
+        assert.deepStrictEqual(ids, ['u1', 'gone'])
+        return [{ id: 'u1', name: 'Ada' }]
+      }
+    } as any
+  )
 
   const result = await resolver.submissions({} as any, { settings: {} } as any, {
     formId: 'form_1',
@@ -91,7 +113,12 @@ async function testInboxPassesTheFiltersToBothTheTotalAndTheList() {
     limit: 20
   })
 
-  assert.deepStrictEqual(result, { total: 41, submissions: rows })
+  assert.strictEqual(result.total, 41)
+  assert.deepStrictEqual(
+    result.submissions.map(row => row.edits.map(({ editorName }) => editorName)),
+    // The second account no longer exists.
+    [[], ['Ada', undefined, 'Ada']]
+  )
   assert.deepStrictEqual(counted, [
     { formId: 'form_1', category: SubmissionCategoryEnum.SPAM, labelId: 'label_1' }
   ])

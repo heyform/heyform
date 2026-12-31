@@ -1121,7 +1121,8 @@
         "submission2_zero": "Noch keine Einsendungen · {{average}} Durchschnitt",
         "submission2_one": "{{count}} Einsendung · {{average}} Durchschnitt",
         "submission2_other": "{{count}} Einsendungen · {{average}} Durchschnitt",
-        "noOtherText": "Alle, die „Andere“ gewählt haben, haben das Textfeld leer gelassen."
+        "noOtherText": "Alle, die „Andere“ gewählt haben, haben das Textfeld leer gelassen.",
+        "edited": "Geänderte Einsendungen: {{edited}} von {{total}}"
       }
     },
     "submissions": {
@@ -1141,6 +1142,14 @@
       "detail": {
         "headline": "Einsendungsdetails",
         "menuTip": "Drucken und mehr..."
+      },
+      "edits": {
+        "edited": "Geändert",
+        "history": "Änderungsverlauf",
+        "before": "Vorher",
+        "noAnswer": "Keine Antwort",
+        "deletedAccount": "Gelöschtes Konto",
+        "note": "Die vorherige Antwort bleibt im Änderungsverlauf erhalten."
       }
     },
     "integrations": {

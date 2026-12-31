@@ -1167,7 +1167,8 @@
         "submission2_one": "{{count}} envio · média de {{average}}",
         "submission2_other": "{{count}} envios · média de {{average}}",
         "submission2_many": "{{count}} envios · média de {{average}}",
-        "noOtherText": "Todas as pessoas que escolheram “Outro” deixaram o campo em branco."
+        "noOtherText": "Todas as pessoas que escolheram “Outro” deixaram o campo em branco.",
+        "edited": "Envios editados: {{edited}} de {{total}}"
       }
     },
     "customReport": {
@@ -1203,6 +1204,14 @@
       "detail": {
         "headline": "Detalhe do envio",
         "menuTip": "Imprimir e muito mais..."
+      },
+      "edits": {
+        "edited": "Editado",
+        "history": "Histórico de edições",
+        "before": "Antes",
+        "noAnswer": "Sem resposta",
+        "deletedAccount": "Conta excluída",
+        "note": "A resposta anterior permanece no histórico de edições."
       }
     },
     "integrations": {

@@ -1160,7 +1160,8 @@
         "submission2_zero": "暂无提交记录 · 平均 {{average}}",
         "submission2_one": "{{count}} 条提交记录 · 平均 {{average}}",
         "submission2_other": "{{count}} 条提交记录 · 平均 {{average}}",
-        "noOtherText": "选择“其他”的人都没有填写说明。"
+        "noOtherText": "选择“其他”的人都没有填写说明。",
+        "edited": "已修改的提交记录：{{edited}} / {{total}}"
       }
     },
     "customReport": {
@@ -1195,6 +1196,14 @@
       "detail": {
         "headline": "提交记录详情",
         "menuTip": "打印及更多..."
+      },
+      "edits": {
+        "edited": "已修改",
+        "history": "修改记录",
+        "before": "修改前",
+        "noAnswer": "无回答",
+        "deletedAccount": "已删除的账号",
+        "note": "之前的回答会保留在修改记录中。"
       }
     },
     "integrations": {

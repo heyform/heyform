@@ -1167,7 +1167,8 @@
         "submission2_one": "{{count}} respuesta · {{average}} de media",
         "submission2_many": "{{count}} respuestas · {{average}} de media",
         "submission2_other": "{{count}} respuestas · {{average}} de media",
-        "noOtherText": "Todos los que eligieron “Otro” lo dejaron en blanco."
+        "noOtherText": "Todos los que eligieron “Otro” lo dejaron en blanco.",
+        "edited": "Respuestas editadas: {{edited}} de {{total}}"
       }
     },
     "customReport": {
@@ -1203,6 +1204,14 @@
       "detail": {
         "headline": "Detalle de la respuesta",
         "menuTip": "Imprimir y más..."
+      },
+      "edits": {
+        "edited": "Editado",
+        "history": "Historial de cambios",
+        "before": "Antes",
+        "noAnswer": "Sin respuesta",
+        "deletedAccount": "Cuenta eliminada",
+        "note": "La respuesta anterior se conserva en el historial de cambios."
       }
     },
     "integrations": {

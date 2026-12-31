@@ -1121,7 +1121,8 @@
         "submission2_zero": "暫無提交紀錄 · 平均 {{average}}",
         "submission2_one": "{{count}} 筆提交紀錄 · 平均 {{average}}",
         "submission2_other": "{{count}} 筆提交紀錄 · 平均 {{average}}",
-        "noOtherText": "選擇「其他」的人都沒有填寫說明。"
+        "noOtherText": "選擇「其他」的人都沒有填寫說明。",
+        "edited": "已修改的提交紀錄：{{edited}} / {{total}}"
       }
     },
     "submissions": {
@@ -1141,6 +1142,14 @@
       "detail": {
         "headline": "提交紀錄詳情",
         "menuTip": "列印及更多..."
+      },
+      "edits": {
+        "edited": "已修改",
+        "history": "修改紀錄",
+        "before": "修改前",
+        "noAnswer": "無回答",
+        "deletedAccount": "已刪除的帳號",
+        "note": "先前的回答會保留在修改紀錄中。"
       }
     },
     "integrations": {

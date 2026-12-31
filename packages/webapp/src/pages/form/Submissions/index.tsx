@@ -12,6 +12,7 @@ import {
   IconDownload,
   IconMaximize,
   IconMinimize,
+  IconPencil,
   IconTrash
 } from '@tabler/icons-react'
 import { useBoolean, useRequest } from 'ahooks'
@@ -305,12 +306,27 @@ export default function FormSubmissions() {
             return <td />
           }
 
-          return (
+          const cell = (
             <SubmissionCell field={field} submission={submission} answer={answer} isTableCell />
+          )
+
+          if (!submission.edits?.some(edit => edit.to.id === field.id)) {
+            return cell
+          }
+
+          return (
+            <div className="flex items-center gap-x-1.5">
+              <div className="min-w-0 truncate">{cell}</div>
+              <IconPencil
+                className="text-secondary h-3.5 w-3.5 shrink-0"
+                role="img"
+                aria-label={t('form.submissions.edits.edited')}
+              />
+            </div>
           )
         }
       })),
-    [visibleFields]
+    [t, visibleFields]
   )
 
   const viewOptions = useMemo(

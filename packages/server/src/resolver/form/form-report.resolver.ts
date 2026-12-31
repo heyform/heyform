@@ -44,9 +44,11 @@ export class FormReportResolver {
       .filter(field => !EXCLUDE_KINDS.includes(field.kind))
       .map(field => field.id)
 
-    const [result, submissions] = await Promise.all([
+    const [result, submissions, total, edited] = await Promise.all([
       this.formReportService.findById(input.formId),
-      this.submissionService.findAllGroupInFieldIds(input.formId, fieldIds)
+      this.submissionService.findAllGroupInFieldIds(input.formId, fieldIds),
+      this.submissionService.count({ formId: input.formId }),
+      this.submissionService.countEdited(input.formId)
     ])
 
     // Reports saved before "Other" was counted have no Other row; rebuild them in the background.
@@ -65,7 +67,9 @@ export class FormReportResolver {
 
     return {
       responses: result?.responses || [],
-      submissions
+      submissions,
+      total,
+      edited
     } as any
   }
 }

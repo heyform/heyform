@@ -14,6 +14,7 @@ import { ChoiceLimit, getUpdateQuery } from '@utils'
 import { toDuplicateKeyError } from '../../database/duplicate-key-error'
 import { isValidEntityId } from '../../database/entity-id'
 import {
+  AnswerEditor,
   AnswerGroup,
   FindSubmissionOptions,
   NewSubmission,
@@ -25,7 +26,7 @@ import {
 
 function domain(row: SubmissionModel): Submission {
   const value = row.toObject()
-  return { ...value, id: row.id, _id: row.id }
+  return { ...value, id: row.id, _id: row.id, edits: value.edits ?? [] }
 }
 
 // Matches a submission's answer to a field; otherOnly keeps answers with typed "Other" text.
@@ -359,19 +360,74 @@ export class MongoSubmissionRepository extends SubmissionRepository {
     return rows.map(domain)
   }
 
-  async createAnswer(submissionId: string, answer: Answer): Promise<boolean> {
+  async editAnswer(submissionId: string, answer: Answer, editor: AnswerEditor): Promise<boolean> {
     if (!isValidEntityId(submissionId, 'mongo')) return false
+    const { kind, properties = {}, value = null } = answer
+    const added = { $literal: { ...answer, properties, value } }
+    // One update reads the old answer and records it, so no edit can slip in between. $literal
+    // keeps text that starts with "$" from being read as an expression.
+    const index = { $indexOfArray: ['$answers.id', { $literal: answer.id }] }
     const result = await this.submissionModel.updateOne(
-      {
-        _id: submissionId
-      },
-      {
-        $push: {
-          answers: answer
+      { _id: submissionId },
+      [
+        {
+          $set: {
+            edits: {
+              $concatArrays: [
+                { $ifNull: ['$edits', []] },
+                [
+                  {
+                    from: {
+                      $cond: [{ $lt: [index, 0] }, null, { $arrayElemAt: ['$answers', index] }]
+                    },
+                    to: added,
+                    ...editor
+                  }
+                ]
+              ]
+            },
+            answers: {
+              $cond: [
+                { $lt: [index, 0] },
+                { $concatArrays: ['$answers', [added]] },
+                {
+                  $map: {
+                    input: { $range: [0, { $size: '$answers' }] },
+                    as: 'position',
+                    in: {
+                      $let: {
+                        vars: { current: { $arrayElemAt: ['$answers', '$$position'] } },
+                        in: {
+                          $cond: [
+                            { $eq: ['$$position', index] },
+                            {
+                              $mergeObjects: [
+                                '$$current',
+                                { $literal: { kind, properties, value } }
+                              ]
+                            },
+                            '$$current'
+                          ]
+                        }
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          }
         }
-      }
+      ],
+      { updatePipeline: true }
     )
     return result.matchedCount > 0
+  }
+
+  async countEdited(formId: string): Promise<number> {
+    return this.submissionModel.countDocuments({
+      ...publicFilter({ formId }),
+      'edits.0': { $exists: true }
+    })
   }
 
   async updateAnswer(submissionId: string, answer: Answer): Promise<boolean> {
