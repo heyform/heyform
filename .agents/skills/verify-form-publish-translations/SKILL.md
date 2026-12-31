@@ -17,11 +17,11 @@ Exhaustively checks every interleaving of concurrent form draft saves, form publ
 
 ## Coverage record and sync commit
 
-- **Sync commit:** `a6c29606`
+- **Sync commit:** `2b9eaea5`
 - **Covered files and functions:**
   - `packages/server/src/resolver/form/update-form-schemas.resolver.ts` — `updateFormSchemas()`
   - `packages/server/src/resolver/form/publish-form.resolver.ts` — `publishForm()`
-  - `packages/server/src/rest-api/rest-api.service.ts` — `updateFormDrafts()`, `publishForm()`
+  - `packages/server/src/rest-api/rest-api.service.ts` — `updateFormDrafts()`, `publishForm()`. The builder Agent's `publish_form` (`agent/builder-tools.ts`, `publishSaved()`) reads the stored draft and its `version`, then calls `publishForm()` with them, so it is one more editor that loads and publishes at once.
   - `packages/server/src/service/form.service.ts` — `updateDraft()`, `publish()`, `saveTranslations()`, `applyTranslationWrite()`, `findPublicForm()`
   - `packages/server/src/resolver/form/form-translations.resolver.ts` — `updateFormTranslations()`
   - `packages/server/src/queue/translate-form.queue.ts` — `TranslateFormQueue.process()`
@@ -31,7 +31,7 @@ Exhaustively checks every interleaving of concurrent form draft saves, form publ
 Check whether a change touches this verified code before skipping the check:
 
 ```sh
-git diff --name-only a6c29606 -- \
+git diff --name-only 2b9eaea5 -- \
   packages/server/src/resolver/form/update-form-schemas.resolver.ts \
   packages/server/src/resolver/form/publish-form.resolver.ts \
   packages/server/src/resolver/form/form-translations.resolver.ts \
@@ -39,7 +39,8 @@ git diff --name-only a6c29606 -- \
   packages/server/src/queue/translate-form.queue.ts \
   packages/server/src/repository/form/ \
   packages/server/src/utils/translation.ts \
-  packages/server/src/rest-api/rest-api.service.ts
+  packages/server/src/rest-api/rest-api.service.ts \
+  packages/server/src/agent/builder-tools.ts
 ```
 
 Move the sync commit above forward **only** after confirming the model accurately describes the code at the new commit.
@@ -54,10 +55,10 @@ Run TLC directly with the pinned TLA+ Tools release (`v1.8.0`, SHA-256 verified)
 
 Read every TLC result with the pstack `/statechart` skill against `FormPublishTranslations.tla`, `FormPublishTranslations.cfg`, and the plain-English view `FormPublishTranslations.view.mjs`. `/statechart` reports each broken invariant as its shortest plain-English step sequence and draws the state transition chart when the check passes.
 
-## Known baseline status (working tree above `a6c29606`)
+## Known baseline status (`2b9eaea5`)
 
 - All five invariants (`NoStaleDraftSaveOverwrite`, `NoStalePublishOverwrite`, `NoManualTranslationOverwriteByAutoJob`, `PublicTranslationMatchesPublishedText`, `NoDeadlock`) **hold** across all 488 reachable states (881 generated, depth 8).
-- The prior stale-publish overwrite race was closed by incrementing `version: draft.version + 1` in `FormService.publish()` (and updating `RestApiService.publishForm()` and Builder `NavBar.tsx` to advance to the incremented version). Advance the sync commit above once committed.
+- The prior stale-publish overwrite race was closed by incrementing `version: draft.version + 1` in `FormService.publish()` (and updating `RestApiService.publishForm()` and Builder `NavBar.tsx` to advance to the incremented version) (`9d909e8f`). Publishing without the bump in the model makes `NoStalePublishOverwrite` fail.
 
 ## Real bug vs. modeling error
 
