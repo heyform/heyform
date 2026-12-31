@@ -16,7 +16,7 @@ Exhaustively checks every interleaving of concurrent OAuth2 token refresh, user 
 
 ## Coverage record and sync commit
 
-- **Sync commit:** `a6c29606`
+- **Sync commit:** `2b9eaea5`
 - **Covered files and functions:**
   - `packages/server/src/service/integration-auth.service.ts` — `refresh()`, `connectionNeedsReconnect()`, `completeAuthorization()`, `resumeConnection()`, `getConnectionAccessToken()`
   - `packages/server/src/service/integration.service.ts` — `holdForReconnect()`, `resendIfActive()`, `resendWaiting()`, `requeue()`, `addQueue()`
@@ -27,7 +27,7 @@ Exhaustively checks every interleaving of concurrent OAuth2 token refresh, user 
 Check whether a change touches this verified code before skipping the check:
 
 ```sh
-git diff --name-only a6c29606 -- \
+git diff --name-only 2b9eaea5 -- \
   packages/server/src/service/integration-auth.service.ts \
   packages/server/src/service/integration.service.ts \
   packages/server/src/queue/integration-queue.ts \
@@ -46,10 +46,10 @@ Run TLC directly with the pinned TLA+ Tools release (`v1.8.0`, SHA-256 verified)
 
 Read every TLC result with the pstack `/statechart` skill against `IntegrationReconnect.tla`, `IntegrationReconnect.cfg`, and the plain-English view `IntegrationReconnect.view.mjs`. `/statechart` reports each broken invariant as its shortest plain-English step sequence and draws the state transition chart when the check passes.
 
-## Known baseline status (working tree above `a6c29606`)
+## Known baseline status (`2b9eaea5`)
 
 - All four invariants (`NoStaleTokenOverwrite`, `ActiveConnectionHasActiveIntegration`, `NoStrandedWaitingSubmissions`, `NoDeadlock`) **hold** across all 73 reachable states (124 generated, depth 14).
-- The prior race between `connectionService.markNeedsReconnect()` and `integrationService.markConnectionNeedsReconnect()` was closed by re-reading the connection after marking integrations and calling `resumeConnection()` if a concurrent reconnect bumped `tokenVersion` and restored `ACTIVE` (`packages/server/src/service/integration-auth.service.ts`). Advance the sync commit above once committed.
+- The prior race between `connectionService.markNeedsReconnect()` and `integrationService.markConnectionNeedsReconnect()` was closed by re-reading the connection after marking integrations and calling `resumeConnection()` if a concurrent reconnect bumped `tokenVersion` and restored `ACTIVE` (`packages/server/src/service/integration-auth.service.ts`) (`3cfc60bc`). Breaking that recheck in the model makes `ActiveConnectionHasActiveIntegration` fail.
 
 ## Real bug vs. modeling error
 
@@ -71,6 +71,7 @@ Whenever TLC reports a counterexample:
 
 - **Bounded model:** 1 OAuth2 connection, 1 configured integration (`hasConfig = true`), 1 submission/Bull job, 1 delivery worker (covering `refresh()` under its per-connection Redis lock), and at most 1 user `completeAuthorization()` reconnect.
 - **Assumed atomic:** single-document/row DB operations (`reconnect`, `updateTokens`, `markNeedsReconnect`, `markConnectionNeedsReconnect`, `claimWaiting`) and Redis `withLock` mutual exclusion between two concurrent `refresh()` calls.
+- **Folded into one step:** `resumeConnection()` reads the connection's integrations, then updates each and calls `resendWaiting()`. After a reconnect the model runs it as three steps (read, activate, resend). In the delivery worker's recheck after `markConnectionNeedsReconnect()` it runs as one step (`WorkerRecheckAfterMark`), because it only moves the integration back to `ACTIVE`, and `claimWaiting()` keeps a waiting record from being sent twice.
 - **Left out:**
   - Multi-workspace `disconnectConnection()` / provider grant revocation (`integration_revoke` lock).
   - Redis lock expiry mid-refresh (`REFRESH_LOCK_TTL = 30s`) under severe GC pauses or network partitions.

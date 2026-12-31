@@ -17,7 +17,7 @@ Exhaustively checks every interleaving of concurrent personal workspace invite c
 
 ## Coverage record and sync commit
 
-- **Sync commit:** `a6c29606`
+- **Sync commit:** `2b9eaea5`
 - **Covered files and functions:**
   - `packages/server/src/resolver/auth/sign-up.resolver.ts` — `signUp()`, `findInvitation()`
   - `packages/server/src/resolver/team/join-team.resolver.ts` — `joinTeam()`
@@ -26,18 +26,19 @@ Exhaustively checks every interleaving of concurrent personal workspace invite c
   - `packages/server/src/common/guard/auth.guard.ts` — `isEmailVerificationPending()`, `AuthGuard.canActivate()`
   - `packages/server/src/service/auth.service.ts` — `checkVerificationCode()`, `invalidateSessions()`, `renew()`, `isExpired()`
   - `packages/server/src/repository/team/mongo-team.repository.ts`, `pg-team.repository.ts`, `mysql-team.repository.ts` — `deleteInvitation()`
-  - `packages/server/src/service/redis.service.ts` — `hgetdel()`, `hset()`, `del()`
+  - `packages/server/src/service/redis.service.ts` — `hgetdel()`, `hsetIfExists()`, `del()`
 
 Check whether a change touches this verified code before skipping the check:
 
 ```sh
-git diff --name-only a6c29606 -- \
+git diff --name-only 2b9eaea5 -- \
   packages/server/src/resolver/auth/sign-up.resolver.ts \
   packages/server/src/resolver/team/join-team.resolver.ts \
   packages/server/src/resolver/user/verify-email.resolver.ts \
   packages/server/src/resolver/user/update-email.resolver.ts \
   packages/server/src/common/guard/auth.guard.ts \
   packages/server/src/service/auth.service.ts \
+  packages/server/src/service/redis.service.ts \
   packages/server/src/repository/team/
 ```
 
@@ -53,10 +54,10 @@ Run TLC directly with the pinned TLA+ Tools release (`v1.8.0`, SHA-256 verified)
 
 Read every TLC result with the pstack `/statechart` skill against `AuthAccountInvites.tla`, `AuthAccountInvites.cfg`, and the plain-English view `AuthAccountInvites.view.mjs`. `/statechart` reports each broken invariant as its shortest plain-English step sequence and draws the state transition chart when the check passes.
 
-## Known baseline status (working tree above `a6c29606`)
+## Known baseline status (`2b9eaea5`)
 
 - All five invariants (`PersonalInviteSingleUse`, `VerificationCodeSingleUse`, `UnverifiedInviteCannotBypassGate`, `RevokedSessionStaysRevoked`, `NoDeadlock`) **hold** across all 120 reachable states (359 generated, depth 9).
-- The prior revoked-session resurrection race was closed by using an atomic Redis Lua script (`RedisService.hsetIfExists`, checking `HEXISTS`) in `AuthService.renew()` and having `AuthGuard` reject the request with `UnauthorizedException` when renewal returns `false`. Advance the sync commit above once committed.
+- The prior revoked-session resurrection race was closed by using an atomic Redis Lua script (`RedisService.hsetIfExists`, checking `HEXISTS`) in `AuthService.renew()` and having `AuthGuard` reject the request with `UnauthorizedException` when renewal returns `false` (`eff614f9`). Renewing with a plain `HSET` in the model makes `RevokedSessionStaysRevoked` fail.
 
 ## Real bug vs. modeling error
 
