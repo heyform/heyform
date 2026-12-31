@@ -1,4 +1,4 @@
-import { Answer, SubmissionEditSource } from '@heyform-inc/shared-types-enums'
+import { Answer, FieldKindEnum, SubmissionEditSource } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, Injectable, InternalServerErrorException } from '@nestjs/common'
 import { isDeepStrictEqual } from 'node:util'
 
@@ -7,7 +7,7 @@ import { FormService } from './form.service'
 import { RedisService } from './redis.service'
 import { date, nanoidCustomAlphabet, timestamp } from '@heyform-inc/utils'
 import { clearFormAnalyticCache } from '@model'
-import { ChoiceLimit } from '@utils'
+import { ChoiceLimit, collectChoiceLimits, isAnswered } from '@utils'
 
 import { DuplicateKeyError } from '../database/duplicate-key-error'
 import {
@@ -22,6 +22,11 @@ const PSEUDONYM_ID_ALPHABET = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 const PSEUDONYM_ID_LENGTH = 8
 const PSEUDONYM_ID_MAX_ATTEMPTS = 5
 const SEARCH_BATCH_SIZE = 500
+const PROTECTED_ANSWER_KINDS = [
+  FieldKindEnum.FILE_UPLOAD,
+  FieldKindEnum.SIGNATURE,
+  FieldKindEnum.PAYMENT
+]
 
 export function generatePseudonymId(): string {
   const value = nanoidCustomAlphabet(PSEUDONYM_ID_ALPHABET, PSEUDONYM_ID_LENGTH)
@@ -163,19 +168,45 @@ export class SubmissionService {
   // For every change to an answer after it was submitted. It keeps the old answer and who changed
   // it, so nobody can alter the results without a trace.
   async editAnswer(
-    submission: Pick<Submission, 'id' | 'answers'>,
+    submission: Pick<Submission, 'id' | 'formId' | 'answers'>,
     answer: Answer,
     editedBy: string,
     source: SubmissionEditSource
   ) {
-    const current = submission.answers.find(row => row.id === answer.id)
-    if (isDeepStrictEqual(current?.value ?? null, answer.value ?? null)) {
-      return true
-    }
-    return this.repository.editAnswer(submission.id, answer, {
-      editedBy,
-      source,
-      editedAt: timestamp()
+    const { id, formId } = submission
+    // The new answer carries the current form's choices and limits.
+    const limits = collectChoiceLimits([answer], [answer])
+    const limited = limits.length > 0
+
+    return this.withQuotaLock(formId, limited, async () => {
+      // A choice may have been released while this edit waited for the lock.
+      const row = limited ? await this.findByFormId(formId, id) : submission
+      if (!row) return false
+
+      const current = row.answers.find(item => item.id === answer.id)
+      if (
+        PROTECTED_ANSWER_KINDS.includes(answer.kind) ||
+        PROTECTED_ANSWER_KINDS.includes(current?.kind)
+      ) {
+        throw new BadRequestException('This answer cannot be edited')
+      }
+      if (
+        (!isAnswered(current?.value) && !isAnswered(answer.value)) ||
+        isDeepStrictEqual(current?.value, answer.value)
+      ) {
+        return true
+      }
+
+      const selected = current?.value?.value
+      await this.checkChoiceLimits(
+        formId,
+        limits.filter(limit => !Array.isArray(selected) || !selected.includes(limit.choiceId))
+      )
+      return this.repository.editAnswer(id, answer, {
+        editedBy,
+        source,
+        editedAt: timestamp()
+      })
     })
   }
 
@@ -217,6 +248,27 @@ export class SubmissionService {
     return submissions
   }
 
+  private withQuotaLock<T>(formId: string, needed: boolean, write: () => Promise<T>) {
+    if (!needed) return write()
+
+    // Serialize the authoritative count and write so concurrent submissions and edits
+    // cannot both take the last place.
+    return this.redisService.withLock(`submission-quota:${formId}`, '30s', write)
+  }
+
+  private async checkChoiceLimits(formId: string, choiceLimits: ChoiceLimit[]) {
+    if (!choiceLimits.length) return
+
+    const counts = await this.countByChoices(formId, choiceLimits)
+    const full = choiceLimits.find(
+      row => (counts[`${row.fieldId}:${row.choiceId}`] ?? 0) >= row.limit
+    )
+
+    if (full) {
+      throw new BadRequestException(`The option "${full.label}" is full, please choose another one`)
+    }
+  }
+
   public async createWithinQuota(
     submission: NewSubmission,
     quotaLimit?: number,
@@ -224,14 +276,7 @@ export class SubmissionService {
   ): Promise<string> {
     const hasQuota = Number.isSafeInteger(quotaLimit) && quotaLimit! >= 1
 
-    if (!hasQuota && choiceLimits.length < 1) {
-      return this.create(submission)
-    }
-
-    // Serialize the authoritative count and insert. Unlike a second counter, this cannot
-    // drift when submissions are deleted, imported, moved out of spam, or a write fails after
-    // reserving a slot.
-    return this.redisService.withLock(`submission-quota:${submission.formId}`, '30s', async () => {
+    return this.withQuotaLock(submission.formId, hasQuota || choiceLimits.length > 0, async () => {
       if (hasQuota) {
         const count = await this.countInForm(submission.formId)
 
@@ -242,19 +287,7 @@ export class SubmissionService {
         }
       }
 
-      if (choiceLimits.length > 0) {
-        const counts = await this.countByChoices(submission.formId, choiceLimits)
-        const full = choiceLimits.find(
-          row => (counts[`${row.fieldId}:${row.choiceId}`] ?? 0) >= row.limit
-        )
-
-        if (full) {
-          throw new BadRequestException(
-            `The option "${full.label}" is full, please choose another one`
-          )
-        }
-      }
-
+      await this.checkChoiceLimits(submission.formId, choiceLimits)
       return this.create(submission)
     })
   }
