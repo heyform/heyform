@@ -1526,6 +1526,13 @@ export class FormReportType {
 
   @Field(type => [FormReportSubmissionType])
   submissions: FormReportSubmissionType[]
+
+  // How many submissions there are, and how many have an edited answer
+  @Field()
+  total: number
+
+  @Field()
+  edited: number
 }
 
 @ObjectType()

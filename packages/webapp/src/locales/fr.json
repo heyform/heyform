@@ -1130,7 +1130,8 @@
         "submission2_one": "{{count}} soumission · {{average}} moyenne",
         "submission2_other": "{{count}} soumissions · {{average}} moyenne",
         "submission2_many": "{{count}} soumissions · {{average}} moyenne",
-        "noOtherText": "Les personnes ayant choisi « Autre » ont toutes laissé le champ vide."
+        "noOtherText": "Les personnes ayant choisi « Autre » ont toutes laissé le champ vide.",
+        "edited": "Soumissions modifiées : {{edited}} sur {{total}}"
       }
     },
     "submissions": {
@@ -1150,6 +1151,14 @@
       "detail": {
         "headline": "Détail de la soumission",
         "menuTip": "Imprimer et plus..."
+      },
+      "edits": {
+        "edited": "Modifié",
+        "history": "Historique des modifications",
+        "before": "Avant",
+        "noAnswer": "Aucune réponse",
+        "deletedAccount": "Compte supprimé",
+        "note": "La réponse précédente reste dans l’historique des modifications."
       }
     },
     "integrations": {

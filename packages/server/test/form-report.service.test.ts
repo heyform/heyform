@@ -107,10 +107,15 @@ async function rebuildsReport(fields: any[], responses: any[]) {
         queued = true
       }
     } as any,
-    { findAllGroupInFieldIds: async () => [] } as any
+    {
+      findAllGroupInFieldIds: async () => [],
+      count: async () => 3,
+      countEdited: async () => 1
+    } as any
   )
 
-  await resolver.formReport({ fields } as any, { formId: 'form' } as any)
+  const report = await resolver.formReport({ fields } as any, { formId: 'form' } as any)
+  assert.deepStrictEqual([report.total, report.edited], [3, 1])
   return queued
 }
 

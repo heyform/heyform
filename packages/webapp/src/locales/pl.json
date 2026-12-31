@@ -1131,7 +1131,8 @@
         "submission2_few": "{{count}} zgłoszenia · Średnia: {{average}}",
         "submission2_many": "{{count}} zgłoszeń · Średnia: {{average}}",
         "submission2_other": "{{count}} zgłoszenia · Średnia: {{average}}",
-        "noOtherText": "Wszyscy, którzy wybrali opcję „Inne”, pozostawili pole tekstowe puste."
+        "noOtherText": "Wszyscy, którzy wybrali opcję „Inne”, pozostawili pole tekstowe puste.",
+        "edited": "Zmienione zgłoszenia: {{edited}} z {{total}}"
       }
     },
     "submissions": {
@@ -1151,6 +1152,14 @@
       "detail": {
         "headline": "Szczegóły zgłoszenia",
         "menuTip": "Drukuj i więcej..."
+      },
+      "edits": {
+        "edited": "Zmieniono",
+        "history": "Historia zmian",
+        "before": "Przed zmianą",
+        "noAnswer": "Brak odpowiedzi",
+        "deletedAccount": "Usunięte konto",
+        "note": "Poprzednia odpowiedź pozostaje w historii zmian."
       }
     },
     "integrations": {

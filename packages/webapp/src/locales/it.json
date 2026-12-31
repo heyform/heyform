@@ -1167,7 +1167,8 @@
         "submission2_one": "{{count}} invio · media {{average}}",
         "submission2_other": "{{count}} invii · media {{average}}",
         "submission2_many": "{{count}} invii · media {{average}}",
-        "noOtherText": "Chi ha scelto «Altro» ha lasciato il campo vuoto."
+        "noOtherText": "Chi ha scelto «Altro» ha lasciato il campo vuoto.",
+        "edited": "Invii modificati: {{edited}} su {{total}}"
       }
     },
     "customReport": {
@@ -1203,6 +1204,14 @@
       "detail": {
         "headline": "Dettaglio invio",
         "menuTip": "Stampa e altro..."
+      },
+      "edits": {
+        "edited": "Modificato",
+        "history": "Cronologia delle modifiche",
+        "before": "Prima",
+        "noAnswer": "Nessuna risposta",
+        "deletedAccount": "Account eliminato",
+        "note": "La risposta precedente resta nella cronologia delle modifiche."
       }
     },
     "integrations": {

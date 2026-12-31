@@ -1160,7 +1160,8 @@
         "submission2_zero": "Inga svar ännu · {{average}} i snitt",
         "submission2_one": "{{count}} svar · {{average}} i snitt",
         "submission2_other": "{{count}} svar · {{average}} i snitt",
-        "noOtherText": "Alla som valde ”Annat” lämnade fältet tomt."
+        "noOtherText": "Alla som valde ”Annat” lämnade fältet tomt.",
+        "edited": "Ändrade svar: {{edited}} av {{total}}"
       }
     },
     "customReport": {
@@ -1195,6 +1196,14 @@
       "detail": {
         "headline": "Svarsdetaljer",
         "menuTip": "Skriv ut med mera..."
+      },
+      "edits": {
+        "edited": "Ändrad",
+        "history": "Ändringshistorik",
+        "before": "Före",
+        "noAnswer": "Inget svar",
+        "deletedAccount": "Borttaget konto",
+        "note": "Det tidigare svaret finns kvar i ändringshistoriken."
       }
     },
     "integrations": {

@@ -1183,7 +1183,8 @@
         "submission2_few": "{{count}} ردود · متوسط {{average}}",
         "submission2_many": "{{count}} ردًا · متوسط {{average}}",
         "submission2_other": "{{count}} رد · متوسط {{average}}",
-        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا."
+        "noOtherText": "من اختاروا «أخرى» تركوا الحقل فارغًا.",
+        "edited": "الردود المعدّلة: {{edited}} من {{total}}"
       }
     },
     "customReport": {
@@ -1221,6 +1222,14 @@
       "detail": {
         "headline": "تفاصيل الرد",
         "menuTip": "الطباعة والمزيد..."
+      },
+      "edits": {
+        "edited": "تم التعديل",
+        "history": "سجل التعديلات",
+        "before": "قبل التعديل",
+        "noAnswer": "لا توجد إجابة",
+        "deletedAccount": "حساب محذوف",
+        "note": "تبقى الإجابة السابقة في سجل التعديلات."
       }
     },
     "integrations": {

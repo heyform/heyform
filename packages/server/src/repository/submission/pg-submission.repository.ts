@@ -20,6 +20,7 @@ import {
   submissions as s
 } from '../../database/schema'
 import {
+  AnswerEditor,
   AnswerGroup,
   FindSubmissionOptions,
   NewSubmission,
@@ -73,6 +74,7 @@ export class PgSubmissionRepository extends SubmissionRepository {
       _id: String(row.id),
       category: row.category as SubmissionCategoryEnum,
       answers: (row.answers ?? []) as Answer[],
+      edits: (row.edits ?? []) as Submission['edits'],
       hiddenFields: (row.hiddenFields ?? []) as Submission['hiddenFields'],
       variables: (row.variables ?? []) as Submission['variables'],
       userAgent: (row.userAgent as Submission['userAgent']) ?? undefined,
@@ -347,25 +349,30 @@ export class PgSubmissionRepository extends SubmissionRepository {
     return this.rows(and(publicRows, this.selection([formId], submissionIds)))
   }
 
-  private async writeAnswer(submissionId: string, answer: Answer, append: boolean) {
+  private async writeAnswer(submissionId: string, answer: Answer, editor?: AnswerEditor) {
     const id = parsePgEntityId(submissionId)
     if (!id) return false
     return this.db.transaction(async tx => {
       const [row] = await tx
-        .select({ formId: s.formId, answers: s.answers })
+        .select({ formId: s.formId, answers: s.answers, edits: s.edits })
         .from(s)
         .where(eq(s.id, id))
         .for('update')
       if (!row) return false
       const answers = (row.answers ?? []) as Answer[]
-      if (append) {
+      const current = answers.find(existing => existing.id === answer.id)
+      if (!current && !editor) return false
+      const edits = editor && [
+        ...((row.edits ?? []) as Submission['edits']),
+        { from: current ? { ...current } : null, to: answer, ...editor }
+      ]
+      if (!current) {
         answers.push(answer)
         await tx.insert(a).values(answerRows(id, row.formId, [answer]))
       } else {
-        const current = answers.find(existing => existing.id === answer.id)
-        if (!current) return false
         for (const key of ['kind', 'value', 'properties'] as const) {
-          if (answer[key] != null) current[key] = answer[key]
+          // An edit can clear an answer
+          if (answer[key] != null || (editor && key === 'value')) current[key] = answer[key]
         }
         const first = tx
           .select({ id: a.id })
@@ -378,15 +385,28 @@ export class PgSubmissionRepository extends SubmissionRepository {
           .set({ kind: current.kind, value: current.value })
           .where(inArray(a.id, first))
       }
-      await tx.update(s).set({ answers }).where(eq(s.id, id))
+      await tx.update(s).set({ answers, edits }).where(eq(s.id, id))
       return true
     })
   }
-  createAnswer(id: string, answer: Answer) {
-    return this.writeAnswer(id, answer, true)
+  editAnswer(id: string, answer: Answer, editor: AnswerEditor) {
+    return this.writeAnswer(id, { ...answer, value: answer.value ?? null }, editor)
+  }
+  async countEdited(formId: string) {
+    const [row] = await this.db
+      .select({ n: count() })
+      .from(s)
+      .where(
+        and(
+          publicRows,
+          inArray(s.formId, this.forms([formId])),
+          sql`jsonb_array_length(${s.edits}) > 0`
+        )
+      )
+    return row.n
   }
   updateAnswer(id: string, answer: Answer) {
-    return this.writeAnswer(id, answer, false)
+    return this.writeAnswer(id, answer)
   }
   async analytic(formId: string, startAt: number, endAt: number) {
     const [row] = await this.db

@@ -4,32 +4,36 @@ import assert from 'assert'
 
 import { UpdateSubmissionAnswerResolver } from '../src/resolver/submission/update-submission-answer.resolver'
 import { RestApiService } from '../src/rest-api/rest-api.service'
+import { SubmissionService } from '../src/service/submission.service'
 
 function createService(existingAnswer = true, status = SubmissionStatusEnum.PUBLIC) {
-  const writes: Array<{ kind: 'create' | 'update'; answer: any }> = []
-  const submissions = {
-    async findByFormId() {
-      return {
-        answers: existingAnswer ? [{ id: 'url_1' }] : [],
-        status
+  const writes: any[] = []
+  const submissions = new SubmissionService(
+    {
+      async findByFormId(_formId: string, id: string) {
+        return {
+          id,
+          answers: existingAnswer ? [{ id: 'url_1', value: 'https://old.example' }] : [],
+          status
+        }
+      },
+      async editAnswer(submissionId: string, answer: any, { editedAt, ...editor }: any) {
+        assert.ok(Math.abs(editedAt - Date.now() / 1000) < 60)
+        writes.push({ submissionId, answer, ...editor })
+        return true
       }
-    },
-    async createAnswer(_submissionId: string, answer: any) {
-      writes.push({ kind: 'create', answer })
-      return true
-    },
-    async updateAnswer(_submissionId: string, answer: any) {
-      writes.push({ kind: 'update', answer })
-      return true
-    }
-  }
+    } as any,
+    null,
+    null
+  )
 
   const queued: string[] = []
   const reports = {
     addQueue: async (formId: string) => queued.push(formId)
   }
-  const resolver = new UpdateSubmissionAnswerResolver(submissions as any, reports as any)
-  return { resolver, submissions, reports, writes, queued }
+  const resolver = new UpdateSubmissionAnswerResolver(submissions, reports as any)
+  const edit = (input: any) => resolver.updateSubmissionAnswer({ id: 'user_1' } as any, form, input)
+  return { edit, submissions, reports, writes, queued }
 }
 
 const form = {
@@ -60,11 +64,11 @@ const form = {
 } as any
 
 async function testRejectsUnsafeValueUsingServerFieldKind() {
-  const { resolver, writes, queued } = createService()
+  const { edit, writes, queued } = createService()
 
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'url_1',
           kind: FieldKindEnum.SHORT_TEXT,
@@ -83,9 +87,9 @@ async function testRejectsUnsafeValueUsingServerFieldKind() {
 }
 
 async function testPersistsOnlyServerDerivedAnswerMetadata(existingAnswer: boolean) {
-  const { resolver, writes, queued } = createService(existingAnswer)
+  const { edit, writes, queued } = createService(existingAnswer)
 
-  const result = await resolver.updateSubmissionAnswer(form, {
+  const result = await edit({
     answer: {
       id: 'url_1',
       kind: FieldKindEnum.SHORT_TEXT,
@@ -100,7 +104,9 @@ async function testPersistsOnlyServerDerivedAnswerMetadata(existingAnswer: boole
   assert.deepStrictEqual(queued, ['form_1'])
   assert.deepStrictEqual(writes, [
     {
-      kind: existingAnswer ? 'update' : 'create',
+      submissionId: 'submission_1',
+      editedBy: 'user_1',
+      source: 'dashboard',
       answer: {
         id: 'url_1',
         kind: FieldKindEnum.URL,
@@ -113,11 +119,11 @@ async function testPersistsOnlyServerDerivedAnswerMetadata(existingAnswer: boole
 }
 
 async function testRejectsUnknownAndUnsafeSpecialFields() {
-  const { resolver, writes, queued } = createService(false)
+  const { edit, writes, queued } = createService(false)
 
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'missing',
           value: 'https://example.com'
@@ -129,7 +135,7 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
   )
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'signature_1',
           value: 'https://attacker.example/tracker.gif'
@@ -141,7 +147,7 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
   )
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'file_1',
           value: {
@@ -156,7 +162,7 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
   )
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'payment_1',
           value: {
@@ -176,11 +182,11 @@ async function testRejectsUnknownAndUnsafeSpecialFields() {
 }
 
 async function testRejectsNonRetainedSubmission() {
-  const { resolver, writes, queued } = createService(true, SubmissionStatusEnum.PRIVATE)
+  const { edit, writes, queued } = createService(true, SubmissionStatusEnum.PRIVATE)
 
   await assert.rejects(
     () =>
-      resolver.updateSubmissionAnswer(form, {
+      edit({
         answer: {
           id: 'url_1',
           value: 'https://legit.example/path'
@@ -194,13 +200,27 @@ async function testRejectsNonRetainedSubmission() {
   assert.deepStrictEqual(queued, [])
 }
 
-async function testRestEditQueuesReport(existingAnswer: boolean) {
-  const { submissions, reports, writes, queued } = createService(existingAnswer)
+async function testLeavesAnUnchangedAnswerAlone() {
+  const { edit, writes } = createService()
+  const input = { formId: 'form_1', submissionId: 'submission_1' }
+
+  assert.strictEqual(
+    await edit({ ...input, answer: { id: 'url_1', value: 'https://old.example' } }),
+    true
+  )
+  assert.deepStrictEqual(writes, [])
+  await assert.rejects(() => edit({ ...input, answer: { id: 'url_1' } }), /value is missing/)
+}
+
+async function testRestEditRecordsItsSourceAndQueuesReport(apiKeyId: string, source: string) {
+  const { submissions, reports, writes, queued } = createService()
   const forms = {
     findById: async () => ({ ...form, id: 'form_1', teamId: 'team_1', projectId: 'project_1' })
   }
   const scopes = ['submissions:write']
   const principal = {
+    apiKeyId,
+    userId: 'user_2',
     scopes,
     workspaces: new Map([['team_1', { scopes, projectIds: new Set(['project_1']) }]])
   }
@@ -210,7 +230,7 @@ async function testRestEditQueuesReport(existingAnswer: boolean) {
     null,
     null,
     forms as any,
-    submissions as any,
+    submissions,
     null,
     reports as any
   )
@@ -225,8 +245,8 @@ async function testRestEditQueuesReport(existingAnswer: boolean) {
 
   await edit('https://legit.example/path')
   assert.deepStrictEqual(
-    writes.map(write => write.kind),
-    [existingAnswer ? 'update' : 'create']
+    writes.map(({ editedBy, source, answer }) => [editedBy, source, answer.value]),
+    [['user_2', source, 'https://legit.example/path']]
   )
   assert.deepStrictEqual(queued, ['form_1'])
 }
@@ -237,8 +257,9 @@ async function run() {
   await testPersistsOnlyServerDerivedAnswerMetadata(false)
   await testRejectsUnknownAndUnsafeSpecialFields()
   await testRejectsNonRetainedSubmission()
-  await testRestEditQueuesReport(true)
-  await testRestEditQueuesReport(false)
+  await testLeavesAnUnchangedAnswerAlone()
+  await testRestEditRecordsItsSourceAndQueuesReport('key_1', 'api')
+  await testRestEditRecordsItsSourceAndQueuesReport('session:user_2', 'agent')
 }
 
 if (require.main === module) {

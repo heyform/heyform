@@ -1121,7 +1121,8 @@
         "submission2_zero": "提出はありません · 平均 {{average}}",
         "submission2_one": "{{count}} 回の提出 · 平均 {{average}}",
         "submission2_other": "{{count}} 回の提出 · 平均 {{average}}",
-        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。"
+        "noOtherText": "「その他」を選んだ人は全員、空欄のままでした。",
+        "edited": "変更された提出: {{total}} 件中 {{edited}} 件"
       }
     },
     "submissions": {
@@ -1141,6 +1142,14 @@
       "detail": {
         "headline": "提出の詳細",
         "menuTip": "印刷など..."
+      },
+      "edits": {
+        "edited": "変更済み",
+        "history": "変更履歴",
+        "before": "変更前",
+        "noAnswer": "回答なし",
+        "deletedAccount": "削除されたアカウント",
+        "note": "以前の回答は変更履歴に残ります。"
       }
     },
     "integrations": {
