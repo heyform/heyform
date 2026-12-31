@@ -242,6 +242,7 @@ function setup(
     saves,
     prompts,
     settings,
+    redis,
     throttled,
     locks,
     principals,
@@ -922,20 +923,56 @@ async function generatesImages() {
     assert.doesNotMatch(JSON.stringify(prompt), /static\/upload/)
   }
 
-  // Eight in one reply, also when it takes several requests. The ones that failed don't count.
+  // A replacement would cost money even when the eighth image couldn't be saved.
   const made = {
     type: 'tool-generate_images',
     toolCallId: 'made',
     state: 'output-available',
-    input: { prompts: Array(8).fill('A cup') },
+    input: { prompts: Array(7).fill('A cup') },
     output: {
       images: Array(7).fill({ id: 'i', url: 'https://example.com/i.jpg', prompt: 'A cup' })
     }
   }
-  const many = builder([generate(['One', 'Two']), { text: 'Too many.' }], edited([step, made]))
-  many.images.generate = async () => assert.fail('It would cost money')
+  const attempts: string[] = []
+  const many = builder(
+    [
+      generate(['Too', 'many']),
+      generate(['Eighth']),
+      generate(['Replacement']),
+      { tools: [{ name: 'read_form', input: {} }] },
+      generate(['After continuation']),
+      { text: 'Done.' }
+    ],
+    edited([step, made])
+  )
+  many.images.generate = async prompt => {
+    attempts.push(prompt)
+    return Buffer.from('invalid image')
+  }
   await many.send({ results: [] })
-  assert.match(result(many).errorText, /up to 8 images, and this one made 7/)
+  await many.send({ results: [] })
+  assert.deepEqual(attempts, ['Eighth'])
+  assert.match(result(many).errorText, /up to 8 images/)
+
+  // The hourly limit stopped this call before it reached the provider.
+  const limited = builder(
+    [generate(['Blocked']), generate(['Retry']), { text: 'Done.' }],
+    edited([step, made])
+  )
+  let blocked = false
+  limited.redis.throttler = async key => {
+    if (!blocked && key === 'agent:images:team:workspace') {
+      blocked = true
+      throw new BadRequestException('Too many requests')
+    }
+  }
+  const sent: string[] = []
+  limited.images.generate = async prompt => {
+    sent.push(prompt)
+    throw new Error('Unavailable')
+  }
+  await limited.send({ results: [] })
+  assert.deepEqual(sent, ['Retry'])
 
   // One that failed doesn't take the others with it.
   const refusal = new APICallError({

@@ -19,6 +19,7 @@ import { RedisService } from '@service'
 import { Logger } from '@utils'
 
 import type { AgentChatOwner } from '../repository/agent-chat/agent-chat.repository'
+import type { AgentReplyMetadata } from './agent-messages'
 import { type AgentToolContext, clientError } from './agent-tools'
 
 const logger = new Logger('AgentImages')
@@ -70,10 +71,14 @@ export function isRefusedPrompt(error: unknown): boolean {
   )
 }
 
+// Replies saved before we recorded attempts only have the tool inputs.
 function countImages(parts: UIMessage['parts']): number {
-  return parts
-    .filter(part => part.type === 'tool-generate_images')
-    .reduce((sum, { output }: any) => sum + (output?.images.length ?? 0), 0)
+  let count = 0
+  for (const part of parts) {
+    if (part.type !== 'tool-generate_images') continue
+    count += inputSchema.safeParse(part.input).data?.prompts.length ?? 0
+  }
+  return count
 }
 
 // Models return up to several MB, which is a lot for the people who open the form
@@ -104,10 +109,11 @@ export function imageTools(
   { userId, teamId, isOwner }: AgentChatOwner & { isOwner: boolean },
   // Of the reply so far
   parts: UIMessage['parts'],
+  metadata: AgentReplyMetadata,
   context: AgentToolContext
 ): ToolSet {
   if (!maker) return {}
-  let made = countImages(parts)
+  metadata.imageAttempts ??= countImages(parts)
 
   async function make(
     prompt: string,
@@ -147,13 +153,16 @@ export function imageTools(
         { prompts, style, shape = 'square' }: z.infer<typeof inputSchema>,
         { abortSignal }: { abortSignal?: AbortSignal }
       ): Promise<AgentImages> => {
+        let unsent = 0
         try {
-          if (made + prompts.length > MAX_PER_REPLY) {
+          if (metadata.imageAttempts + prompts.length > MAX_PER_REPLY) {
             throw new BadRequestException(
-              `One reply can make up to ${MAX_PER_REPLY} images, and this one made ${made}. The user can ask for more in a new message.`
+              `One reply can make up to ${MAX_PER_REPLY} images, and this one has used ${metadata.imageAttempts} attempts. The user can ask for more in a new message.`
             )
           }
-          made += prompts.length
+          // Parallel calls share the reply. Reserve the whole batch before the first await.
+          metadata.imageAttempts += prompts.length
+          unsent = prompts.length
           await redis.throttler(
             `agent:images:user:${userId}`,
             USER_HOURLY_IMAGES,
@@ -170,28 +179,23 @@ export function imageTools(
           const outcomes: Outcome[] = []
           for (let i = 0; i < prompts.length; i += AT_ONCE) {
             abortSignal?.throwIfAborted()
+            const batch = prompts.slice(i, i + AT_ONCE)
+            unsent -= batch.length
             outcomes.push(
               ...(await Promise.all(
-                prompts
-                  .slice(i, i + AT_ONCE)
-                  .map(prompt =>
-                    make(
-                      prompt,
-                      style ? `${prompt}\n\nStyle: ${style}` : prompt,
-                      shape,
-                      abortSignal
-                    )
-                  )
+                batch.map(prompt =>
+                  make(prompt, style ? `${prompt}\n\nStyle: ${style}` : prompt, shape, abortSignal)
+                )
               ))
             )
           }
 
           const images = outcomes.flatMap(outcome => ('image' in outcome ? outcome.image : []))
           const failed = outcomes.flatMap(outcome => ('error' in outcome ? outcome : []))
-          made -= failed.length
           if (!images.length) throw new BadRequestException(failed[0].error)
           return { images, ...(failed.length && { failed }) }
         } catch (error) {
+          metadata.imageAttempts -= unsent
           throw clientError(error, context)
         }
       },
