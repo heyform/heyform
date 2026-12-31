@@ -1,4 +1,5 @@
 import {
+  Answer,
   CaptchaKindEnum,
   FieldKindEnum,
   SubmissionCategoryEnum
@@ -33,6 +34,17 @@ function submissionOf(choiceId: string, category = SubmissionCategoryEnum.INBOX)
 
 function createFakeRepository(submissions: StoredSubmission[]) {
   return {
+    findByFormId: async (formId: string, id: string) => {
+      const submission = submissions.find(
+        (row, i) => row.formId === formId && id === `submission_${i + 1}`
+      )
+      return submission && { ...submission, id }
+    },
+    editAnswer: async (id: string, answer: Answer) => {
+      const submission = submissions.find((_, i) => id === `submission_${i + 1}`)
+      submission.answers = [answer]
+      return true
+    },
     countAll: async ([formId]: string[]) =>
       submissions.filter(submission => submission.formId === formId).length,
     create: async (submission: StoredSubmission) => {
@@ -71,17 +83,20 @@ function createFakeRepository(submissions: StoredSubmission[]) {
 
 // Stand-in for RedisService: locks are granted one at a time, in order.
 function createFakeRedis() {
-  let tail = Promise.resolve()
+  const tails = new Map<string, Promise<void>>()
   const redis = {
     locks: 0,
-    withLock: async (_key: string, _ttl: string, callback: () => Promise<unknown>) => {
+    withLock: async (key: string, _ttl: string, callback: () => Promise<unknown>) => {
       redis.locks += 1
 
-      const previous = tail
+      const previous = tails.get(key)
       let release!: () => void
-      tail = new Promise<void>(resolve => {
-        release = resolve
-      })
+      tails.set(
+        key,
+        new Promise<void>(resolve => {
+          release = resolve
+        })
+      )
       await previous
 
       try {
@@ -129,6 +144,44 @@ async function testConcurrentCreatesCannotExceedChoiceLimit() {
   assert.strictEqual(rejected.length, 15)
   assert.strictEqual(submissions.length, 5)
   assert.ok(rejected[0].reason.message.includes('Option a'))
+}
+
+function limitedAnswer(...ids: string[]): Answer {
+  return {
+    ...answerOf(...ids),
+    title: 'Workshop',
+    properties: {
+      allowMultiple: true,
+      choices: ['a', 'b', 'c'].map(id => ({ id, label: id, limit: 1 }))
+    }
+  }
+}
+
+async function testEditChecksOnlyNewSelections() {
+  const submissions = [submissionOf('a'), submissionOf('b')]
+  const { service } = createService(submissions)
+  const row = await service.findByFormId('form_1', 'submission_1')
+  const edit = (...ids: string[]) => service.editAnswer(row, limitedAnswer(...ids), 'user', 'api')
+
+  await assert.rejects(edit('a', 'b'), /"b" is full/)
+  assert.strictEqual(await edit('a', 'c'), true)
+  assert.deepStrictEqual(submissions[0].answers[0].value.value, ['a', 'c'])
+
+  // The original read still says this submission holds a, but another one took its place.
+  submissions[0].answers = [answerOf('c')]
+  submissions.push(submissionOf('a'))
+  await assert.rejects(edit('a', 'c'), /"a" is full/)
+}
+
+async function testCreateAndEditCompeteForTheLastPlace() {
+  const submissions = [submissionOf('a')]
+  const { service } = createService(submissions)
+  const row = await service.findByFormId('form_1', 'submission_1')
+  await Promise.all([
+    service.createWithinQuota(submissionOf('b'), undefined, [limitOf('b', 1)]),
+    assert.rejects(service.editAnswer(row, limitedAnswer('b'), 'user', 'api'), /"b" is full/)
+  ])
+  assert.deepStrictEqual(submissions[0].answers[0].value.value, ['a'])
 }
 
 async function testOtherChoicesStayOpenWhenOneChoiceIsFull() {
@@ -433,6 +486,8 @@ async function run() {
   await testRejectedChoiceDoesNotUseUpTheIpLimit()
   await testPartialSubmissionsRespectAndUseTheLimits()
   await testConcurrentCreatesCannotExceedChoiceLimit()
+  await testEditChecksOnlyNewSelections()
+  await testCreateAndEditCompeteForTheLastPlace()
   await testOtherChoicesStayOpenWhenOneChoiceIsFull()
   await testSpamIsNotCountedUntilItIsRestored()
   await testNoLimitKeepsTheFastPath()

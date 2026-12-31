@@ -1,5 +1,4 @@
 import {
-  AnswerValue,
   CHOICES_FIELD_KINDS,
   FieldKindEnum,
   QUESTION_FIELD_KINDS,
@@ -16,19 +15,9 @@ import { FORM_REPORT_RATE } from '@environments'
 import { OTHER_CHOICE_ID, flattenFields, htmlUtils } from '@heyform-inc/answer-utils'
 import { helper, hs } from '@heyform-inc/utils'
 import { FormModel, FormReportResponse } from '@model'
-import { OTHER_REPORT_FIELD_KINDS } from '@utils'
+import { OTHER_REPORT_FIELD_KINDS, isAnswered } from '@utils'
 
 import { FormReportRepository } from '../repository/form/form-report.repository'
-
-// An optional question the respondent skipped is stored as '' (or no choices), not left out.
-// It isn't an answer, so it mustn't count as a response or as a rating of 0.
-function isAnswered(value: AnswerValue): boolean {
-  if (helper.isPlainObject(value) && helper.isArray(value.value)) {
-    return value.value.length > 0 || helper.isString(value.other)
-  }
-
-  return helper.isValid(value)
-}
 
 @Injectable()
 export class FormReportService {
