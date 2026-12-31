@@ -3,7 +3,9 @@ import assert from 'assert'
 import { E2EClient } from './helpers/client'
 import { signUpUser } from './helpers/fixtures'
 import {
+  AI_IMAGE_MODELS_GQL,
   AI_SETTINGS_GQL,
+  CLEAR_AI_MODEL_GQL,
   CONNECT_AI_PROVIDER_GQL,
   CREATE_TEAM_GQL,
   DISCONNECT_AI_PROVIDER_GQL,
@@ -31,7 +33,7 @@ export function build(baseUrl: string) {
     assert.ok(settings.providers.every((provider: any) => provider.hasApiKey === false))
     assert.deepStrictEqual(
       settings.models.map((row: any) => row.feature),
-      ['agent', 'translations']
+      ['agent', 'images', 'translations']
     )
     assert.ok(settings.models.every((row: any) => !row.provider && !row.modelId))
   })
@@ -56,6 +58,15 @@ export function build(baseUrl: string) {
       input: { ...model, feature: 'cooking' }
     })
     assert.ok(unknown.errors.length)
+
+    // Nothing is connected, so there is nothing to choose from or to turn off.
+    const input = { teamId }
+    const lists = await owner.gqlOk<any[]>('aiImageModels', AI_IMAGE_MODELS_GQL, { input })
+    assert.deepStrictEqual(lists, [])
+    const cleared = await owner.gqlOk<boolean>('clearAIModel', CLEAR_AI_MODEL_GQL, {
+      input: { ...input, feature: 'images' }
+    })
+    assert.strictEqual(cleared, false)
   })
 
   test('is for the owners of the workspace only', async () => {
@@ -66,6 +77,8 @@ export function build(baseUrl: string) {
     for (const { client } of [admin, outsider]) {
       for (const [name, query, variables] of [
         ['aiSettings', AI_SETTINGS_GQL, { teamId }],
+        ['aiImageModels', AI_IMAGE_MODELS_GQL, { teamId }],
+        ['clearAIModel', CLEAR_AI_MODEL_GQL, { teamId, feature: 'images' }],
         ['connectAIProvider', CONNECT_AI_PROVIDER_GQL, { ...input, apiKey: 'x' }],
         ['selectAIModel', SELECT_AI_MODEL_GQL, { ...input, feature: 'agent', modelId: 'x' }],
         ['disconnectAIProvider', DISCONNECT_AI_PROVIDER_GQL, input]

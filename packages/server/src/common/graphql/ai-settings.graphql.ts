@@ -32,6 +32,13 @@ export class ConnectAIProviderInput extends AIProviderInput {
 }
 
 @InputType()
+export class ClearAIModelInput extends TeamDetailInput {
+  @Field(type => String)
+  @IsIn(AI_FEATURES)
+  feature: AIFeature
+}
+
+@InputType()
 export class SelectAIModelInput extends AIProviderInput {
   @Field(type => String)
   @IsIn(AI_FEATURES)

@@ -1,4 +1,4 @@
-import { wrapLanguageModel } from 'ai'
+import { generateImage, wrapLanguageModel } from 'ai'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import type { AddressInfo } from 'node:net'
@@ -31,6 +31,7 @@ assert.equal(env.OPENAI_GPT_MODEL, 'gpt-6-luna')
 process.env.OPENAI_BASE_URL = 'https://server.example/v1'
 
 const { ContextLimitError, fitContext } = require('../src/agent/agent-context')
+const { AI_IMAGE_PROVIDERS } = require('../src/service/ai-image-models')
 const { AISettingsResolver } = require('../src/resolver/team/ai-settings.resolver')
 const { AIModelService } = require('../src/service/ai-model.service')
 const { modelNameFromId } = require('../src/service/ai-model-name')
@@ -207,6 +208,8 @@ async function testListsOnlyModelsThatCanBeUsed() {
       },
       { name: 'models/gemma-4', displayName: 'Gemma 4', ...generateContent },
       { name: 'models/gemini-3-flash-tts', displayName: 'TTS', ...generateContent },
+      { name: 'models/gemini-3-pro-image', displayName: 'Image', ...generateContent },
+      { name: 'models/gemini-nano-banana-3', displayName: 'Nano Banana', ...generateContent },
       { name: 'models/embedding-001', supportedGenerationMethods: ['embedContent'] }
     ]
   })
@@ -313,6 +316,145 @@ async function testListsOnlyModelsThatCanBeUsed() {
   // Its list is public, so the key is checked separately.
   assert.equal(openrouter.requests[0].url, 'https://openrouter.ai/api/v1/key')
   assert.equal(openrouter.requests[1].url, 'https://openrouter.ai/api/v1/models')
+}
+
+async function testListsModelsThatMakeImages() {
+  const models = async (provider: string, body: unknown) => {
+    const requests = mockFetch(() => [200, body])
+    const access = { apiKey: KEY, baseUrl: 'https://custom.example/v1' }
+    const models = await AI_IMAGE_PROVIDERS.get(provider)!.listModels(access)
+    assert.equal(requests.length, 1)
+    return { models, sent: requests[0] }
+  }
+  // The others have none
+  assert.deepEqual([...AI_IMAGE_PROVIDERS.keys()], ['openai', 'google', 'openrouter', 'custom'])
+
+  const openai = await models('openai', {
+    data: [
+      { id: 'gpt-image-2', created: 1 },
+      { id: 'gpt-6-luna', created: 2 },
+      { id: 'gpt-image-2.6-flare', created: 3 }
+    ]
+  })
+  assert.deepEqual(openai.models, [
+    { id: 'gpt-image-2.6-flare', name: 'GPT Image 2.6 Flare' },
+    { id: 'gpt-image-2', name: 'GPT Image 2' }
+  ])
+
+  const generateContent = { supportedGenerationMethods: ['generateContent'] }
+  const google = await models('google', {
+    models: [
+      { name: 'models/gemini-3-pro', displayName: 'Gemini 3 Pro', ...generateContent },
+      { name: 'models/gemini-3-pro-image', displayName: 'Gemini 3 Pro Image', ...generateContent },
+      { name: 'models/nano-banana-pro', displayName: 'Nano Banana Pro', ...generateContent }
+    ]
+  })
+  // The SDK can only use those that start with gemini
+  assert.deepEqual(google.models, [{ id: 'gemini-3-pro-image', name: 'Gemini 3 Pro Image' }])
+
+  const openrouter = await models('openrouter', {
+    data: [{ id: 'black-forest-labs/flux.3', name: 'Black Forest Labs: FLUX.3', created: 1 }]
+  })
+  assert.deepEqual(openrouter.models, [
+    { id: 'black-forest-labs/flux.3', name: 'FLUX.3', maker: 'Black Forest Labs' }
+  ])
+  assert.equal(openrouter.sent.url, 'https://openrouter.ai/api/v1/images/models')
+}
+
+async function testMakesImages() {
+  const PNG = 'iVBORw0KGgo='
+  const { service, choices } = setup()
+  assert.equal(await service.imageMaker('team'), undefined)
+
+  // Asks each provider for a shape in its own way
+  const make = async (provider: string, modelId: string, answer: unknown) => {
+    const requests = mockFetch(() => [200, answer])
+    const model = AI_IMAGE_PROVIDERS.get(provider)!
+    const { image } = await generateImage({
+      model: model.model({ apiKey: KEY }, modelId),
+      prompt: 'A cup',
+      ...model.options('landscape')
+    })
+    assert.equal(image.base64, PNG)
+    assert.equal(requests.length, 1)
+    return requests[0]
+  }
+  const openai = await make('openai', 'gpt-image-2', { data: [{ b64_json: PNG }] })
+  assert.equal(openai.url, 'https://api.openai.com/v1/images/generations')
+  assert.equal(openai.headers.get('authorization'), `Bearer ${KEY}`)
+  assert.deepEqual(openai.body, {
+    model: 'gpt-image-2',
+    prompt: 'A cup',
+    n: 1,
+    size: '1536x1024',
+    quality: 'medium',
+    output_format: 'jpeg'
+  })
+  const google = await make('google', 'gemini-3-pro-image', {
+    candidates: [
+      {
+        content: { parts: [{ inlineData: { mimeType: 'image/png', data: PNG } }] },
+        finishReason: 'STOP'
+      }
+    ]
+  })
+  assert.match(google.url, /\/v1beta\/models\/gemini-3-pro-image:generateContent$/)
+  assert.equal(google.headers.get('x-goog-api-key'), KEY)
+  assert.equal(google.body.generationConfig.imageConfig.aspectRatio, '3:2')
+  const openrouter = await make('openrouter', 'maker/draw', { data: [{ b64_json: PNG }] })
+  assert.equal(openrouter.url, 'https://openrouter.ai/api/v1/images/generations')
+  assert.deepEqual(openrouter.body, {
+    model: 'maker/draw',
+    prompt: 'A cup',
+    n: 1,
+    aspect_ratio: '3:2'
+  })
+
+  const both = { data: [{ id: 'gpt-6-luna' }, { id: 'gpt-image-2' }] }
+  mockFetch(() => [200, both])
+  await service.connect('team', 'openai', { apiKey: KEY }, 'owner')
+  await service.connect('team', 'anthropic', { apiKey: KEY }, 'owner')
+  assert.deepEqual(await service.listImageModels('team'), [
+    { provider: 'openai', models: [{ id: 'gpt-image-2', name: 'GPT Image 2' }] }
+  ])
+
+  // Choosing one only reads the list, as trying it would cost money.
+  let requests = mockFetch(() => [200, both])
+  const select = (provider: string, modelId: string) =>
+    service.select('team', 'images', provider, modelId, 'owner')
+  await assert.rejects(select('openai', 'gpt-6-luna'), /isn't available anymore/)
+  await assert.rejects(select('anthropic', 'claude-opus-5-6'), /isn't available anymore/)
+  await select('openai', 'gpt-image-2')
+  assert.ok(requests.every(({ url }) => url.endsWith('/models')))
+  assert.deepEqual(choices('team'), [
+    { feature: 'images', provider: 'openai', modelId: 'gpt-image-2', modelName: 'GPT Image 2' }
+  ])
+
+  const maker = await service.imageMaker('team')
+  assert.equal(maker.modelName, 'GPT Image 2')
+  assert.equal(maker.explain(new Error(`Bad key ${KEY}`)), 'Bad key •••')
+  requests = mockFetch(() => [200, { data: [{ b64_json: PNG }] }])
+  assert.deepEqual(Buffer.from(await maker.generate('A cup', 'square')).toString('base64'), PNG)
+  assert.equal(requests[0].body.size, '1024x1024')
+
+  // A new key keeps the model while it can still use it, or while nobody knows.
+  mockFetch(() => [200, both])
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
+  assert.equal(choices('team').length, 1)
+  let calls = 0
+  mockFetch(() => (++calls === 1 ? [200, both] : [500, null]))
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
+  assert.equal(choices('team').length, 1)
+  mockFetch(() => [200, { data: [{ id: 'gpt-6-luna' }] }])
+  await service.connect('team', 'openai', { apiKey: 'other' }, 'owner')
+  assert.deepEqual(choices('team'), [])
+
+  // Owners can turn it off again.
+  mockFetch(() => [200, both])
+  await select('openai', 'gpt-image-2')
+  await assert.rejects(service.clear('team', 'images', 'someone'), /permission/)
+  assert.equal(await service.clear('team', 'images', 'owner'), true)
+  assert.equal(await service.imageMaker('team'), undefined)
 }
 
 function testOpenAIThinkingLevels() {
@@ -476,6 +618,7 @@ function testNamesFromIds() {
     ['gpt-6.2-sol', 'GPT-6.2 Sol'],
     ['gpt-4o-mini-2024-07-18', 'GPT-4o Mini (2024-07-18)'],
     ['chatgpt-4o-latest', 'ChatGPT-4o (latest)'],
+    ['gpt-image-2.6-flare', 'GPT Image 2.6 Flare'],
     ['o3-pro', 'o3-pro'],
     ['ft:gpt-4o-mini:acme:support:abc', 'GPT-4o Mini (support)'],
     ['anthropic/claude-opus-5-6', 'Claude Opus 5.6'],
@@ -752,7 +895,8 @@ async function testCustomServers() {
         { id: 'd', context_window: 32_768 },
         { id: 'e', metadata: { context_length: 65_536 } },
         { id: 'f', max_model_len: null, context_length: 131_072 },
-        { id: 'g' }
+        { id: 'g' },
+        { id: 'flux-schnell' }
       ]
       return res.end(JSON.stringify({ data: rows }))
     }
@@ -825,8 +969,11 @@ async function testCustomServers() {
     const [{ models }] = await service.listModels('team')
     assert.deepEqual(
       models.map((model: any) => model.contextLength),
-      [8192, 4096, 16_384, 32_768, 65_536, 131_072, undefined]
+      [8192, 4096, 16_384, 32_768, 65_536, 131_072, undefined, undefined]
     )
+    // Few servers say which models make images, so the name has to do.
+    const [images] = await service.listImageModels('team')
+    assert.deepEqual(ids(images.models), ['flux-schnell'])
     const { model, contextLength } = await service.chatModel('team', 'agent')
     assert.equal(contextLength, 8192)
     // LM Studio accepts a message that is too long and refuses it in the stream.
@@ -915,6 +1062,8 @@ async function testOnlyOwnersManageModels() {
   for (const name of [
     'aiSettings',
     'aiModels',
+    'aiImageModels',
+    'clearAIModel',
     'connectAIProvider',
     'selectAIModel',
     'disconnectAIProvider'
@@ -944,6 +1093,7 @@ async function testOnlyOwnersManageModels() {
   )
   assert.deepEqual(settings.models, [
     { feature: 'agent' },
+    { feature: 'images' },
     { feature: 'translations', provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
   ])
   assert.ok(!JSON.stringify(settings).includes(rows('team')[0].apiKey!))
@@ -960,6 +1110,8 @@ async function run() {
     await testAChatCanUseAnotherModel()
     await testProviderQuirks()
     await testListsOnlyModelsThatCanBeUsed()
+    await testListsModelsThatMakeImages()
+    await testMakesImages()
     await testKeysAreCheckedAndStoredEncrypted()
     await testTheModelIsTriedBeforeItIsUsed()
     await testAFeatureCanHaveItsOwnModel()

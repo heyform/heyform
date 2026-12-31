@@ -14,6 +14,7 @@ const messages = new Map([
   ['This address has no list of models', 'aiErrors.noModelList'],
   ["This provider can't be reached right now", 'aiErrors.providerUnavailable'],
   ["Unsplash can't be searched right now. Try again later.", 'aiErrors.photosUnavailable'],
+  ["The image can't be saved. Try again later.", 'aiErrors.imageNotSaved'],
   ['A chat needs a title', 'agent.rename.required'],
   ['Chat not found', 'aiErrors.chatNotFound'],
   ['There is no reply to write again', 'aiErrors.noReply'],
@@ -67,6 +68,17 @@ export function translateAIError(message: string): string {
 
   const retry = /^(.+) returned an error\. Try again or choose another model\.$/.exec(message)
   if (retry) return t('aiErrors.retryModel', { model: retry[1] })
+
+  const image = /^(.+) (?:refused this image|returned an error)\. (Describe|Try again later)/.exec(
+    message
+  )
+  if (image) {
+    const key = image[2] === 'Describe' ? 'imageRefused' : 'imageFailed'
+    return t(`aiErrors.${key}`, { model: image[1] })
+  }
+
+  const limit = /^One reply can make up to (\d+) images/.exec(message)
+  if (limit) return t('aiErrors.imageLimit', { max: limit[1] })
 
   if (message === 'File too large')
     return t('agent.files.tooLarge', { max: AGENT_FILES.maxSize / 1024 / 1024 })

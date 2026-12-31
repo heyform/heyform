@@ -290,6 +290,56 @@ test('a photo the agent searched for is placed, reported to Unsplash and can be 
   )
 })
 
+test('images the agent made are placed and can be undone together', async () => {
+  const trackDownload = vi.spyOn(UnsplashService, 'trackDownload')
+  const images = ['tea', 'coffee'].map(id => ({
+    id,
+    url: `https://heyform.test/${id}.jpg`,
+    prompt: id
+  }))
+  replies = [
+    [
+      { type: 'start-step' },
+      {
+        type: 'tool-input-available',
+        toolCallId: 'g',
+        toolName: 'generate_images',
+        input: { prompts: ['tea', 'coffee', 'water'] }
+      },
+      {
+        type: 'tool-output-available',
+        toolCallId: 'g',
+        output: { images, failed: [{ prompt: 'water', error: 'No luck' }] }
+      },
+      { type: 'finish-step' },
+      ...call([
+        'add_questions',
+        {
+          questions: [
+            {
+              kind: 'picture_choice',
+              title: 'Drink?',
+              choices: images.map(({ id }) => ({ label: id, image: id }))
+            }
+          ]
+        }
+      ])
+    ],
+    text('Drew them.')
+  ]
+  await open()
+  await send('Ask for a drink, with drawings')
+  await waitFor(() => expect(panel().textContent).toContain('Drew them.'))
+  const added = () => drafts().find(field => (field as Any).kind === 'picture_choice') as Any
+  await waitForSave(() => expect(added()).toBeDefined())
+  expect(added().properties.choices.map((choice: Any) => choice.image)).toEqual(
+    images.map(({ url }) => url)
+  )
+  expect(trackDownload).not.toHaveBeenCalled()
+  await click('Undo')
+  await waitForSave(() => expect(added()).toBeUndefined())
+})
+
 test('a theme that could not be saved goes back', async () => {
   vi.mocked(FormService.updateTheme).mockRejectedValue(new Error('No connection'))
   replies = [call(['update_theme', { buttonBackground: '#123456' }]), text('Done.')]

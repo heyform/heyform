@@ -34,10 +34,12 @@ const item = z.object({
 })
 
 const brightness = z.number().int().min(-100).max(100)
-const photoId = z.string().describe('Photo ID from search_photos')
+const imageId = z.string().describe('Image ID from search_photos or generate_images')
 
 const image: Shape<AgentQuestionImage> = {
-  id: photoId.optional().describe('Photo ID from search_photos. Left out: keeps the image.'),
+  id: imageId
+    .optional()
+    .describe('Image ID from search_photos or generate_images. Left out: keeps the image.'),
   layout: z
     .enum(FieldLayoutAlignEnum)
     .optional()
@@ -68,11 +70,11 @@ const questionShape: Shape<AgentQuestionInput> = {
   choices: z
     .array(
       item.extend({
-        image: photoId
+        image: imageId
           .nullable()
           .optional()
           .describe(
-            'picture_choice: photo ID from search_photos. null removes the image. Left out: unchanged.'
+            'picture_choice: image ID from search_photos or generate_images. null removes the image. Left out: unchanged.'
           ),
         limit: z
           .number()
@@ -289,9 +291,9 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
         .nullable()
         .optional()
         .describe('Shown over the background color, in place of an image. null removes either.'),
-      backgroundImage: photoId
+      backgroundImage: imageId
         .optional()
-        .describe('Photo ID from search_photos. Shown in place of a gradient.'),
+        .describe('Image ID from search_photos or generate_images. Shown in place of a gradient.'),
       backgroundBrightness: brightness.optional()
     }
   },
@@ -306,11 +308,11 @@ const BUILDER_TOOLS: { [K in keyof AgentBuilderTools]: BuilderTool<AgentBuilderT
       enableLanguageSwitcher: z.boolean().optional().describe('Let people pick a language'),
       enableSubmitButtonText: z.boolean().optional().describe('Use the custom submit button text'),
       submitButtonText: z.string().max(40).optional(),
-      linkPreviewImage: photoId
+      linkPreviewImage: imageId
         .nullable()
         .optional()
         .describe(
-          'Photo ID from search_photos, for the preview that apps show with a link to the form. null removes the image.'
+          'Image ID from search_photos or generate_images, for the preview that apps show with a link to the form. null removes the image.'
         )
     }
   }

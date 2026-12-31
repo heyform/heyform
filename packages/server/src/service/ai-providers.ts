@@ -62,11 +62,11 @@ interface AIProvider {
 
 const LIST_TIMEOUT = 20_000
 
-const OPENAI_URL = 'https://api.openai.com/v1'
+export const OPENAI_URL = 'https://api.openai.com/v1'
 const ANTHROPIC_URL = 'https://api.anthropic.com/v1'
-const GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta'
+export const GOOGLE_URL = 'https://generativelanguage.googleapis.com/v1beta'
 const MISTRAL_URL = 'https://api.mistral.ai/v1'
-const OPENROUTER_URL = 'https://openrouter.ai/api/v1'
+export const OPENROUTER_URL = 'https://openrouter.ai/api/v1'
 
 // Only the server's own key may be sent to its configured OpenAI endpoint.
 export function legacyOpenAIModel(): LanguageModel {
@@ -77,7 +77,7 @@ export function legacyOpenAIModel(): LanguageModel {
   })(OPENAI_GPT_MODEL)
 }
 
-const bearer = (apiKey?: string): Record<string, string> =>
+export const bearer = (apiKey?: string): Record<string, string> =>
   apiKey ? { Authorization: `Bearer ${apiKey}` } : {}
 
 function errorText(body: any): string | undefined {
@@ -86,7 +86,7 @@ function errorText(body: any): string | undefined {
   )
 }
 
-async function getJson(
+export async function getJson(
   url: string,
   headers: Record<string, string>,
   request: typeof fetch = fetch
@@ -106,7 +106,8 @@ async function getJson(
 const firstLength = (...values: unknown[]) =>
   values.find((value): value is number => typeof value === 'number' && value > 0)
 
-const newestFirst = (rows: any[]) => [...rows].sort((a, b) => (b.created || 0) - (a.created || 0))
+export const newestFirst = (rows: any[]) =>
+  [...rows].sort((a, b) => (b.created || 0) - (a.created || 0))
 
 // OpenAI's list doesn't say what a model is for, so this goes by its name.
 const OPENAI_CHAT = /^(gpt-|chatgpt-|o\d|ft:)/
@@ -138,6 +139,29 @@ export function openAIReads(id: string): Pick<AIModel, 'images' | 'pdfs'> {
 export function jsonTemperature(model: LanguageModel): number | undefined {
   const id = typeof model === 'string' ? model : model.modelId
   return openAIEfforts(id.slice(id.lastIndexOf('/') + 1)).length ? undefined : 0
+}
+
+// `Anthropic: Claude Opus 5.6`
+export function splitMaker(row: { id: string; name?: string }): Pick<AIModel, 'name' | 'maker'> {
+  const [, maker, name] = /^([^:]+): (.+)$/.exec(row.name ?? '') ?? []
+  return { name: name || row.name || modelNameFromId(row.id), maker }
+}
+
+export async function listGoogleRows({ apiKey }: AIProviderAccess): Promise<any[]> {
+  const body = await getJson(`${GOOGLE_URL}/models?pageSize=1000`, { 'x-goog-api-key': apiKey! })
+  return (body?.models ?? []).filter((row: any) =>
+    row.supportedGenerationMethods?.includes('generateContent')
+  )
+}
+
+// Its list doesn't say which models make images
+export const GOOGLE_IMAGE = /image|nano-banana/
+
+export async function listCustomRows({ apiKey, baseUrl }: AIProviderAccess): Promise<any[]> {
+  const body = await getJson(`${baseUrl}/models`, bearer(apiKey), safeFetch)
+  const rows = Array.isArray(body) ? body : body?.data
+  if (!Array.isArray(rows)) throw new Error('This address has no list of models')
+  return rows
 }
 
 // SDK errors can include the request body, and parse errors can quote the response.
@@ -264,17 +288,12 @@ const providers: Record<string, AIProvider> = {
     keyUrl: 'https://aistudio.google.com/apikey',
     model: ({ apiKey }, id) => createGoogleGenerativeAI({ apiKey, baseURL: GOOGLE_URL })(id),
     thoughts: { google: { thinkingConfig: { includeThoughts: true } } },
-    listModels: async ({ apiKey }) => {
-      const body = await getJson(`${GOOGLE_URL}/models?pageSize=1000`, {
-        'x-goog-api-key': apiKey!
-      })
-      return (body?.models ?? [])
+    listModels: async access =>
+      (await listGoogleRows(access))
         .filter(
-          (row: any) =>
-            row.supportedGenerationMethods?.includes('generateContent') &&
-            !/tts|image|audio|robotics|computer-use/.test(row.name)
+          ({ name }) => !/tts|audio|robotics|computer-use/.test(name) && !GOOGLE_IMAGE.test(name)
         )
-        .map((row: any) => ({
+        .map(row => ({
           id: row.name.replace(/^models\//, ''),
           name: row.displayName || modelNameFromId(row.name),
           contextLength: firstLength(row.inputTokenLimit),
@@ -285,7 +304,6 @@ const providers: Record<string, AIProvider> = {
           images: true,
           pdfs: /gemini/.test(row.name) || undefined
         }))
-    }
   },
   mistral: {
     name: 'Mistral',
@@ -330,22 +348,17 @@ const providers: Record<string, AIProvider> = {
         newestFirst(body?.data ?? [])
           // Batch variants are priced for bulk jobs, not for someone waiting.
           .filter(row => row.supported_parameters?.includes('tools') && !/:batch$/.test(row.id))
-          .map(row => {
-            // `Anthropic: Claude Opus 5.6`
-            const [, maker, name] = /^([^:]+): (.+)$/.exec(row.name) ?? []
-            return {
-              id: row.id,
-              name: name || row.name || modelNameFromId(row.id),
-              maker,
-              contextLength: firstLength(row.top_provider?.context_length, row.context_length),
-              efforts: row.supported_parameters.includes('reasoning_effort')
-                ? efforts(row.reasoning?.supported_efforts)
-                : [],
-              images: row.architecture?.input_modalities?.includes('image'),
-              // OpenRouter extracts the text for models that can't read them
-              pdfs: true
-            }
-          })
+          .map(row => ({
+            id: row.id,
+            ...splitMaker(row),
+            contextLength: firstLength(row.top_provider?.context_length, row.context_length),
+            efforts: row.supported_parameters.includes('reasoning_effort')
+              ? efforts(row.reasoning?.supported_efforts)
+              : [],
+            images: row.architecture?.input_modalities?.includes('image'),
+            // OpenRouter extracts the text for models that can't read them
+            pdfs: true
+          }))
       )
     }
   },
@@ -354,11 +367,8 @@ const providers: Record<string, AIProvider> = {
     needsBaseUrl: true,
     model: ({ apiKey, baseUrl }, id) =>
       createOpenAICompatible({ name: 'custom', apiKey, baseURL: baseUrl!, fetch: safeFetch })(id),
-    listModels: async ({ apiKey, baseUrl }) => {
-      const body = await getJson(`${baseUrl}/models`, bearer(apiKey), safeFetch)
-      const rows = Array.isArray(body) ? body : body?.data
-      if (!Array.isArray(rows)) throw new Error('This address has no list of models')
-      return rows.map(row => {
+    listModels: async access =>
+      (await listCustomRows(access)).map(row => {
         const id = String(row.id)
         return {
           id,
@@ -377,7 +387,6 @@ const providers: Record<string, AIProvider> = {
           pdfs: row.architecture?.input_modalities?.includes('file')
         }
       })
-    }
   }
 }
 

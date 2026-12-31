@@ -104,6 +104,8 @@ interface AIModelPickerProps {
   trying?: string
   // Options above the models
   children?: ReactNode
+  // Also the models that the settings don't list, which can't be turned on there
+  showAll?: boolean
   onSelect: (provider: string, modelId: string, modelName: string) => void
 }
 
@@ -118,6 +120,7 @@ export const AIModelPicker: FC<AIModelPickerProps> = ({
   defaultModel,
   trying,
   children,
+  showAll,
   onSelect
 }) => {
   const { t } = useTranslation()
@@ -126,7 +129,7 @@ export const AIModelPicker: FC<AIModelPickerProps> = ({
   const listRef = useRef<HTMLDivElement>(null)
   const [picked, setPicked] = useState<string>()
 
-  const groups = pickableGroups(allGroups, preferences)
+  const groups = pickableGroups(allGroups, showAll ? { ...preferences, enabled: {} } : preferences)
   const favorites = groups
     .map(group => ({
       ...group,

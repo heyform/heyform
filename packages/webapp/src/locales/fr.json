@@ -661,6 +661,10 @@
     "noModelList": "Aucune liste de modèles n’est disponible à cette adresse",
     "providerUnavailable": "Ce fournisseur est actuellement inaccessible",
     "photosUnavailable": "Impossible d'effectuer une recherche sur Unsplash pour le moment. Réessayez plus tard.",
+    "imageRefused": "{{model}} a refusé cette image. Décrivez-la autrement.",
+    "imageFailed": "{{model}} a renvoyé une erreur. Réessayez plus tard.",
+    "imageLimit": "Une réponse peut créer jusqu'à {{max}} images. Demandez-en d'autres dans un nouveau message.",
+    "imageNotSaved": "L'image ne peut pas être enregistrée. Réessayez plus tard.",
     "chatNotFound": "Discussion introuvable",
     "noReply": "Aucune réponse à générer à nouveau",
     "replyChanged": "Cette réponse a entraîné des modifications et ne peut pas être générée à nouveau",
@@ -823,7 +827,8 @@
       "update_hidden_fields": "Modifier les champs cachés",
       "update_theme": "Modifier le thème",
       "update_display_settings": "Modifier les paramètres d'affichage",
-      "search_photos": "Rechercher des photos"
+      "search_photos": "Rechercher des photos",
+      "generate_images": "Générer des images"
     }
   },
   "members": {
@@ -916,6 +921,10 @@
           "title": "Agent",
           "description": "Répond aux questions sur vos formulaires et résultats, et effectue des modifications"
         },
+        "images": {
+          "title": "Images",
+          "description": "Génère des images dans l'éditeur de formulaires quand quelqu'un le demande à l'agent. Votre fournisseur facture chaque image."
+        },
         "translations": {
           "title": "Traductions",
           "description": "Traduit les formulaires dans d'autres langues"
@@ -939,6 +948,8 @@
       "moveUp": "Monter {{model}}",
       "moveDown": "Descendre {{model}}",
       "choose": "Choisir un modèle",
+      "turnOff": "Désactiver",
+      "noImageModels": "Aucun de vos fournisseurs n'a de modèle qui génère des images. OpenAI, Google Gemini et OpenRouter en ont.",
       "search": "Rechercher un modèle",
       "noResults": "Aucun modèle trouvé",
       "trying": "Essai du modèle…",

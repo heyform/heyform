@@ -566,6 +566,25 @@ export const CONNECT_AI_PROVIDER_GQL = /* GraphQL */ `
   }
 `
 
+export const AI_IMAGE_MODELS_GQL = /* GraphQL */ `
+  query aiImageModels($input: TeamDetailInput!) {
+    aiImageModels(input: $input) {
+      provider
+      models {
+        id
+        name
+      }
+      error
+    }
+  }
+`
+
+export const CLEAR_AI_MODEL_GQL = /* GraphQL */ `
+  mutation clearAIModel($input: ClearAIModelInput!) {
+    clearAIModel(input: $input)
+  }
+`
+
 export const SELECT_AI_MODEL_GQL = /* GraphQL */ `
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)

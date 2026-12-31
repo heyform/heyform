@@ -60,6 +60,6 @@ export function modelNameFromId(id: string): string {
     words
       .map(word)
       .join(' ')
-      .replace(/^((?:Chat)?GPT) /, '$1-') + note || id
+      .replace(/^((?:Chat)?GPT) (?!Image)/, '$1-') + note || id
   )
 }

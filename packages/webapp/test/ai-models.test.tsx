@@ -223,6 +223,62 @@ test('each feature has a model of its own', async () => {
   expect(row('Agent').textContent).toContain('GPT-6 Luna')
 })
 
+test('images can stay off, and be turned off again', async () => {
+  providers = [
+    provider('openai', 'OpenAI', { connected: true }),
+    provider('anthropic', 'Anthropic', { connected: true })
+  ]
+  const luna = { provider: 'openai', modelId: 'gpt-6-luna', modelName: 'GPT-6 Luna' }
+  const image = { provider: 'openai', modelId: 'gpt-image-2', modelName: 'GPT Image 2' }
+  models = [
+    { feature: 'agent', ...luna },
+    { feature: 'images' },
+    { feature: 'translations', ...luna }
+  ]
+  vi.spyOn(AISettingsService, 'models').mockResolvedValue([
+    { provider: 'openai', models: [{ id: 'gpt-6-luna', name: 'GPT-6 Luna' }] },
+    { provider: 'anthropic', models: [] }
+  ])
+  const list = vi.spyOn(AISettingsService, 'imageModels').mockResolvedValue([
+    { provider: 'openai', models: [] },
+    { provider: 'custom', models: [] }
+  ])
+  const select = vi.spyOn(AISettingsService, 'select').mockImplementation(async () => {
+    models[1] = { feature: 'images', ...image }
+  })
+  const clear = vi.spyOn(AISettingsService, 'clear').mockImplementation(async () => {
+    models[1] = { feature: 'images' }
+  })
+  // The settings only list models for text, so this turns off none of the others.
+  useAIModelsStore
+    .getState()
+    .updatePreferences('team', () => ({ enabled: { openai: ['gpt-6-luna'] } }))
+
+  // It costs extra, so nothing asks for it.
+  await render()
+  expect(document.querySelector('[role=dialog]')).toBeNull()
+  await click(row('Images').querySelector('button')!)
+  expect(text()).toContain('None of your providers has a model that generates images')
+  await click(row('Images').querySelector('button')!)
+
+  useAIModelsStore.getState().clearLists('team', 'images')
+  list.mockResolvedValue([
+    { provider: 'openai', models: [{ id: 'gpt-image-2', name: 'GPT Image 2' }] }
+  ])
+  await click(row('Images').querySelector('button')!)
+  const items = () => [...document.querySelectorAll('[cmdk-item]')]
+  expect(items().map(item => item.textContent)).toEqual(['GPT Image 2'])
+  await click(items()[0])
+  expect(select).toHaveBeenCalledWith('team', 'images', 'openai', 'gpt-image-2')
+  expect(row('Images').textContent).toContain('GPT Image 2')
+
+  await click(row('Images').querySelector('button')!)
+  expect(items().map(item => item.textContent)).toEqual(['Turn off', 'GPT Image 2'])
+  await click(items()[0])
+  expect(clear).toHaveBeenCalledWith('team', 'images')
+  expect(row('Images').textContent).toContain('Choose model')
+})
+
 test('says who made a model, and tells models with the same name apart', async () => {
   providers = [provider('openrouter', 'OpenRouter', { connected: true })]
   vi.spyOn(AISettingsService, 'models').mockResolvedValue([
@@ -481,5 +537,16 @@ test('known AI errors are localized without losing provider details', async () =
   expect(translateAIError('GPT returned an error: quota exceeded')).toBe(
     'GPT 返回错误：quota exceeded'
   )
+  expect(translateAIError('GPT Image 2 refused this image. Describe it differently.')).toBe(
+    'GPT Image 2 拒绝生成这张图片，请换一种描述。'
+  )
+  expect(translateAIError('GPT Image 2 returned an error. Try again later.')).toBe(
+    'GPT Image 2 返回错误，请稍后重试。'
+  )
+  expect(
+    translateAIError(
+      'One reply can make up to 8 images, and this one made 7. The user can ask for more in a new message.'
+    )
+  ).toBe('每次回复最多可生成 8 张图片。如需更多，请发送新消息。')
   expect(translateAIError('unrecognized provider message')).toBe('unrecognized provider message')
 })

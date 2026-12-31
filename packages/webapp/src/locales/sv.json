@@ -660,6 +660,10 @@
     "noModelList": "Det finns ingen modellista på den här adressen",
     "providerUnavailable": "Det går inte att nå leverantören just nu",
     "photosUnavailable": "Det går inte att söka på Unsplash just nu. Försök igen senare.",
+    "imageRefused": "{{model}} nekade den här bilden. Beskriv den på ett annat sätt.",
+    "imageFailed": "{{model}} returnerade ett fel. Försök igen senare.",
+    "imageLimit": "Ett svar kan skapa upp till {{max}} bilder. Be om fler i ett nytt meddelande.",
+    "imageNotSaved": "Bilden kan inte sparas. Försök igen senare.",
     "chatNotFound": "Chatten hittades inte",
     "noReply": "Det finns inget svar att generera på nytt",
     "replyChanged": "Svaret ledde till ändringar och kan därför inte genereras på nytt",
@@ -822,7 +826,8 @@
       "update_hidden_fields": "Ändra dolda fält",
       "update_theme": "Ändra temat",
       "update_display_settings": "Ändra visningsinställningar",
-      "search_photos": "Sök foton"
+      "search_photos": "Sök foton",
+      "generate_images": "Skapa bilder"
     }
   },
   "members": {
@@ -920,6 +925,10 @@
           "title": "Agent",
           "description": "Svarar på frågor om formulär och resultat och gör ändringar"
         },
+        "images": {
+          "title": "Bilder",
+          "description": "Skapar bilder i formulärredigeraren när någon ber agenten om det. Din leverantör tar betalt för varje bild."
+        },
         "translations": {
           "title": "Översättningar",
           "description": "Översätter formulär till andra språk"
@@ -943,6 +952,8 @@
       "moveUp": "Flytta upp {{model}}",
       "moveDown": "Flytta ned {{model}}",
       "choose": "Välj modell",
+      "turnOff": "Stäng av",
+      "noImageModels": "Ingen av dina leverantörer har en modell som skapar bilder. OpenAI, Google Gemini och OpenRouter har sådana.",
       "search": "Sök modeller",
       "noResults": "Inga modeller hittades",
       "trying": "Testar modellen…",

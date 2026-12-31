@@ -660,6 +660,10 @@
     "noModelList": "Este endereço não fornece uma lista de modelos",
     "providerUnavailable": "Não foi possível acessar este provedor no momento",
     "photosUnavailable": "Não é possível pesquisar no Unsplash no momento. Tente novamente mais tarde.",
+    "imageRefused": "{{model}} recusou esta imagem. Descreva-a de outra forma.",
+    "imageFailed": "{{model}} retornou um erro. Tente novamente mais tarde.",
+    "imageLimit": "Uma resposta pode criar até {{max}} imagens. Peça mais em uma nova mensagem.",
+    "imageNotSaved": "Não é possível salvar a imagem. Tente novamente mais tarde.",
     "chatNotFound": "Conversa não encontrada",
     "noReply": "Não há resposta para gerar novamente",
     "replyChanged": "Esta resposta fez alterações e não pode ser gerada novamente",
@@ -822,7 +826,8 @@
       "update_hidden_fields": "Alterar campos ocultos",
       "update_theme": "Alterar o tema",
       "update_display_settings": "Alterar configurações de exibição",
-      "search_photos": "Buscar fotos"
+      "search_photos": "Buscar fotos",
+      "generate_images": "Gerar imagens"
     }
   },
   "members": {
@@ -921,6 +926,10 @@
           "title": "Agente",
           "description": "Responde a perguntas sobre seus formulários e resultados e faz alterações"
         },
+        "images": {
+          "title": "Imagens",
+          "description": "Gera imagens no editor de formulários quando alguém pede ao agente. Seu provedor cobra por cada imagem."
+        },
         "translations": {
           "title": "Traduções",
           "description": "Traduz formulários para outros idiomas"
@@ -944,6 +953,8 @@
       "moveUp": "Mover {{model}} para cima",
       "moveDown": "Mover {{model}} para baixo",
       "choose": "Escolher modelo",
+      "turnOff": "Desativar",
+      "noImageModels": "Nenhum dos seus provedores tem um modelo que gera imagens. OpenAI, Google Gemini e OpenRouter têm.",
       "search": "Buscar modelos",
       "noResults": "Nenhum modelo encontrado",
       "trying": "Testando o modelo…",

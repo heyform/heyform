@@ -3,7 +3,14 @@ import { promises as fs } from 'fs'
 import { memoryStorage } from 'multer'
 import { basename, extname, resolve } from 'path'
 
-import { S3_BUCKET, S3_ENDPOINT, S3_PUBLIC_URL, UPLOAD_DIR, UPLOAD_FILE_TYPES } from '@environments'
+import {
+  APP_HOMEPAGE_URL,
+  S3_BUCKET,
+  S3_ENDPOINT,
+  S3_PUBLIC_URL,
+  UPLOAD_DIR,
+  UPLOAD_FILE_TYPES
+} from '@environments'
 import { helper, nanoid } from '@heyform-inc/utils'
 
 import { getS3Client, isS3Configured } from './storage'
@@ -216,6 +223,11 @@ function getS3Location(key: string): string {
     : `${S3_ENDPOINT.replace(/\/+$/, '')}/${S3_BUCKET}`
 
   return `${prefix}/${key}`
+}
+
+export function getUploadUrl({ filename, location }: SavedUploadFile): string {
+  const homepage = APP_HOMEPAGE_URL.replace(/\/+$/, '')
+  return location ?? `${homepage}/static/upload/${encodeURIComponent(filename)}`
 }
 
 export async function saveUploadedFile(file: {

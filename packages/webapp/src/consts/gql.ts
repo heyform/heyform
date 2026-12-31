@@ -1654,6 +1654,20 @@ export const AI_MODELS_GQL = gql`
   }
 `
 
+export const AI_IMAGE_MODELS_GQL = gql`
+  query aiImageModels($input: TeamDetailInput!) {
+    aiImageModels(input: $input) {
+      provider
+      models {
+        id
+        name
+        maker
+      }
+      error
+    }
+  }
+`
+
 export const CONNECT_AI_PROVIDER_GQL = gql`
   mutation connectAIProvider($input: ConnectAIProviderInput!) {
     connectAIProvider(input: $input)
@@ -1669,6 +1683,12 @@ export const DISCONNECT_AI_PROVIDER_GQL = gql`
 export const SELECT_AI_MODEL_GQL = gql`
   mutation selectAIModel($input: SelectAIModelInput!) {
     selectAIModel(input: $input)
+  }
+`
+
+export const CLEAR_AI_MODEL_GQL = gql`
+  mutation clearAIModel($input: ClearAIModelInput!) {
+    clearAIModel(input: $input)
   }
 `
 

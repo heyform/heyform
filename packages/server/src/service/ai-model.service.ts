@@ -1,8 +1,9 @@
 import { BadRequestException, Injectable } from '@nestjs/common'
-import { type LanguageModel, ToolChoiceViolationError, generateText, tool } from 'ai'
+import { type LanguageModel, ToolChoiceViolationError, generateImage, generateText, tool } from 'ai'
 import { createHash } from 'crypto'
 import { z } from 'zod'
 
+import { type AIImageShape, AI_IMAGE_PROVIDERS } from './ai-image-models'
 import { modelNameFromId } from './ai-model-name'
 import { TeamService } from './team.service'
 import { OPENAI_API_KEY } from '@environments'
@@ -55,6 +56,13 @@ export interface AIChatModel extends Pick<AIModelChoice, 'provider' | 'modelId' 
   // Asks the model to send its thinking along
   providerOptions: AIProviderOptions
   // The provider's own explanation of an error, without the key
+  explain: (error: unknown) => string
+}
+
+export interface AIImageMaker {
+  modelName: string
+  // The bytes of one image, in a format the provider picks
+  generate: (prompt: string, shape: AIImageShape, abortSignal?: AbortSignal) => Promise<Uint8Array>
   explain: (error: unknown) => string
 }
 
@@ -184,6 +192,31 @@ export class AIModelService {
     }
   }
 
+  // What makes images for the workspace. Its owners can leave this off.
+  async imageMaker(teamId: string): Promise<AIImageMaker | undefined> {
+    const choice = await this.choice(teamId, 'images')
+    const row = choice && (await this.findAll(teamId)).find(row => row.provider === choice.provider)
+    const provider = row && AI_IMAGE_PROVIDERS.get(row.provider)
+    if (!provider) return
+    const credentials = access(row)
+    const model = provider.model(credentials, choice.modelId)
+    return {
+      modelName: choice.modelName,
+      generate: async (prompt, shape, abortSignal) => {
+        const { image } = await generateImage({
+          model,
+          prompt,
+          ...provider.options(shape),
+          // Each try can cost money
+          maxRetries: 1,
+          abortSignal
+        })
+        return image.uint8Array
+      },
+      explain: error => reason(error, credentials)
+    }
+  }
+
   async isConfigured(teamId: string, feature: AIFeature): Promise<boolean> {
     return usesLegacyModel(feature) || !!(await this.choice(teamId, feature))
   }
@@ -218,6 +251,8 @@ export class AIModelService {
     const { models, error } = await this.list(id, { apiKey, baseUrl })
     if (error) throw new BadRequestException(error)
     if (!models.length) throw new BadRequestException('This key has no models that HeyForm can use')
+    const makesImages = (await this.choice(teamId, 'images'))?.provider === id
+    const images = makesImages ? await this.listImages(id, { apiKey, baseUrl }) : undefined
 
     await this.writeAsOwner(teamId, userId, async () => {
       if (saved) await this.assertStillConnected(teamId, saved)
@@ -229,7 +264,13 @@ export class AIModelService {
       this.clearLists(teamId)
       // The new key may not be able to use what was chosen with the old one.
       for (const { feature, provider, modelId } of await this.findModels(teamId)) {
-        if (provider === id && !models.some(model => model.id === modelId)) {
+        const usable = feature === 'images' ? images : { models, error: undefined }
+        if (
+          provider === id &&
+          usable &&
+          !usable.error &&
+          !usable.models.some(model => model.id === modelId)
+        ) {
           await this.providers.clearModel(teamId, feature)
         }
       }
@@ -265,6 +306,26 @@ export class AIModelService {
     return Promise.all((await this.findAll(teamId)).map(row => this.recentList(teamId, row)))
   }
 
+  // The same for images. Only from the providers that have models for them.
+  async listImageModels(teamId: string): Promise<AIProviderModels[]> {
+    const lists = (await this.findAll(teamId)).map(async row => {
+      try {
+        return await this.listImages(row.provider, access(row))
+      } catch (error) {
+        return { provider: row.provider, models: [], error: error.message }
+      }
+    })
+    return (await Promise.all(lists)).filter(list => list !== undefined)
+  }
+
+  private async listImages(
+    provider: string,
+    access: AIProviderAccess
+  ): Promise<AIProviderModels | undefined> {
+    const images = AI_IMAGE_PROVIDERS.get(provider)
+    return images && this.list(provider, access, images)
+  }
+
   private recentList(
     teamId: string,
     row: AIProviderRecord,
@@ -294,9 +355,13 @@ export class AIModelService {
     return entry.list
   }
 
-  private async list(provider: string, access: AIProviderAccess): Promise<AIProviderModels> {
+  private async list(
+    provider: string,
+    access: AIProviderAccess,
+    { listModels }: Pick<ReturnType<typeof getProvider>, 'listModels'> = getProvider(provider)
+  ): Promise<AIProviderModels> {
     try {
-      return { provider, models: await getProvider(provider).listModels(access) }
+      return { provider, models: await listModels(access) }
     } catch (error) {
       return { provider, models: [], error: reason(error, access) }
     }
@@ -315,6 +380,17 @@ export class AIModelService {
     if (!row) throw new BadRequestException('Connect this AI provider first')
 
     const credentials = access(row)
+    if (feature === 'images') {
+      // Trying it would cost money, so being on the list has to do
+      const { models = [], error } = (await this.listImages(provider, credentials)) ?? {}
+      if (error) throw new BadRequestException(error)
+      const model = models.find(({ id }) => id === modelId)
+      if (!model) {
+        throw new BadRequestException("This model isn't available anymore. Choose another one.")
+      }
+      return this.save(teamId, row, { feature, provider, modelId, modelName: model.name }, userId)
+    }
+
     // For its name, in case the provider has one
     const list = this.list(provider, credentials)
     const needsTools = FEATURES_WITH_TOOLS.has(feature)
@@ -341,9 +417,18 @@ export class AIModelService {
     }
     const { models } = await list
     const modelName = models.find(({ id }) => id === modelId)?.name ?? modelNameFromId(modelId)
-    await this.writeAsOwner(teamId, userId, async () => {
+    await this.save(teamId, row, { feature, provider, modelId, modelName }, userId)
+  }
+
+  private save(teamId: string, row: AIProviderRecord, choice: AIModelChoice, userId: string) {
+    return this.writeAsOwner(teamId, userId, async () => {
       await this.assertStillConnected(teamId, row)
-      await this.providers.selectModel(teamId, { feature, provider, modelId, modelName })
+      await this.providers.selectModel(teamId, choice)
     })
+  }
+
+  // Turns the feature off
+  clear(teamId: string, feature: AIFeature, userId: string): Promise<boolean> {
+    return this.writeAsOwner(teamId, userId, () => this.providers.clearModel(teamId, feature))
   }
 }

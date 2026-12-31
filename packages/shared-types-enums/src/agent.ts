@@ -19,6 +19,18 @@ export interface AgentPhotoSearch {
   searches: { query: string; photos: AgentPhoto[] }[]
 }
 
+// What the agent made. It places these by their ID too.
+export interface AgentImage {
+  id: string
+  url: string
+  prompt: string
+}
+
+export interface AgentImages {
+  images: AgentImage[]
+  failed?: { prompt: string; error: string }[]
+}
+
 export interface AgentQuestionImage {
   // Left out to change how the one that is there looks
   id?: string
