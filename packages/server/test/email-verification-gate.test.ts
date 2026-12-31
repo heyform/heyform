@@ -100,8 +100,9 @@ async function testUnverifiedWorkspaceMemberCannotChangeEmail() {
   const users = { findByEmail: async () => null } as any
   const auth = { getVerificationCodeWithRateLimit: async () => '123456' } as any
   const mail = { emailVerificationRequest: () => undefined } as any
-  const code = new ChangeEmailCodeResolver(mail, auth, users, teams)
-  const update = new UpdateEmailResolver(auth, users, teams)
+  const socialLogin = { isEmailManaged: async () => false } as any
+  const code = new ChangeEmailCodeResolver(mail, auth, users, teams, socialLogin)
+  const update = new UpdateEmailResolver(auth, users, teams, socialLogin)
   const input = { email: 'new@heyform.net', code: '123456', currentPassword: 'Password1!' }
 
   await withVerification(true, async () => {
@@ -111,7 +112,7 @@ async function testUnverifiedWorkspaceMemberCannotChangeEmail() {
 
     // A normal sign-up can still correct a typo before joining a workspace.
     const noTeams = { findAll: async () => [] } as any
-    const correction = new ChangeEmailCodeResolver(mail, auth, users, noTeams)
+    const correction = new ChangeEmailCodeResolver(mail, auth, users, noTeams, socialLogin)
     assert.strictEqual(await correction.changeEmailCode(unverified as any, input), true)
   })
   await withVerification(false, async () => {

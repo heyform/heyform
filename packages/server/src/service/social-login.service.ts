@@ -18,11 +18,13 @@ import {
   OIDC_CLIENT_SECRET,
   OIDC_EMAIL_VERIFIED_CLAIM,
   OIDC_ISSUER,
+  OIDC_SYNC_EMAIL,
   OIDC_SYNC_NAME,
   VERIFY_USER_EMAIL
 } from '@environments'
 import { helper } from '@heyform-inc/utils'
 import {
+  Logger,
   OIDC_LOGIN_KIND,
   OidcAuthorizationRequest,
   OidcSocialLogin,
@@ -73,6 +75,8 @@ const oidcClient = new OidcSocialLogin({
 
 @Injectable()
 export class SocialLoginService {
+  private readonly logger = new Logger(SocialLoginService.name)
+
   constructor(
     private readonly accounts: SocialAccountRepository,
     private readonly userService: UserService
@@ -161,10 +165,19 @@ export class SocialLoginService {
     return this.accounts.findByUserId(userId)
   }
 
-  // Whether the identity provider owns this user's name (OIDC_SYNC_NAME). Once OIDC login is
-  // switched off, nothing would refresh it, so it's editable again.
-  async isNameManaged(userId: string): Promise<boolean> {
-    if (!OIDC_SYNC_NAME || DISABLE_LOGIN_WITH_OIDC) {
+  // Whether the identity provider owns this user's name (OIDC_SYNC_NAME)
+  isNameManaged(userId: string): Promise<boolean> {
+    return this.isManaged(OIDC_SYNC_NAME, userId)
+  }
+
+  // Whether the identity provider owns this user's email address (OIDC_SYNC_EMAIL)
+  isEmailManaged(userId: string): Promise<boolean> {
+    return this.isManaged(OIDC_SYNC_EMAIL, userId)
+  }
+
+  // Once OIDC login is switched off, nothing would refresh the field, so it's editable again
+  private async isManaged(isSynced: boolean, userId: string): Promise<boolean> {
+    if (!isSynced || DISABLE_LOGIN_WITH_OIDC) {
       return false
     }
 
@@ -243,6 +256,11 @@ export class SocialLoginService {
       await this.syncOidcName(userId!, userInfo.providerName)
     }
 
+    // A first sign-in creates or links the user by this address, so it already matches
+    if (kind === OIDC_LOGIN_KIND && OIDC_SYNC_EMAIL && account && userInfo.emailVerified) {
+      await this.syncOidcEmail(userId!, userInfo.user.email)
+    }
+
     return userId
   }
 
@@ -277,6 +295,41 @@ export class SocialLoginService {
 
     if (user && user.name !== providerName) {
       await this.userService.update(userId, { name: providerName })
+    }
+  }
+
+  private async syncOidcEmail(userId: string, email?: string): Promise<void> {
+    if (!email) {
+      return
+    }
+
+    const user = await this.userService.findById(userId)
+
+    // The provider's address is lowercased, so a difference in case alone isn't a change
+    if (!user || user.email?.toLowerCase() === email) {
+      return
+    }
+
+    let isTaken = Boolean(await this.userService.findByEmail(email))
+
+    if (!isTaken) {
+      try {
+        await this.userService.update(userId, { email, isEmailVerified: true })
+      } catch (error) {
+        // Another account took the address after the check above
+        if (!isDuplicateEmailError(error)) {
+          throw error
+        }
+
+        isTaken = true
+      }
+    }
+
+    // The provider still vouches for who this is, so the sign-in goes ahead with the old address
+    if (isTaken) {
+      this.logger.warn(
+        `Couldn't sync the email address of user ${userId}: another account already uses the new one`
+      )
     }
   }
 }

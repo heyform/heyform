@@ -220,7 +220,8 @@ async function testEmailChangeRequiresPasswordAndInvalidatesSessions() {
         return true
       }
     } as any,
-    { findAll: async () => [] } as any
+    { findAll: async () => [] } as any,
+    { isEmailManaged: async () => false } as any
   )
 
   await assert.rejects(

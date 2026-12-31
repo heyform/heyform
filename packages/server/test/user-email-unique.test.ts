@@ -120,7 +120,12 @@ async function testUpdateEmailRejectsAnEmailTakenAfterTheCheck() {
       throw duplicateEmail()
     }
   }
-  const resolver = new UpdateEmailResolver(authService as any, userService as any, {} as any)
+  const resolver = new UpdateEmailResolver(
+    authService as any,
+    userService as any,
+    {} as any,
+    { isEmailManaged: async () => false } as any
+  )
 
   await assert.rejects(
     () =>
