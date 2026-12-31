@@ -48,6 +48,15 @@ end
 return 0
 `
 
+const HSET_IF_EXISTS_SCRIPT = `
+if redis.call('HEXISTS', KEYS[1], ARGV[1]) == 1 then
+  redis.call('HSET', KEYS[1], ARGV[1], ARGV[2])
+  redis.call('EXPIRE', KEYS[1], ARGV[3])
+  return 1
+end
+return 0
+`
+
 @Injectable()
 export class RedisService {
   constructor(@InjectRedis() private readonly redis: Redis) {}
@@ -182,6 +191,18 @@ export class RedisService {
       ['hset', key, field, value],
       ['expire', key, hs(duration)]
     ])
+  }
+
+  public async hsetIfExists({ key, field, value, duration }: HsetOptions): Promise<boolean> {
+    const updated = await this.redis.eval(
+      HSET_IF_EXISTS_SCRIPT,
+      1,
+      key,
+      field,
+      String(value),
+      hs(duration)
+    )
+    return updated === 1
   }
 
   public hsetObject({ key, value: obj, duration }: SetOptions): Promise<[Error | null, any][]> {

@@ -283,11 +283,11 @@ export class AuthService {
     return isDateExpired(loginAt, timestamp(), SESSION_MAX_AGE)
   }
 
-  async renew(userId: string, deviceId: string): Promise<void> {
+  async renew(userId: string, deviceId: string): Promise<boolean> {
     const key = `sess:${userId}`
     const now = timestamp()
 
-    await this.redisService.hset({
+    return this.redisService.hsetIfExists({
       key,
       field: deviceId,
       value: now,

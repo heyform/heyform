@@ -297,13 +297,16 @@ export function build(baseUrl: string) {
       condition: { comparison: 'is', expected: choiceId },
       action: { kind: 'navigate', fieldId }
     })
+    let currentVersion = detail.version
     const publish = async (payloads: any[], branchByAnswer?: boolean) => {
       await owner.gqlOk('updateFormLogics', UPDATE_FORM_LOGICS_GQL, {
         input: { formId, logics: [{ fieldId: 'q1', payloads, branchByAnswer }] }
       })
-      return owner.gql('publishForm', PUBLISH_FORM_GQL, {
-        input: { formId, version: detail.version, drafts: choiceDrafts }
+      const result = await owner.gql('publishForm', PUBLISH_FORM_GQL, {
+        input: { formId, version: currentVersion, drafts: choiceDrafts }
       })
+      if (!result.errors?.length) currentVersion += 1
+      return result
     }
 
     // An ordinary jump rule doesn't opt the question into branching.
@@ -370,13 +373,16 @@ export function build(baseUrl: string) {
       condition: { comparison: 'is', expected: choiceId },
       action: { kind: 'navigate', fieldId }
     })
+    let currentVersion = detail.version
     const publish = async (payloads: any[]) => {
       await owner.gqlOk('updateFormLogics', UPDATE_FORM_LOGICS_GQL, {
         input: { formId, logics: [{ fieldId: 'q1', payloads, branchByAnswer: true }] }
       })
-      return owner.gql('publishForm', PUBLISH_FORM_GQL, {
-        input: { formId, version: detail.version, drafts: choiceDrafts }
+      const result = await owner.gql('publishForm', PUBLISH_FORM_GQL, {
+        input: { formId, version: currentVersion, drafts: choiceDrafts }
       })
+      if (!result.errors?.length) currentVersion += 1
+      return result
     }
     const options = [jump('motion', 'q2'), jump('producer', 'q4')]
 
@@ -476,7 +482,7 @@ export function build(baseUrl: string) {
 
     // Empty draft rules mean removal, not fallback to the published rules.
     const cleared = await owner.gqlOk<any>('updateFormSchemas', UPDATE_FORM_SCHEMAS_GQL, {
-      input: { formId, version: saved.version, drafts: newDrafts, logics: [] }
+      input: { formId, version: saved.version + 1, drafts: newDrafts, logics: [] }
     })
     assert.strictEqual(cleared.canPublish, true)
     await owner.gqlOk('publishForm', PUBLISH_FORM_GQL, {
