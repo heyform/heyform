@@ -2,11 +2,20 @@ import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { startTransition, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Input, Switch } from '@/components'
+import { EMBED_MAX_HEIGHT, EMBED_MIN_HEIGHT, getEmbedHeight } from '@heyform-inc/answer-utils'
+
+import { Input, Slider, Switch } from '@/components'
 
 import { useStoreContext } from '../../store'
 import { RequiredSettingsProps } from './Required'
 import { AdvancedSection } from './Section'
+
+// Sites hand out embed code rather than a URL, so a pasted <iframe> keeps only the page it loads
+export function getPastedEmbedUrl(value: string): string {
+  const src = value.match(/<iframe\b[^>]*?\ssrc\s*=\s*(["'])(.*?)\1/is)?.[2]
+
+  return src ? src.replace(/&amp;/g, '&').trim() : value
+}
 
 function useThankYouUpdater(field: RequiredSettingsProps['field']) {
   const { dispatch } = useStoreContext()
@@ -32,7 +41,7 @@ function useThankYouUpdater(field: RequiredSettingsProps['field']) {
   )
 }
 
-export function ThankYouGeneral({ field }: RequiredSettingsProps) {
+function Redirect({ field }: RequiredSettingsProps) {
   const { t } = useTranslation()
   const handleChange = useThankYouUpdater(field)
 
@@ -71,6 +80,65 @@ export function ThankYouGeneral({ field }: RequiredSettingsProps) {
         </>
       )}
     </div>
+  )
+}
+
+function EmbedWebsite({ field }: RequiredSettingsProps) {
+  const { t } = useTranslation()
+  const handleChange = useThankYouUpdater(field)
+  const { enableEmbedUrl, embedUrl, embedUrlHeight } = field.properties || {}
+  const height = getEmbedHeight(embedUrlHeight)
+
+  return (
+    <div className="space-y-2">
+      <div className="flex items-center justify-between">
+        <label className="text-sm/6" htmlFor="#">
+          {t('form.builder.settings.embedUrl')}
+        </label>
+
+        <Switch
+          value={enableEmbedUrl}
+          aria-label={String(t('form.builder.settings.embedUrl'))}
+          onChange={value => handleChange('enableEmbedUrl', value)}
+        />
+      </div>
+
+      <p className="text-secondary text-xs/5">{t('form.builder.settings.embedUrlDescription')}</p>
+
+      {enableEmbedUrl && (
+        <>
+          <Input
+            className="[&_input]:py-1.5 sm:[&_input]:py-1"
+            placeholder="https://example.com"
+            type="url"
+            value={embedUrl}
+            onChange={value => handleChange('embedUrl', getPastedEmbedUrl(value))}
+          />
+
+          <div className="flex items-center justify-between text-sm/6">
+            <span>{t('form.builder.settings.embedHeight')}</span>
+            <span className="text-secondary">{height}px</span>
+          </div>
+
+          <Slider
+            min={EMBED_MIN_HEIGHT}
+            max={EMBED_MAX_HEIGHT}
+            step={10}
+            value={height}
+            onChange={value => handleChange('embedUrlHeight', value)}
+          />
+        </>
+      )}
+    </div>
+  )
+}
+
+export function ThankYouGeneral({ field }: RequiredSettingsProps) {
+  return (
+    <>
+      <Redirect field={field} />
+      <EmbedWebsite field={field} />
+    </>
   )
 }
 

@@ -48,6 +48,7 @@ export async function createSurvey(published = true) {
   const formPath = `${projectPath}/form/${formId}`
   const cookies = sessionCookies(client)
   return {
+    client,
     email,
     password,
     cookies,

@@ -47,9 +47,10 @@ export class FormReportService {
 
   // The stored report in words: published questions with their titles and choice labels
   public async describe(form: Pick<FormModel, 'id' | 'fields'>) {
-    const [report, total] = await Promise.all([
+    const [report, total, edited] = await Promise.all([
       this.findById(form.id),
-      this.submissionService.count({ formId: form.id })
+      this.submissionService.count({ formId: form.id }),
+      this.submissionService.countEdited(form.id)
     ])
     const responses = report?.responses ?? []
     const questions = flattenFields(form.fields)
@@ -100,7 +101,7 @@ export class FormReportService {
         return question
       })
 
-    return { total, questions }
+    return { total, edited, questions }
   }
 
   public async addQueue(formId: string): Promise<void> {

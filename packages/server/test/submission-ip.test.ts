@@ -28,13 +28,16 @@ function testIpIsHiddenUnlessTheFormShowsIt() {
 
 async function testSubmissionsLoadTheIpOnlyWhenShown() {
   const requests: Record<string, any>[] = []
-  const resolver = new SubmissionsResolver({
-    count: async () => 1,
-    findAll: async (options: Record<string, any>) => {
-      requests.push(options)
-      return [submission]
-    }
-  } as any)
+  const resolver = new SubmissionsResolver(
+    {
+      count: async () => 1,
+      findAll: async (options: Record<string, any>) => {
+        requests.push(options)
+        return [{ ...submission, edits: [] }]
+      }
+    } as any,
+    null
+  )
 
   await resolver.submissions({} as any, hidden as any, { formId: 'form_1' } as any)
   await resolver.submissions({} as any, shown as any, { formId: 'form_1' } as any)

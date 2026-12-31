@@ -135,7 +135,14 @@ export function Table<T, K>({
     refreshDeps,
     staleTime: 0,
     cacheTime: 0,
-    onSuccess: setFalse,
+    onSuccess: result => {
+      setFalse()
+
+      // New rows push the open one down, so follow it by its key
+      if (isRefreshing && expandedIndex > -1) {
+        setExpandedIndex(result.list.findIndex(row => row[rowKey] === list[expandedIndex]?._key))
+      }
+    },
     onError: setFalse
   })
 

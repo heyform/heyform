@@ -1186,7 +1186,8 @@
         "submission2_zero": "暂无提交记录 · 平均 {{average}}",
         "submission2_one": "{{count}} 条提交记录 · 平均 {{average}}",
         "submission2_other": "{{count}} 条提交记录 · 平均 {{average}}",
-        "noOtherText": "选择“其他”的人都没有填写说明。"
+        "noOtherText": "选择“其他”的人都没有填写说明。",
+        "edited": "已修改的提交记录：{{edited}} / {{total}}"
       }
     },
     "customReport": {
@@ -1221,6 +1222,14 @@
       "detail": {
         "headline": "提交记录详情",
         "menuTip": "打印及更多..."
+      },
+      "edits": {
+        "edited": "已修改",
+        "history": "修改记录",
+        "before": "修改前",
+        "noAnswer": "无回答",
+        "deletedAccount": "已删除的账号",
+        "note": "之前的回答会保留在修改记录中。"
       }
     },
     "integrations": {
@@ -1805,6 +1814,11 @@
         "discardSubmission": "不保存回复",
         "discardSubmissionDescription": "在此结束的回复不会被保存。通知、Webhook 和集成不会运行，也不计入回复数量限制。",
         "discardSubmissionFirstEnding": "这是第一个结束页，因此任何未跳转到其他结束页的路径也会在此结束，且不会被保存。",
+        "embedUrl": "嵌入网站",
+        "embedUrlDescription": "显示在结束页文字下方。部分网站不允许被嵌入，会显示为空白。",
+        "embedHeight": "高度",
+        "embedPreview": "嵌入内容预览",
+        "embedLoadPreview": "加载预览",
         "shape": "形状",
         "star": "星星",
         "heart": "心形",

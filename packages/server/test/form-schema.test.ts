@@ -14,6 +14,7 @@ import {
   isSafeCustomCSS,
   sanitizeFormDrafts
 } from '../src/utils/form-schema'
+import { APP_HOMEPAGE_URL } from '@environments'
 import { OTHER_CHOICE_ID, htmlUtils } from '@heyform-inc/answer-utils'
 
 function testDefaultNavigationValidation() {
@@ -338,6 +339,48 @@ function testChoiceBranchingValidation() {
   )
 }
 
+// An ending must never be stored with a script URL, HeyForm's own pages or an unbounded frame
+function testSanitizesEndingEmbed() {
+  const properties = (kind: FieldKindEnum, value: Record<string, any>) =>
+    sanitizeFormDrafts([{ id: 'end', kind, properties: value }])[0].properties
+  const homepage = new URL(APP_HOMEPAGE_URL).hostname
+
+  const cases: Array<[string, Record<string, any>, Record<string, any>]> = [
+    [
+      "keeps a website beside the ending's other settings",
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: ' example.com/game ',
+        embedUrlHeight: 480
+      },
+      {
+        redirectUrl: 'https://example.com',
+        enableEmbedUrl: true,
+        embedUrl: 'example.com/game',
+        embedUrlHeight: 480
+      }
+    ],
+    [
+      'drops a script URL',
+      { enableEmbedUrl: true, embedUrl: ' JavaScript:alert(1)' },
+      { enableEmbedUrl: true }
+    ],
+    [
+      'drops a URL on HeyForm itself, whatever its scheme or port',
+      { embedUrl: `${homepage}:8443/dashboard` },
+      {}
+    ],
+    ['drops a URL of the wrong type', { embedUrl: ['https://example.com'] }, {}],
+    ['limits the height', { embedUrlHeight: 99_999 }, { embedUrlHeight: 1200 }],
+    ['only a real true switches it on', { enableEmbedUrl: 'true' }, { enableEmbedUrl: false }]
+  ]
+
+  for (const [name, value, expected] of cases) {
+    assert.deepStrictEqual(properties(FieldKindEnum.THANK_YOU, value), expected, name)
+  }
+}
+
 function testSanitizesChoiceLinks() {
   const choices = [
     {
@@ -437,6 +480,7 @@ function run() {
   testDropsControlCharacterSplitUnsafeHrefProtocols()
   testCustomCssRejectsHtmlBreakingCharacters()
   testCssValueRejectsRuleBreakingCharacters()
+  testSanitizesEndingEmbed()
 }
 
 if (require.main === module) {

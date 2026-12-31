@@ -9,6 +9,7 @@ import {
 } from '@heyform-inc/shared-types-enums'
 import { BadRequestException, HttpStatus } from '@nestjs/common'
 
+import { APP_HOMEPAGE_URL } from '@environments'
 import {
   MAX_ERROR_MESSAGE_LENGTH,
   MAX_PLACEHOLDER_LENGTH,
@@ -17,6 +18,8 @@ import {
   flattenFields,
   getChoiceBranchingErrors,
   getChoiceLabelHTML,
+  getEmbedHeight,
+  getEmbedUrl,
   htmlUtils,
   isValidRegex,
   setChoiceLabelHTML
@@ -158,6 +161,28 @@ export function sanitizeRichTextSchema(value: unknown): any[] {
   return []
 }
 
+// The renderer checks these values again, but saved ones stay within what it shows, whichever API
+// wrote them
+function sanitizeEmbed(properties: Record<string, any>): Record<string, any> {
+  const { enableEmbedUrl, embedUrl, embedUrlHeight, ...rest } = properties
+  const url = getEmbedUrl(embedUrl)
+
+  if (!helper.isNil(enableEmbedUrl)) {
+    rest.enableEmbedUrl = enableEmbedUrl === true
+  }
+
+  // A URL on HeyForm itself would show HeyForm's pages inside the form
+  if (url && new URL(url).hostname !== new URL(APP_HOMEPAGE_URL).hostname) {
+    rest.embedUrl = embedUrl.trim()
+  }
+
+  if (!helper.isNil(embedUrlHeight)) {
+    rest.embedUrlHeight = getEmbedHeight(embedUrlHeight)
+  }
+
+  return rest
+}
+
 // Keeps an option's plain label in step with the one that has links. Only multiple and picture
 // choice show links: others, such as Yes/No, match their options by label.
 function sanitizeChoice(choice: Choice, canLink: boolean): Choice {
@@ -271,6 +296,10 @@ function sanitizeField(field: Record<string, any>): Record<string, any> {
     if (Object.prototype.hasOwnProperty.call(sanitized, key)) {
       sanitized[key] = sanitizeRichTextSchema(sanitized[key])
     }
+  }
+
+  if (sanitized.kind === FieldKindEnum.THANK_YOU && sanitized.properties) {
+    sanitized.properties = sanitizeEmbed(sanitized.properties)
   }
 
   if (Object.prototype.hasOwnProperty.call(sanitized, 'validations')) {
