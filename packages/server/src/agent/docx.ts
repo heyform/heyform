@@ -34,6 +34,26 @@ function unzipped(zip: Buffer, name: RegExp): Buffer | undefined {
   }
 }
 
+// The inside of a tag (between < and >) that adds to the text
+const TAG = /^(\/?)w:(t|tab|br|cr|p|tc|tr|numPr)(\s.*?)?\/?$/s
+const FALLBACK = '<mc:Fallback>'
+const FALLBACK_END = '</mc:Fallback>'
+
+// Word writes the text of shapes twice, the second time for old versions
+function withoutFallbacks(xml: string): string {
+  let kept = ''
+  let at = 0
+  for (;;) {
+    const start = xml.indexOf(FALLBACK, at)
+    if (start < 0) break
+    const end = xml.indexOf(FALLBACK_END, start + FALLBACK.length)
+    if (end < 0) break
+    kept += xml.slice(at, start)
+    at = end + FALLBACK_END.length
+  }
+  return kept + xml.slice(at)
+}
+
 // The text of a Word document, with list items and table rows on their own lines. Models don't
 // read the file itself. Undefined when it isn't a document that can be read.
 export function docxText(file: Buffer): string | undefined {
@@ -46,15 +66,25 @@ export function docxText(file: Buffer): string | undefined {
   if (xml === undefined) return
 
   let text = ''
-  // Word writes the text of shapes twice, the second time for old versions
-  const body = xml.replace(/<mc:Fallback>[^]*?<\/mc:Fallback>/g, '')
-  for (const [, closing, tag, attributes, content] of body.matchAll(
-    /<(\/?)w:(t|tab|br|cr|p|tc|tr|numPr)(\s[^>]*?)?\/?>([^<]*)/g
-  )) {
+  // Scans with indexOf rather than a regex over the whole document: a crafted file with many
+  // unclosed tags would make a regex try each one to the end, which takes minutes.
+  const body = withoutFallbacks(xml)
+  let at = body.indexOf('<')
+  while (at >= 0) {
+    const end = body.indexOf('>', at)
+    if (end < 0) break
+    // A stray < before the tag isn't part of it
+    const start = body.lastIndexOf('<', end)
+    const next = body.indexOf('<', end + 1)
+    const match = TAG.exec(body.slice(start + 1, end))
+    at = next
+    if (!match) continue
+
+    const [, closing, tag, attributes] = match
     if (closing) {
       if (tag === 'p' || tag === 'tr') text += '\n'
       else if (tag === 'tc') text = text.trimEnd() + ' | '
-    } else if (tag === 't') text += decoded(content)
+    } else if (tag === 't') text += decoded(body.slice(end + 1, next < 0 ? undefined : next))
     else if (tag === 'numPr') text += '- '
     else if (tag === 'br' || tag === 'cr') text += '\n'
     // With attributes it's a tab stop of the paragraph
