@@ -65,7 +65,18 @@ export function docxText(file: Buffer): string | undefined {
   }
   if (xml === undefined) return
 
-  let text = ''
+  // Kept as pieces: trimming the whole text at every table cell would copy it each time
+  const text: string[] = []
+  const endCell = () => {
+    while (text.length > 0) {
+      const last = text.pop()!.trimEnd()
+      if (last) {
+        text.push(last)
+        break
+      }
+    }
+    text.push(' | ')
+  }
   // Scans with indexOf rather than a regex over the whole document: a crafted file with many
   // unclosed tags would make a regex try each one to the end, which takes minutes.
   const body = withoutFallbacks(xml)
@@ -82,13 +93,16 @@ export function docxText(file: Buffer): string | undefined {
 
     const [, closing, tag, attributes] = match
     if (closing) {
-      if (tag === 'p' || tag === 'tr') text += '\n'
-      else if (tag === 'tc') text = text.trimEnd() + ' | '
-    } else if (tag === 't') text += decoded(body.slice(end + 1, next < 0 ? undefined : next))
-    else if (tag === 'numPr') text += '- '
-    else if (tag === 'br' || tag === 'cr') text += '\n'
+      if (tag === 'p' || tag === 'tr') text.push('\n')
+      else if (tag === 'tc') endCell()
+    } else if (tag === 't') text.push(decoded(body.slice(end + 1, next < 0 ? undefined : next)))
+    else if (tag === 'numPr') text.push('- ')
+    else if (tag === 'br' || tag === 'cr') text.push('\n')
     // With attributes it's a tab stop of the paragraph
-    else if (tag === 'tab' && !attributes?.trim()) text += '\t'
+    else if (tag === 'tab' && !attributes?.trim()) text.push('\t')
   }
-  return text.replace(/\n{3,}/g, '\n\n').trim()
+  return text
+    .join('')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
 }
