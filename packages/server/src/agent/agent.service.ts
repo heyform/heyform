@@ -176,6 +176,7 @@ export class AgentService {
           modelId: chosen.modelId,
           modelName: chosen.modelName,
           effort,
+          imageAttempts: previous?.imageAttempts,
           changed: previous?.changed ?? false
         }
         const finished = () => ({ ...metadata, duration: duration + Date.now() - startedAt })
@@ -183,7 +184,14 @@ export class AgentService {
         const pictures: ToolSet = form
           ? {
               ...photoTools(this.redis, userId, context),
-              ...imageTools(this.redis, imageMaker, { ...owner, isOwner }, last.parts, context)
+              ...imageTools(
+                this.redis,
+                imageMaker,
+                { ...owner, isOwner },
+                last.parts,
+                metadata,
+                context
+              )
             }
           : {}
         const toolSet: ToolSet = {

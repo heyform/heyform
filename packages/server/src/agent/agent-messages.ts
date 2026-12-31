@@ -14,6 +14,7 @@ const MAX_HISTORY_LENGTH = 4_000_000
 // Kept with each reply
 export interface AgentReplyMetadata {
   duration?: number
+  imageAttempts?: number
   // What wrote it
   provider: string
   modelId: string
