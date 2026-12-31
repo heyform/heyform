@@ -72,6 +72,12 @@ shared-library, renderer, webapp and server unit tests, server type-checking,
 the production build, and HTTP/GraphQL E2E tests. Server logs are printed on failure.
 There are no path filters, so documentation-only PRs also produce the check.
 
+`formal-verify.yml` runs the **TLA+ model checks** job for the same events.
+On pushes and PRs it runs TLC when the covered code, models, runners, or workflow change.
+Merge groups and manual runs check all three models. Any model failure fails the job.
+Keep the models in sync with changes to authentication, form publishing and integration reconnection.
+To enforce the job at merge time, add **TLA+ model checks** to the branch ruleset.
+
 The active [Required regression tests ruleset](https://github.com/heyform/heyform/rules/27085044)
 requires the GitHub Actions check `HTTP/GraphQL e2e suite` for `next` and `main`,
 with branches required to be up to date and no bypass actors. A workflow alone
