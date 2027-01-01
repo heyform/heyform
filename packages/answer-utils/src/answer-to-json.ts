@@ -21,6 +21,10 @@ export function answersToJson(
 }
 
 function parseJsonAnswer(answer: Answer, plain = false): any {
+  if (answer.value === '' || answer.value == null) {
+    return ''
+  }
+
   let value: any
 
   switch (answer.kind) {
