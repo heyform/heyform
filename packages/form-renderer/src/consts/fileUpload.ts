@@ -3,6 +3,8 @@ export const ACCEPTED_FILE_MIMES = [
   'image/png',
   'image/bmp',
   'image/gif',
+  'image/heic',
+  'image/heif',
   'text/plain',
   'text/markdown',
   'application/msword',
@@ -23,5 +25,20 @@ export const ACCEPTED_FILE_MIMES = [
   'application/vnd.rar',
   'application/x-7z-compressed'
 ]
+
+export function normalizeUploadFile(file: File): File {
+  const extension = file.name.split('.').pop()?.toLowerCase()
+  const inferredType =
+    extension === 'heic' ? 'image/heic' : extension === 'heif' ? 'image/heif' : undefined
+
+  if (!inferredType || (file.type && file.type !== 'application/octet-stream')) {
+    return file
+  }
+
+  return new File([file], file.name, {
+    type: inferredType,
+    lastModified: file.lastModified
+  })
+}
 
 export const MAX_FILE_SIZE = '10MB'

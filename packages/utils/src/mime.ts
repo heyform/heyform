@@ -29,7 +29,9 @@ export const commonImageMimeTypes = [
   mime('.png'),
   mime('.bmp'),
   mime('.webp'),
-  mime('.gif')
+  mime('.gif'),
+  mime('.heic'),
+  mime('.heif')
 ] as unknown as string[]
 
 export const commonFileMimeTypes = [

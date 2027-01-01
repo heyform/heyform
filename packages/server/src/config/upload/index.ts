@@ -51,6 +51,51 @@ const isOfficeOpenXml = (buffer: Buffer, directory: string): boolean =>
 const isLegacyOffice = (buffer: Buffer): boolean =>
   startsWith(buffer, [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1])
 
+const HEIF_BRANDS = new Set([
+  'heic',
+  'heix',
+  'hevc',
+  'hevx',
+  'heim',
+  'heis',
+  'hevm',
+  'hevs',
+  'heif',
+  'mif1',
+  'msf1'
+])
+
+const isHeif = (buffer: Buffer): boolean => {
+  if (buffer.length < 16 || buffer.subarray(4, 8).toString('latin1') !== 'ftyp') {
+    return false
+  }
+
+  const boxSize = buffer.readUInt32BE(0)
+
+  if (boxSize > 0 && boxSize < 16) {
+    return false
+  }
+
+  const end = Math.min(boxSize > 0 ? boxSize : buffer.length, buffer.length, 128)
+  const brandAt = (offset: number) =>
+    buffer
+      .subarray(offset, offset + 4)
+      .toString('latin1')
+      .toLowerCase()
+
+  if (HEIF_BRANDS.has(brandAt(8))) {
+    return true
+  }
+
+  for (let offset = 16; offset + 4 <= end; offset += 4) {
+    if (HEIF_BRANDS.has(brandAt(offset))) {
+      return true
+    }
+  }
+
+  return false
+}
+
 const UPLOAD_TYPES: Record<string, UploadType> = {
   'image/jpeg': {
     extensions: ['.jpg', '.jpeg'],
@@ -76,6 +121,14 @@ const UPLOAD_TYPES: Record<string, UploadType> = {
     signature: buffer =>
       buffer.subarray(0, 6).equals(Buffer.from('GIF87a')) ||
       buffer.subarray(0, 6).equals(Buffer.from('GIF89a'))
+  },
+  'image/heic': {
+    extensions: ['.heic'],
+    signature: isHeif
+  },
+  'image/heif': {
+    extensions: ['.heif'],
+    signature: isHeif
   },
   'text/plain': { extensions: ['.txt'], text: true },
   'text/markdown': { extensions: ['.md', '.markdown'], text: true },

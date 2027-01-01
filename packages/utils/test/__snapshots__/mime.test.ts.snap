@@ -7,6 +7,8 @@ exports[`common file mime type 1`] = `
   "image/bmp",
   "image/webp",
   "image/gif",
+  "image/heic",
+  "image/heif",
   "text/plain",
   "text/markdown",
   "application/msword",
@@ -29,5 +31,7 @@ exports[`common image mime type 1`] = `
   "image/bmp",
   "image/webp",
   "image/gif",
+  "image/heic",
+  "image/heif",
 ]
 `;

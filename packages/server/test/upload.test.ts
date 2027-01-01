@@ -43,6 +43,15 @@ function testAllowsOnlyUploadAndSignatureFields() {
   assert.strictEqual(isAllowedUploadField(form, 'missing'), false)
 }
 
+function heifBuffer(majorBrand: string, compatibleBrands: string[] = []): Buffer {
+  const buffer = Buffer.alloc(16 + compatibleBrands.length * 4)
+  buffer.writeUInt32BE(buffer.length, 0)
+  buffer.write('ftyp', 4, 'latin1')
+  buffer.write(majorBrand, 8, 'latin1')
+  compatibleBrands.forEach((brand, index) => buffer.write(brand, 16 + index * 4, 'latin1'))
+  return buffer
+}
+
 function testRequiresMatchingSafeExtensionAndMimeType() {
   assert.ok(getUploadType('photo.png', 'image/png'))
   assert.ok(getUploadType('signature.png', 'image/png'))
@@ -52,6 +61,62 @@ function testRequiresMatchingSafeExtensionAndMimeType() {
   assert.strictEqual(getUploadType('payload.png', 'text/html'), undefined)
   assert.strictEqual(getUploadType('payload.svg', 'image/svg+xml'), undefined)
   assert.strictEqual(getUploadType('payload.png.exe', 'image/png'), undefined)
+}
+
+function testAcceptsHeicAndHeifUploads() {
+  assert.ok(getUploadType('photo.heic', 'image/heic'))
+  assert.ok(getUploadType('photo.HEIF', 'image/heif'))
+  assert.strictEqual(getUploadType('photo.heic', 'image/heif'), undefined)
+  assert.strictEqual(getUploadType('photo.heif', 'image/heic'), undefined)
+  assert.strictEqual(getUploadType('photo.heic', 'image/jpeg'), undefined)
+
+  const heic = heifBuffer('heic')
+  const heif = heifBuffer('mif1', ['heic'])
+  const mp4 = heifBuffer('isom', ['mp42'])
+  const malformed = heifBuffer('heic')
+  malformed.writeUInt32BE(8, 0)
+  const html = Buffer.from('<script>alert(1)</script>')
+
+  assert.strictEqual(
+    isUploadFileContentValid({
+      buffer: heic,
+      mimetype: 'image/heic',
+      originalname: 'photo.heic'
+    }),
+    true
+  )
+  assert.strictEqual(
+    isUploadFileContentValid({
+      buffer: heif,
+      mimetype: 'image/heif',
+      originalname: 'photo.heif'
+    }),
+    true
+  )
+  assert.strictEqual(
+    isUploadFileContentValid({
+      buffer: mp4,
+      mimetype: 'image/heic',
+      originalname: 'photo.heic'
+    }),
+    false
+  )
+  assert.strictEqual(
+    isUploadFileContentValid({
+      buffer: malformed,
+      mimetype: 'image/heic',
+      originalname: 'photo.heic'
+    }),
+    false
+  )
+  assert.strictEqual(
+    isUploadFileContentValid({
+      buffer: html,
+      mimetype: 'image/heif',
+      originalname: 'photo.heif'
+    }),
+    false
+  )
 }
 
 function testRequiresMatchingFileSignature() {
@@ -195,6 +260,7 @@ async function testUploadAdmissionAndDistributedQuota() {
 async function run() {
   testAllowsOnlyUploadAndSignatureFields()
   testRequiresMatchingSafeExtensionAndMimeType()
+  testAcceptsHeicAndHeifUploads()
   testRequiresMatchingFileSignature()
   testSanitizesDownloadMetadata()
   await testUploadAdmissionAndDistributedQuota()
