@@ -1,7 +1,7 @@
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { expect, test } from 'vitest'
 
-import { fieldValuesToAnswers } from '../src'
+import { fieldValuesToAnswers, fieldsToValidateRules } from '../src'
 
 const field = {
   id: 'NUMBER',
@@ -100,6 +100,60 @@ test('number bounds include zero and compare the full decimal value', () => {
   expect(() => withMax(0, 1)).toThrow('The number must be between')
   expect(() => withMax(0, 0)).not.toThrow()
   expect(() => fieldValuesToAnswers([field], { NUMBER: NaN })).toThrow()
+})
+
+test('decimal number bounds are enforced', () => {
+  const bounds = { min: 0.5, max: 1.5 }
+  const withBounds = (value: number) =>
+    fieldValuesToAnswers([{ ...field, validations: bounds }], { NUMBER: value })
+
+  expect(() => withBounds(0.4)).toThrow('The number must be between 0.5 to 1.5')
+  expect(() => withBounds(1.6)).toThrow('The number must be between 0.5 to 1.5')
+  expect(() => withBounds(1.25)).not.toThrow()
+})
+
+test('negative number bounds are enforced', () => {
+  const bounds = { min: -5, max: -1 }
+  const withBounds = (value: number) =>
+    fieldValuesToAnswers([{ ...field, validations: bounds }], { NUMBER: value })
+
+  expect(() => withBounds(-6)).toThrow('The number must be between -5 to -1')
+  expect(() => withBounds(0)).toThrow('The number must be between -5 to -1')
+  expect(() => withBounds(-3)).not.toThrow()
+})
+
+test('permissive number bounds apply only to number fields', () => {
+  const bounds = { min: -5.5, max: 1.5 }
+  const [numberRule] = fieldsToValidateRules([{ ...field, validations: bounds }])
+
+  expect(numberRule.min).toBe(-5.5)
+  expect(numberRule.max).toBe(1.5)
+
+  const nonNumberFields = [
+    {
+      id: 'SHORT_TEXT',
+      title: 'short-text.test',
+      kind: FieldKindEnum.SHORT_TEXT,
+      validations: bounds
+    },
+    {
+      id: 'MULTIPLE_CHOICE',
+      title: 'multiple-choice.test',
+      kind: FieldKindEnum.MULTIPLE_CHOICE,
+      validations: bounds
+    }
+  ]
+
+  for (const field of nonNumberFields) {
+    const [rule] = fieldsToValidateRules([field])
+
+    expect(rule.min).toBeUndefined()
+    expect(rule.max).toBeUndefined()
+  }
+
+  expect(() =>
+    fieldValuesToAnswers([nonNumberFields[0]], { SHORT_TEXT: 'hello world' })
+  ).not.toThrow()
 })
 
 test('negative value should be verified if there is no min', () => {
