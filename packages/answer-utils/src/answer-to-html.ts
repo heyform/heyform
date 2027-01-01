@@ -51,8 +51,7 @@ function parseHtmlAnswer(answer: Answer): string {
         break
 
       case FieldKindEnum.FULL_NAME:
-        const name = parser.fullName(answer)
-        value = `${name.firstName} ${name.lastName}`
+        value = parser.fullNameText(answer)
         break
 
       case FieldKindEnum.ADDRESS:

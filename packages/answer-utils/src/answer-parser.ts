@@ -47,6 +47,16 @@ function fullName(answer: Answer): FullNameValue {
   return answer.value
 }
 
+function fullNameText(answer: Answer): string {
+  const name = answer.value
+
+  if (!helper.isPlainObject(name)) {
+    return ''
+  }
+
+  return [name.firstName, name.lastName].filter(Boolean).join(' ')
+}
+
 function address(answer: Answer): string {
   return [
     answer.value.address1,
@@ -111,6 +121,7 @@ export default {
   singleChoice,
   multipleChoice,
   fullName,
+  fullNameText,
   address,
   legalTerms,
   dateRange,
