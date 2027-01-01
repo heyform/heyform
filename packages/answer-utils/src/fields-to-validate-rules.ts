@@ -66,11 +66,19 @@ function convert(field: FormField): FieldsToValidateRules {
     rule.required = field.validations!.required
   }
 
-  if (helper.isValid(field.validations?.min) && helper.isNumeric(String(field.validations?.min))) {
+  const numericOptions = field.kind === FieldKindEnum.NUMBER ? undefined : { no_symbols: true }
+
+  if (
+    helper.isValid(field.validations?.min) &&
+    helper.isNumeric(String(field.validations?.min), numericOptions)
+  ) {
     rule.min = field.validations!.min
   }
 
-  if (helper.isValid(field.validations?.max) && helper.isNumeric(String(field.validations?.max))) {
+  if (
+    helper.isValid(field.validations?.max) &&
+    helper.isNumeric(String(field.validations?.max), numericOptions)
+  ) {
     rule.max = field.validations!.max
   }
 
