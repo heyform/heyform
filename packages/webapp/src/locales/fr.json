@@ -1558,7 +1558,8 @@
             "description": "Laissez vide pour ne pas limiter. Quand une option atteint sa limite, les nouvelles réponses ne peuvent plus la choisir.",
             "option": "Option {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "Afficher toutes les questions sur une page"
       },
       "design": {
         "title": "Conception",

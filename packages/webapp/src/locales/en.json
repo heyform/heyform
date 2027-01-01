@@ -1578,6 +1578,7 @@
         "rightLabel": "Right label",
         "defaultCountry": "Default country",
         "buttonText": "Button text",
+        "renderInSinglePage": "Show all questions on one page",
         "redirect": "Redirect on completion",
         "discardSubmission": "Don't save responses",
         "discardSubmissionDescription": "Responses that end here aren't saved. Notifications, webhooks and integrations don't run, and they don't count towards the response limit.",

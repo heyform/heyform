@@ -1630,7 +1630,8 @@
             "description": "Lämna tomt för obegränsat antal. När ett alternativ har nått sin gräns kan det inte längre väljas i nya svar.",
             "option": "Alternativ {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "Visa alla frågor på en sida"
       },
       "design": {
         "title": "Design",

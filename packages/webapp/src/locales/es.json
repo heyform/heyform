@@ -1639,7 +1639,8 @@
             "description": "Déjalo en blanco para que no haya límite. Cuando una opción alcance el límite, ya no se podrá elegir en nuevas respuestas.",
             "option": "Opción {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "Mostrar todas las preguntas en una página"
       },
       "design": {
         "title": "Diseño",

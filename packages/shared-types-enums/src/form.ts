@@ -147,6 +147,7 @@ export interface Property {
 
   // Only for group
   fields?: FormField[]
+  renderInSinglePage?: boolean
 
   // Rating
   shape?: string

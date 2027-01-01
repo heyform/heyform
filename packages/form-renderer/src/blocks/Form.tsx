@@ -66,18 +66,32 @@ export const Form: FC<FormProps> = ({
   const isActiveRef = useRef(isActive)
   isActiveRef.current = isActive
 
+  const isSinglePageGroup =
+    field.kind === FieldKindEnum.GROUP && !!field.properties?.renderInSinglePage
+
   useEffect(() => {
     const submission = state.submissionRef?.current
     if (!submission || !state.settings?.enableTimeLimit || !isActive) return
 
     submission.getActiveAnswer = () => {
       const values = form.getFieldsValue()
+      if (isSinglePageGroup) {
+        return getValues ? getValues(values) : values
+      }
       return { [field.id]: getValues ? getValues(values) : values }
     }
     return () => {
       delete submission.getActiveAnswer
     }
-  }, [state.submissionRef, state.settings?.enableTimeLimit, isActive, field.id, form, getValues])
+  }, [
+    state.submissionRef,
+    state.settings?.enableTimeLimit,
+    isActive,
+    isSinglePageGroup,
+    field.id,
+    form,
+    getValues
+  ])
 
   const autoSubmit = useMemo(
     () => (state.alwaysShowNextButton ? false : rawAutoSubmit),
@@ -114,8 +128,12 @@ export const Form: FC<FormProps> = ({
   )
 
   const isSkippable = useMemo(() => {
-    return !field.validations?.required && field.kind !== 'statement' && field.kind !== 'group'
-  }, [])
+    if (field.kind === FieldKindEnum.GROUP) {
+      return isSinglePageGroup && !field.properties?.fields?.some(f => f.validations?.required)
+    }
+
+    return !field.validations?.required && field.kind !== 'statement'
+  }, [field.kind, field.properties?.fields, field.validations?.required, isSinglePageGroup])
 
   // Dispatch updates the store on the next render. Resolve the route from this
   // answer now so opening or closing a branch cannot use the previous route.
@@ -136,16 +154,27 @@ export const Form: FC<FormProps> = ({
     clearTimeout(autoSubmitTimer.current)
 
     const value = getValues ? getValues(formValue) : formValue
-    const values = { ...state.values, [field.id]: value }
+    const updatedValues: Record<string, any> = isSinglePageGroup
+      ? helper.isPlainObject(value)
+        ? value
+        : {}
+      : { [field.id]: value }
+    const values = { ...state.values, ...updatedValues }
     const { routeFields, routeIndex, isLastField } = resolveRoute(values)
 
-    if (helper.isValid(value) || Object.prototype.hasOwnProperty.call(state.values, field.id)) {
+    const hasValueToSave = isSinglePageGroup
+      ? Object.keys(updatedValues).some(
+          key =>
+            helper.isValid(updatedValues[key]) ||
+            Object.prototype.hasOwnProperty.call(state.values, key)
+        )
+      : helper.isValid(value) || Object.prototype.hasOwnProperty.call(state.values, field.id)
+
+    if (hasValueToSave) {
       dispatch({
         type: 'setValues',
         payload: {
-          values: {
-            [field.id]: value
-          }
+          values: updatedValues
         }
       })
     }

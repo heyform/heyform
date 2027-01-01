@@ -2,7 +2,7 @@ import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { startTransition, useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 
-import { Input } from '@/components'
+import { Input, Switch } from '@/components'
 
 import { useStoreContext } from '../../store'
 import { RequiredSettingsProps } from './Required'
@@ -46,16 +46,30 @@ export default function StatementSettings({ field }: RequiredSettingsProps) {
     [dispatch, field]
   )
   return (
-    <div className="space-y-1">
-      <label className="text-sm/6" htmlFor="#">
-        {t('form.builder.settings.buttonText')}
-      </label>
+    <div className="space-y-3">
+      {field.kind === FieldKindEnum.GROUP && (
+        <div className="flex items-center justify-between">
+          <label className="text-sm/6" htmlFor="#">
+            {t('form.builder.settings.renderInSinglePage')}
+          </label>
+          <Switch
+            value={field.properties?.renderInSinglePage}
+            onChange={value => handleChange('renderInSinglePage', value)}
+          />
+        </div>
+      )}
 
-      <Input
-        maxLength={24}
-        value={buttonText}
-        onChange={value => handleChange('buttonText', value)}
-      />
+      <div className="space-y-1">
+        <label className="text-sm/6" htmlFor="#">
+          {t('form.builder.settings.buttonText')}
+        </label>
+
+        <Input
+          maxLength={24}
+          value={buttonText}
+          onChange={value => handleChange('buttonText', value)}
+        />
+      </div>
     </div>
   )
 }

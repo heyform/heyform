@@ -12,6 +12,7 @@ import { DateRange } from '../blocks/DateRange'
 import { Email } from '../blocks/Email'
 import { FileUpload } from '../blocks/FileUpload'
 import { FullName } from '../blocks/FullName'
+import { Group } from '../blocks/Group'
 import { InputTable } from '../blocks/InputTable'
 import { LegalTerms } from '../blocks/LegalTerms'
 import { LongText } from '../blocks/LongText'
@@ -113,6 +114,13 @@ function getBlock(
           paymentBlockIndex={blockIndex}
           transitionState={transitionState}
         />
+      )
+
+    case FieldKindEnum.GROUP:
+      return field.properties?.renderInSinglePage ? (
+        <Group key={field.id} field={field} transitionState={transitionState} />
+      ) : (
+        <Statement key={field.id} field={field} transitionState={transitionState} />
       )
 
     default:

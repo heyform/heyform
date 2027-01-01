@@ -1548,7 +1548,8 @@
             "description": "留空表示不限次數。某個選項達到上限後，後續填答者就無法再選取該項。",
             "option": "選項 {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "在單頁中顯示所有問題"
       },
       "design": {
         "title": "設計",

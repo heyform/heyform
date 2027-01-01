@@ -1639,7 +1639,8 @@
             "description": "Lascia vuoto il campo per consentire un numero illimitato di risposte. Una volta raggiunto il limite, chi compila il modulo non potrà più scegliere l'opzione.",
             "option": "Opzione {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "Mostra tutte le domande in una pagina"
       },
       "design": {
         "title": "Design",

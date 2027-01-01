@@ -19,6 +19,7 @@ import {
   Email,
   FileUpload,
   FullName,
+  Group,
   InputTable,
   LegalTerms,
   LongText,
@@ -178,6 +179,9 @@ const Fields: FC = () => {
       return (
         <Payment key={field.id} field={field} locale={state.locale} parentField={parentField} />
       )
+
+    case FieldKindEnum.GROUP:
+      return <Group key={field.id} field={field} locale={state.locale} parentField={parentField} />
 
     default:
       return (

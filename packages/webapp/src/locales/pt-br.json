@@ -1639,7 +1639,8 @@
             "description": "Deixe em branco para permitir respostas ilimitadas. Quando uma opção atingir o limite, ela deixará de estar disponível para novas respostas.",
             "option": "Opção {{index}}"
           }
-        }
+        },
+        "renderInSinglePage": "Mostrar todas as perguntas em uma página"
       },
       "design": {
         "title": "Design",

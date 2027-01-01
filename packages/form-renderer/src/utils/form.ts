@@ -216,6 +216,17 @@ export function flattenFieldsWithGroups(
       const children = parseFields(f.properties?.fields, translations)
 
       if (helper.isValidArray(children)) {
+        if (f.properties?.renderInSinglePage) {
+          result.push({
+            ...f,
+            properties: {
+              ...f.properties,
+              fields: children
+            }
+          })
+          return
+        }
+
         const row = {
           ...{},
           ...f,
@@ -260,7 +271,9 @@ export function treeFields(fields: IFormField[]): IPartialFormField[] {
     const row = getPartialField(f)
 
     if (f.kind === FieldKindEnum.GROUP) {
-      row.children = children.filter(c => c.parent?.id === f.id).map(getPartialField)
+      row.children = f.properties?.renderInSinglePage
+        ? (f.properties.fields || []).map(getPartialField)
+        : children.filter(c => c.parent?.id === f.id).map(getPartialField)
     }
 
     return row
@@ -288,11 +301,25 @@ export function calculateProgress(
   passedFieldIds: string[] = []
 ) {
   // A group only presents its children, so it never holds an answer of its own.
-  const questions = fields.filter(
-    f => f.kind !== FieldKindEnum.GROUP && QUESTION_FIELD_KINDS.includes(f.kind)
-  )
+  // When rendered on a single page, count its child questions directly.
+  const questions = fields.flatMap<{ field: FormField; parentId?: string }>(f => {
+    if (f.kind === FieldKindEnum.GROUP) {
+      if (!f.properties?.renderInSinglePage) {
+        return []
+      }
+
+      return (f.properties.fields || [])
+        .filter(c => c.kind !== FieldKindEnum.GROUP && QUESTION_FIELD_KINDS.includes(c.kind))
+        .map(c => ({ field: c, parentId: f.id }))
+    }
+
+    return QUESTION_FIELD_KINDS.includes(f.kind) ? [{ field: f, parentId: undefined }] : []
+  })
   const doneCount = questions.filter(
-    f => helper.isValid(values[f.id]) || (!f.validations?.required && passedFieldIds.includes(f.id))
+    ({ field, parentId }) =>
+      helper.isValid(values[field.id]) ||
+      (!field.validations?.required &&
+        (passedFieldIds.includes(field.id) || (!!parentId && passedFieldIds.includes(parentId))))
   ).length
 
   return {

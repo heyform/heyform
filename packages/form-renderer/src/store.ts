@@ -1,4 +1,5 @@
 /// <reference types="stripe-v3" />
+import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import type {
   FormField,
   FormSettings,
@@ -318,7 +319,13 @@ const actions: any = {
   },
 
   scrollToField(state: IState, { fieldId, errorFieldId }: any) {
-    const index = state.fields.findIndex(f => f.id === fieldId)
+    const index = state.fields.findIndex(
+      f =>
+        f.id === fieldId ||
+        (f.kind === FieldKindEnum.GROUP &&
+          f.properties?.renderInSinglePage &&
+          f.properties?.fields?.some(child => child.id === fieldId))
+    )
 
     if (index < 0) {
       return state

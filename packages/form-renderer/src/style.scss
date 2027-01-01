@@ -2311,3 +2311,39 @@ button.heyform-submit-button {
     }
   }
 }
+
+.heyform-group-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  margin-top: 1.5rem;
+}
+
+.heyform-group-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  .heyform-form-field {
+    margin-top: 0.25rem;
+  }
+}
+
+.heyform-group-field-header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.25rem;
+  font-size: 1.0625rem;
+  font-weight: 500;
+  color: var(--heyform-question-text-color);
+}
+
+.heyform-group-field-required {
+  color: #ef4444;
+}
+
+.heyform-group-field-description {
+  font-size: 0.9375rem;
+  opacity: 0.8;
+  color: var(--heyform-question-text-color);
+}
