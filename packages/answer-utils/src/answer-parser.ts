@@ -58,19 +58,13 @@ function fullNameText(answer: Answer): string {
 }
 
 function address(answer: Answer): string {
-  return [
-    answer.value.address1,
-    ',',
-    answer.value.address2,
-    answer.value.city,
-    ',',
-    answer.value.state,
-    ',',
-    answer.value.country,
-    answer.value.zip
-  ]
-    .filter(Boolean)
-    .join(' ')
+  const { address1, address2, city, state, zip, country } = answer.value
+
+  if (![address1, address2, city, state, zip, country].some(Boolean)) {
+    return ''
+  }
+
+  return [address1, ',', address2, city, ',', state, ',', country, zip].filter(Boolean).join(' ')
 }
 
 function legalTerms(answer: Answer): string {

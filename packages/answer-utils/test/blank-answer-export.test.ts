@@ -27,3 +27,45 @@ test.each([
   expect(answersToPlain(answers)).toBe('Q\n')
   expect(answersToJson(answers, { plain: true })).toEqual({ f: '' })
 })
+
+const blankAddressAnswer = {
+  id: 'f',
+  title: 'Q',
+  kind: FieldKindEnum.ADDRESS,
+  properties: {},
+  value: {
+    address1: '',
+    address2: '',
+    city: '',
+    state: '',
+    zip: '',
+    country: ''
+  }
+} as any
+
+test('blank address object exports as empty text in plain text', () => {
+  expect(answersToPlain([blankAddressAnswer])).toBe('Q\n')
+})
+
+test('blank address object exports as empty text in plain json', () => {
+  expect(answersToJson([blankAddressAnswer], { plain: true })).toEqual({ f: '' })
+})
+
+test('full address object keeps its plain text format', () => {
+  const answer = {
+    ...blankAddressAnswer,
+    value: {
+      address1: 'address1',
+      address2: 'address2',
+      city: 'city',
+      state: 'state',
+      zip: 'zip',
+      country: 'country'
+    }
+  }
+
+  expect(answersToPlain([answer])).toBe('Q\naddress1 , address2 city , state , country zip')
+  expect(answersToJson([answer], { plain: true })).toEqual({
+    f: 'address1 , address2 city , state , country zip'
+  })
+})
