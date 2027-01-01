@@ -102,6 +102,26 @@ test('number bounds include zero and compare the full decimal value', () => {
   expect(() => fieldValuesToAnswers([field], { NUMBER: NaN })).toThrow()
 })
 
+test('decimal number bounds are enforced', () => {
+  const bounds = { min: 0.5, max: 1.5 }
+  const withBounds = (value: number) =>
+    fieldValuesToAnswers([{ ...field, validations: bounds }], { NUMBER: value })
+
+  expect(() => withBounds(0.4)).toThrow('The number must be between 0.5 to 1.5')
+  expect(() => withBounds(1.6)).toThrow('The number must be between 0.5 to 1.5')
+  expect(() => withBounds(1.25)).not.toThrow()
+})
+
+test('negative number bounds are enforced', () => {
+  const bounds = { min: -5, max: -1 }
+  const withBounds = (value: number) =>
+    fieldValuesToAnswers([{ ...field, validations: bounds }], { NUMBER: value })
+
+  expect(() => withBounds(-6)).toThrow('The number must be between -5 to -1')
+  expect(() => withBounds(0)).toThrow('The number must be between -5 to -1')
+  expect(() => withBounds(-3)).not.toThrow()
+})
+
 test('negative value should be verified if there is no min', () => {
   const answers = fieldValuesToAnswers([field], {
     NUMBER: -5
