@@ -1,3 +1,4 @@
+import { UnauthorizedException } from '@nestjs/common'
 import { THROTTLER_TTL } from '@nestjs/throttler/dist/throttler.constants'
 import assert from 'assert'
 import bcrypt from 'bcrypt'
@@ -316,6 +317,49 @@ async function testAuthGuardRenewalDoesNotResurrectRevokedSession() {
   assert.deepStrictEqual(cookiesSet, [])
 }
 
+async function testAuthGuardRejectsMismatchedDeviceAsUnauthorized() {
+  let sessionChecked = 0
+  const guard = new AuthGuard(
+    {
+      getSession: () => {
+        sessionChecked += 1
+        return {
+          id: 'user_1',
+          deviceId: 'device_2',
+          loginAt: timestamp()
+        }
+      },
+      isExpired: async () => false
+    } as any,
+    {
+      findById: async () => {
+        throw new Error('session lookup should stop before loading the user')
+      }
+    } as any,
+    { getAllAndOverride: () => false } as any
+  )
+
+  const req = {
+    cookies: {
+      HEYFORM_DEVICE_ID: 'device_1'
+    },
+    get: () => undefined,
+    res: {}
+  }
+  const context = {
+    getType: () => 'http',
+    switchToHttp: () => ({ getRequest: () => req }),
+    getHandler: () => ({}),
+    getClass: () => ({})
+  }
+
+  await assert.rejects(
+    () => guard.canActivate(context as any),
+    (error: unknown) => error instanceof UnauthorizedException && /Unauthorized/.test(String(error))
+  )
+  assert.strictEqual(sessionChecked, 1)
+}
+
 async function run() {
   await testVerificationCodesAreConsumedAtomically()
   await testConcurrentAttemptsReserveSlotsBeforeCredentialChecks()
@@ -324,6 +368,7 @@ async function run() {
   await testEmailCooldownUsesSeconds()
   await testEmailChangeRequiresPasswordAndInvalidatesSessions()
   await testAuthGuardRenewalDoesNotResurrectRevokedSession()
+  await testAuthGuardRejectsMismatchedDeviceAsUnauthorized()
 }
 
 if (require.main === module) {
