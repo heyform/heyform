@@ -15,6 +15,10 @@ export function answersToPlain(answers: Answer[]): string {
 }
 
 export function parsePlainAnswer(answer: Answer, livePreview = false): string {
+  if (answer.value === '' || answer.value == null) {
+    return livePreview ? '_____' : ''
+  }
+
   let value: string
 
   switch (answer.kind) {
@@ -38,8 +42,7 @@ export function parsePlainAnswer(answer: Answer, livePreview = false): string {
       break
 
     case FieldKindEnum.FULL_NAME:
-      const name = parser.fullName(answer)
-      value = `${name.firstName} ${name.lastName}`
+      value = parser.fullNameText(answer)
       break
 
     case FieldKindEnum.ADDRESS:

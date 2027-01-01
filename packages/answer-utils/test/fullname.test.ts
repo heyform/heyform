@@ -1,7 +1,7 @@
 import { FieldKindEnum } from '@heyform-inc/shared-types-enums'
 import { expect, test } from 'vitest'
 
-import { answersToHtml, answersToPlain, fieldValuesToAnswers } from '../src'
+import { answersToHtml, answersToJson, answersToPlain, fieldValuesToAnswers } from '../src'
 
 const field = {
   id: 'FULL_NAME',
@@ -94,4 +94,19 @@ test('transform full name to html', () => {
     }
   )
   expect(answersToHtml(answer)).toMatchSnapshot()
+})
+
+test('empty optional full name should export as empty text', () => {
+  const answers = fieldValuesToAnswers(
+    [
+      {
+        ...field,
+        validations: { required: false }
+      }
+    ],
+    {}
+  )
+
+  expect(answersToPlain(answers)).toBe('full_name.test\n')
+  expect(answersToJson(answers, { plain: true })).toEqual({ FULL_NAME: '' })
 })

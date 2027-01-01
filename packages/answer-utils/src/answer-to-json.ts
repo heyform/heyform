@@ -21,6 +21,10 @@ export function answersToJson(
 }
 
 function parseJsonAnswer(answer: Answer, plain = false): any {
+  if (answer.value === '' || answer.value == null) {
+    return ''
+  }
+
   let value: any
 
   switch (answer.kind) {
@@ -48,7 +52,7 @@ function parseJsonAnswer(answer: Answer, plain = false): any {
     case FieldKindEnum.FULL_NAME:
       value = parser.fullName(answer)
       if (plain) {
-        value = `${value.firstName} ${value.lastName}`
+        value = parser.fullNameText(answer)
       }
       break
 
