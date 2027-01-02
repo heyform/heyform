@@ -11,6 +11,7 @@ import {
   getAuthState,
   getDeviceId,
   initAppearance,
+  installRemoveChildGuard,
   setCookie,
   setDeviceId,
   useAppearance
@@ -21,6 +22,8 @@ import { REDIRECT_COOKIE_NAME } from '@/consts'
 import '@/i18n'
 import { AuthLayout } from '@/layouts'
 import '@/styles/globals.scss'
+
+installRemoveChildGuard()
 
 if (!getDeviceId()) {
   setDeviceId()
