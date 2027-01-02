@@ -40,7 +40,7 @@ export class AuthGuard implements CanActivate {
 
     if (helper.isValid(user)) {
       if (deviceId !== user.deviceId) {
-        throw new ForbiddenException('Forbidden request error')
+        throw new UnauthorizedException('Unauthorized')
       }
 
       const isExpired = await this.authService.isExpired(user.id, user.deviceId)
