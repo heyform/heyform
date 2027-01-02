@@ -78,11 +78,20 @@ async function bootstrap() {
     serveStatic(UPLOAD_DIR, {
       fallthrough: false,
       maxAge: '30d',
-      extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif'],
+      extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'heic', 'heif'],
       setHeaders: res => {
         const { attname } = res.req.query
         const extension = extname(res.req.path).toLowerCase()
-        const mimeType = ['.bmp', '.gif', '.jpeg', '.jpg', '.png', '.webp'].includes(extension)
+        const mimeType = [
+          '.bmp',
+          '.gif',
+          '.heic',
+          '.heif',
+          '.jpeg',
+          '.jpg',
+          '.png',
+          '.webp'
+        ].includes(extension)
           ? 'image/raster'
           : 'application/octet-stream'
         const filename = helper.isValid(attname)

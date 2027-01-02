@@ -6,7 +6,7 @@ import { useState } from 'react'
 import { isFile, stopPropagation, useTranslation } from '../utils'
 import { formatBytes, parseBytes } from '@heyform-inc/utils'
 
-import { ACCEPTED_FILE_MIMES, MAX_FILE_SIZE } from '../consts'
+import { ACCEPTED_FILE_MIMES, MAX_FILE_SIZE, normalizeUploadFile } from '../consts'
 import { IComponentProps } from '../typings'
 
 interface FileUploaderProps extends Omit<IComponentProps, 'onChange'> {
@@ -23,7 +23,8 @@ export const FileUploader: FC<FileUploaderProps> = ({ value, onChange }) => {
   const [dragoverRef, setDragoverRef] = useState<any>()
   const [dragging, setDragging] = useState(false)
 
-  function handleFileChange(file?: File) {
+  function handleFileChange(selectedFile?: File) {
+    const file = selectedFile ? normalizeUploadFile(selectedFile) : undefined
     let newValue: any = file
 
     if (file) {
